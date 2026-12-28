@@ -457,7 +457,8 @@ class Batch:
         folder = repeat_folder(self.output_dir or DATASET, slug, repeat, repeats)
         if skip_done and repeat_done(folder):
             return row_of(slug, json.loads((folder / "summary.json").read_text(encoding="utf-8")), repeat=repeat)
-        self.look_at_phone()
+        if not self.look_at_phone():
+            return row_of(slug, None, "phone did not answer after restart", repeat)
         problem = self.server(slug, reset=self.fresh or self.blank)
         if problem:
             return row_of(slug, None, problem, repeat)
@@ -472,11 +473,11 @@ class Batch:
             if (self.root / "docker" / slug / "compose.yml").is_file():
                 self.command(["./servers.sh", "down", slug], 600)
 
-    def look_at_phone(self) -> None:
+    def look_at_phone(self) -> bool:
         """An emulator that became slow or hangs is started anew: before each app run, so that both runs of a pair have a quick one."""
         from parity.drivers.android_speed import keep_fast
 
-        keep_fast(self.say, self.log_path.with_suffix(".emulator.txt"))
+        return not os.environ.get("PARITY_AVD") or keep_fast(self.say, self.log_path.with_suffix(".emulator.txt")) is not None
 
     def repeat(self, slug: str, repeat: int, repeats: int, folder: Path) -> dict:
         from make_bug_folder import make
@@ -492,7 +493,8 @@ class Batch:
         try:
             for key, command in stages:
                 if key == "memory":
-                    self.look_at_phone()  # before "alone" one() has just looked
+                    if not self.look_at_phone():  # before "alone" one() has just looked
+                        return row_of(slug, None, "phone did not answer after restart", repeat)
                 if self.blank and key != "alone":
                     problem = self.server(slug, reset=True)
                     if problem:
@@ -517,7 +519,8 @@ class Batch:
                     # the emulator hung in the middle of kashcal-363's memory run).
                     self.say(f"{label}: {key}: the phone stopped answering in {run_folder(output) or 'this run'}, which says "
                              "nothing about the arm. Once more on a clean server")
-                    self.look_at_phone()
+                    if not self.look_at_phone():
+                        return row_of(slug, None, "phone did not answer after restart", repeat)
                     if self.blank and (problem := self.server(slug, reset=True)):
                         return row_of(slug, None, problem, repeat)
                     code, output = self.stage(f"{label}: {key} again", command, 5400, lambda _: True, attempts=1)

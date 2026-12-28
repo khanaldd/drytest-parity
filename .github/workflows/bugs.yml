@@ -120,6 +120,9 @@ jobs:
           PARITY_LLM_SIDECHAT: "off"
           PARITY_LLM_API_KEY: ${{ secrets.MUSE_GATEWAY_API_KEY }}
         run: |
+          mkdir -p results; setsid bash -c 'while :; do adb -s emulator-5554 wait-for-device; adb -s emulator-5554 logcat -b all -v threadtime; sleep 2; done' >> results/android-logcat.txt 2>&1 &
+          LOGCAT_PID=$!
+          trap 'kill -- -"$LOGCAT_PID" 2>/dev/null || true; wait "$LOGCAT_PID" 2>/dev/null || true; timeout 20 adb -s emulator-5554 logcat -b crash -d -v threadtime > results/android-crash.txt 2>&1 || true; timeout 20 adb -s emulator-5554 shell dumpsys dropbox --print > results/android-dropbox.txt 2>&1 || true' EXIT
           curl -fsS --max-time 10 -o /dev/null http://100.122.219.79:8780/health
           [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret MUSE_GATEWAY_API_KEY is not set"; exit 1; }
           .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions
