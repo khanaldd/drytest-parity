@@ -1,0 +1,134 @@
+# Tests bugs of the dataset, each on a machine of its own: its server in Docker, the phone, the browser.
+#   check   no language model: does the server start with its data, does the app install and open?
+#   full    the three runs: APK alone, website, APK + memory (needs the secrets PARITY_LLM_BASE_URL and PARITY_LLM_API_KEY)
+# A push to a branch try-<bug> checks that bug.
+name: bugs
+on:
+  workflow_dispatch:
+    inputs:
+      bugs:
+        description: "Bug names with spaces between, or: ready (every bug that has its setup files)"
+        default: grocy-758
+      mode:
+        type: choice
+        options: [check, full]
+        default: check
+      at_once:
+        description: "How many at the same time (at most 20 on a free account)"
+        default: "10"
+  push:
+    branches: ["try-*"]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      bugs: ${{ steps.pick.outputs.bugs }}
+      mode: ${{ steps.pick.outputs.mode }}
+      at_once: ${{ steps.pick.outputs.at_once }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: dataset/all-bugs.json, sparse-checkout-cone-mode: false }
+      - id: pick
+        env:
+          ASKED: ${{ inputs.bugs }}
+          MODE: ${{ inputs.mode || 'check' }}
+          AT_ONCE: ${{ inputs.at_once || '10' }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          ready = [bug["bug"] for bug in json.load(open("dataset/all-bugs.json")) if bug["ready"]]
+          asked = os.environ["ASKED"].split() or [os.environ["BRANCH"].removeprefix("try-")]
+          bugs = ready if asked == ["ready"] else asked
+          unknown = [bug for bug in bugs if bug not in ready]
+          if unknown:
+              raise SystemExit(f"::error::not a bug that is ready: {' '.join(unknown)}")
+          print("bugs=" + json.dumps(bugs))
+          print("mode=" + os.environ["MODE"])
+          print("at_once=" + str(max(1, min(20, int(os.environ["AT_ONCE"])))))
+          PY
+  bug:
+    needs: plan
+    name: ${{ matrix.bug }} (${{ needs.plan.outputs.mode }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.at_once) }}
+      matrix:
+        bug: ${{ fromJSON(needs.plan.outputs.bugs) }}
+    env:
+      BUG: ${{ matrix.bug }}
+      PARITY_AVD: parity
+      PARITY_EMULATOR_ARGS: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
+      PARITY_SLOW_MS: "1500"
+      PARITY_FRESH_APP: "1"
+      TZ: America/New_York
+    steps:
+      - uses: actions/checkout@v4
+      - name: Machine
+        run: |
+          echo "LOCALAPPDATA=$HOME/.local/share" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          sudo timedatectl set-timezone "$TZ"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          # Room for the phone and the server's images
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift "$ANDROID_HOME/ndk"
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
+          df -h / | tail -1; nproc; free -g | sed -n 2p
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tool
+        run: |
+          bash run.sh setup-tools
+          sudo .venv/bin/python -m playwright install-deps chromium >/dev/null
+      - name: App files
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/parity/apk
+          key: apk-${{ matrix.bug }}-${{ hashFiles(format('config/{0}/service.toml', matrix.bug)) }}
+      - name: Get the app files
+        run: .venv/bin/python scripts/app_files.py get "$BUG"
+      - name: Phone
+        run: bash scripts/actions_phone.sh
+      - name: Check
+        if: needs.plan.outputs.mode == 'check'
+        run: bash scripts/actions_check.sh "$BUG"
+      - name: Three runs
+        if: needs.plan.outputs.mode == 'full'
+        env:
+          PARITY_LLM_PROVIDER: compatible
+          PARITY_LLM_MODEL: muse-spark-1.3
+          PARITY_LLM_BASE_URL: ${{ secrets.PARITY_LLM_BASE_URL }}
+          PARITY_LLM_API_KEY: ${{ secrets.PARITY_LLM_API_KEY }}
+        run: |
+          [ -n "$PARITY_LLM_BASE_URL" ] && [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the two model secrets are not set"; exit 1; }
+          .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions
+      - name: Take the model's address and key out of what is kept
+        if: always() && needs.plan.outputs.mode == 'full'
+        env:
+          ADDRESS: ${{ secrets.PARITY_LLM_BASE_URL }}
+          KEY: ${{ secrets.PARITY_LLM_API_KEY }}
+        run: |
+          .venv/bin/python - <<'PY'
+          import os, pathlib
+          secret = [value.encode() for value in (os.environ["KEY"], os.environ["ADDRESS"], os.environ["ADDRESS"].split("://")[-1].split("/")[0]) if value]
+          for path in pathlib.Path("results").rglob("*"):
+              if path.is_file():
+                  data = new = path.read_bytes()
+                  for value in secret:
+                      new = new.replace(value, b"[taken out]")
+                  if new != data:
+                      path.write_bytes(new)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.bug }}-${{ needs.plan.outputs.mode }}-${{ github.run_attempt }}
+          path: results
+          if-no-files-found: ignore
+          retention-days: 90

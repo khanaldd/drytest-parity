@@ -10,7 +10,9 @@ import io
 import json
 import os
 import queue
+import shutil
 import subprocess
+import sys
 import threading
 from collections.abc import Callable, Iterable
 from dataclasses import replace
@@ -52,6 +54,7 @@ def red_fields(png: bytes, elements: Iterable[UiElement]) -> list[str]:
 
 _WIDE = 0.15  # of the screen: a narrower control without a label is an icon, and has no words to read
 READER = Path(__file__).with_name("read_words.ps1")
+READER_ELSEWHERE = Path(__file__).with_name("read_words.py")  # the same questions and answers, with Tesseract
 Line = tuple[str, tuple[int, int, int, int]]
 
 
@@ -182,7 +185,7 @@ def with_words(observation: Observation, controls: Iterable[UiElement], lines: I
 
 
 class ScreenWords:
-    """The words in a picture, read by the text recognition that is part of Windows; none on another system.
+    """The words in a picture, read by the text recognition that is part of Windows, elsewhere by Tesseract when it is installed.
 
     One program stays open for the run (it takes a second to start, then about 70 ms for a picture). Anything that goes
     wrong ends its use for the rest of the run: the agent then sees what it saw before."""
@@ -191,12 +194,13 @@ class ScreenWords:
         self._start = start
         self._process: Any = None
         self._answers: queue.Queue[str] = queue.Queue()
-        self.works = os.name == "nt" and os.environ.get("PARITY_SCREEN_WORDS", "1") != "0"
+        self.works = (os.name == "nt" or bool(shutil.which("tesseract"))) and os.environ.get("PARITY_SCREEN_WORDS", "1") != "0"
         self.pictures = 0
 
     def _open(self) -> None:
-        self._process = self._start(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
-                                     str(READER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        reader = (["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(READER)]
+                  if os.name == "nt" else [sys.executable, "-I", str(READER_ELSEWHERE)])
+        self._process = self._start(reader, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace")
         threading.Thread(target=self._listen, args=(self._process.stdout,), daemon=True).start()
         if not self._answers.get(timeout=20).startswith("ready"):

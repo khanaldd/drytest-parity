@@ -41,7 +41,9 @@ ANIMATION_SCALES = ("window_animation_scale", "transition_animation_scale", "ani
 # -no-snapshot: boot from scratch and never save or restore the automatic "quick boot" snapshot.
 # On a loaded Windows PC the restored guest sometimes never resumed (adb "offline", no taps
 # accepted, so every run failed), while a cold boot always came up (about a minute).
-EMULATOR_ARGS = ("-no-snapshot", "-netdelay", "none", "-netspeed", "full")
+# PARITY_EMULATOR_ARGS adds what a computer without a screen needs (GitHub Actions: "-no-window -no-audio ...").
+EMULATOR_ARGS = ("-no-snapshot", "-netdelay", "none", "-netspeed", "full",
+                 *os.environ.get("PARITY_EMULATOR_ARGS", "").split())
 # A second start covers an emulator that exits at once because a crashed one
 # still holds the virtual device for a few seconds.
 EMULATOR_START_ATTEMPTS = 2

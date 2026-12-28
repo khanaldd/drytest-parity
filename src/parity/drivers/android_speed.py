@@ -22,7 +22,9 @@ from .android import _REMOTE_NOIDLE_DEX, NOIDLE_DEX, Adb
 from .android_agent import AgentLink, LinkError, Refused
 from .android_device import EMULATOR_ARGS, launch_detached
 
-SLOW_MS = 260  # reading the start page of Android's own Settings; 125 to 140 when fresh, 390 and more when worn
+# Reading the start page of Android's own Settings; 125 to 140 when fresh, 390 and more when worn. Another computer has
+# another normal value: PARITY_SLOW_MS sets it there.
+SLOW_MS = int(os.environ.get("PARITY_SLOW_MS") or 260)
 SERIAL = "emulator-5554"
 
 

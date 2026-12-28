@@ -1,0 +1,292 @@
+{
+ "bugs/app.alextran.immich/immich-1.83.0-x86_64.apk": {
+  "url": "https://github.com/immich-app/immich/releases/download/v1.83.0/app-x86_64-release.apk",
+  "size": 26980331,
+  "sha256": "06f5db050825942f30306c40c0ad12552784dd00772cf159e53aeb6047ec9080"
+ },
+ "bugs/app.alextran.immich/immich-2.7.5-x86_64.apk": {
+  "url": "https://github.com/immich-app/immich/releases/download/v2.7.5/app-x86_64-release.apk",
+  "size": 71102359,
+  "sha256": "ae3a662c7b32fe090d4eed35c4fc8586f5d1faa41a252b401aa1581b0dca97e6"
+ },
+ "bugs/at.bitfire.davdroid/at.bitfire.davdroid_404030200.apk": {
+  "url": "https://f-droid.org/archive/at.bitfire.davdroid_404030200.apk",
+  "size": 16514859,
+  "sha256": "27abc48a8c6d9cfd1582c904b853190ab0263b36232c274f8f79549e320d50ef"
+ },
+ "bugs/at.bitfire.davdroid/at.bitfire.davdroid_405090005.apk": {
+  "url": "https://f-droid.org/archive/at.bitfire.davdroid_405090005.apk",
+  "size": 15974669,
+  "sha256": "718384519ae8105bf26f85fc00c28a06bba46b44db025f067fb5cd2989cb3a0f"
+ },
+ "bugs/at.techbee.jtx/at.techbee.jtx_209010003.apk": {
+  "url": "https://f-droid.org/archive/at.techbee.jtx_209010003.apk",
+  "size": 11020308,
+  "sha256": "4ef8385b605f1e01305af6e2a4876d78d55be89112f4fe8481e849f4e05f18f5"
+ },
+ "bugs/at.techbee.jtx/at.techbee.jtx_211010007.apk": {
+  "url": "https://f-droid.org/archive/at.techbee.jtx_211010007.apk",
+  "size": 11556143,
+  "sha256": "ca4c3b16b233d9a19ee03d08829f9ea6ab562febeff7a901a1864afc4c009071"
+ },
+ "bugs/com.capyreader.app/capyreader-2025.03.1117.apk": {
+  "url": "https://github.com/jocmp/capyreader/releases/download/2025.03.1117/app-free-release.apk",
+  "size": 8864928,
+  "sha256": "aaad6f875fd3747bd465db28204a4fa732dae64404a5ddcd514f2d937ec24c21"
+ },
+ "bugs/com.desarrollodroide.pagekeeper/Shiori.v1.50.10.apk": {
+  "url": "https://github.com/DesarrolloAntonio/Shiori-Android-Client/releases/download/v1.50.10/Shiori.v1.50.10.apk",
+  "size": 15877516,
+  "sha256": "685ac70130ec36ed295435007d73eef080c914b60396cab38926105b7059708d"
+ },
+ "bugs/com.dreautall.waterflyiii/com.dreautall.waterflyiii_3241.apk": {
+  "url": "https://github.com/dreautall/waterfly-iii/releases/download/v1.0.6/app-x86_64-release.apk",
+  "size": 14851536,
+  "sha256": "fa802ac067e75f49d05b9a129dc72e401700ee8488c539caf990ea90276eae95"
+ },
+ "bugs/com.eddyizm.tempus/tempus_4.25.5.apk": {
+  "url": "https://github.com/eddyizm/tempus/releases/download/v4.25.5/app-tempus-release.apk",
+  "size": 10548174,
+  "sha256": "4b5df3be8d724c8d4a4863c179963a94bb8bca87ef85107b9a31770efb50561f"
+ },
+ "bugs/com.fibelatti.pinboard/com.fibelatti.pinboard-v3.1.1.apk": {
+  "url": "https://github.com/fibelatti/pinboard-kotlin/releases/download/v3.1.1/com.fibelatti.pinboard-v3.1.1-3010100-pinboardapi-release.apk",
+  "size": 4490837,
+  "sha256": "3415653ef1e2931645ebc84708ea76b679889f74a2cc670a4d0c8b5da5b8ee6d"
+ },
+ "bugs/com.invoiceninja.admin/com.invoiceninja.admin_433.apk": {
+  "url": "https://github.com/invoiceninja/app/releases/download/v5.1.40/InvoiceNinja-5.1.40-x86_64.apk",
+  "size": 76169820,
+  "sha256": "ed0dc5f1ebe804e1b770ad90ae313e221f6375d6d7ac3437fed624168aa7aa9f"
+ },
+ "bugs/com.invoiceninja.app/com.invoiceninja.app_173.apk": {
+  "url": "https://f-droid.org/archive/com.invoiceninja.app_173.apk",
+  "size": 52376495,
+  "sha256": "e669c1cc8e05a73012b2e9a27d28b732efc68675a89885648747080fe3bde725"
+ },
+ "bugs/com.nextcloud.client/com.nextcloud.client_30340190.apk": {
+  "url": "https://f-droid.org/archive/com.nextcloud.client_30340190.apk",
+  "size": 41377195,
+  "sha256": "8ec8e99e7f1c3209cb70a895a03e1f0f58584bf5a31a4d4b104302e350e01cad"
+ },
+ "bugs/com.nextcloud.client/nextcloud-30150090.apk": {
+  "url": "https://github.com/nextcloud/android/releases/download/stable-3.15.0/nextcloud-30150090.apk",
+  "size": 19001255,
+  "sha256": "d9f5a4507cd919edcf65c19b70a9fded8b34adb027ac29bf4853c86b3fe49c9b"
+ },
+ "bugs/com.nextcloud.talk2/com.nextcloud.talk2_140010090.apk": {
+  "url": "https://github.com/nextcloud/talk-android/releases/download/v14.1.0/14.1.0.apk",
+  "size": 58415754,
+  "sha256": "85c623ce1a4583360b3383e83d9c426e478036c7b3046a5c4b0d192d83b74479"
+ },
+ "bugs/com.nextcloud.talk2/nextcloud-talk-20.0.1-generic.apk": {
+  "url": "https://github.com/nextcloud/talk-android/releases/download/v20.0.1/20.0.1-generic.apk",
+  "size": 99123864,
+  "sha256": "cdb14a2b5feef50943e55bb4642c3c59176eaf0ef6cbc9fa2a44b7fd30406426"
+ },
+ "bugs/com.nextcloud_cookbook_flutter/com.nextcloud_cookbook_flutter_20.apk": {
+  "url": "https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/download/0.7.5/app-release_0.7.5.apk",
+  "size": 21940913,
+  "sha256": "7adad0abe0b4ad72b600dba1c8c3c6712a7771e67c6c2487cbc2b7143a802dff"
+ },
+ "bugs/com.owncloud.android/owncloud_4.1.1.apk": {
+  "url": "https://github.com/owncloud/android/releases/download/v4.1.1/owncloud_4.1.1-original-release.apk",
+  "size": 14105451,
+  "sha256": "1036cdd82bd1a5fe2989b82b3f470d519e417ebc436da2f4e40b7475d3440ec4"
+ },
+ "bugs/com.rendyhd.vicu/vicu-2.7.0-app-release.apk": {
+  "url": "https://github.com/rendyhd/Vicu-Mobile/releases/download/v2.7.0/app-release.apk",
+  "size": 23357774,
+  "sha256": "714ef9dab44f9b7cb764adc9ee773f7f3b62baab8e8757bb352e0d4528f7663c"
+ },
+ "bugs/com.simplemobiletools.contacts/com.simplemobiletools.contacts_23.apk": {
+  "url": "https://f-droid.org/archive/com.simplemobiletools.contacts_23.apk",
+  "size": 4881741,
+  "sha256": "22febfbefa2d1f2d917477a75b8c8cbb89592493cdbb076499d98b066bc28aa7"
+ },
+ "bugs/com.tntlikely.beecount/beecount-3.9.0-x86_64.apk": {
+  "url": "https://github.com/TNT-Likely/BeeCount/releases/download/3.9.0/beecount-3.9.0-x86_64.apk",
+  "size": 20541929,
+  "sha256": "932c515b7b81a6112b757d3c4dc0891971b9c9aee2b0001b04050f744a38d10a"
+ },
+ "bugs/com.tombursch.kitchenowl/com.tombursch.kitchenowl_113.apk": {
+  "url": "https://github.com/TomBursch/kitchenowl/releases/download/v0.6.15/kitchenowl_Android.apk",
+  "size": 37508286,
+  "sha256": "d1f0d368b172d23d6d78a77936f457dffb741517869c7020204093453b3bc3dd"
+ },
+ "bugs/com.woocommerce.android/WooCommerce-25.1-universal.apk": {
+  "url": "https://github.com/woocommerce/woocommerce-android/releases/download/25.1/WooCommerce-25.1-universal.apk",
+  "size": 140629597,
+  "sha256": "3cd66b347098d119dbc4cd0a70f60f9be34537b7af29a82cc7b5189c625f56ac"
+ },
+ "bugs/com.xlollx.songport/com.xlollx.songport_180.apk": {
+  "url": "https://github.com/xlollx/Trackhop/releases/download/v2.2.2/Trackhop-v2.2.2.apk",
+  "size": 11551504,
+  "sha256": "0748c712a3b3219f3b6c883e235b89203468034764ce0b7fae8d01c2e7f6e268"
+ },
+ "bugs/de.astubenbord.paperless_mobile/paperless-mobile_2.0.6.apk": {
+  "url": "https://github.com/astubenbord/paperless-mobile/releases/download/v2.0.6/app-x86_64-release.apk",
+  "size": 56704886,
+  "sha256": "ff7efadb3ec27f99199e5bdeb41b04ff6cb980daa3a61920f31429ec1c60e83c"
+ },
+ "bugs/de.astubenbord.paperless_mobile/paperless-mobile_3.1.1.apk": {
+  "url": "https://github.com/astubenbord/paperless-mobile/releases/download/v3.1.1/app-x86_64-release.apk",
+  "size": 46538638,
+  "sha256": "80dd7271182183c12d983df7eff1c628bc4c0a55ead8be301088f4e20d8c65f4"
+ },
+ "bugs/de.kitshn.android/de.kitshn.android_20105.apk": {
+  "url": "https://f-droid.org/repo/de.kitshn.android_20105.apk",
+  "size": 13566396,
+  "sha256": "cf4525fb4e52962cc1b2df060d56bf8c9851cb9cb57ef5b223f5a84b6e3c8b9e"
+ },
+ "bugs/de.kitshn.android/kitshn_2.0.8.apk": {
+  "url": "https://github.com/kitshn-app/kitshn/releases/download/v2.0.8/android-release.apk",
+  "size": 7962671,
+  "sha256": "e7d95e6062dc217c554a10df052202c3cf2895b2ec6c59a3197da4d8edcec4a9"
+ },
+ "bugs/de.wger.flutter/wger-1.10.2.apk": {
+  "url": "https://github.com/wger-project/flutter/releases/download/1.10.2/app-release.apk",
+  "size": 100874332,
+  "sha256": "def847c4af6e3d62ccb773e07c35a9e249276e70ee206fff12607e0606cd4274"
+ },
+ "bugs/dev.bartuzen.qbitcontroller/qbitcontroller-0.8.2.apk": {
+  "url": "https://github.com/Bartuzen/qBitController/releases/download/v0.8.2/qbitcontroller-0.8.2.apk",
+  "size": 4944660,
+  "sha256": "3e022259c0a3f1b65372c4f6d708eaeb11e2da7238fe0c5d4dbc939cf735ef35"
+ },
+ "bugs/dev.bartuzen.qbitcontroller/qbitcontroller-2.1.0-android.apk": {
+  "url": "https://github.com/Bartuzen/qBitController/releases/download/v2.1.0/qbitcontroller-2.1.0-android.apk",
+  "size": 5968653,
+  "sha256": "3513bb85abe84ebd9ff8eb64bd473f339c5a46f3fc89c073a047d1990cbfe4e3"
+ },
+ "bugs/im.vector.app/im.vector.app_40102004.apk": {
+  "url": "https://github.com/element-hq/element-android/releases/download/v1.2.0/vector-gplay-x86_64-release-signed.apk",
+  "size": 47280943,
+  "sha256": "c749f51c58fd17f581e6d4e2ee848962cbde4967ba8d50d2078ceddf78546735"
+ },
+ "bugs/im.vector.app/im.vector.app_40103124.apk": {
+  "url": "https://github.com/element-hq/element-android/releases/download/v1.3.12/vector-gplay-x86_64-release-signed.apk",
+  "size": 51860488,
+  "sha256": "f5574eb3f62a490f0182ee74c5b4995b99fbfa78b449d08cbe2d3676b822c63a"
+ },
+ "bugs/io.github.snd_r.komelia/io.github.snd_r.komelia_17u.apk": {
+  "url": "https://github.com/Snd-R/Komelia/releases/download/0.18.3/Komelia-0.18.3-android-universal.apk",
+  "size": 92136484,
+  "sha256": "8d8b17a73f1b87666537de37ec202d58d0334876300e7043aae24add1f33cb23"
+ },
+ "bugs/it.niedermann.nextcloud.deck/it.niedermann.nextcloud.deck_1024003.apk": {
+  "url": "https://f-droid.org/archive/it.niedermann.nextcloud.deck_1024003.apk",
+  "size": 17028091,
+  "sha256": "e31ce4d557a81a99d5754621643da055e6455ec2b15d8537546c6b60b7d189ab"
+ },
+ "bugs/it.niedermann.nextcloud.deck/it.niedermann.nextcloud.deck_1024008.apk": {
+  "url": "https://f-droid.org/archive/it.niedermann.nextcloud.deck_1024008.apk",
+  "size": 20911838,
+  "sha256": "5b117b5aaa472d398969363629f9b1af00633b883e00eef1cc0bfe432f3a749e"
+ },
+ "bugs/me.ash.reader/ReadYou-0.9.7-61bf5fb.apk": {
+  "url": "https://github.com/ReadYouApp/ReadYou/releases/download/0.9.7/ReadYou-0.9.7-61bf5fb.apk",
+  "size": 5506500,
+  "sha256": "3153cbec7bc82a346d65887ec7e3a6ce36dcbe5c51a5a3959d124ab6de0646e6"
+ },
+ "bugs/me.mudkip.moememos/moememos-v2.0.5.apk": {
+  "url": "https://github.com/mudkipme/MoeMemosAndroid/releases/download/2.0.5/moememos-v2.0.5.apk",
+  "size": 4229589,
+  "sha256": "4a97090c1bfa0156bc6e5a3fb9dc8d0d5155d5f04488e8d82f62db5e8c47e406"
+ },
+ "bugs/net.eneiluj.moneybuster/net.eneiluj.moneybuster_32.apk": {
+  "url": "https://f-droid.org/archive/net.eneiluj.moneybuster_32.apk",
+  "size": 11022521,
+  "sha256": "1c6a1635620c46e49ff6af23ed92ebfe8cfc3d1e348387bcb20791ca2e0b44c8"
+ },
+ "bugs/net.thunderbird.android/net.thunderbird.android_32.apk": {
+  "url": "https://f-droid.org/archive/net.thunderbird.android_32.apk",
+  "size": 10822051,
+  "sha256": "9f503a2e35d4764b1f614efcb666b07fde8f12b69f42c692e417439a31c5a434"
+ },
+ "bugs/org.fossify.calendar/calendar-11-foss-release.apk": {
+  "url": "https://github.com/FossifyOrg/Calendar/releases/download/1.6.1/calendar-11-foss-release.apk",
+  "size": 8472123,
+  "sha256": "3c6c72eaa37b83084efe643ba80640c916cd6f41aabc8ab6d9c958e1c5e4b23a"
+ },
+ "bugs/org.fossify.calendar/calendar-17-foss-release.apk": {
+  "url": "https://github.com/FossifyOrg/Calendar/releases/download/1.10.0/calendar-17-foss-release.apk",
+  "size": 8753344,
+  "sha256": "26baf6c0e0c12f1febba16965f8c3d1b74104bacc82cc415891a9604defe2be3"
+ },
+ "bugs/org.moire.ultrasonic/org.moire.ultrasonic_93.apk": {
+  "url": "https://github.com/ultrasonic/ultrasonic/releases/download/2.21.0/ultrasonic-2.21.0.apk",
+  "size": 5089607,
+  "sha256": "382fc771c806e7f87a83c1289d173fcd6bc1e326404e95840d9942c6c954bf51"
+ },
+ "bugs/org.onekash.kashcal/KashCal-2026.07.06-release.apk": {
+  "url": "https://github.com/KashCal/KashCal/releases/download/v2026.07.06/KashCal-2026.07.06-release.apk",
+  "size": 10775780,
+  "sha256": "2c5951c214136b84e564c365c58668ecce27857c6d5270318153f354e0e33109"
+ },
+ "bugs/org.onekash.kashcal/KashCal-2026.08.29-release.apk": {
+  "url": "https://github.com/KashCal/KashCal/releases/download/v2026.08.29/KashCal-2026.08.29-release.apk",
+  "size": 11980936,
+  "sha256": "dc97b72430794558abe0e83be9effed7aeed871290af96f67d3136495666dfd7"
+ },
+ "bugs/org.openhab.habdroid/org.openhab.habdroid_504.apk": {
+  "url": "https://f-droid.org/archive/org.openhab.habdroid_504.apk",
+  "size": 8027300,
+  "sha256": "0520fc4f64243061ce27307d759b76ed50efd32d1e4f8bbdeaebab1d28b45014"
+ },
+ "bugs/org.wordpress.android/wpandroid-10.9.apk": {
+  "url": "https://github.com/wordpress-mobile/WordPress-Android/releases/download/10.9/wpandroid-10.9.apk",
+  "size": 12404838,
+  "sha256": "02ade9b84a7a957f3ab881c776c2e216fe7aff1ec965d2506e04b071be1bafa3"
+ },
+ "bugs/org.wordpress.android/wpandroid-14.0-universal.apk": {
+  "url": "https://github.com/wordpress-mobile/WordPress-Android/releases/download/14.0/wpandroid-14.0-universal.apk",
+  "size": 40706171,
+  "sha256": "da8de6e267a0130e66b9892ec0861494ae957e4fbeb30fb6445a9bb255057c54"
+ },
+ "bugs/org.wordpress.android/wpandroid-14.5-universal.apk": {
+  "url": "https://github.com/wordpress-mobile/WordPress-Android/releases/download/14.5/wpandroid-14.5-universal.apk",
+  "size": 27268503,
+  "sha256": "be8052b1b8c02c11c4651e1e25dfca5c2ff5f5a0a7dfa5e422c91366eeff1ccb"
+ },
+ "bugs/site.leos.apps.lespas/site.leos.apps.lespas_79.apk": {
+  "url": "https://f-droid.org/archive/site.leos.apps.lespas_79.apk",
+  "size": 43196182,
+  "sha256": "b64756e2746c5fcd5157a38bdf83ba92ad9d7640bb1c38142998b0be88278cb0"
+ },
+ "bugs/uk.org.ngo.squeezer/uk.org.ngo.squeezer_97.apk": {
+  "url": "https://f-droid.org/archive/uk.org.ngo.squeezer_97.apk",
+  "size": 4215006,
+  "sha256": "98e26c3bc535851a59dcf012a0cfeba0e34142a66a04ddc0b73b9f27e8f644a4"
+ },
+ "bugs/ws.xsoh.etar/ws.xsoh.etar_52.apk": {
+  "url": "https://f-droid.org/archive/ws.xsoh.etar_52.apk",
+  "size": 7929985,
+  "sha256": "95afc559c0d56b5c1f4daf0e1d5c3e106f88ee9620e44d7e83280910a7b43c0e"
+ },
+ "bugs/ws.xsoh.etar/ws.xsoh.etar_57.apk": {
+  "url": "https://f-droid.org/repo/ws.xsoh.etar_57.apk",
+  "size": 9226697,
+  "sha256": "dae01d93c8920aa63845868db2190bcc4aa6ff8410b1289de1ce27b1bb89c599"
+ },
+ "bugs/xyz.zedler.patrick.grocy/Grocy-Android-v2.3.0.apk": {
+  "url": "https://github.com/patzly/grocy-android/releases/download/v2.3.0/Grocy-Android-v2.3.0.apk",
+  "size": 18762571,
+  "sha256": "5368fc4475d1b8a6023bed75a4a7ac6e691584e6924094d3c27be09a9a41ca60"
+ },
+ "bugs/xyz.zedler.patrick.grocy/Grocy-Android-v3.2.1.apk": {
+  "url": "https://github.com/patzly/grocy-android/releases/download/v3.2.1/Grocy-Android-v3.2.1.apk",
+  "size": 19042706,
+  "sha256": "9e3c569f415e24d8f06b11309a7b726414f21622a718b8a7c1e99090923f0a38"
+ },
+ "bugs/xyz.zedler.patrick.grocy/xyz.zedler.patrick.grocy_48.apk": {
+  "url": "https://f-droid.org/archive/xyz.zedler.patrick.grocy_48.apk",
+  "size": 9384701,
+  "sha256": "e3662f5398eb2437540246975ed2ed4dfbfa88dead6847b024bce204cd295548"
+ },
+ "bugs/xyz.zedler.patrick.grocy/xyz.zedler.patrick.grocy_50.apk": {
+  "url": "https://f-droid.org/archive/xyz.zedler.patrick.grocy_50.apk",
+  "size": 9442307,
+  "sha256": "10a03c1d99bb15e86b4c629b29dc3a90249e3ff804a24649fd2f821b3c7f1949"
+ }
+}
