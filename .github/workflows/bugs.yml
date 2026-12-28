@@ -66,7 +66,7 @@ jobs:
     env:
       BUG: ${{ matrix.bug }}
       PARITY_AVD: parity
-      PARITY_EMULATOR_ARGS: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
+      PARITY_EMULATOR_ARGS: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back virtualscene -camera-front emulated
       PARITY_SLOW_MS: "1500"
       PARITY_FRESH_APP: "1"
       TZ: America/New_York
