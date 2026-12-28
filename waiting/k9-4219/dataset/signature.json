@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "lost",
+    "count_at_least": 1
+   }
+  ],
+  "note": "the draft had a Reply-To address and the message made from it has none (the report: no Reply-To header in the sent mail or the draft folder any more)"
+ }
+}

@@ -1,0 +1,79 @@
+# Bug element-3938: Element Android #3938, a room made in a space for space members gets a join rule in the old
+# draft format (Synapse 1.41.1, website Element Web 1.8.2).
+# Dataset record: dataset/element-3938/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Synapse 1.41.1 + Element Web 1.8.2 behind nginx in Docker (./servers.sh up element-3938).
+# App: Element 1.2.0 (before the fix) and 1.2.1 (after it), the x86_64 builds: ./app.sh element-3938 [--apk after].
+
+name = "element-3938"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9231"
+api_url = "http://127.0.0.1:9231"
+health_path = "/_matrix/client/r0/account/whoami"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_ELEMENT_3938_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_ELEMENT_3938_PASSWORD"
+
+# Nothing is made beforehand: the task makes the space and the room (both named with the run's tag), and the probe
+# reads only this run's rooms. Runs start on a reset server (--blank), so nothing is cleaned up per run: Synapse
+# 1.41's room-delete admin call needs a JSON body, which a DELETE in [[cleanup]] cannot send.
+
+[web]
+headless = true
+alert_selectors = [".mx_ErrorDialog", ".mx_QuestionDialog"]
+
+[android]
+package = "im.vector.app"
+host = "10.0.2.2:9231"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+# Before the fix (1.2.0) and after it (1.2.1), the x86_64 builds of the GitHub releases; the device must hold exactly
+# the version asked for.
+apk = "%LOCALAPPDATA%/parity/apk/bugs/im.vector.app/im.vector.app_40102004.apk"
+apk_url = "https://github.com/element-hq/element-android/releases/download/v1.2.0/vector-gplay-x86_64-release-signed.apk"
+version_code = 40102004
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/im.vector.app/im.vector.app_40102014.apk"
+apk_fixed_url = "https://github.com/element-hq/element-android/releases/download/v1.2.1/vector-gplay-x86_64-release-signed.apk"
+version_code_fixed = 40102014
+boot_timeout_s = 600
+# Element 1.2.0 targets API 30, so Android 17 asks at its first start whether it may send notifications; that
+# dialog in front made both app runs of 2026-12-08 00:02 end before step 1 ("not in front after starting it").
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 100                       # long journeys: the same limit for every bug (2026-12-06)
+max_stall = 8                         # steps in a row without effect before a run is stopped (long journeys)
+max_repeats = 3                       # loop guard: uses of one control without a new screen before a warning, as many again before the run stops (tarpit.py)
+decision_retries = 2
+
+# This run's space and room (names hold the run's tag), each with its join rule read from the room's state. Room ids
+# differ between runs and are not kept. The allow entries show the format: the spec's {"type": "m.room_membership",
+# "room_id"} or the old draft's {"space", "via"}.
+[probes.rooms]
+path = "/_synapse/admin/v1/rooms?limit=100"
+items = "rooms"
+detail = "/_matrix/client/r0/rooms/{room_id}/state/m.room.join_rules"
+detail_as = "join_rule_state"
+keep = ["name", "join_rule_state.join_rule", "join_rule_state.allow.*.type", "join_rule_state.allow.*.via"]
+sort_by = "name"
+tagged_by = "name"

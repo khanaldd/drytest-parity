@@ -1,0 +1,6 @@
+File:         paperless-mobile_3.1.4.apk
+URL:          https://github.com/astubenbord/paperless-mobile/releases/download/v3.1.4/app-x86_64-release.apk
+Package:      de.astubenbord.paperless_mobile
+Version:      3.1.4, versionCode 4058
+Size:         43153565 bytes (as the address gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release after the report, and the one it was confirmed in; the x86_64 build adds 4000 to the number in pubspec.yaml (58)

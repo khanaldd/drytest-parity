@@ -1,0 +1,91 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"["Feature Request"] Do not hide the put-at-end-Option for articles/positions"
+Link:      https://github.com/invoiceninja/app/issues/217
+Opened:    2026-11-26 by n1smithy
+State:     closed (completed), closed 2026-11-26
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (n1smithy, 2026-11-26)
+------------------------------------------------------------------------------------------------
+For me it would be a feature, for others, who use IN with the standard designs, it could sound completely unnecessary. So I'm going to explain.
+
+I have an document-design for quotes and invoices and stuff, which creates it's article-lines "line by line", using a twig-for-loop. This gives me a special, very customisable design and the ability to sort article-lines like this
+
+1. First product in product-list
+2. Second product
+3. First service
+4. Second service
+5. Third product
+6. Sixth product
+7. Last service
+
+and so on.
+
+In general this works by simply creating the lines in the wanted order.
+
+This is wonderful for quoting, because this way I can "abuse" product-lines as
+
+- headlines
+- alternative products
+- comments
+- free text
+- articles only used if needed
+
+and so on.
+
+However, if I add some lines which have to be put between existing ones, usually I just need to drag and drop them (very nice new way to do this in the new app, by the way!).
+
+But:
+
+The "problem" is, if -- for example -- there's already only one service in line, and I created another product after it, I cannot put this service at the end of the list by only one click (in fact it's about two clicks). I have to temporarely create a second service, then put the wanted service "at the end" of the service-lines, so it will appear at the end of the whole product-service-table in my quote (or invoice).
+
+So if the (usually) redundant option "put at end of list" (or how ever it's labeled in English) was always there, creating mixed product-and-service-lines would be easy as stealing baby's candy.
+
+
+EDIT EDIT EDIT:
+
+Ahhh, noooo ...
+
+Something happened to the old system! By deleting new service-line, the left one does not stay at the position, it was before, it jumps at the place of the deleted one. Please noooooo ... :-(
+
+Can one "fix" this?
+
+
+Or let me change my Feature Request:
+
+Please add numbers at the lines left, so the positions/lines can be transparently put on dedicated positions (well, for those who work with a design or template like me). Pleeeaaase!
+
+------------------------------------------------------------------------------------------------
+COMMENT (hillelcoren, 2026-11-26)
+------------------------------------------------------------------------------------------------
+Thanks for the clear explanation! In the next build **Move Top** and **Move Bottom** act on the whole document: they're offered whenever the line isn't already first or last overall, and they move it past the lines on the other tabs. Your single service can now go to the very end in one step. Move Up and Move Down still move one step within the tab.
+
+------------------------------------------------------------------------------------------------
+COMMENT (n1smithy, 2026-12-08)
+------------------------------------------------------------------------------------------------
+Hello, @hillelcoren,
+
+something still does not work. Unlike in the React-web-app, in the new desktop-app putting an article on the top or bottom of the list only works "one time". To put another article on top position, to make BOTH articles comming on top (or to bottom), does not work. After putting the second article on top the first one jumps at it's last position again.
+
+May you have a look at this again? Or is it possible to use position-numbers for each article and a system to change an existing position into another existing one without creating conflicts? Maybe by automatically sorting the already existing position number and those after it +1?
+
+------------------------------------------------------------------------------------------------
+COMMENT (hillelcoren, 2026-12-08)
+------------------------------------------------------------------------------------------------
+Thanks for reporting this, it was a bug! In the next release you can move as many lines as you like to the top or bottom and they'll stay there. Deleting a line also no longer moves the others.
+
+Please give it a try once it's out, and let me know if you'd still find position numbers useful.
+
+------------------------------------------------------------------------------------------------
+COMMENT (n1smithy, 2026-12-08)
+------------------------------------------------------------------------------------------------
+> Thanks for reporting this, it was a bug! In the next release you can move as many lines as you like to the top or bottom and they'll stay there. Deleting a line also no longer moves the others.
+> 
+> Please give it a try once it's out, and let me know if you'd still find position numbers useful.
+
+Man, of course I will! This "function" helped me to add several services to the right place in line!
+
+PS: Thank you for fast checking and correcting!

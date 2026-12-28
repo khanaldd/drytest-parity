@@ -1,0 +1,26 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Expenses - Currency changes to US Dollar"
+Link:      https://github.com/invoiceninja/admin-portal/issues/488
+Opened:    2022-09-01 by mrkylegp
+State:     closed (completed), closed 2022-09-01
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (mrkylegp, 2022-09-01)
+------------------------------------------------------------------------------------------------
+When creating a new expense, the localisation options should be respected. I'm using AUD.
+
+You can see that when I create a new expense, initially AUD is set as expected.
+
+However if I go to create a new vendor then back out back to the first menu, the currency changes to US dollar.
+
+Video demonstrating it on the android app here, but I'm sure it would affect web versions too.
+
+https://youtube.com/shorts/3dv2UvAx8Gc?feature=share
+
+------------------------------------------------------------------------------------------------
+COMMENT (hillelcoren, 2022-09-01)
+------------------------------------------------------------------------------------------------
+Thanks for reporting this!

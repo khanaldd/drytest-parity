@@ -1,0 +1,58 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Add a different shipping address switch control loses its state"
+Link:      https://github.com/woocommerce/woocommerce-android/issues/13399
+Opened:    2025-01-25 by atorresveiga
+State:     closed (completed), closed 2026-06-15
+Fix:       https://github.com/woocommerce/woocommerce-android/pull/16138 ("Fix different shipping address switch losing state while editing", merged 2026-07-13, milestone 25.3)
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (atorresveiga, 2025-01-25)
+------------------------------------------------------------------------------------------------
+**Describe the bug**
+When updating the customer details, the Add a different shipping address switch control loses its state after typing on an input field.
+
+**To Reproduce**
+Steps to reproduce the behavior:
+1. Tap on orders
+2. Tap on create a new order
+3. Tap on add customer details
+4. Select a customer with a different shipping and billing address
+5. Turn off the Add a different shipping address switch control
+6. Star typing on any input field
+7. Check that the Add a different shipping address switch control is auto-enabled
+
+**Screenshots**
+
+https://github.com/user-attachments/assets/0fd999d8-0e85-497a-b2f0-e36a4c9a0d5c
+
+**Expected behavior**
+The Add a different shipping address switch maintains its state when typing on an input control
+
+**Isolating the problem (mark completed items with an [x]):**
+- [x] I have deactivated other plugins and confirmed this bug occurs when only WooCommerce plugin is active.
+- [x] This bug happens with a default WordPress theme active,
+  or [Storefront](https://woocommerce.com/products/storefront/).
+- [x] I can reproduce this bug consistently using the steps above.
+
+**Mobile Environment**
+Please include:
+- Device: Pixel 6
+- Android version: 15
+- WooCommerce Android version: 21.4
+
+------------------------------------------------------------------------------------------------
+COMMENT (dangermattic, 2025-01-25)
+------------------------------------------------------------------------------------------------
+Thanks for reporting! 👍 <!-- generated_by_dangermattic -->
+
+------------------------------------------------------------------------------------------------
+COMMENT (malinajirka, 2026-06-15)
+------------------------------------------------------------------------------------------------
+Automated migration comment.
+
+This reproducible Android bug has been moved to Linear for triage and follow-up: https://linear.app/a8c/issue/WOOMOB-3232/android-add-a-different-shipping-address-switch-loses-its-state-while
+
+Closing this GitHub issue to avoid duplicate tracking. The Linear issue contains the bug description, reproduction steps, expected behavior, and automated audit result.

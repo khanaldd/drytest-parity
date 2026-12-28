@@ -1,0 +1,72 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Komelia issue #109, https://github.com/Snd-R/Komelia/issues/109
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the setup and the
+task. Their words: "When reading in continuous mode, the "Keep Reading" section gets cluttered with
+previously read chapters that show as being on page 1." "This bug seems to have been added in komelia
+0.18.2."
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Read the book 'Seed volume 1' of the series 'Seed series' to its last page, then go on to
+    'Seed volume 2' and stop there on its first page.
+
+The agents are not told about the bug, the expected reading state, or where anything is in the app.
+The reader must be in continuous mode: the sign-in setup switches it (see B).
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    the seed library 'Seed library' with the series 'Seed series' and the two short image books
+    'Seed volume 1' and 'Seed volume 2' (docker/komelia-109/recipe.py makes them, as in komelia-105).
+    Each run starts from "no read progress": [[prepare]] deletes the read progress of both books.
+    The app's image reader is in continuous mode (set in the sign-in setup).
+
+
+C. THE PATH IN THE APP (Komelia 0.18.3), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+     1. Open the library.
+     2. Open the series 'Seed series'.
+     3. Open 'Seed volume 1'.
+     4. Start reading.
+5-13. Turn the pages to the last one (the seed books have several pages each; one swipe or tap per
+      page, in continuous mode a scroll).
+    14. Go on to the next book.
+    15. 'Seed volume 2' opens on its first page.
+    16. Leave the reader.
+        This is where the bug acts: the finished book's read progress is reset to page 1 instead of
+        being marked as read.
+About 16 actions, more with longer books.
+
+
+D. THE PATH ON THE WEBSITE (Komga 1.23.6)
+------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open the library.  2. Open the series 'Seed series'.  3. Open 'Seed volume 1'.
+     4. Read to the last page.  5. Go on to 'Seed volume 2'.  6. Stop on its first page.
+    Done: 'Seed volume 1' is marked finished, 'Seed volume 2' is in progress.
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website used (series, book titles),
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run ('Seed volume 1' finished). The app agent
+does not know which reading state is right; the tool compares the stored data after the run.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen):
+    GET /api/v1/books?size=50&read_status=READ          the finished books (by name)
+    GET /api/v1/books?size=50&read_status=IN_PROGRESS   the books in progress (by name)
+Website: finished 'Seed volume 1', in progress 'Seed volume 2'. App (before fix): in progress
+'Seed volume 1' and 'Seed volume 2', finished none. App (after fix): finished 'Seed volume 1',
+in progress 'Seed volume 2'.

@@ -1,0 +1,13 @@
+File:         de.kitshn.android_20106.apk
+URL:          https://f-droid.org/repo/de.kitshn.android_20106.apk
+Package:      de.kitshn.android
+Version:      2.1.6, versionCode 20106
+Target SDK:   UNVERIFIED (not run through aapt2 in repo-only mode; a secondary listing gives target SDK 36 for 2.1.6, not verified from the APK)
+Native code:  UNVERIFIED (not run through aapt2 in repo-only mode)
+Size:         UNVERIFIED (not downloaded in repo-only mode)
+SHA-256:      UNVERIFIED (not downloaded in repo-only mode; a secondary listing gives SHA-256 aef836c0d76f79218c05947ea5a5141becbc81b7b00b554fefebc86d32c8a6d2 for the 2.1.6 android-release.apk, not verified from a download)
+Signer:       UNVERIFIED (not run through apksigner in repo-only mode; both APKs are from the same F-Droid package, so the signer is expected to match)
+Checked:      2026-12-09 (F-Droid API: package de.kitshn.android, version 2.1.6 vc20106; GitHub release v2.1.6 published 2026-11-08 with android-release.apk)
+Local copy:   %LOCALAPPDATA%/parity/apk/bugs/de.kitshn.android/de.kitshn.android_20106.apk (not downloaded in repo-only mode)
+Released:     2026-11-08
+Why this version: the first release after the fix merge (PR #454 merged 2026-10-29). Release notes, word for word: "Picking a recipe in a meal plan no longer messes up the servings (#451, #454 — thanks to @joeShuff)"

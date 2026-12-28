@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/grocy-596/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "unit-conversion"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>; if it warns about compatibility issues with the server's version, ignore the warning)."
+start_path = "/"
+goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>; if it warns about compatibility issues with the server's version, ignore the warning). Then create the product 'Parity juice' with the stock unit 'Piece' and the purchase unit 'Pack', add the unit conversion 1 Pack = 1 Piece to this product, and then change its stock unit to 'Pack'."
+probes = [
+  { probe = "product" },
+  { probe = "conversions" },
+]
+expect = [
+  { probe = "product", path = "0.name", equals = "Parity juice" },
+]

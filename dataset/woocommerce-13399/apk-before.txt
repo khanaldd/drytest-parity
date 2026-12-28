@@ -1,0 +1,8 @@
+File:         WooCommerce-25.1-universal.apk
+URL:          https://github.com/woocommerce/woocommerce-android/releases/download/25.1/WooCommerce-25.1-universal.apk
+Package:      com.woocommerce.android
+Version:      25.1, versionCode 771
+Native code:  x86_64 among others
+Size:         140629597 bytes
+SHA-256:      3cd66b347098d119dbc4cd0a70f60f9be34537b7af29a82cc7b5189c625f56ac
+Why this version: the last release before the fix

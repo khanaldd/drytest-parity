@@ -1,0 +1,6 @@
+File:     im.vector.app_40102004.apk
+App:      1.2.0 (as the tested device reported it)
+SHA-256:  c749f51c58fd17f581e6d4e2ee848962cbde4967ba8d50d2078ceddf78546735
+Size:     47280943 bytes
+From:     https://github.com/element-hq/element-android/releases/download/v1.2.0/vector-gplay-x86_64-release-signed.apk
+Install:  adb install <this file>   (the tool installs it by itself when another version is on the device)

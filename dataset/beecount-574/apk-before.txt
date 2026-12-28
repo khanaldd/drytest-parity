@@ -1,0 +1,8 @@
+File:         beecount-3.9.0-x86_64.apk
+URL:          https://github.com/TNT-Likely/BeeCount/releases/download/3.9.0/beecount-3.9.0-x86_64.apk
+Package:      com.tntlikely.beecount
+Version:      3.9.0, versionCode 225
+Size:         20541929 bytes
+SHA-256:      932c515b7b81a6112b757d3c4dc0891971b9c9aee2b0001b04050f744a38d10a
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: a version with the fault (updateAccountValuation records no change, read in its source); the fix came with 4.1.0

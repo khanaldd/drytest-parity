@@ -1,0 +1,12 @@
+File:          xyz.zedler.patrick.grocy_48.apk
+URL:           https://f-droid.org/archive/xyz.zedler.patrick.grocy_48.apk
+Package:       xyz.zedler.patrick.grocy   (aapt2 dump badging)
+Version:       3.3.0   versionCode 48   (aapt2 dump badging)
+Target SDK:    33 (not affected by Android 17's local network rule, which applies from target 37)
+Size:          9384701 bytes
+SHA-256:       e3662f5398eb2437540246975ed2ed4dfbfa88dead6847b024bce204cd295548
+Signer:        certificate SHA-256 4b656ad485a0d644514a028153c645116cd8948e00f9c43f0e7c88793499a064 (apksigner; the same as 3.3.1 and the grocy-416 APKs)
+Checked:       2026-12-03, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\xyz.zedler.patrick.grocy\xyz.zedler.patrick.grocy_48.apk
+Released:      2023-08-03 (https://github.com/patzly/grocy-android/releases/tag/v3.3.0)
+Why this version: the reporter's version ("xyz.zedler.patrick.grocy 3.3.0 from F-Droid")

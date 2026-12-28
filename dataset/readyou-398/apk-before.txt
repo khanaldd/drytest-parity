@@ -1,0 +1,9 @@
+File:         ReadYou-0.9.7-61bf5fb.apk
+URL:          https://github.com/ReadYouApp/ReadYou/releases/download/0.9.7/ReadYou-0.9.7-61bf5fb.apk
+Package:      me.ash.reader
+Version:      0.9.7, versionCode 18
+Native code:  none
+Size:         5506500 bytes
+SHA-256:      3153cbec7bc82a346d65887ec7e3a6ce36dcbe5c51a5a3959d124ab6de0646e6
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: the last one before the fix; the report was made with a build of the main branch between the two

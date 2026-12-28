@@ -1,0 +1,13 @@
+File:         de.kitshn.android_20105.apk
+URL:          https://f-droid.org/repo/de.kitshn.android_20105.apk
+Package:      de.kitshn.android
+Version:      2.1.5, versionCode 20105
+Target SDK:   UNVERIFIED (not run through aapt2 in repo-only mode; a secondary listing gives target SDK 36 for 2.1.6, not verified from the APK)
+Native code:  UNVERIFIED (not run through aapt2 in repo-only mode)
+Size:         UNVERIFIED (not downloaded in repo-only mode)
+SHA-256:      UNVERIFIED (not downloaded in repo-only mode)
+Signer:       UNVERIFIED (not run through apksigner in repo-only mode; both APKs are from the same F-Droid package, so the signer is expected to match)
+Checked:      2026-12-09 (F-Droid API: package de.kitshn.android, versions 2.1.6 vc20106, 2.1.5 vc20105, 2.1.4 vc20104; GitHub release v2.1.5 published 2026-10-27 with android-release.apk)
+Local copy:   %LOCALAPPDATA%/parity/apk/bugs/de.kitshn.android/de.kitshn.android_20105.apk (not downloaded in repo-only mode)
+Released:     2026-10-27
+Why this version: the release before the fix merge (PR #454 merged 2026-10-29), so it still has the bug. The reported version 2.1.4 (published 2026-09-16, vc20104) is also buggy, but 2.1.5 is the last release before the fix.

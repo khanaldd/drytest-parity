@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/immich-app/immich/issues/4691 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, and that three photos without a description are there. Not the steps
+    below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    An Immich server with the account tester@example.com and three photos: harbour, pier and boats.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the photo of the pier in the timeline.
+2. Show its details.
+3. Press the description field.
+4. Type "Alpha harbour at dawn". This is where the bug acts: the field shows "lpha harbour at dawn".
+5. Leave the field.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the photo of the pier, then its info side bar.
+2. Press the description field, type the text and leave the field.

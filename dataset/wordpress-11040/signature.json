@@ -1,0 +1,33 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "slug"
+   },
+   {
+    "type_into": ""
+   },
+   {
+    "click": "update now"
+   }
+  ],
+  "when": [
+   {
+    "probe": "content",
+    "item": [
+     {
+      "field": "updates",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "field": "slug",
+      "op": "==",
+      "value_of": "first_slug"
+     }
+    ]
+   }
+  ],
+  "note": "a new slug was typed and the published post updated, and it still has the slug it was published with (the report: the slug gets cleared as soon as I leave the editor)"
+ }
+}

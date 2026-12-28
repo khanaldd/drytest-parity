@@ -1,0 +1,8 @@
+APP:          jtx Board, package at.techbee.jtx, source https://github.com/TechbeeAT/jtxBoard
+Server:       Nextcloud 31.0.4 with Tasks 0.18.1; images pinned in docker/jtx-1583
+Second app:   DAVx5 4.4.3.2 (at.bitfire.davdroid, versionCode 404030200) joins jtx Board with the server
+Website:      Nextcloud Tasks
+API:          CalDAV; the probes read docker/jtx-1583/adapter.py on port 13880
+Account:      tester, made with the server; docker/jtx-1583/recipe.py adds the list
+Domain:       tasks and journals over CalDAV
+Site:         config/jtx-1583 (built 2026-12-24; journey duplicate-a-subtask), port 12880; the emulator reaches it at 10.0.2.2:12880

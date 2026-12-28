@@ -1,0 +1,41 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Slug isn't being set on self-hosted sites"
+Link:      https://github.com/wordpress-mobile/WordPress-Android/issues/11040
+Opened:    2020-01-06 by malinajirka
+State:     closed (completed), closed 2020-01-22
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (malinajirka, 2020-01-06)
+------------------------------------------------------------------------------------------------
+### Expected behavior
+When I set a slug and update the post, the slug gets uploaded and saved.
+### Actual behavior
+When I set a slug and update the post, the slugs gets cleared as soon as I leave the editor.
+
+### Steps to reproduce the behavior
+1. Open a published post on a self-hosted site
+2. Open Post settings
+3. Set a slug
+4. Click on Update
+5. Open the post again and notice the slag is empty
+
+##### Tested on [device], Android [version], WPAndroid [version]
+Emulator, Android 9
+
+------------------------------------------------------------------------------------------------
+COMMENT (malinajirka, 2020-01-15)
+------------------------------------------------------------------------------------------------
+We've investigated this issue with @ashiagr. We don't send the slug to the API (`wp.editPost` action -> it gets lost during the transformation from PostModel to the request [here](https://github.com/wordpress-mobile/WordPress-FluxC-Android/blob/ccef09de5a5a0f4d5dc068b489422326187909cb/fluxc/src/main/java/org/wordpress/android/fluxc/network/xmlrpc/post/PostXMLRPCClient.java#L378)). We've also checked the documentation and it seems `slug` parameter isn't even supported. However, the documentation mentions `string post_name: Encoded URL (slug)` so we are wondering if we could use it or if it serves a different purpose.
+As a next step I'd suggest checking how iOS handles slugs on self-hosted sites and we'll see where it leads us.
+
+------------------------------------------------------------------------------------------------
+COMMENT (ashiagr, 2020-01-15)
+------------------------------------------------------------------------------------------------
+Tested on iOS app. Slug was properly saved on a self-hosted site. iOS app is using `post_name` parameter for the slug. 
+
+![Screenshot 2020-01-15 at 6 20 15 PM](https://user-images.githubusercontent.com/1405144/72435573-5eb10a80-37c4-11ea-8272-623411a8349b.png)
+
+As discussed, we'll have to support this parameter in the requests for Android app and make changes to the [wordpress-mobile/WordPress-FluxC-Android/](https://github.com/wordpress-mobile/WordPress-FluxC-Android/blob/72546c7bc87d9418661fd7fe070b932eb052a192/fluxc/src/main/java/org/wordpress/android/fluxc/network/xmlrpc/post/PostXMLRPCClient.java#L453 )

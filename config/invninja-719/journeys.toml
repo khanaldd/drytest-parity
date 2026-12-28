@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/invninja-719/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "add-time-entries"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>."
+start_path = "/"
+goal = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. Then create the task 'Parity conference' with the time entries 9 June 2027 and 10 June 2027, each from 09:00 to 17:00, and save it. After that add the entries 8 June 2027 and 11 June 2027 to it, each from 09:00 to 17:00, and save it again."
+probes = [
+  { probe = "tasks" },
+  { probe = "overwritten" },
+]
+expect = [
+  { probe = "tasks", path = "0.number_of_entries", equals = "4" },
+]

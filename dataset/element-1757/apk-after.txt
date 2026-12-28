@@ -1,0 +1,6 @@
+File:         im.vector.app_40103144.apk
+URL:          https://github.com/element-hq/element-android/releases/download/v1.3.14/vector-gplay-x86_64-release-signed.apk
+Package:      im.vector.app
+Version:      1.3.14, versionCode 40103144
+Size:         53168728 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first corrected release with the fix; versionCode by the rule in vector/build.gradle at the tag

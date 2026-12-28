@@ -1,0 +1,10 @@
+File:         paperless-mobile_2.0.6.apk
+URL:          https://github.com/astubenbord/paperless-mobile/releases/download/v2.0.6/app-x86_64-release.apk
+Package:      de.astubenbord.paperless_mobile
+Version:      2.0.6, versionCode 4023
+Target SDK:   33
+Native code:  x86_64
+Size:         56704886 bytes
+SHA-256:      ff7efadb3ec27f99199e5bdeb41b04ff6cb980daa3a61920f31429ec1c60e83c
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the version of the report

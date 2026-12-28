@@ -1,0 +1,28 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "different shipping address"
+   },
+   {
+    "type_into": ""
+   },
+   {
+    "click_exact": "create"
+   }
+  ],
+  "when": [
+   {
+    "probe": "orders",
+    "item": [
+     {
+      "field": "shipping.address_1",
+      "op": "==",
+      "value": "77 Harbor Lane"
+     }
+    ]
+   }
+  ],
+  "note": "the different shipping address was switched off, a field was typed into, and the order is stored with the old shipping address (the report: the switch turns itself on again after typing in any field)"
+ }
+}

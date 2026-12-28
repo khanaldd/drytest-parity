@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/invoiceninja-217/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "delete-a-service-line"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. A quote is stored only once it is saved: save it when all its lines are in it, and save it again after a line was deleted."
+start_path = "/"
+goal = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. A quote is stored only once it is saved: save it when all its lines are in it, and save it again after a line was deleted. Then make a client and a quote for it with a product line, a service line, another product line and another service line, in this order, and save it. After that delete the first service line from the quote and save it again."
+probes = [
+  { probe = "documents" },
+  { probe = "moved" },
+]
+expect = [
+  { probe = "documents", path = "0.lines.1", equals = "Lamp" },
+]

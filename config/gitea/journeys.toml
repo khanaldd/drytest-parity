@@ -1,0 +1,105 @@
+# Journeys: one user task each, written the way a tester would say it.
+# The same journey runs on the web (reference) and on the Android app (target).
+#
+# Placeholders: {username} {password} {email} {owner} {token} {web_url}
+# {android_host}, plus each journey's own [journey.params].
+#
+# probes  = which stored data to read before and after the journey. The data
+#           after the web run is the reference the Android run is compared with.
+# expect  = optional checks on the web run's result. They guard the reference:
+#           a web run that fails them is not used.
+
+# ----- one-time sign-in per platform -----
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/user/login"
+goal = "Sign in with the username '{username}' and the password '{password}'."
+verify_absent = "Sign In"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = """Connect this app to a Gitea server and sign in. Use the HTTP protocol (not HTTPS), \
+the instance URL '{android_host}', and sign in with the access token '{token}'. \
+Finish when the app shows the signed-in main screen."""
+verify_present = "My Repositories"
+
+# ----- journeys -----
+
+[[journey]]
+id = "create-repo"
+goal = "Create a new public repository named '{repo}' with the description '{desc}'. Leave every other option unchanged, and do not change any existing repository."
+probes = [
+  { probe = "repo", args = { owner = "{owner}", repo = "{repo}" } },
+  { probe = "repos", args = { owner = "{owner}" } },
+  # The website starts with no issue labels; GitNex's form preselects a label set.
+  { probe = "labels", args = { owner = "{owner}", repo = "{repo}" } },
+]
+expect = [
+  { probe = "repo", path = "name", equals = "{repo}" },
+  { probe = "repo", path = "description", equals = "{desc}" },
+  { probe = "repo", path = "private", equals = "False" },
+  # The list is sorted by name. The seed repository must survive unchanged: renaming
+  # 'demo' to '{repo}' satisfies the three checks above, and a small model did exactly that.
+  { probe = "repos", path = "0.name", equals = "demo" },
+  { probe = "repos", path = "0.description", equals = "Seed repository" },
+  { probe = "repos", path = "1.name", equals = "{repo}" },
+]
+[journey.params]
+repo = "parity-notes"
+desc = "Created by a parity journey"
+
+[[journey]]
+id = "create-issue"
+start_path = "/tester/demo/issues"
+goal = "In the repository '{owner}/demo', create a new issue with the title '{title}' and the description '{body}'."
+probes = [
+  { probe = "issues", args = { owner = "{owner}", repo = "demo" } },
+]
+expect = [
+  { probe = "issues", path = "1.title", equals = "{title}" },
+  { probe = "issues", path = "1.body", equals = "{body}" },
+]
+[journey.params]
+title = "Login button is misaligned"
+body = "The button overlaps the footer on small screens."
+
+[[journey]]
+id = "comment-issue"
+start_path = "/tester/demo/issues/1"
+goal = "In the repository '{owner}/demo', open issue #1 ('Seed issue') and add the comment '{comment}'."
+probes = [
+  { probe = "comments", args = { owner = "{owner}", repo = "demo", number = "1" } },
+  { probe = "issues", args = { owner = "{owner}", repo = "demo" } },
+]
+expect = [
+  { probe = "comments", path = "0.body", equals = "{comment}" },
+]
+[journey.params]
+comment = "Confirmed on version 2.1."
+
+[[journey]]
+id = "close-issue"
+start_path = "/tester/demo/issues/1"
+goal = "In the repository '{owner}/demo', close issue #1 ('Seed issue') without adding a comment."
+probes = [
+  { probe = "issues", args = { owner = "{owner}", repo = "demo" } },
+]
+expect = [
+  { probe = "issues", path = "0.state", equals = "closed" },
+  { probe = "issues", path = "0.comments", equals = "0" },
+]
+
+[[journey]]
+id = "star-repo"
+start_path = "/tester/demo"
+goal = "Star the repository '{owner}/demo'."
+probes = [
+  { probe = "starred", args = { owner = "{owner}" } },
+  { probe = "repo", args = { owner = "{owner}", repo = "demo" } },
+]
+expect = [
+  { probe = "repo", path = "stars_count", equals = "1" },
+]

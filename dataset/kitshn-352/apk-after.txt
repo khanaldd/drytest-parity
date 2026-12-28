@@ -1,0 +1,6 @@
+File:         kitshn_2.0.9.apk
+URL:          https://github.com/kitshn-app/kitshn/releases/download/v2.0.9/android-release.apk
+Package:      de.kitshn.android
+Version:      2.0.9, versionCode 20090
+Size:         7963843 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (published 2026-04-03); versionCode read from composeApp/build.gradle.kts at the tag

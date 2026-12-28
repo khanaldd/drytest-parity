@@ -1,0 +1,8 @@
+File:         Grocy-Android-v3.2.1.apk
+URL:          https://github.com/patzly/grocy-android/releases/download/v3.2.1/Grocy-Android-v3.2.1.apk
+Package:      xyz.zedler.patrick.grocy
+Version:      3.2.1, versionCode 47
+Size:         19042706 bytes
+SHA-256:      9e3c569f415e24d8f06b11309a7b726414f21622a718b8a7c1e99090923f0a38
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: the last version before the fix that F-Droid and the releases have

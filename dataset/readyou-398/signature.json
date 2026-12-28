@@ -1,0 +1,28 @@
+{
+ "live": {
+  "after_any": [
+   [
+    {
+     "click_exact": "7d"
+    }
+   ],
+   [
+    {
+     "click_exact": "3d"
+    }
+   ],
+   [
+    {
+     "click_exact": "1d"
+    }
+   ]
+  ],
+  "when": [
+   {
+    "probe": "fresh_read",
+    "count_at_least": 3
+   }
+  ],
+  "note": "articles older than some days were marked as read, and all three articles of the last day are read on the server after that (the report: when pressing any of these buttons, all three articles get marked as read)"
+ }
+}

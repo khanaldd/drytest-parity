@@ -1,0 +1,7 @@
+APP:          Fossify Calendar, package org.fossify.calendar, source https://github.com/FossifyOrg/Calendar
+Server:       Nextcloud, source https://github.com/nextcloud/server; run here as the Docker image nextcloud:32.0.5 (Nextcloud 32.0.5, released 2026-01-16) (docker/fossify-1019/compose.yml)
+Website:      Nextcloud's own web UI: Calendar app, New event
+API:          http://127.0.0.1:9256, the CalDAV-to-JSON adapter (docker/fossify-1019/adapter.py); header "Authorization: Basic <token>"
+Account:      the Nextcloud admin account is the test account ('tester'); the Calendar app is enabled by the recipe (docker/fossify-1019/recipe.py); one calendar per run ('cal<run tag>') is made by [[prepare]] through the adapter; DAVx5 on the emulator is set up with the same account (see the android-login setup in journeys.toml)
+Domain:       calendar
+Site:         config/fossify-1019 (journey two-events); the emulator reaches the server at 10.0.2.2:9253

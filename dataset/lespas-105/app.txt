@@ -1,0 +1,7 @@
+APP:          Les Pas, package site.leos.apps.lespas, source https://github.com/scubajeff/lespas
+Server:       Nextcloud 25.0.2; image nextcloud:25.0.2-apache@sha256:01435cc1463c01a8a611fd387dc588ccbd4abe9bf290d668c7d80eac160ab4ef
+Website:      Nextcloud's own web page
+API:          http://127.0.0.1:13405/pictures, the adapter's list of the stored pictures (WebDAV PROPFIND behind it)
+Account:      tester, made by the image; docker/lespas-105/recipe.py removes Nextcloud's sample files
+Domain:       photos
+Site:         config/lespas-105 (built 2026-12-23; journey photos-to-a-new-album), port 12405; the emulator reaches it at 10.0.2.2:12405

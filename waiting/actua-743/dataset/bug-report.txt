@@ -1,0 +1,42 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Deleting a transfer leg or changing it to an expense leaves the other leg behind"
+Link:      https://github.com/azimul-kabir/actua/issues/743
+Opened:    2026-09-29 by azimul-kabir
+State:     closed (completed), closed 2026-09-29
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (azimul-kabir, 2026-09-29)
+------------------------------------------------------------------------------------------------
+Found during the transactions parity audit (#663).
+
+## Problem
+
+In Actual, removing one leg of a transfer always takes the other leg with it. `batchUpdateTransactions` calls `transfer.onDelete` for deleted rows and `transfer.onUpdate` for updated rows ([`loot-core/src/server/transactions/index.ts#L132-L151`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/transactions/index.ts#L132-L151)). Both reach `removeTransfer` ([`transfer.ts#L95-L118`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/transactions/transfer.ts#L95-L118)), which:
+
+- tombstones the other leg, or, if that leg is a split child, clears its `transferred_id` and payee instead;
+- writes `transferred_id = null` on the edited row.
+
+`onUpdate` runs `removeTransfer` when the payee is no longer a transfer payee, and when the row becomes a split parent ([`transfer.ts#L154-L172`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/transactions/transfer.ts#L154-L172)).
+
+Actua never does this:
+
+- **Delete.** `ActualTransactionWriter.deleteTransaction` (`data/budget/ActualTransactionWriter.kt:130`) tombstones only the row and its split children. That covers the editor's delete button and the bulk **Delete** action (`ActuaRepository.deleteTransaction(s)`). The other account keeps a live leg whose `transferred_id` points at a deleted row, so that account's balance is still changed by the removed transfer.
+- **Changing an edited transfer to Expense or Income.** `ActualTransactionFormService.save` takes the `Standard` branch (`ActualTransactionFormService.kt:111-121`), which rewrites payee, amount and category but keeps `transferId`. It leaves the partner leg alive too.
+- **Collapsing a split whose children are transfers.** `collapseSplit` (`:294`) tombstones the children without removing their partner legs.
+
+The result: balances and running totals in the other account are wrong, and Actual shows a transfer pair where one side isn't a transfer.
+
+## Scope
+
+Match `removeTransfer` for delete (single and bulk), transfer → expense/income, and split collapse. Do it in the same atomic mutation batch as the triggering change.
+
+## Acceptance criteria
+
+- [ ] Deleting either leg tombstones the other leg in the same batch. If the other leg is a split child, its `transferred_id` and `description` are cleared instead.
+- [ ] Changing a transfer to an expense or income clears `transferred_id` on the edited row and removes the partner leg.
+- [ ] androidTests cover delete, bulk delete and type change, and assert the resulting rows and CRDT messages.
+
+Part of #663.

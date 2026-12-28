@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-talk-4248/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "reminder-on-another-weekday"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The conversation 'Harbour crew' is there already, without messages."
+start_path = "/apps/spreed/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then, in the conversation 'Harbour crew', write the message 'Berth plan {run_tag}' and set a reminder for it with a date and time of your own: a day of next week that is another weekday than today, at 16:45."
+probes = [
+  { probe = "reminders" },
+]
+expect = [
+  { probe = "reminders", path = "0.room", equals = "Harbour crew" },
+]

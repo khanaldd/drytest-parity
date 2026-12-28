@@ -1,0 +1,26 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "selected occurrence only"
+   }
+  ],
+  "when": [
+   {
+    "probe": "events",
+    "item": [
+     {
+      "field": "recurrence_id",
+      "op": "not_empty"
+     },
+     {
+      "field": "kept_original_time",
+      "op": "==",
+      "value": "yes"
+     }
+    ]
+   }
+  ],
+  "note": "one occurrence was changed on its own, and the server stores it at its original time (the report: the change is not synced)"
+ }
+}

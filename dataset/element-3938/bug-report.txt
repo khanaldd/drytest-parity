@@ -1,0 +1,55 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+Element Android issue #3938: "Membership setting on creating new room doesn't work"
+Link:      https://github.com/element-hq/element-android/issues/3938
+Opened:    2021-09-01 by kittykat
+State:     closed (completed), closed 2021-09-08
+Fixed by:  https://github.com/element-hq/element-android/pull/3950 ("FIx / bad format of restricted join rule", merged 2021-09-02, merge commit 2982fdc626b1), released in 1.2.1
+Copied:    2026-12-07, from the GitHub API (issue text and all comments, as they are).
+
+------------------------------------------------------------------------------------------------
+THE REPORT (kittykat, 2021-09-01)
+------------------------------------------------------------------------------------------------
+### Steps to reproduce
+
+1. Left menu -> ☰ next to a private space -> Add Rooms
+2. CREATE NEW ROOM
+3.  Room access -> Space members only
+4.  Create
+5. ☰ in the top right corner -> Settings
+6. Room settings
+7. Look at "Room access"
+
+
+### What did you expect?
+
+Other space members can see the room.
+
+### What happened?
+
+Other space members can't see the room.
+
+Room shows as "Space members only" but is (probably) "private"
+
+Settings from Android:
+![Screenshot_20210901-121521.png](https://user-images.githubusercontent.com/51663/131662455-2a5fba49-ad16-4902-838b-5cb21b52e46d.png)
+
+Settings from web:
+![Screenshot from 2021-09-01 12-14-45](https://user-images.githubusercontent.com/51663/131662313-21de3879-fb95-43c0-b42a-a7e97306d962.png)
+
+
+### Application version and app store
+
+https://buildkite.com/organizations/matrix-dot-org/pipelines/element-android/builds/3224/jobs/a1fe572d-8a7b-4406-8a0f-37f4c9ff4787/artifacts/30990f61-8f7d-4dc6-af1e-340765110cc6
+
+------------------------------------------------------------------------------------------------
+COMMENT (BillCarsonFr, 2021-09-07)
+------------------------------------------------------------------------------------------------
+I think this probably due to this #3950
+Could you retry with this build https://buildkite.com/organizations/matrix-dot-org/pipelines/element-android/builds/3239/jobs/473a0c3b-c914-408c-a5b9-b54425628648/artifacts/13269b0f-d6f1-460e-a9cd-3be0a27905dc
+
+------------------------------------------------------------------------------------------------
+COMMENT (BillCarsonFr, 2021-09-08)
+------------------------------------------------------------------------------------------------
+Fixed by #3950

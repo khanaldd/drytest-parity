@@ -1,0 +1,16 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"No Tax on Invoice"
+Link:      https://github.com/invoiceninja/app/issues/178
+Opened:    2026-10-22 by Giavonnie1968
+State:     closed (completed), closed 2026-10-23
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Giavonnie1968, 2026-10-22)
+------------------------------------------------------------------------------------------------
+Created an invoice and noticed the tax was not added and I do have it set up in the tax settings as well as the customer profile.
+
+
+Tom

@@ -1,0 +1,7 @@
+APP:          Element (Element Android), package im.vector.app, source https://github.com/element-hq/element-android
+Server:       Synapse, source https://github.com/element-hq/synapse; to run as the Docker image matrixdotorg/synapse:v1.41.1 (pushed 2021-08-31, checked on Docker Hub 2026-12-07)
+Website:      Element Web 1.8.2 (vectorim/element-web:v1.8.2, pushed 2021-08-31), its config.json pointing at the test homeserver, served with Synapse on one port by an nginx container: create a space, then a room visible to space members
+API:          http://127.0.0.1:<port>/_matrix/client/r0 and /_synapse/admin/v1, header "Authorization: Bearer <access token>"
+Account:      the recipe generates the homeserver config, makes the test user as an admin with register_new_matrix_user (shared secret) and takes an access token from POST /_matrix/client/r0/login
+Domain:       team chat (Matrix)
+Site:         config/element-3938 (built 2026-12-08; journey space-members-room), port 9231; the emulator reaches it at 10.0.2.2:9231; the app allows plain http to 10.0.2.2 (network security config, checked with aapt2 2026-12-07; CHANGES 1.1.7: "Allow cleartext (non-SSL) connections to Matrix servers on LAN hosts")

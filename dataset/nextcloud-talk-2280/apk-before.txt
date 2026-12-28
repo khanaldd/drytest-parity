@@ -1,0 +1,8 @@
+File:         com.nextcloud.talk2_140010090.apk
+URL:          https://github.com/nextcloud/talk-android/releases/download/v14.1.0/14.1.0.apk
+Package:      com.nextcloud.talk2
+Version:      14.1.0, versionCode 140010090
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         58415754 bytes
+SHA-256:      85c623ce1a4583360b3383e83d9c426e478036c7b3046a5c4b0d192d83b74479
+Why this version: the reporter's version

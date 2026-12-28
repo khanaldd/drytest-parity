@@ -1,0 +1,30 @@
+# Bug komelia-109 (Komelia #109): Komga 1.23.6, the newest release before the report (inferred in bug.md).
+# Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:9252.
+# The admin comes from POST /api/v1/claim (recipe.py); PARITY_KOMELIA_109_PASSWORD is its password.
+services:
+  komga:
+    image: gotson/komga:1.23.6
+    ports:
+      - "127.0.0.1:9252:25600"
+    environment:
+      TZ: UTC
+      PARITY_KOMELIA_109_PASSWORD: ${PARITY_KOMELIA_109_PASSWORD:?run ./servers.sh up komelia-109}
+    volumes:
+      - komga-config:/config
+      - komga-library:/library
+      - komga-tmp:/tmp  # the image declares it: without a name here Docker makes one that the reset must refuse
+volumes:
+  komga-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  komga-library:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  komga-tmp:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

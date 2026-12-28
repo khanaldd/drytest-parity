@@ -1,0 +1,12 @@
+File:          com.xlollx.songport_184.apk
+URL:           https://github.com/xlollx/Trackhop/releases/download/v2.2.6/Trackhop-v2.2.6.apk
+Package:       com.xlollx.songport   (aapt2 dump badging)
+Version:       2.2.6   versionCode 184   (aapt2 dump badging)
+Target SDK:    36
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          11578912 bytes
+SHA-256:       e0d7eb5540f07210defa7baaa4852bc06dd37c8d9e03799049cb35beef19c24f
+Signer:        certificate SHA-256 21eadf268c72f85565961a6045bf4be5abaf256d680d1e0d808d93ed22d35032 (apksigner)
+Checked:       2026-12-09, from the downloaded file
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\com.xlollx.songport\com.xlollx.songport_184.apk
+Why this version: the first release with the fix (see bug.md)

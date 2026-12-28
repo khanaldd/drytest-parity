@@ -1,0 +1,7 @@
+APP:          Grocy Android, package xyz.zedler.patrick.grocy, source https://github.com/patzly/grocy-android
+Server:       grocy, source https://github.com/grocy/grocy; run here as the Docker image linuxserver/grocy:v4.0.2-ls209 (grocy 4.0.2, published 2023-08-19) (docker/grocy-758/compose.yml)
+Website:      grocy's own web UI: Master data > Products > Add, then the Purchase page
+API:          http://127.0.0.1:9227/api, header "GROCY-API-KEY: <key>"
+Account:      the image's default admin is renamed to the test account; its API key is made on the page Manage API keys; then the units Gramme and Kilogramme and the conversion 1 Kilogramme = 1000 Grammes are added (docker/grocy-758/recipe.py)
+Domain:       household inventory
+Site:         config/grocy-758 (journey new-product-buy); the emulator reaches the server at 10.0.2.2:9227

@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/capy-983/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "read-articles-again"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Miniflux server {server} as the user '{username}' with the password <<password>>. Its feed 'Parity Feed' with the four unread articles Parity A, Parity B, Parity C and Parity D is there already."
+start_path = "/"
+goal = "Sign in to the Miniflux server {server} as the user '{username}' with the password <<password>>. Its feed 'Parity Feed' with the four unread articles Parity A, Parity B, Parity C and Parity D is there already. Then open the article Parity A, go on to B and C, back to B, and forward to C and D, go back to the list and refresh it."
+probes = [
+  { probe = "entries" },
+]
+expect = [
+  { probe = "entries", path = "0.status", equals = "read" },
+  { probe = "entries", path = "1.status", equals = "read" },
+  { probe = "entries", path = "2.status", equals = "read" },
+  { probe = "entries", path = "3.status", equals = "read" },
+]

@@ -1,0 +1,25 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "custom"
+   },
+   {
+    "click_exact": "set"
+   }
+  ],
+  "when": [
+   {
+    "probe": "reminders",
+    "item": [
+     {
+      "field": "todays_weekday",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "a date of one's own was chosen for the reminder, and the stored reminder falls on the weekday of today (the report: the day is changed automatically to something wrong)"
+ }
+}

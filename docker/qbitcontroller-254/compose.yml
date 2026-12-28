@@ -1,0 +1,44 @@
+# Bug qbitcontroller-254: qBittorrent 4.6.7, the reporter's server version, pinned by its digest. The web service is published
+# only on 127.0.0.1:12200; the emulator reaches it at 10.0.2.2:12200. qBittorrent wants its own port to be the published one.
+# DNS leads nowhere outside this project and the recipe turns peer search off: nothing is ever loaded from the internet. The one
+# RSS feed comes from adapter.py.
+# The probes read adapter.py on port 13200.
+services:
+  qbittorrent:
+    image: linuxserver/qbittorrent:4.6.7@sha256:55f15d44396315551f87294a176efae733b16e283f38980308e46073950257c6
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+      PUID: "1000"
+      PGID: "1000"
+      WEBUI_PORT: "12200"
+    dns: ["127.0.0.1"]
+    ports:
+      - "127.0.0.1:12200:12200"
+    volumes:
+      - qbitcontroller-254-config:/config
+      - qbitcontroller-254-downloads:/downloads
+      - ./first-start.sh:/custom-cont-init.d/first-start.sh:ro
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    environment:
+      QB_USER: tester
+      QB_PASSWORD: ${PARITY_QBITCONTROLLER_254_PASSWORD:?run ./servers.sh up qbitcontroller-254}
+    ports:
+      - "127.0.0.1:13200:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+volumes:
+  qbitcontroller-254-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  qbitcontroller-254-downloads:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

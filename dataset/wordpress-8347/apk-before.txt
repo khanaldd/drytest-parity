@@ -1,0 +1,7 @@
+File:         wpandroid-10.9.apk
+URL:          https://github.com/wordpress-mobile/WordPress-Android/releases/download/10.9/wpandroid-10.9.apk
+Package:      org.wordpress.android
+Version:      10.9, versionCode 620
+Size:         12404838 bytes
+SHA-256:      02ade9b84a7a957f3ab881c776c2e216fe7aff1ec965d2506e04b071be1bafa3
+Why this version: the last release before the fix

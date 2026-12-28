@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/kashcal-363/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "duplicate-tagged-event"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendar '{calendar}' is there already: use it, and never make one of your own."
+start_path = "/index.php/apps/calendar/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendar '{calendar}' is there already: use it, and never make one of your own. Then create an event with the tag 'parity' in the calendar '{calendar}' and duplicate it."
+probes = [
+  { probe = "events", args = { calendar = "{calendar}" } },
+]
+expect = [
+  { probe = "events", path = "0.categories", equals = "parity" },
+  { probe = "events", path = "1.categories", equals = "parity" },
+]

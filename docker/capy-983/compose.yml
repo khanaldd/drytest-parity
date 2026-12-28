@@ -1,0 +1,57 @@
+# Bug capy-983: Miniflux 2.2.6, the version the crawl repository proved the bug with, pinned by its digest, with Postgres. Published
+# only on 127.0.0.1:12305 (the emulator reaches it at 10.0.2.2:12305). feed-fixture serves the one feed, which is always the same.
+# The probes read adapter.py on port 13305.
+services:
+  miniflux:
+    image: miniflux/miniflux:2.2.6@sha256:df4f27349b7eb8eb424cfa5c1f42e597dc81f7aa44fba0fd769a5db922dfde49
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgres://miniflux:miniflux-local-test@db/miniflux?sslmode=disable"
+      RUN_MIGRATIONS: "1"
+      CREATE_ADMIN: "1"
+      ADMIN_USERNAME: tester
+      ADMIN_PASSWORD: ${PARITY_CAPY_983_PASSWORD:?run ./servers.sh up capy-983}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:12305:8080"
+  db:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: miniflux
+      POSTGRES_PASSWORD: miniflux-local-test
+      POSTGRES_DB: miniflux
+    volumes:
+      - capy-983-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U miniflux -d miniflux"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+  feed-fixture:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - ./parity.xml:/usr/share/nginx/html/parity.xml:ro
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    environment:
+      MINIFLUX_USER: tester
+      MINIFLUX_PASSWORD: ${PARITY_CAPY_983_PASSWORD:?run ./servers.sh up capy-983}
+    ports:
+      - "127.0.0.1:13305:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+volumes:
+  capy-983-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

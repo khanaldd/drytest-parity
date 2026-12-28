@@ -1,0 +1,7 @@
+APP:          Squeezer, package uk.org.ngo.squeezer, source https://github.com/kaaholst/android-squeezer
+Server:       Logitech Media Server 8.2.0; image lmscommunity/logitechmediaserver:8.2.0@sha256:88fea466ebf74ae1f7b7ba11b1c43d32c2fc626a693a05890d4d4fc50070fa39
+Website:      Logitech Media Server's own web page
+API:          http://127.0.0.1:12805/jsonrpc.js; the probes read docker/squeezer-694/adapter.py on port 13805
+Account:      none: the server asks for no user name and no password
+Domain:       music player remote control
+Site:         config/squeezer-694 (built 2026-12-23; journey new-alarm), port 12805; the emulator reaches it at 10.0.2.2:12805

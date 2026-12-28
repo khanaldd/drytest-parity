@@ -1,0 +1,8 @@
+File:         immich-1.83.0-x86_64.apk
+URL:          https://github.com/immich-app/immich/releases/download/v1.83.0/app-x86_64-release.apk
+Package:      app.alextran.immich
+Version:      1.83.0, versionCode 4107
+Native code:  x86_64
+Size:         26980331 bytes
+SHA-256:      06f5db050825942f30306c40c0ad12552784dd00772cf159e53aeb6047ec9080
+Why this version: the reporter's version

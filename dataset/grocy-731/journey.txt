@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/patzly/grocy-android/issues/731 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A grocy server with the account tester and two empty shopping lists, 'Shopping list' and 'Weekend'; the locations
+    Fridge and Pantry, the units Piece and Pack, no product.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. On the start screen press New entry beside the shopping list.
+2. Open the choice of the shopping list and pick Weekend.
+3. Type the name of a product that does not exist yet and press the cloud button.
+4. Choose Create new product and use input as name, and go on.
+5. Give the product its location and its unit, and press the cloud button. This is where the bug acts: the entry is back on the first list.
+6. Set the amount to 2 and press the cloud button.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the shopping list and choose Weekend.
+2. Add an item, type the name of the new product and let grocy make it.
+3. Give the product its location and its unit and save it.
+4. Set the amount to 2 and save the entry.

@@ -1,0 +1,51 @@
+# Bug wordpress-8347 (WordPress app #8347, a new private post is stored as a draft): WordPress 4.9.8, the release of the report's month;
+# the images are pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12820. The site answers
+# under the address it is asked by, so the browser and the phone use the same site. It asks no other server for anything.
+services:
+  wordpress:
+    image: wordpress:4.9.8-php7.2-apache@sha256:7e476394586459bb622d3f37448cd07e703ec6906257d232542f2f51ff073da7
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:12820:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress-local-test
+      WORDPRESS_DB_NAME: wordpress
+      SITE_PASSWORD: ${PARITY_WORDPRESS_8347_PASSWORD:?run ./servers.sh up wordpress-8347}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+        define('WP_HTTP_BLOCK_EXTERNAL', true);
+        if (!empty($$_SERVER['HTTP_HOST'])) { define('WP_HOME', 'http://' . $$_SERVER['HTTP_HOST']); define('WP_SITEURL', 'http://' . $$_SERVER['HTTP_HOST']); }
+    volumes:
+      - site-files:/var/www/html
+      - ./setup.php:/parity/setup.php:ro
+      - ./probe.php:/parity/probe.php:ro
+  db:
+    image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress-local-test
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    volumes:
+      - site-db:/var/lib/mysql
+volumes:
+  site-files:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  site-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

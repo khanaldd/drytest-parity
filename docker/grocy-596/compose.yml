@@ -1,0 +1,24 @@
+# Bug grocy-596 (Grocy Android #596, a product's conversion between its units is refused): grocy 3.3.2, the version the report names; the
+# image is pinned by its digest. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12960.
+services:
+  grocy:
+    image: linuxserver/grocy:v3.3.2-ls204@sha256:9885a1398f80b602a29eae68d7c84bf4c581d4a2c079d1868cc9e32926b9369d
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:12960:80"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: UTC
+      PARITY_GROCY_596_PASSWORD: ${PARITY_GROCY_596_PASSWORD:?run ./servers.sh up grocy-596}
+    volumes:
+      - grocy-config:/config
+volumes:
+  grocy-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

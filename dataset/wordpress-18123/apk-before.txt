@@ -1,0 +1,7 @@
+File:         wpandroid-14.5-universal.apk
+URL:          https://github.com/wordpress-mobile/WordPress-Android/releases/download/14.5/wpandroid-14.5-universal.apk
+Package:      org.wordpress.android
+Version:      14.5, versionCode 845
+Size:         27268503 bytes
+SHA-256:      be8052b1b8c02c11c4651e1e25dfca5c2ff5f5a0a7dfa5e422c91366eeff1ccb
+Why this version: the newest version found that signs in to a local site and has the bug

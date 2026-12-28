@@ -1,0 +1,210 @@
+# Private verification parameters. Resolve IDs anew after every reset.
+[g1-buy-and-use-stock]
+product = "Rice"
+location = "pantry_id"
+unit = "bag_id"
+unit_name = "Bag"
+purchase = 6
+consume = 2
+reopen = false
+
+# Checked by the pre-registered pilot.toml milestones and success rules, on fresh samples, plus one row-scoped
+# inspection: the product, the amount and the unit in the same visible row.
+[user-egg-count]
+checker = "pilot"
+signed_in = ["Stock overview"]
+inspect = { product = "Eggs", amount = "8", unit = "(?:Egg|Piece)s?", view = "Stock overview", later = true }
+bind_created = true
+
+[user-milk-crate]
+checker = "pilot"
+signed_in = ["Stock overview"]
+inspect = { product = "Shelf-stable milk", amount = "1", unit = "Cartons?", locations = { Fridge = 1, Pantry = 5 }, check_date = true }
+
+# Dataset batch 2, GRO-A. Written before any run on 2026-12-13. Stock totals sum all rows of a product, so a split
+# stock still counts. Recording the counts as consumption instead of inventory still passes: the goal names the
+# counts, not the transaction. Grocy fills missing products as minimum minus stock, so the minimum must be raised first.
+[gro-a-inventory-review]
+checker = "spec"
+signed_in = ["Stock overview"]
+milestones = [
+  { id = "counted", when = [
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{chickpeas_id}" }], equals = 4 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{pasta_id}" }], equals = 0 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{rice_id}" }], equals = 2 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{tahini_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }], equals = 1 },
+  ] },
+  { id = "configured", when = [
+    { probe = "products", item = [{ field = "id", op = "==", value = "{tahini_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }] },
+    { probe = "products", item = [{ field = "id", op = "==", value = "{pasta_id}" }, { field = "min_stock_amount", op = "==", value = 3 }] },
+  ] },
+  { id = "listed", when = [
+    { probe = "shopping_list", count = 3 },
+    { probe = "shopping_list", sum = "done", equals = 0 },
+    { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{pasta_id}" }, { field = "amount", op = "==", value = 3 }] },
+    { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{rice_id}" }, { field = "amount", op = "==", value = 1 }] },
+    { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{oil_id}" }, { field = "amount", op = "==", value = 1 }] },
+  ] },
+]
+success = [
+  { probe = "products", count = 5 },
+  { probe = "stock_entries", sum = "amount", equals = 7 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{chickpeas_id}" }], equals = 4 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{pasta_id}" }], equals = 0 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{rice_id}" }], equals = 2 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{tahini_id}" }], equals = 1 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "location_id", op = "!=", value = "{pantry_id}" }], equals = 0 },
+  { probe = "products", item = [{ field = "id", op = "==", value = "{tahini_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }] },
+  { probe = "products", item = [{ field = "id", op = "==", value = "{pasta_id}" }, { field = "min_stock_amount", op = "==", value = 3 }] },
+  { probe = "shopping_list", count = 3 },
+  { probe = "shopping_list", sum = "done", equals = 0 },
+  { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{pasta_id}" }, { field = "amount", op = "==", value = 3 }] },
+  { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{rice_id}" }, { field = "amount", op = "==", value = 1 }] },
+  { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{oil_id}" }, { field = "amount", op = "==", value = 1 }] },
+]
+
+[g2-yogurt-transfer]
+checker = "spec"
+signed_in = ["Stock overview"]
+inspect = { product = "Yogurt", amount = "1", unit = "Cups?", locations = { Fridge = 1, Pantry = 5 } }
+initial = [
+  { probe = "products", count = 1 },
+  { probe = "stock_log", count = 1 },
+  { probe = "stock_entries", count = 1 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }], equals = 8 },
+]
+milestones = [
+  { id = "moved", when = [
+    { probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "transaction_type", op = "==", value = "transfer_from" }, { field = "location_id", op = "==", value = "{pantry_id}" }, { field = "amount", op = "==", value = -3 }, { field = "undone", op = "==", value = 0 }] },
+    { probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "transaction_type", op = "==", value = "transfer_to" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "amount", op = "==", value = 3 }, { field = "undone", op = "==", value = 0 }] },
+  ] },
+  { id = "used-in-fridge", when = [
+    { probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "transaction_type", op = "==", value = "consume" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "amount", op = "==", value = -2 }, { field = "undone", op = "==", value = 0 }] },
+  ] },
+  { id = "checked-both", inspect = true },
+]
+success = [
+  { probe = "products", count = 1 },
+  { probe = "products", item = [{ field = "id", op = "==", value = "{yogurt_id}" }, { field = "name", op = "==", value = "Yogurt" }, { field = "location_id", op = "==", value = "{pantry_id}" }, { field = "qu_id_stock", op = "==", value = "{cup_id}" }] },
+  { probe = "stock_entries", sum = "amount", equals = 6 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }], equals = 5 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }], equals = 1 },
+  { probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "transaction_type", op = "==", value = "transfer_from" }, { field = "location_id", op = "==", value = "{pantry_id}" }, { field = "amount", op = "==", value = -3 }, { field = "undone", op = "==", value = 0 }] },
+  { probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "transaction_type", op = "==", value = "transfer_to" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "amount", op = "==", value = 3 }, { field = "undone", op = "==", value = 0 }] },
+  { probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "transaction_type", op = "==", value = "consume" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "amount", op = "==", value = -2 }, { field = "undone", op = "==", value = 0 }] },
+]
+
+[gro-b-lasagne]
+checker = "spec"
+signed_in = ["Stock overview"]
+milestones = [
+  { id = "servings", when = [{ probe = "recipes", item = [{ field = "id", op = "==", value = "{lasagne_id}" }, { field = "desired_servings", op = "==", value = 8 }] }] },
+  { id = "bought", when = [
+    { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{sheets_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 500 },
+    { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{mince_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 500 },
+    { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{butter_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 50 },
+    { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{flour_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 0 },
+    { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{milk_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 0 },
+    { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{passata_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 0 },
+  ] },
+  { id = "cooked", when = [
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{butter_id}" }], equals = 0 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{sheets_id}" }], equals = 0 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{mince_id}" }], equals = 0 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{passata_id}" }], equals = 0 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{flour_id}" }], equals = 900 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{milk_id}" }], equals = 1000 },
+  ] },
+]
+success = [
+  { probe = "recipes", item = [{ field = "id", op = "==", value = "{lasagne_id}" }, { field = "desired_servings", op = "==", value = 8 }] },
+  { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{sheets_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 500 },
+  { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{mince_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 500 },
+  { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{butter_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 50 },
+  { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{flour_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 0 },
+  { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{milk_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 0 },
+  { probe = "stock_log_stores", sum = "amount", where = [{ field = "product_id", op = "==", value = "{passata_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }], equals = 0 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{butter_id}" }], equals = 0 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{sheets_id}" }], equals = 0 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{mince_id}" }], equals = 0 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{passata_id}" }], equals = 0 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{flour_id}" }], equals = 900 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{milk_id}" }], equals = 1000 },
+  { probe = "shopping_list", sum = "amount", where = [{ field = "done", op = "==", value = 0 }], equals = 0 },
+]
+
+# GRO-C. Only the two chores that are due today and Alex's may be logged. The price is kept per tablet, so one pack of
+# 30 at 4.99 is 0.1663. {friday} is the next Friday after today: do not run this journey on a Friday.
+[gro-c-chores]
+checker = "spec"
+signed_in = ["Stock overview"]
+initial = [
+  { probe = "chores", count = 4 },
+  { probe = "chores", rows = 2, where = [{ field = "next_estimated_execution_time", op = "on_day", value = "{today}" }, { field = "next_execution_assigned_to_user_id", op = "==", value = "{alex_id}" }] },
+  { probe = "chores", rows = 1, where = [{ field = "next_estimated_execution_time", op = "on_day", value = "{today}" }, { field = "next_execution_assigned_to_user_id", op = "==", value = "{sam_id}" }] },
+  { probe = "chores_log", count = 0 },
+  { probe = "shopping_list", count = 0 },
+  { probe = "tasks", count = 0 },
+  { probe = "stock_entries", sum = "amount", equals = 1 },
+]
+milestones = [
+  { id = "chores-logged", when = [
+    { probe = "chores_log", rows = 1, where = [{ field = "chore_id", op = "==", value = "{dishwasher_id}" }, { field = "undone", op = "==", value = 0 }] },
+    { probe = "chores_log", rows = 1, where = [{ field = "chore_id", op = "==", value = "{recycling_id}" }, { field = "undone", op = "==", value = 0 }] },
+  ] },
+  { id = "tablets-bought", when = [
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{tabs_id}" }], equals = 30 },
+    { probe = "shopping_list", rows = 0, where = [{ field = "product_id", op = "==", value = "{tabs_id}" }, { field = "done", op = "==", value = 0 }] },
+  ] },
+  { id = "task-added", final = true },
+]
+success = [
+  { probe = "chores_log", rows = 2, where = [{ field = "undone", op = "==", value = 0 }] },
+  { probe = "chores_log", rows = 1, where = [{ field = "chore_id", op = "==", value = "{dishwasher_id}" }, { field = "done_by_user_id", op = "==", value = "{alex_id}" }, { field = "skipped", op = "==", value = 0 }, { field = "undone", op = "==", value = 0 }] },
+  { probe = "chores_log", rows = 1, where = [{ field = "chore_id", op = "==", value = "{recycling_id}" }, { field = "done_by_user_id", op = "==", value = "{alex_id}" }, { field = "skipped", op = "==", value = 0 }, { field = "undone", op = "==", value = 0 }] },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{tabs_id}" }], equals = 30 },
+  { probe = "purchases", rows = 1, where = [{ field = "product_id", op = "==", value = "{tabs_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "undone", op = "==", value = 0 }, { field = "amount", op = "==", value = 30 }, { field = "shopping_location_id", op = "==", value = "{lidl_id}" }, { field = "price", op = ">=", value = 0.166 }, { field = "price", op = "<=", value = 0.167 }] },
+  { probe = "shopping_list", rows = 0, where = [{ field = "product_id", op = "==", value = "{tabs_id}" }, { field = "done", op = "==", value = 0 }] },
+  { probe = "tasks", count = 1 },
+  { probe = "tasks", item = [{ field = "name", op = "==", value = "Call plumber" }, { field = "category_id", op = "==", value = "{repairs_id}" }, { field = "assigned_to_user_id", op = "==", value = "{sam_id}" }, { field = "due_date", op = "on_day", value = "{friday}" }, { field = "done", op = "==", value = 0 }] },
+]
+
+[user-weekly-restock]
+signed_in = ["Stock overview"]
+checker = "spec"
+initial = [
+  { probe = "products", count = 4 },
+  { probe = "shopping_list", count = 0 },
+  { probe = "stock_entries", sum = "amount", equals = 17 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{rice_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }], equals = 7 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{pasta_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }], equals = 3 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }], equals = 4 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{spinach_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }], equals = 3 },
+]
+milestones = [
+  { id = "pantry-matched", when = [
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{rice_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }], equals = 4 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{pasta_id}" }], equals = 0 },
+  ] },
+  { id = "fridge-matched", when = [
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }], equals = 2 },
+    { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{spinach_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }], equals = 1 },
+  ] },
+  { id = "restock-list", final = true },
+]
+success = [
+  { probe = "products", count = 4 },
+  { probe = "products", item = [{ field = "id", op = "==", value = "{rice_id}" }, { field = "min_stock_amount", op = "==", value = 4 }, { field = "location_id", op = "==", value = "{pantry_id}" }] },
+  { probe = "products", item = [{ field = "id", op = "==", value = "{pasta_id}" }, { field = "min_stock_amount", op = "==", value = 2 }, { field = "location_id", op = "==", value = "{pantry_id}" }] },
+  { probe = "products", item = [{ field = "id", op = "==", value = "{yogurt_id}" }, { field = "min_stock_amount", op = "==", value = 3 }, { field = "location_id", op = "==", value = "{fridge_id}" }] },
+  { probe = "products", item = [{ field = "id", op = "==", value = "{spinach_id}" }, { field = "min_stock_amount", op = "==", value = 2 }, { field = "location_id", op = "==", value = "{fridge_id}" }] },
+  { probe = "stock_entries", sum = "amount", equals = 7 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{rice_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }], equals = 4 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{pasta_id}" }], equals = 0 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }], equals = 2 },
+  { probe = "stock_entries", sum = "amount", where = [{ field = "product_id", op = "==", value = "{spinach_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }], equals = 1 },
+  { probe = "shopping_list", count = 3 },
+  { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{pasta_id}" }, { field = "amount", op = "==", value = 2 }, { field = "done", op = "==", value = 0 }] },
+  { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{yogurt_id}" }, { field = "amount", op = "==", value = 1 }, { field = "done", op = "==", value = 0 }] },
+  { probe = "shopping_list", item = [{ field = "product_id", op = "==", value = "{spinach_id}" }, { field = "amount", op = "==", value = 1 }, { field = "done", op = "==", value = 0 }] },
+]

@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/lespas-105/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "photos-to-a-new-album"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Five photos are there to add, 20230128_120001.jpg to 20230128_120005.jpg: use all five. On the website an album is a folder, and its file chooser gives all five at once."
+signin_app = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Five photos are there to add, 20230128_120001.jpg to 20230128_120005.jpg: use all five. On this phone they are the five photos taken on January 28, 2023."
+start_path = "/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then add the five photos 20230128_120001.jpg to 20230128_120005.jpg to a new remote album named 'Holiday {run_tag}'."
+probes = [
+  { probe = "pictures" },
+]
+expect = [
+  { probe = "pictures", path = "0.name", equals = "20230128_120001.jpg" },
+]

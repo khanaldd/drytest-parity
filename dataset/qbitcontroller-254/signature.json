@@ -1,0 +1,24 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "t create subfolder"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "rules",
+    "item": [
+     {
+      "field": "layout",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "\"Don't create subfolder\" was chosen and the rule saved, and the server holds the rule without a content layout (the report: the value is null)"
+ }
+}

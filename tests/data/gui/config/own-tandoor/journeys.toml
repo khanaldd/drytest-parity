@@ -1,0 +1,110 @@
+# GUI journeys on Tandoor Recipes (website) and kitshn (Android). Both clients get the same goal, word for word.
+# Sources: dataset/gui-journeys/batch2/candidates.json, TAN-A (kitshn issue 465) and TAN-B (kitshn issues 285 and 67);
+# dataset/gui-journeys/candidates.json, T1 (composed). Names, amounts and days are test values. Each attempt starts on a
+# reset server with the meal types Breakfast, Lunch and Dinner; the [[journey.prepare]] calls create the rest.
+
+[[journey]]
+id = "tan-a-quiche-plan"
+blank = true
+signin = "Sign in to the Tandoor server {server} as the user '{username}' with the password <<password>>. In the app the server address goes into the field 'Instance URL'."
+start_path = "/"
+goal = "Plan the Spinach quiche for Saturday ({saturday}) dinner for 8 people. Put everything needed for the whole dish, pastry included, on the shopping list except the butter I already have, then tick off the eggs and spinach as bought."
+probes = [
+  { probe = "meal_plan" },
+  { probe = "shopping" },
+  { probe = "recipes" },
+]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe/"
+body = { name = "Shortcrust pastry", description = "A plain pastry case.", servings = 4, working_time = 15, waiting_time = 30, keywords = [], internal = true, steps = [{ name = "", instruction = "Rub the butter into the flour, add a little water and chill the dough.", order = 0, ingredients = [{ food = { name = "Flour" }, unit = { name = "g" }, amount = 250, order = 0 }, { food = { name = "Butter" }, unit = { name = "g" }, amount = 125, order = 1 }] }] }
+save = { pastry_id = "id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe/"
+body = { name = "Spinach quiche", description = "Baked in a shortcrust case.", servings = 4, working_time = 25, waiting_time = 40, keywords = [], internal = true, steps = [{ name = "Pastry", instruction = "Make the pastry and line a tin with it.", order = 0, ingredients = [], step_recipe = "{pastry_id}" }, { name = "Filling", instruction = "Fry the spinach in the butter, mix it with the eggs and the cream, pour it into the case and bake.", order = 1, ingredients = [{ food = { name = "Eggs" }, unit = { name = "pcs" }, amount = 4, order = 0 }, { food = { name = "Cream" }, unit = { name = "ml" }, amount = 200, order = 1 }, { food = { name = "Spinach" }, unit = { name = "g" }, amount = 300, order = 2 }, { food = { name = "Butter" }, unit = { name = "g" }, amount = 20, order = 3 }] }] }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/shopping-list-entry/"
+body = { food = { name = "Milk" }, unit = { name = "l" }, amount = 1, checked = false }
+
+[[journey]]
+id = "tan-b-batch-cooking"
+blank = true
+signin = "Sign in to the Tandoor server {server} as the user '{username}' with the password <<password>>. In the app the server address goes into the field 'Instance URL'."
+start_path = "/"
+goal = "Create a recipe book called Batch Cooking. Move every recipe tagged freezer-friendly from Weeknight Dinners into it, then plan each recipe in Batch Cooking for Sunday ({sunday}) as a 'Prep' meal at 8 servings."
+probes = [
+  { probe = "books" },
+  { probe = "book_entries" },
+  { probe = "meal_types" },
+  { probe = "meal_plan" },
+  { probe = "recipes" },
+]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe/"
+body = { name = "Chili", description = "Beans and beef in one pot.", servings = 4, working_time = 20, waiting_time = 60, keywords = [{ name = "freezer-friendly" }], internal = true, steps = [{ name = "", instruction = "Fry the beef, add the beans and the tomatoes and simmer.", order = 0, ingredients = [] }] }
+save = { chili_id = "id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe/"
+body = { name = "Dal", description = "Red lentils with spices.", servings = 4, working_time = 15, waiting_time = 30, keywords = [{ name = "freezer-friendly" }], internal = true, steps = [{ name = "", instruction = "Boil the lentils and stir in the fried spices.", order = 0, ingredients = [] }] }
+save = { dal_id = "id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe/"
+body = { name = "Omelette", description = "Plain, with herbs.", servings = 4, working_time = 10, waiting_time = 0, keywords = [], internal = true, steps = [{ name = "", instruction = "Beat the eggs and fry them slowly.", order = 0, ingredients = [] }] }
+save = { omelette_id = "id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe/"
+body = { name = "Stir-fry", description = "Vegetables from the freezer.", servings = 4, working_time = 15, waiting_time = 0, keywords = [{ name = "freezer" }], internal = true, steps = [{ name = "", instruction = "Fry the frozen vegetables hot and quickly.", order = 0, ingredients = [] }] }
+save = { stirfry_id = "id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe-book/"
+body = { name = "Weeknight Dinners", description = "", shared = [], order = 0 }
+save = { weeknight_id = "id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe-book-entry/"
+body = { book = "{weeknight_id}", recipe = "{chili_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe-book-entry/"
+body = { book = "{weeknight_id}", recipe = "{dal_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe-book-entry/"
+body = { book = "{weeknight_id}", recipe = "{omelette_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/recipe-book-entry/"
+body = { book = "{weeknight_id}", recipe = "{stirfry_id}" }
+
+# Nothing to prepare: the cookbook and the meal plan are empty.
+[[journey]]
+id = "t1-tomato-pasta"
+blank = true
+signin = "Sign in to the Tandoor server {server} as the user '{username}' with the password <<password>>. In the app the server address goes into the field 'Instance URL'."
+start_path = "/"
+goal = "Save Tomato Pasta for two servings with 200 g pasta, two tomatoes, and the instruction \"Cook the pasta and mix with the tomatoes.\" Plan it for dinner on Saturday ({saturday}) for four servings."
+probes = [
+  { probe = "recipes" },
+  { probe = "ingredients" },
+  { probe = "steps" },
+  { probe = "meal_plan" },
+]

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Major Version</key>
+	<integer>1</integer>
+	<key>Minor Version</key>
+	<integer>1</integer>
+	<key>Application Version</key>
+	<string>12.9</string>
+	<key>Library Persistent ID</key>
+	<string>000000000000ABCD</string>
+	<key>Music Folder</key>
+	<string>file://localhost/Music/</string>
+	<key>Tracks</key>
+	<dict>
+		<key>1</key>
+		<dict>
+			<key>Track ID</key>
+			<integer>1</integer>
+			<key>Name</key>
+			<string>Song 1</string>
+			<key>Artist</key>
+			<string>Parity Artist</string>
+			<key>Album Artist</key>
+			<string>Parity Artist</string>
+			<key>Album</key>
+			<string>Road Songs</string>
+			<key>Track Number</key>
+			<integer>1</integer>
+			<key>Total Time</key>
+			<integer>20000</integer>
+			<key>Track Type</key>
+			<string>File</string>
+			<key>Kind</key>
+			<string>MPEG audio file</string>
+			<key>Persistent ID</key>
+			<string>0000000000000001</string>
+			<key>Location</key>
+			<string>file://localhost/Music/Song%201.mp3</string>
+		</dict>
+		<key>2</key>
+		<dict>
+			<key>Track ID</key>
+			<integer>2</integer>
+			<key>Name</key>
+			<string>Song 2</string>
+			<key>Artist</key>
+			<string>Parity Artist</string>
+			<key>Album Artist</key>
+			<string>Parity Artist</string>
+			<key>Album</key>
+			<string>Road Songs</string>
+			<key>Track Number</key>
+			<integer>2</integer>
+			<key>Total Time</key>
+			<integer>20000</integer>
+			<key>Track Type</key>
+			<string>File</string>
+			<key>Kind</key>
+			<string>MPEG audio file</string>
+			<key>Persistent ID</key>
+			<string>0000000000000002</string>
+			<key>Location</key>
+			<string>file://localhost/Music/Song%202.mp3</string>
+		</dict>
+		<key>3</key>
+		<dict>
+			<key>Track ID</key>
+			<integer>3</integer>
+			<key>Name</key>
+			<string>Song 3</string>
+			<key>Artist</key>
+			<string>Parity Artist</string>
+			<key>Album Artist</key>
+			<string>Parity Artist</string>
+			<key>Album</key>
+			<string>Road Songs</string>
+			<key>Track Number</key>
+			<integer>3</integer>
+			<key>Total Time</key>
+			<integer>20000</integer>
+			<key>Track Type</key>
+			<string>File</string>
+			<key>Kind</key>
+			<string>MPEG audio file</string>
+			<key>Persistent ID</key>
+			<string>0000000000000003</string>
+			<key>Location</key>
+			<string>file://localhost/Music/Song%203.mp3</string>
+		</dict>
+		<key>4</key>
+		<dict>
+			<key>Track ID</key>
+			<integer>4</integer>
+			<key>Name</key>
+			<string>Song 4</string>
+			<key>Artist</key>
+			<string>Parity Artist</string>
+			<key>Album Artist</key>
+			<string>Parity Artist</string>
+			<key>Album</key>
+			<string>Road Songs</string>
+			<key>Track Number</key>
+			<integer>4</integer>
+			<key>Total Time</key>
+			<integer>20000</integer>
+			<key>Track Type</key>
+			<string>File</string>
+			<key>Kind</key>
+			<string>MPEG audio file</string>
+			<key>Persistent ID</key>
+			<string>0000000000000004</string>
+			<key>Location</key>
+			<string>file://localhost/Music/Song%204.mp3</string>
+		</dict>
+		<key>5</key>
+		<dict>
+			<key>Track ID</key>
+			<integer>5</integer>
+			<key>Name</key>
+			<string>Song 5</string>
+			<key>Artist</key>
+			<string>Parity Artist</string>
+			<key>Album Artist</key>
+			<string>Parity Artist</string>
+			<key>Album</key>
+			<string>Road Songs</string>
+			<key>Track Number</key>
+			<integer>5</integer>
+			<key>Total Time</key>
+			<integer>20000</integer>
+			<key>Track Type</key>
+			<string>File</string>
+			<key>Kind</key>
+			<string>MPEG audio file</string>
+			<key>Persistent ID</key>
+			<string>0000000000000005</string>
+			<key>Location</key>
+			<string>file://localhost/Music/Song%205.mp3</string>
+		</dict>
+		<key>6</key>
+		<dict>
+			<key>Track ID</key>
+			<integer>6</integer>
+			<key>Name</key>
+			<string>Song 6</string>
+			<key>Artist</key>
+			<string>Parity Artist</string>
+			<key>Album Artist</key>
+			<string>Parity Artist</string>
+			<key>Album</key>
+			<string>Road Songs</string>
+			<key>Track Number</key>
+			<integer>6</integer>
+			<key>Total Time</key>
+			<integer>20000</integer>
+			<key>Track Type</key>
+			<string>File</string>
+			<key>Kind</key>
+			<string>MPEG audio file</string>
+			<key>Persistent ID</key>
+			<string>0000000000000006</string>
+			<key>Location</key>
+			<string>file://localhost/Music/Song%206.mp3</string>
+		</dict>
+	</dict>
+	<key>Playlists</key>
+	<array>
+		<dict>
+			<key>Name</key>
+			<string>Road</string>
+			<key>Playlist ID</key>
+			<integer>100</integer>
+			<key>Playlist Persistent ID</key>
+			<string>0000000000000100</string>
+			<key>Playlist Items</key>
+			<array>
+				<dict>
+					<key>Track ID</key>
+					<integer>1</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key>
+					<integer>2</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key>
+					<integer>3</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key>
+					<integer>4</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key>
+					<integer>5</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key>
+					<integer>6</integer>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

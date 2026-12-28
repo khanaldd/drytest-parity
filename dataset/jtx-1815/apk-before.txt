@@ -1,0 +1,10 @@
+File:         at.techbee.jtx_211010007.apk
+URL:          https://f-droid.org/archive/at.techbee.jtx_211010007.apk
+Package:      at.techbee.jtx
+Version:      2.11.01.ose, versionCode 211010007
+Target SDK:   35
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         11556143 bytes
+SHA-256:      ca4c3b16b233d9a19ee03d08829f9ea6ab562febeff7a901a1864afc4c009071
+Checked:      2026-12-23, read with aapt2 (package, version, target SDK, native code); the same file as in the crawl's proof
+Why this version: the version the report names

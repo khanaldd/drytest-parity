@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/qbitcontroller-254/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "rss-rule-layout"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the qBittorrent server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the qBittorrent server {server} as the user '{username}' with the password <<password>>. Then add an RSS download rule whose torrent content layout does not create a subfolder, and save it."
+probes = [
+  { probe = "rules" },
+]
+expect = [
+  { probe = "rules", path = "0.layout", equals = "NoSubfolder" },
+]

@@ -1,0 +1,8 @@
+APP:          Simple Contacts, package com.simplemobiletools.contacts, source https://github.com/SimpleMobileTools/Simple-Contacts
+Server:       Nextcloud 31.0.6 with Contacts 7.1.4; images pinned in docker/contacts-182
+Second app:   DAVx5 4.5.9 (at.bitfire.davdroid, versionCode 405090005) joins the phone's contacts with the server
+Website:      Nextcloud Contacts
+API:          CardDAV; the probes read docker/contacts-182/adapter.py on port 13950
+Account:      tester, made with the server (docker/contacts-182/recipe.py)
+Domain:       contacts over CardDAV
+Site:         config/contacts-182 (built 2026-12-24; journey edit-a-contact), port 12950; the emulator reaches it at 10.0.2.2:12950

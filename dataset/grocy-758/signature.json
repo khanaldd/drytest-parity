@@ -1,0 +1,32 @@
+{
+ "differences": [
+  {
+   "label": "stock",
+   "path": "data.0.amount",
+   "target_ratio": 1000
+  }
+ ],
+ "attempted": [],
+ "note": "buying 2 Kilogrammes stores 2000 (STATE_MISMATCH runs of 2026-12-09: reference 2, target 2000). Any other amount (the fixed APK run that bought 1) is an agent slip, not the bug.",
+ "live": {
+  "after": [
+   {
+    "type_into": "amount",
+    "number": true
+   }
+  ],
+  "when": [
+   {
+    "probe": "stock",
+    "item": [
+     {
+      "field": "amount",
+      "op": ">=",
+      "value": 100
+     }
+    ]
+   }
+  ],
+  "note": "a purchase stored a stock amount of 100 or more (the app multiplies the amount by 1000: 2 Kilogrammes stored as 2000)"
+ }
+}

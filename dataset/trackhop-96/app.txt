@@ -1,0 +1,8 @@
+APP:          Trackhop, package com.xlollx.songport, source https://github.com/xlollx/Trackhop
+Server:       Trackhop server 2.2.5, source https://github.com/xlollx/Trackhop; run here as the Docker image xlollx/trackhop:2.2.5 (Docker Hub tag verified 2026-12-09, digest sha256:536cb7efa22c830b52e9d3a2d1d5a2c70d3b7844964d4fdbade229a785e90797, pushed 2026-11-28) (docker/trackhop-96/compose.yml)
+Backend:      Navidrome 0.58.0, source https://github.com/navidrome/navidrome; run here as the Docker image deluan/navidrome:0.58.0 (Docker Hub tag verified 2026-12-09, pushed 2025-07-28) (docker/trackhop-96/compose.yml)
+Website:      Trackhop server web UI on port 8080: Syncs, Sources, Accounts
+API:          http://127.0.0.1:9302, the Trackhop server web UI and REST API; Navidrome at http://127.0.0.1:9303, the Subsonic JSON API (/rest/getPlaylist, /rest/createPlaylist); Subsonic token auth via query parameters (see config/trackhop-96/service.toml; exact parameters UNVERIFIED)
+Account:      the test account 'tester' on Navidrome, made by the recipe (docker/trackhop-96/recipe.py; the exact account-creation path is UNVERIFIED, see recipe.py)
+Domain:       music
+Site:         config/trackhop-96 (journey playlist-source-order); the emulator reaches the Trackhop server at 10.0.2.2:9302 and Navidrome at 10.0.2.2:9303

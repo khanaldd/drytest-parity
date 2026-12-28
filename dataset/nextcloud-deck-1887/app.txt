@@ -1,0 +1,9 @@
+APP:          Nextcloud Deck, package it.niedermann.nextcloud.deck, source https://github.com/stefan-niedermann/nextcloud-deck
+Server:       Nextcloud 34.0.1 with Deck 1.18.2; image nextcloud:34.0.1-apache@sha256:b52f7bc0e496f227b0e85e3b88571a42c68b6245ccde29d577e733227715dcf5
+Second app:   the Nextcloud app 3.34.1 (com.nextcloud.client, versionCode 30340190), https://f-droid.org/archive/com.nextcloud.client_30340190.apk, 41377195 bytes,
+              SHA-256 8ec8e99e7f1c3209cb70a895a03e1f0f58584bf5a31a4d4b104302e350e01cad; Deck takes its account
+Website:      Deck in Nextcloud
+API:          Deck's REST API; the probes read docker/nextcloud-deck-1887/adapter.py on port 13400
+Account:      tester, made with the server; docker/nextcloud-deck-1887/recipe.py adds the board and the card
+Domain:       boards and cards
+Site:         config/nextcloud-deck-1887 (built 2026-12-23; journey edit-a-coloured-card), port 12400; the emulator reaches it at 10.0.2.2:12400

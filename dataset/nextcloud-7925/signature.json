@@ -1,0 +1,28 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "email address",
+    "text": "@"
+   }
+  ],
+  "when": [
+   {
+    "probe": "shares",
+    "item": [
+     {
+      "field": "share_type",
+      "op": "==",
+      "value": 4
+     },
+     {
+      "field": "path",
+      "op": "matches",
+      "value": "^/[^/]+/?$"
+     }
+    ]
+   }
+  ],
+  "note": "an e-mail address was typed on a folder's share page, and the share that is stored opens a folder of the first level, not the one inside it (the report: a link to folder A although folder B was selected)"
+ }
+}

@@ -1,0 +1,26 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Private status not saved correctly"
+Link:      https://github.com/wordpress-mobile/WordPress-Android/issues/8347
+Opened:    2018-09-19 by 0nko
+State:     closed (completed), closed 2018-09-26
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (0nko, 2018-09-19)
+------------------------------------------------------------------------------------------------
+`Private` status is not saved correctly when the **Back button** is tapped in the editor. It's saved with the wrong status for new posts.
+
+This bug also applies to pages.
+
+### Steps to reproduce:
+
+New post:
+1. Go to post list
+2. Create a new post and type something
+3. Go to post settings and change the status to Private
+4. Go back to the editor
+5. Tap the Back button
+6. Wait for the post to upload
+7. Notice it's saved as a Draft, not Private

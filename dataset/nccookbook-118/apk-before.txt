@@ -1,0 +1,13 @@
+File:          com.nextcloud_cookbook_flutter_20.apk
+URL:           https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/download/0.7.5/app-release_0.7.5.apk
+Package:       com.nextcloud_cookbook_flutter   (aapt2 dump badging)
+Version:       0.7.5   versionCode 20   (aapt2 dump badging)
+Target SDK:    29 (not affected by Android 17's local network rule, which applies from target 37)
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Size:          21940913 bytes
+SHA-256:       7adad0abe0b4ad72b600dba1c8c3c6712a7771e67c6c2487cbc2b7143a802dff
+Signer:        certificate SHA-256 d3bfa5cca400c139dd33972bb9c570f58aaa4d4be31f694b1ad33bab4066686e (apksigner; the developer's key, the same as 0.7.6)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\com.nextcloud_cookbook_flutter\com.nextcloud_cookbook_flutter_20.apk
+Released:      2022-01-23 (https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/tag/0.7.5)
+Why this version: the last release before the fix and, by F-Droid's build list (fdroiddata metadata/com.nextcloud_cookbook_flutter.yml: 0.7.5 versionCode 20, then 0.7.6 versionCode 21), the F-Droid version the reporter had on 2022-03-27 ("I installed the latest version from Fdroid"); F-Droid keeps no APKs of this app any more (ArchivePolicy: 0), so both APKs are the GitHub release assets; GitHub compare: 0.7.5 is behind f3bf420. A fat APK with x86_64 code

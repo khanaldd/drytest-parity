@@ -1,0 +1,33 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "update"
+   }
+  ],
+  "when": [
+   {
+    "probe": "photos",
+    "item": [
+     {
+      "field": "time_zone",
+      "op": "in",
+      "value": [
+       "UTC",
+       "UTC+0",
+       "+00:00",
+       "Etc/UTC",
+       "GMT"
+      ]
+     },
+     {
+      "field": "local_time",
+      "op": "!=",
+      "value": "2026-03-14T19:49"
+     }
+    ]
+   }
+  ],
+  "note": "after the change of the time zone the photo is stored in UTC and its local time has moved from 19:49 (the report: the time shifts instead)"
+ }
+}

@@ -1,0 +1,6 @@
+File:         app-release.apk
+URL:          https://github.com/wger-project/flutter/releases/download/1.11.0/app-release.apk
+Package:      de.wger.flutter
+Version:      1.11.0
+Size:         102965067 bytes (as the server gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: it has the fix

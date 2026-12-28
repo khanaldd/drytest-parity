@@ -1,0 +1,94 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Grocy Android issue #758, https://github.com/patzly/grocy-android/issues/758
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the setup and the
+task. Their words: "I am using Grocy 4.0.2 and xyz.zedler.patrick.grocy 3.3.0 from F-Droid." "In my general
+unit configuration, I have configured ... two units: Kilogramme and Gramme ... with the expected 1:1000
+conversion." "I defined a 'Test Product' with the default unit for everything being 'Kilogramme'." "When I
+use Grocy-Android to buy 2 kilograms of this item, Grocy adds 2000 kilograms instead."
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Create a new product named 'Test Product <tag>', kept in the location 'Fridge', that uses the
+    quantity unit 'Kilogramme' for everything (stock, purchase, consume and price). Then buy 2
+    Kilogrammes of this product. It never goes bad, so it has no due date.
+
+<tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own product.
+The agents are not told about the bug, the expected amount, or where anything is in the app.
+Added to the report's words because the forms require them: the location 'Fridge' and "no due date" (the
+report's own request to the server has "best_before_date":"2999-12-31", which is grocy's "never overdue").
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    the units 'Gramme' and 'Kilogramme', and the general conversion 1 Kilogramme = 1000 Grammes
+    (grocy adds 1 Gramme = 0.001 Kilogramme by itself). This is the reporter's "general unit
+    configuration"; docker/grocy-758/recipe.py makes it.
+
+
+C. THE PATH IN THE APP (Grocy Android 3.3.0), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+The shortest path we know, taken from the run that finished (3-apk-with-memory) without its detours.
+Part 1, make the product (the report's "I defined a 'Test Product' ..."):
+     1. On the start screen, tap the menu button at the bottom left.        A menu opens.
+     2. Tap "Master data".
+     3. Tap "Products".                                     The list says "No products".
+     4. Tap the "+" button at the bottom right.             The form "Create product" opens.
+        (The app labels this button "Scan" for screen readers, so an agent that reads the screen
+        as text does not see that it creates a product.)
+     5. Type the name 'Test Product <tag>' into "Name".
+     6. Tap the section "Default location".
+     7. Tap "Default location: None selected".              A list of locations opens.
+     8. Tap "Fridge".
+     9. Tap "Save and close" (back to the form).
+    10. Tap the section "Quantity unit".
+    11. Tap "Quantity unit stock: None selected".           A list of units opens.
+    12. Tap "Kilogramme".                                   The app sets purchase, consume and price
+                                                            to Kilogramme as well.
+    13. Tap "Save and close".                               The product is stored.
+Part 2, buy it (the report's "buy 2 kilograms of this item"):
+    14. Open the menu at the bottom left again.
+    15. Tap "Purchase".                                     The purchase form opens.
+    16. Type 'Test' into "Product".
+    17. Tap 'Test Product <tag>' in the list of suggestions.
+    18. Type 2 into "Amount in Kilogrammes".
+    19. Tap "Due date", then "Never overdue", then "Save" (3 actions).
+    20. Tap the shopping-cart button at the bottom right (labelled "Scan" for screen readers too).
+        This is where the bug acts: the app sends 2000 instead of 2.
+About 22 actions. With the bug, the app then shows "2000 Kilogrammes" in its stock overview.
+
+
+D. THE PATH ON THE WEBSITE (grocy 4.0.2)
+------------------------------------------------------------------------------------------------
+What the website agent did (test 2, 16 steps, no detours):
+     1. Click "Manage master data".  2. Click "Products".  3. Click "Add".
+     4. Type the name.  5. Choose "Fridge" in "Default location".
+     6. Choose "Kilogramme" in "Quantity unit stock" (the other three units follow it).
+     7. Type -1 into "Default due days" (-1 is grocy's "never overdue").
+     8. Click "Save & return to products".
+     9. Click "Purchase".  10. Click the product field.  11. Type 'Test'.  12. Press the down arrow.
+    13. Click the product in the suggestions.  14. Type 2 into "Amount".  15. Click "OK".
+    16. Done: "Added 2 Kilogrammes of Test Product <tag> to stock".
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose (name, Fridge, Kilogramme, -1, 'Test', 2),
+    - the website's 14 steps as intents ("Open Manage master data to create a new product.", ...),
+    - the pages it passed: /stockoverview -> /products -> /product/new -> /products -> /purchase,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run (2 Kilogrammes in stock). The app agent does
+not know which amount is right; the tool compares the stored data after the run.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen):
+    GET /api/objects/products   the product of this run: its name, location and four units
+    GET /api/stock              how much of it is in stock
+Website: 2 in stock. APK alone: nothing in stock (it did not finish). APK with memory: 2000 in stock.

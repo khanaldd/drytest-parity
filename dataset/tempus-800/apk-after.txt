@@ -1,0 +1,6 @@
+File:         tempus_4.26.1.apk
+URL:          https://github.com/eddyizm/tempus/releases/download/v4.26.1/app-tempus-release.apk
+Package:      com.eddyizm.tempus
+Version:      4.26.1, versionCode 46
+Size:         11166912 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: its release notes list the fix; versionCode read from app/build.gradle at the tag

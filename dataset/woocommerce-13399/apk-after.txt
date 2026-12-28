@@ -1,0 +1,6 @@
+File:         WooCommerce-25.3-universal.apk
+URL:          https://github.com/woocommerce/woocommerce-android/releases/download/25.3/WooCommerce-25.3-universal.apk
+Package:      com.woocommerce.android
+Version:      25.3
+Size:         139108076 bytes (as the server gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the milestone of the fix

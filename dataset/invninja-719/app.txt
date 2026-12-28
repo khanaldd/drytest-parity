@@ -1,0 +1,7 @@
+APP:          Invoice Ninja (admin portal), package com.invoiceninja.app, source https://github.com/invoiceninja/admin-portal
+Server:       Invoice Ninja 5.11.79; images pinned in docker/invninja-719
+Website:      Invoice Ninja's web client
+API:          REST v1 (/api/v1/tasks)
+Account:      tester@example.com, made with the server (docker/invninja-719/recipe.py)
+Domain:       time tracking and invoices
+Site:         config/invninja-719 (built 2026-12-24; journey add-time-entries), port 12940; the emulator reaches it at 10.0.2.2:12940

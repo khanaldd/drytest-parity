@@ -1,0 +1,90 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Ultrasonic issue #528, https://github.com/ultrasonic/ultrasonic/issues/528 (word for word in
+bug-report.txt). The reporter's steps: "Queue some songs and try to save the queue as a playlist." Their result: "a
+toast with an error message about a non null parameter being null. The playlist is not saved." Status: draft, not
+yet run; the app's labels below are read from the 2.21.0 sources (strings.xml, the menus, PlayerFragment.java) and
+the screens are UNVERIFIED.
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Sign in to the music server {server} as the user '{username}' with the password <<password>>. Then make a new
+    playlist named 'Road trip {run_tag}' with these four songs, in this order: 'Song One' and 'Song Three' from the
+    album 'First Album', then 'Song Six' and 'Song Eight' from the album 'Second Album' (both albums are by 'Parity
+    Artist').
+
+{run_tag} is a random word per run. The agents are not told about the bug, or where anything is in the app.
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    Navidrome 0.43.0 with the test account (the first admin) and its music folder: one artist 'Parity Artist', two
+    albums 'First Album' (Song One to Song Four) and 'Second Album' (Song Five to Song Eight), eight short audio
+    files with ID3 tags written by the recipe before the first scan. No playlist.
+
+
+C. THE PATH IN THE APP (Ultrasonic 2.21.0), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+Part 0, sign in (blank start): add the server in the app (name, address, username, password, save): about 8
+actions, UNVERIFIED.
+Part 1, queue two songs of the first album:
+     1. On the home screen, tap "Artists" (under Music).
+     2. Tap 'Parity Artist'.                                The artist's albums.
+     3. Tap 'First Album'.                                  Its four songs.
+     4. Long-press 'Song One'.                              A menu: Play Now, Play Next, Play Last, Pin, ...
+     5. Tap "Play Last".                                    The song is added to the play queue.
+     6. Long-press 'Song Three'.
+     7. Tap "Play Last".
+Part 2, queue two songs of the second album:
+     8. Press Back.                                         The artist's albums again.
+     9. Tap 'Second Album'.
+    10. Long-press 'Song Six'.
+    11. Tap "Play Last".
+    12. Long-press 'Song Eight'.
+    13. Tap "Play Last".
+Part 3, save the queue as a playlist:
+    14. Open the navigation drawer.
+    15. Tap "Now Playing".                                  The queue: Song One, Song Three, Song Six, Song Eight.
+    16. Tap "Save Playlist" (a toolbar action, or in the overflow menu: one more action).
+                                                            A dialog "Save Playlist": "Enter the playlist name:".
+    17. Type 'Road trip <tag>' into the name field.
+    18. Tap "Save".
+        This is where the bug acts: 2.21.0 calls createPlaylist(null, name, songs) and Kotlin's non-null check on
+        the id fails, so the app shows "Failed to save playlist, please try later." with that message, and no
+        request reaches the server.
+About 18 actions after the sign-in. Other ways to queue the songs (check them and use the album screen's unlabeled
+"add to queue" icon, or "Play All" and remove songs) also end at "Save Playlist", the only way 2.21.0 makes a new
+playlist.
+
+
+D. THE PATH ON THE WEBSITE (Navidrome 0.43.0)
+------------------------------------------------------------------------------------------------
+     1-3. Sign in (Username, Password, "Sign in").
+     4. Click "Albums" (the library's album list).
+     5. Click 'First Album'.
+     6. Tick 'Song One'.   7. Tick 'Song Three'.
+     8. Click "Add to Playlist".                            "Select a playlist:".
+     9. Type 'Road trip <tag>' into the playlist field.  10. Choose 'Create "Road trip <tag>"'.  11. Click "Add".
+    12. Open 'Second Album'.
+    13. Tick 'Song Six'.   14. Tick 'Song Eight'.
+    15. Click "Add to Playlist".  16. Choose 'Road trip <tag>'.  17. Click "Add".
+                                                            "Added 2 songs to playlist".
+About 17 actions (labels from ui/src/i18n/en.json at v0.43.0; the dialog's button label is UNVERIFIED).
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+APK alone: the task in A. APK with memory: the task in A and the website's memory (the albums it opened, the songs it
+picked, the playlist name it typed). The website makes the playlist with "Add to Playlist"; the app has no such
+action in 2.21.0 and makes playlists from the play queue, so the memory gives the values and the order, not the
+app's screens. Never passed: what the server stored.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+    GET /rest/getPlaylists?u=..&t=..&s=..&v=1.16.1&c=parity&f=json     the playlist whose name holds the run tag
+    GET /rest/getPlaylist?id=<id>&u=..&t=..&s=..&v=1.16.1&c=parity&f=json   its entries' titles, in order
+Website: 'Road trip <tag>' with Song One, Song Three, Song Six, Song Eight. App before the fix: no such playlist.
+App after the fix: the same as the website.

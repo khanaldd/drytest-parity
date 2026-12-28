@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wordpress-mobile/WordPress-Android/issues/11040 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to sign in, and that the post is stored once it is updated. Not the steps below, not the
+    expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A WordPress site with the account tester and one published post, Boat Repair Diary (slug boat-repair-diary).
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press "Log in", then "Log in by entering your site address"; type the address and press Next.
+2. Type the user name and the password, press Next, then Continue.
+3. Open Blog Posts.
+4. Open the post Boat Repair Diary.
+5. Open More options > Post settings.
+6. Press Slug, type hull-repair-2020 and press OK.
+7. Press "Update", then "Update now". This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Posts and the post Boat Repair Diary.
+2. Open Permalink in the side panel and type hull-repair-2020 as the URL slug.
+3. Press "Update".

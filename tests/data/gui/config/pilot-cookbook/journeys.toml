@@ -1,0 +1,52 @@
+# GUI journeys on Nextcloud Cookbook. The goal is the prompt every agent gets, word for word. A category exists only while
+# a recipe is in it, so each starting category holds a recipe that the task leaves alone.
+
+[[journey]]
+id = "nc-a-poolish-loaf"
+blank = true
+signin = "Sign in to the Nextcloud server as the user '{username}' with the password <<password>> (if the app asks for the server's address, use {server})."
+start_path = "/"
+goal = "Add 'Rye Poolish Loaf' to Bread (40 min cook time) with ingredient headings Poolish (100 g rye flour, 100 ml water) and Dough (400 g flour, 8 g salt) and steps Mix poolish, Mix dough, Bake. Give it and 'Plain White Loaf' the keyword weekend."
+probes = [{ probe = "recipes" }]
+
+[[journey.prepare]]
+method = "POST"
+path = "/index.php/apps/cookbook/api/v1/recipes"
+body = { name = "Plain White Loaf", description = "The everyday loaf.", recipeCategory = "Bread", recipeYield = 1, prepTime = "PT0H20M", cookTime = "PT0H35M", keywords = "", recipeIngredient = ["500 g white flour", "320 ml water", "7 g dried yeast", "10 g salt"], recipeInstructions = ["Knead the dough.", "Let it rise.", "Bake until golden."] }
+
+[[journey]]
+id = "r1-lemon-rice"
+blank = true
+signin = "Sign in to the Nextcloud server as the user '{username}' with the password <<password>> (if the app asks for the server's address, use {server})."
+start_path = "/"
+goal = "Create Lemon Rice in Dinner for two servings. Use one cup of rice and one lemon, with the instruction \"Cook the rice and stir in the lemon.\" Reopen it from Dinner."
+probes = [{ probe = "recipes" }]
+
+[[journey.prepare]]
+method = "POST"
+path = "/index.php/apps/cookbook/api/v1/recipes"
+body = { name = "Tomato Pasta", description = "", recipeCategory = "Dinner", recipeYield = 4, prepTime = "PT0H10M", cookTime = "PT0H20M", keywords = "", recipeIngredient = ["400 g pasta", "1 can tomatoes"], recipeInstructions = ["Boil the pasta.", "Add the tomatoes."] }
+
+[[journey]]
+id = "r2-vegetable-soup"
+blank = true
+signin = "Sign in to the Nextcloud server as the user '{username}' with the password <<password>> (if the app asks for the server's address, use {server})."
+start_path = "/"
+goal = "Find Weeknight Soup in Drafts. Rename it Vegetable Soup, move it to Dinner, and change it to four servings. Reopen it from Dinner."
+probes = [{ probe = "recipes" }]
+
+[[journey.prepare]]
+method = "POST"
+path = "/index.php/apps/cookbook/api/v1/recipes"
+body = { name = "Weeknight Soup", description = "", recipeCategory = "Drafts", recipeYield = 2, prepTime = "PT0H10M", cookTime = "PT0H30M", keywords = "", recipeIngredient = ["3 carrots", "2 potatoes", "1 onion", "1 l vegetable stock"], recipeInstructions = ["Chop the vegetables.", "Simmer them in the stock."] }
+
+[[journey.prepare]]
+method = "POST"
+path = "/index.php/apps/cookbook/api/v1/recipes"
+body = { name = "Tomato Pasta", description = "", recipeCategory = "Dinner", recipeYield = 4, prepTime = "PT0H10M", cookTime = "PT0H20M", keywords = "", recipeIngredient = ["400 g pasta", "1 can tomatoes"], recipeInstructions = ["Boil the pasta.", "Add the tomatoes."] }
+
+# The recipe the task changes: a new copy has another id.
+[[journey.prepare]]
+method = "GET"
+path = "/index.php/apps/cookbook/api/v1/recipes"
+save = { soup_id = "[name=Weeknight Soup].recipe_id" }

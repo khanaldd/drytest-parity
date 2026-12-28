@@ -1,0 +1,6 @@
+File:         xyz.zedler.patrick.grocy_43.apk
+URL:          https://f-droid.org/archive/xyz.zedler.patrick.grocy_43.apk
+Package:      xyz.zedler.patrick.grocy
+Version:      3.0.0, versionCode 43
+Size:         as published (not downloaded, the tests use only the APK with the bug)
+Why this version: it has the fix

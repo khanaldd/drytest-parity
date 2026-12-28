@@ -1,0 +1,10 @@
+File:         Shiori.v1.50.10.apk
+URL:          https://github.com/DesarrolloAntonio/Shiori-Android-Client/releases/download/v1.50.10/Shiori.v1.50.10.apk
+Package:      com.desarrollodroide.pagekeeper
+Version:      1.50.10, versionCode 48
+Target SDK:   34
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         15877516 bytes
+SHA-256:      685ac70130ec36ed295435007d73eef080c914b60396cab38926105b7059708d
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the last release before the fix (published 2024-12-18)

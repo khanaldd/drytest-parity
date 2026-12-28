@@ -1,0 +1,6 @@
+File:         capyreader-2025.03.1118.apk (the release calls it app-free-release.apk, as it does every version)
+URL:          https://github.com/jocmp/capyreader/releases/download/2025.03.1118/app-free-release.apk
+Package:      com.capyreader.app
+Version:      2025.03.1118, versionCode 1118
+Size:         8867508 bytes (version and size from the crawl's proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

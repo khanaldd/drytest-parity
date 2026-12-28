@@ -1,0 +1,10 @@
+File:         app-release.apk (kept as vicu-2.7.0-app-release.apk)
+URL:          https://github.com/rendyhd/Vicu-Mobile/releases/download/v2.7.0/app-release.apk
+Package:      com.rendyhd.vicu
+Version:      2.7.0, versionCode 56
+Target SDK:   36
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         23357774 bytes
+SHA-256:      714ef9dab44f9b7cb764adc9ee773f7f3b62baab8e8757bb352e0d4528f7663c
+Checked:      2026-12-23, read with aapt2; the checksum is the one GitHub names for the release file
+Why this version: the newest release when the report was opened, the last one before the fix

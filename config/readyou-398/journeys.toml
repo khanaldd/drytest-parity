@@ -1,0 +1,24 @@
+# The goal is the bug record's neutral goal (dataset/readyou-398/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "mark-old-articles-read"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the FreshRSS server {server} as the user '{username}' with the password <<password>>. Its feed 'Harbour News' with seven unread articles is there already."
+start_path = "/"
+goal = "Sign in to the FreshRSS server {server} as the user '{username}' with the password <<password>>. Its feed 'Harbour News' with seven unread articles is there already. Then open the feed 'Harbour News' and mark its articles that are older than seven days as read."
+probes = [
+  { probe = "entries" },
+  { probe = "fresh_read" },
+]
+expect = [
+  # In the order of their titles; Choir looks for new voices and Old mill opens its doors are older than seven days.
+  { probe = "entries", path = "0.status", equals = "unread" },
+  { probe = "entries", path = "1.status", equals = "read" },
+  { probe = "entries", path = "2.status", equals = "unread" },
+  { probe = "entries", path = "3.status", equals = "unread" },
+  { probe = "entries", path = "4.status", equals = "unread" },
+  { probe = "entries", path = "5.status", equals = "unread" },
+  { probe = "entries", path = "6.status", equals = "read" },
+]

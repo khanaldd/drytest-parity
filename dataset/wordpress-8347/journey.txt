@@ -1,0 +1,34 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wordpress-mobile/WordPress-Android/issues/8347 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to sign in, and that the post is stored once the editor is left. Not the steps below, not the
+    expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A WordPress site with the account tester and one published post, Boat Repair Diary (this version of the app shows an error for an
+    empty list of posts).
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press "Log in", then "Log in by entering your site address"; type the address and press Next.
+2. Type the user name and the password, press Next, then Continue.
+3. Open Blog Posts.
+4. Start a new post.
+5. Type a title and a text.
+6. Open More options > Post settings.
+7. Press Status, choose Private and press OK.
+8. Go back to the editor.
+9. Press Back. This is where the bug acts: the post is uploaded as a draft.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Posts > Add New.
+2. Type the title and the text.
+3. Press "Edit" beside Visibility, choose Private and press OK.
+4. Press "Publish".

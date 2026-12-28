@@ -1,0 +1,29 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/nextcloud/talk-android/issues/4248 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, and which conversation there is. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with Talk, the account tester, and the empty conversation 'Harbour crew'.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the conversation "Harbour crew".
+2. Write a message and send it.
+3. Press the message long and choose "Remind me later".
+4. Choose "Custom".
+5. Choose a day that is another weekday than today, and confirm. This is where the bug acts: the app takes today's weekday in that week.
+6. Choose the time and confirm.
+7. Press "Set".
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the conversation "Harbour crew", write a message and send it.
+2. Open the message's reminder menu (the clock, or its three dots) and choose a custom date.
+3. Choose the day and the time and set the reminder.

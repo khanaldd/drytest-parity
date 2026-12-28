@@ -1,0 +1,10 @@
+File:         Grocy-Android-v3.2.1.apk
+URL:          https://github.com/patzly/grocy-android/releases/download/v3.2.1/Grocy-Android-v3.2.1.apk
+Package:      xyz.zedler.patrick.grocy
+Version:      3.2.1, versionCode 47
+Target SDK:   33
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         19042706 bytes
+SHA-256:      9e3c569f415e24d8f06b11309a7b726414f21622a718b8a7c1e99090923f0a38
+Checked:      2026-12-23, read with aapt2; GitHub names the same size (it gives no checksum for a release this old)
+Why this version: the reporter's version ("grocy-android v3.2.1"), the last one before the fix; the crawl's proof used the same file

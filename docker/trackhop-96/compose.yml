@@ -1,0 +1,60 @@
+﻿services:
+  app_trackhop:
+    restart: unless-stopped
+    image: xlollx/trackhop:2.2.5
+    ports:
+      - "127.0.0.1:9302:8080"
+    volumes:
+      - trackhop-96-data:/data
+      - ../../config/trackhop-96/files/Library.xml:/data/import/Library.xml:ro
+  music-init:
+    image: python:3.12-alpine
+    command: ["python", "/fixtures/seed_music.py"]
+    volumes:
+      - trackhop-96-music:/music
+      - ./seed_music.py:/fixtures/seed_music.py:ro
+      - ../ultrasonic-528/make_music.py:/fixtures/music_tags.py:ro
+      - ../../config/trackhop-96/files/Library.xml:/fixtures/Library.xml:ro
+  app_navidrome:
+    restart: unless-stopped
+    image: deluan/navidrome:0.58.0
+    depends_on:
+      music-init:
+        condition: service_completed_successfully
+    environment:
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_LOGLEVEL: info
+    ports:
+      - "127.0.0.1:9303:4533"
+    volumes:
+      - trackhop-96-music:/music:ro
+      - trackhop-96-navidrome-data:/data
+  adapter:
+    image: python:3.12-alpine
+    command: ["python", "/fixtures/adapter.py"]
+    environment:
+      SUBSONIC_HOST: http://app_navidrome:4533
+      SUBSONIC_USER: tester
+      SUBSONIC_PASSWORD: ${PARITY_TRACKHOP_96_PASSWORD:?run ./servers.sh up trackhop-96}
+    ports:
+      - "127.0.0.1:19303:8000"
+    volumes:
+      - ./adapter.py:/fixtures/adapter.py:ro
+      - ../ultrasonic-528/adapter.py:/fixtures/subsonic_adapter.py:ro
+      - ../../config/trackhop-96/files/Library.xml:/fixtures/Library.xml:ro
+volumes:
+  trackhop-96-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  trackhop-96-navidrome-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  trackhop-96-music:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

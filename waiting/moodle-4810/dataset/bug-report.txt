@@ -1,0 +1,58 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Cannot Set Date Fields Individually in Database Activity Entries"
+Link:      https://moodle.atlassian.net/browse/MOBILE-4810
+Opened:    2025-05-12 by Christopher Reimann
+State:     closed, closed 2026-01-12
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Christopher Reimann, 2025-05-12)
+------------------------------------------------------------------------------------------------
+*Description:*
+When creating or editing a database entry that includes multiple date fields—such as a "Start Date" and an "End Date"—Moodle does not allow the user to set these dates independently. Changing one date field automatically changes the other to the same value. This behavior makes it impossible to define different start and end dates, which is essential for many use cases.
+
+*Steps to Reproduce:*
+ # Create a database activity in a Moodle course.
+
+ # Add two date fields to the database: e.g., "Start Date" and "End Date".
+
+ # Add or edit a database entry.
+
+ # Attempt to select different values for "Start Date" and "End Date".
+
+*Expected Behavior:*
+Each date field should be independently editable. Changing one should not affect the other.
+
+*Actual Behavior:*
+Setting a date in one field causes the other date field to mirror the same value.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Pau Ferrer, 2025-07-10)
+------------------------------------------------------------------------------------------------
+Thank you [~accountid:623c33a4a9575800695ae31a] for working on this issue!
+
+{panel:bgColor=#e3fcef}
+Your code seems OK and it has been merged! {color:#6554C0}*[ READY FOR TESTING ]*{color}  !
+{panel}
+
+------------------------------------------------------------------------------------------------
+COMMENT (Isabel Renedo, 2025-08-05)
+------------------------------------------------------------------------------------------------
+Hi [~accountid:623c33a4a9575800695ae31a] ,
+
+{panel:bgColor=#deebff}
+Tested using an Android mobile device using a 5.1dev site (_main_), if it needs to be tested using other devices please let me know.
+{panel}
+
+{panel:bgColor=#e3fcef}
+Works according to instructions. Test passed!
+{panel}
+
+{panel:bgColor=#eae6ff}
+FYI: main > Testing issues > MOBILE-4810 - Cannot Set Date Fields Individually in Database Activity Entries > Database MOBILE-4810
+{panel}
+
+Thank you for working on this issue!
+[~accountid:70121:eb43ea5d-bae9-4cf3-adf6-49dba98c601d]

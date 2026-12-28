@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/actua-857/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "cover-a-quarterly-schedule"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Actual server {server} with its password <<password>> (it has no user names). There is no budget yet: start a new one. Follow the report's own example: a schedule of 300.00 every 3 months, next due in the month after next, that a category covers, and then apply the budget templates for this month. On the website the templates are an experimental feature: switch on 'Goal templates' in the settings first."
+# What the app's runs are told instead.
+signin_app = "Sign in to the Actual server {server} with its password <<password>> (it has no user names). There is no budget yet: start a new one. Follow the report's own example: a schedule of 300.00 every 3 months, next due in the month after next, that a category covers, and then apply the budget templates for this month."
+start_path = "/"
+goal = "Sign in to the Actual server {server} with its password <<password>> (it has no user names). There is no budget yet: start a new one. Follow the report's own example: a schedule of 300.00 every 3 months, next due in the month after next, that a category covers, and then apply the budget templates for this month. On the website the templates are an experimental feature: switch on 'Goal templates' in the settings first. Then make the account Checking with 2000.00 and the schedule Insurance of 300.00 every 3 months, starting on the 20th of the month after next. Let the category Bills cover this schedule, and apply the budget templates for this month."
+probes = [
+  { probe = "accounts" },
+  { probe = "funding" },
+]
+expect = [
+  { probe = "funding", path = "0.budgeted", equals = "100" },
+]

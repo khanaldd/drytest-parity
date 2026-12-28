@@ -1,0 +1,65 @@
+Issue: https://github.com/kitshn-app/kitshn/issues/451
+Title: 🐞 Meal plan default servings is wild
+State: closed (closed 2026-10-29)
+Fix: https://github.com/kitshn-app/kitshn/pull/454, merged 2026-10-29, merge commit 1be1de959dd1466a39a84c4f7fd6453c1c28ecd6
+Fetched via the GitHub API, 2026-12-09, by the parity crawl coordinator. Text below is the issue body and all comments, word for word as returned by the API.
+
+---
+
+joeShuff, 2026-10-03T09:28:02Z (issue body):
+
+### What happened?
+
+When adding a meal to the meal plan, the default servings used to be that of the recipe, now it's a much larger number that I'm not sure what it correlates to.
+
+[two screenshots, not reproduced here]
+
+### App Version
+
+2.1.4
+
+### Server Version
+
+2.6.9
+
+### Platform(s)
+
+Android
+
+### Additional context
+
+Worked fine on 2.1.0 of Kitshn with the same server.
+
+---
+
+joeShuff, 2026-10-17T09:57:53Z (comment):
+
+After importing a new recipe and seeing the issue again, it looks like the servings is actually the recipe ID.
+
+---
+
+jonsch318, 2026-10-17T12:09:40Z (comment):
+
+what the hell 😆  i will look into this
+
+---
+
+joeShuff, 2026-10-17T14:15:52Z (comment):
+
+Was a simple mistake and an easy fix. Im not able to build to verify as i dont have a dev environment setup so you may want to verify.
+
+---
+
+Timeline (from the issue timeline, GitHub API):
+- 2026-10-17T14:05:06Z: cross-referenced PR https://github.com/kitshn-app/kitshn/pull/454 ("fix: recipeID going to servings (resolved #451)")
+- 2026-10-29T13:12:09Z: closed by aimok04
+- 2026-11-06T14:49:52Z: referenced commit 1be1de959dd1466a39a84c4f7fd6453c1c28ecd6 (the PR merge commit)
+
+PR #454 file changed (one file, one line):
+shared/src/commonMain/kotlin/de/kitshn/ui/dialog/mealplan/MealPlanCreationAndEditDialog.kt
+- servings = value?.toDouble()
++ servings = it?.toDouble()
+where it is client.container.recipeOverview[recipeId]?.servings.
+
+Release 2.1.6 (published 2026-11-08) notes, word for word:
+- Picking a recipe in a meal plan no longer messes up the servings (#451, #454 — thanks to @joeShuff)

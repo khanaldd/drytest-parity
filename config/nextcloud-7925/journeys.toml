@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-7925/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "share-the-inner-folder"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then make a folder 'Garden {run_tag}' and in it a folder 'Photos {run_tag}', and share the inner folder 'Photos {run_tag}' with the e-mail address 'guest@example.invalid'."
+probes = [
+  { probe = "shares" },
+]
+expect = [
+  { probe = "shares", path = "0.path", equals = "/Garden {run_tag}/Photos {run_tag}" },
+  { probe = "shares", path = "0.share_type", equals = "4" },
+]

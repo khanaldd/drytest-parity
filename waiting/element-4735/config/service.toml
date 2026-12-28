@@ -1,0 +1,57 @@
+# Bug element-4735: Element #4735, the answers of a poll with more than ten of them are mixed up (app 1.3.12, Synapse 1.50.1)
+# Dataset record: dataset/element-4735/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Synapse 1.50.1 with Element Web 1.10.1 in Docker (./servers.sh up element-4735).
+
+name = "element-4735"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:14240"
+api_url = "http://127.0.0.1:15240"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_ELEMENT_4735_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_ELEMENT_4735_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "im.vector.app"
+host = "10.0.2.2:14240"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/im.vector.app/im.vector.app_40103124.apk"
+apk_url = "https://github.com/element-hq/element-android/releases/download/v1.3.12/vector-gplay-x86_64-release-signed.apk"
+version_code = 40103124
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/im.vector.app/im.vector.app_40103134.apk"
+apk_fixed_url = "https://github.com/element-hq/element-android/releases/download/v1.3.13/vector-gplay-x86_64-release-signed.apk"
+version_code_fixed = 40103134
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.polls]
+# Every poll with its answers in their order (docker/element-4735/adapter.py).
+path = "/polls"
+keep = ["room", "question", "answers", "answer_count", "repeated_or_empty"]
+sort_by = "question"

@@ -1,0 +1,26 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "weekend"
+   }
+  ],
+  "when": [
+   {
+    "probe": "entries",
+    "item": [
+     {
+      "field": "shopping_list_id",
+      "op": "==",
+      "value": 1
+     },
+     {
+      "field": "product_id",
+      "op": "not_empty"
+     }
+    ]
+   }
+  ],
+  "note": "the list Weekend was chosen for the new entry, and an entry for a product is stored on grocy's first list, number 1 (the report: the shopping list has reverted back to the original list)"
+ }
+}

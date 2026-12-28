@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "meal_plan",
+    "item": [
+     {
+      "field": "servings",
+      "op": "==",
+      "value_of": "recipe.id"
+     },
+     {
+      "field": "recipe.id",
+      "op": "!=",
+      "value_of": "recipe.servings"
+     }
+    ]
+   }
+  ],
+  "note": "a meal-plan entry is stored with servings equal to its recipe's ID, which is not the recipe's servings (the report: the default servings is the recipe ID)"
+ }
+}

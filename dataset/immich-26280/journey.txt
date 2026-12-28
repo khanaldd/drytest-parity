@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/immich-app/immich/issues/26280 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, and where the photo is. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    An Immich server with the account tester@example.com and no photos.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Upload harbour-dusk.jpg from the phone's Download folder.
+2. Open the photo in the timeline.
+3. Open its details.
+4. Press its date.
+5. Open the time zone, search for "Dhaka" and choose Asia/Dhaka (+06:00).
+6. Press Update. This is where the bug acts: the photo is stored in UTC, with another time.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Upload harbour-dusk.jpg.
+2. Open the photo, then its info side bar.
+3. Press the pencil at its date, choose the time zone Asia/Dhaka (+06:00) and confirm.

@@ -1,0 +1,53 @@
+{
+ "live": {
+  "after_any": [
+   [
+    {
+     "click": "remove from read later"
+    }
+   ],
+   [
+    {
+     "click_exact": "mark as read"
+    }
+   ],
+   [
+    {
+     "click": "mark as read on open"
+    },
+    {
+     "click": "saved on"
+    }
+   ],
+   [
+    {
+     "click": "edit bookmark"
+    },
+    {
+     "click": "read later"
+    },
+    {
+     "click_exact": ""
+    }
+   ]
+  ],
+  "when": [
+   {
+    "probe": "bookmarks",
+    "item": [
+     {
+      "field": "unread",
+      "op": "==",
+      "value": true
+     },
+     {
+      "field": "stored_again_still_unread",
+      "op": ">=",
+      "value": 1
+     }
+    ]
+   }
+  ],
+  "note": "the bookmark was marked as read in one of the report's ways, the app stored it again, and the server still has it as unread (the report: the read later state is not removed)"
+ }
+}

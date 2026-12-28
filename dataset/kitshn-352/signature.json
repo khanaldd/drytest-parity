@@ -1,0 +1,20 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "shopping",
+    "item": [
+     {
+      "field": "food.name",
+      "op": "in",
+      "value": [
+       "salt",
+       "water"
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "a food marked \"ignore for shopping\" is stored on the shopping list (the report: such ingredients are preselected and must be unselected by hand)"
+ }
+}

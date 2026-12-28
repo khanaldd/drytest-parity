@@ -1,0 +1,6 @@
+File:     xyz.zedler.patrick.grocy_48.apk
+App:      3.3.0 (as the tested device reported it)
+SHA-256:  e3662f5398eb2437540246975ed2ed4dfbfa88dead6847b024bce204cd295548
+Size:     9384701 bytes
+From:     https://f-droid.org/archive/xyz.zedler.patrick.grocy_48.apk
+Install:  adb install <this file>   (the tool installs it by itself when another version is on the device)

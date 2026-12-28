@@ -1,0 +1,36 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "issue refund"
+   },
+   {
+    "click": "next"
+   },
+   {
+    "click_exact": "refund"
+   },
+   {
+    "click_exact": "refund"
+   }
+  ],
+  "when": [
+   {
+    "probe": "orders",
+    "item": [
+     {
+      "field": "number_of_coupons",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "field": "refunded",
+      "op": "==",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "the refund of the whole order was confirmed and nothing is stored as refunded (the report: the refund fails with the error Invalid refund amount)"
+ }
+}

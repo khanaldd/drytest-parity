@@ -1,0 +1,79 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Nextcloud Cookbook (Flutter app) issue #118,
+https://github.com/Teifun2/nextcloud-cookbook-flutter/issues/118 (word for word in bug-report.txt). The reporter's
+steps: "1. Click the + button to create the recipe 2. Fill the inputs (at least title, duration, ingredients,
+steps)"; "An error is thrown and displayed." Status: draft, not yet run; the app's labels are taken from its source
+at tag 0.7.5 and are UNVERIFIED on a screen.
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then, in the
+    Cookbook, create a new recipe named 'Pancakes {run_tag}' with the description 'Fluffy pancakes for breakfast',
+    the category 'Breakfast', 4 servings, a preparation time of 10 minutes, a cooking time of 20 minutes and a total
+    time of 30 minutes, the three ingredients '200 g flour', '2 eggs' and '300 ml milk', and the three instructions
+    'Mix the flour and the eggs', 'Whisk in the milk' and 'Fry the batter in a hot pan'. Save the recipe.
+
+{run_tag} is a random word per run, so each run makes and removes its own recipe. The agents are not told about the
+error or where anything is in the app.
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    Nextcloud 23.0.3 with the Cookbook app 0.9.10 enabled; the test account. No recipe is needed (optional: one
+    seed recipe in the category 'Breakfast', see bug.md "Needs").
+
+
+C. THE PATH IN THE APP (Cookbook Flutter 0.7.5), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+Part 0, sign in: type the server address into "Server URL", the user into "Username", the password into
+"Password", tap "Login" (about 4). The categories screen opens.
+Part 1, the form:
+     1. Tap the "+" button at the bottom right.                 The page "Create Recipe" opens.
+     2. Type 'Pancakes <tag>' into "Recipe Name:".
+     3. Type 'Fluffy pancakes for breakfast' into "Recipe Description:".
+     4. Type 'Breakfast' into "Category:".
+     5. Replace the 1 in "Servings:" with 4.
+     6. Type 10 into "Minutes" under "Preparation time:".
+     7. Type 20 into "Minutes" under "Cooking time:".
+     8. Type 30 into "Minutes" under "Total time:".
+     9. Scroll down to "Ingredients:".
+    10. Tap the add button of "Ingredients:".   11. Type '200 g flour'.
+    12. Tap add.   13. Type '2 eggs'.
+    14. Tap add.   15. Type '300 ml milk'.
+    16. Tap the add button of "Instructions:".   17. Type 'Mix the flour and the eggs'.
+    18. Tap add.   19. Type 'Whisk in the milk'.
+    20. Tap add.   21. Type 'Fry the batter in a hot pan'.
+    22. Scroll to the end of the form.
+Part 2, save:
+    23. Tap "Create". This is where the bug acts: Recipe.toJson throws "NoSuchMethodError: addAll" before the
+        request is sent; the app shows "Create Failed ..." and the server stores nothing.
+About 23 actions after the sign-in.
+
+
+D. THE PATH ON THE WEBSITE (Nextcloud 23.0.3, Cookbook 0.9.10)
+------------------------------------------------------------------------------------------------
+     1-3. Sign in (user, password, "Log in").   4. Open "Cookbook" in the top bar.
+     5. Click "Create recipe" in the left navigation.   6. Type the name.   7. Type the description.
+     8-10. Type 10, 20 and 30 into the minutes of the preparation, cooking and total time.
+    11. Type the category.   12. Type 4 into the servings.
+    13-15. Type the three ingredients (one entry each).   16-18. Type the three instructions.
+    19. Click "Save".
+About 19 actions (labels UNVERIFIED).
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+APK alone: the task in A. APK with memory: the task in A and the website's memory (the values it typed and the
+fields it used). Never passed: what the server stored.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+    GET /index.php/apps/cookbook/api/recipes          the entry named 'Pancakes <tag>' (name, recipe_id)
+    GET /index.php/apps/cookbook/api/recipes/{id}     description, recipeCategory, recipeYield, prepTime, cookTime,
+                                                     totalTime, recipeIngredient, recipeInstructions
+Website: the recipe with every field. App before the fix: no such recipe. App after the fix: the same recipe as the
+website.

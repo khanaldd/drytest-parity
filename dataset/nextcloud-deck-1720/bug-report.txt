@@ -1,0 +1,60 @@
+Title: Checkbox state is not persisted to Markup after Update
+Link: https://github.com/stefan-niedermann/nextcloud-deck/issues/1720
+Opened: 2025-01-11
+
+THE REPORT (word for word)
+----------------------------------------------------------------
+### This issue respects the following points:
+
+- [X] I have read the [FAQ](https://github.com/stefan-niedermann/nextcloud-deck/blob/master/FAQ.md)
+- [X] I have searched for existing issues
+- [X] The issue affects the Deck Android app, neither the [Deck server app](https://github.com/nextcloud/deck/issues/) nor the [Nextcloud Android app](https://github.com/nextcloud/android/issues).
+
+### Describe the bug
+
+In App Version 1.24.3 marking a Checkbox in a card via view mode does not change the markdown code from `- [ ]` to `- [x]` (see screen shots). (This was working last week, but I do not know which version I used at this time, I would guess it was 1.24.2.)
+
+
+
+| Marking the Checkboxes in view mode | After changing to edit mode: |
+| --- | --- |
+| ![Screenshot_20250111_181641_Nextcloud Deck](https://github.com/user-attachments/assets/8d2ba4b1-1bec-4f6e-9c39-af9b01c10a65) | ![Screenshot_20250111_181647_Nextcloud Deck](https://github.com/user-attachments/assets/d1b903f6-756c-4592-b140-c0bd3cf7e31f)  |
+
+### Expected behavior
+
+The markdown of checked items should be set to `- [x] ...` and unchecking an item should set the corresponding markup code to `- [ ] ...`
+
+### Deck Android version
+
+1.24.3
+
+### Deck server version
+
+1.13.3
+
+### Nextcloud Android version
+
+3.30.7
+
+### Nextcloud version
+
+29.0.10
+
+### Device
+
+Samsung Galaxy A33 5G (SM-A336B/DSN)
+
+### Android Version
+
+14
+
+### App Store
+
+- [X] Google Play Store
+- [ ] Google Play Store (Beta channel)
+- [ ] F-Droid
+- [ ] Huawei App Gallery
+
+### Stacktrace
+
+None

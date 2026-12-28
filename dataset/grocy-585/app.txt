@@ -1,0 +1,7 @@
+APP:          Grocy Android, package xyz.zedler.patrick.grocy, source https://github.com/patzly/grocy-android
+Server:       grocy 3.3.1; images pinned in docker/grocy-585
+Website:      grocy
+API:          REST with an API key
+Account:      tester, made with the server (docker/grocy-585/recipe.py)
+Domain:       household stock and recipes
+Site:         config/grocy-585 (built 2026-12-24; journey recipe-ingredient), port 12970; the emulator reaches it at 10.0.2.2:12970

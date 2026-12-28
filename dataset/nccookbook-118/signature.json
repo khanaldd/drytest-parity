@@ -1,0 +1,28 @@
+{
+ "differences": [
+  {
+   "label": "recipes",
+   "path": "data.length",
+   "target": 0
+  }
+ ],
+ "attempted_exact": "Create",
+ "attempted": [
+  "create"
+ ],
+ "note": "the recipe is not stored (NoSuchMethodError addAll): reference 1 recipe, target 0. Counts only when the run used the Create control.",
+ "live": {
+  "after": [
+   {
+    "click_exact": "Create"
+   }
+  ],
+  "when": [
+   {
+    "probe": "recipes",
+    "count": 0
+   }
+  ],
+  "note": "Create was tapped and no recipe is stored (the report: an error is thrown, the recipe is not created)"
+ }
+}

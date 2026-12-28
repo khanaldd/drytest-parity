@@ -1,0 +1,35 @@
+# The goal is the bug record's neutral goal (dataset/fossify-1019/bug.md): the reporter's task,
+# without the symptom. Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/login"
+goal = "Sign in with the username '{username}' and the password <<password>>."
+verify_absent = "Log in"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+# The calendar apps themselves have no sign-in: they read the Android Calendar Provider, which
+# DAVx5 fills from the Nextcloud server. Set DAVx5 up first, then open the calendar app.
+# UNVERIFIED: whether the tool's Android driver can move between DAVx5 and the calendar app
+# inside one setup run, and whether DAVx5 accepts a plain-http server address here.
+goal = """Open DAVx5. Add a CalDAV account for the server address 'http://10.0.2.2:9253/remote.php/dav/' with the username '{username}' and the password <<password>>, and let it find the calendars. Then open Fossify Calendar and finish when it shows the calendar 'cal{run_tag}'."""
+
+[[journey]]
+id = "two-events"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendar '{calendar}' is there already: use it, and never make one of your own."
+# What the app's runs are told instead: the phone holds the synced calendar.
+signin_app = "No sign-in is needed: the calendar '{calendar}' of the test server is already synced to the phone, but the app's own CalDAV sync is off in a new installation: first switch on CalDAV sync in the app's settings and choose that calendar there. Never make a calendar of your own. Use the calendar '{calendar}'."
+start_path = "/index.php/apps/calendar/"
+goal = "On the website, sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. In the app no sign-in is needed: the calendar '{calendar}' of that server is already synced to the phone, but the app's own CalDAV sync is off in a new installation: first switch on CalDAV sync in the app's settings and choose that calendar there. Never make a calendar of your own. Use the calendar '{calendar}'. Then set new events to use the last used calendar. Then create an event 'Alpha {run_tag}' in the calendar 'cal{run_tag}' for tomorrow from 10:00 to 11:00. Then create a second event 'Beta {run_tag}' for the day after tomorrow from 10:00 to 11:00, in the same calendar as the first one. Then sync the calendar, so the server holds the events."
+probes = [
+  { probe = "events", args = { calendar = "{calendar}" } },
+]
+expect = [
+  { probe = "events", path = "0.summary", equals = "Alpha {run_tag}" },
+  { probe = "events", path = "1.summary", equals = "Beta {run_tag}" },
+]

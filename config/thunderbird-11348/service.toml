@@ -1,0 +1,62 @@
+# Bug thunderbird-11348: Thunderbird for Android #11348, a message that is edited as new is sent from the default identity (app 23.1)
+# Dataset record: dataset/thunderbird-11348/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: One mailbox in Dovecot, with Roundcube as its website, in Docker (./servers.sh up thunderbird-11348).
+
+name = "thunderbird-11348"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:13010"
+api_url = "http://127.0.0.1:14010"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "{token}"
+token_env = "PARITY_THUNDERBIRD_11348_TOKEN"
+
+[account]
+username = "tester@example.test"
+password_env = "PARITY_THUNDERBIRD_11348_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "net.thunderbird.android"
+host = "10.0.2.2:13010"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/net.thunderbird.android/net.thunderbird.android_32.apk"
+apk_url = "https://f-droid.org/archive/net.thunderbird.android_32.apk"
+version_code = 32
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/net.thunderbird.android/net.thunderbird.android_33.apk"
+apk_fixed_url = "https://f-droid.org/archive/net.thunderbird.android_33.apk"
+version_code_fixed = 33
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CONTACTS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.messages]
+# The messages in Drafts and Sent and those sent by SMTP (docker/thunderbird-11348/desk.py).
+path = "/messages"
+keep = ["folder", "from", "to", "subject", "text"]
+sort_by = "subject"
+
+[probes.reidentified]
+# Those sent from the account's own address after one with the same subject had gone out from another.
+path = "/reidentified"
+keep = ["from", "to", "subject", "text"]
+sort_by = "subject"

@@ -1,0 +1,7 @@
+APP:          Nextcloud, package com.nextcloud.client, source https://github.com/nextcloud/android
+Server:       Nextcloud 20.0.6; image nextcloud:20.0.6-apache@sha256:31c910470b2edc409107d86bf2ec8ae9ce71cc5b335d32b022e821d643813868
+Website:      Nextcloud's own web page
+API:          http://127.0.0.1:12502/ocs/v2.php/apps/files_sharing/api/v1/shares, with the account's name and password
+Account:      tester, made by the image; docker/nextcloud-7925/recipe.py sets the sender address
+Domain:       files
+Site:         config/nextcloud-7925 (built 2026-12-23; journey share-the-inner-folder), port 12502; the emulator reaches it at 10.0.2.2:12502

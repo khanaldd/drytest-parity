@@ -1,0 +1,21 @@
+# The goal is the bug record's neutral goal (dataset/jtx-1583/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "duplicate-a-subtask"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty task list parity1583 is there already: use it, and never make a list of your own."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "No sign-in is needed: the empty task list parity1583 of the test server is already synced to the phone as a collection: use it, and never make a collection of your own."
+start_path = "/apps/tasks/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty task list parity1583 is there already: use it, and never make a list of your own. Then create the task 'Parity umbrella' and the task 'Parity child 1583' as its subtask, duplicate 'Parity child 1583', and give the copy the description 'Copy edited 1583'."
+probes = [
+  { probe = "tasks" },
+  { probe = "copies" },
+]
+expect = [
+  # In the order of their titles: Parity child 1583 (twice), Parity umbrella.
+  { probe = "tasks", path = "0.parent", equals = "Parity umbrella" },
+  { probe = "tasks", path = "1.parent", equals = "Parity umbrella" },
+]

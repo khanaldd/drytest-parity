@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Household visit</h:title>
+    <model>
+      <instance>
+        <data id="household_visit" version="1">
+          <village/>
+          <head/>
+          <member jr:template="">
+            <name/>
+            <age/>
+            <occupation/>
+          </member>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/village" type="string" required="true()"/>
+      <bind nodeset="/data/head" type="string" required="true()"/>
+      <bind nodeset="/data/member/name" type="string" required="true()"/>
+      <bind nodeset="/data/member/age" type="int" required="true()"/>
+      <bind nodeset="/data/member/occupation" type="string" required="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" calculate="concat('uuid:', uuid())"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/village"><label>Village</label></input>
+    <input ref="/data/head"><label>Head of the household</label></input>
+    <group ref="/data/member">
+      <label>Household member</label>
+      <repeat nodeset="/data/member" appearance="field-list">
+        <input ref="/data/member/name"><label>Name of the member</label></input>
+        <input ref="/data/member/age"><label>Age</label></input>
+        <input ref="/data/member/occupation"><label>Occupation</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

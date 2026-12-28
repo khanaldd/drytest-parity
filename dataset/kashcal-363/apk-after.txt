@@ -1,0 +1,6 @@
+File:         KashCal-2026.09.04-release.apk
+URL:          https://github.com/KashCal/KashCal/releases/download/v2026.09.04/KashCal-2026.09.04-release.apk
+Package:      org.onekash.kashcal
+Version:      2026.09.04, versionCode 747
+Size:         12015132 bytes (version and size from the crawl's proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/patzly/grocy-android/issues/585 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A grocy server with one user, the units Kilogramme and Gramme (1000 to 1) and the product Langkornreis that is kept in kilogrammes, as in the report.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Recipes and press +.
+2. Type the name of the recipe.
+3. Open Ingredients and press +.
+4. Choose the product Langkornreis.
+5. Choose the unit Gramme and type 500.
+6. Save the ingredient. This is where the bug acts.
+7. Save the recipe.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Recipes, Add.
+2. Type the name and save.
+3. Add an ingredient: the product, 500 and the unit Gramme.
+4. Save.

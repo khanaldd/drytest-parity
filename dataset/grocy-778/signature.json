@@ -1,0 +1,28 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "price",
+    "number": true
+   }
+  ],
+  "when": [
+   {
+    "probe": "stock",
+    "item": [
+     {
+      "field": "value",
+      "op": "==",
+      "value": 0
+     },
+     {
+      "field": "amount",
+      "op": ">",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "a price was entered and the stock entry is stored with a value of 0 (the report: the converted price is saved as $0.00)"
+ }
+}

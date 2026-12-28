@@ -1,0 +1,6 @@
+File:         Grocy-Android-v3.3.0.apk
+URL:          https://github.com/patzly/grocy-android/releases/download/v3.3.0/Grocy-Android-v3.3.0.apk
+Package:      xyz.zedler.patrick.grocy
+Version:      3.3.0, versionCode 48
+Size:         19315553 bytes (as GitHub names it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2023-08-03)

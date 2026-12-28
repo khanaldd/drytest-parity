@@ -1,0 +1,85 @@
+# Bug fossify-1465: Fossify Calendar #1465, deleting the calendar of the contacts' birthdays also deletes events of a synced Nextcloud calendar (app 1.12.2)
+# Dataset record: dataset/fossify-1465/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 32.0.5 in Docker (./servers.sh up fossify-1465). The app deletes the event whose number on the phone is the number of the
+# contact: the calendar has eight appointments (numbers 1 to 8 on an emptied phone), so the birthday of the first contact meets one.
+
+name = "fossify-1465"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:14230"
+api_url = "http://127.0.0.1:15230"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_FOSSIFY_1465_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_FOSSIFY_1465_PASSWORD"
+
+[variables]
+calendar = "cal{run_tag}"
+
+# One calendar per run, made through the adapter (MKCALENDAR on the server), removed afterwards.
+[[prepare]]
+method = "POST"
+path = "/calendars"
+body = { name = "{calendar}" }
+
+[[cleanup]]
+method = "DELETE"
+path = "/calendars/{calendar}"
+
+[web]
+headless = true
+alert_selectors = [".toastify"]
+
+[android]
+package = "org.fossify.calendar"
+host = "10.0.2.2:14230"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+# Before the fix (1.10.0) and after it (1.10.2); the device must hold exactly the version asked for.
+apk = "%LOCALAPPDATA%/parity/apk/bugs/org.fossify.calendar/org.fossify.calendar_25.apk"
+apk_url = "https://f-droid.org/repo/org.fossify.calendar_25.apk"
+version_code = 25
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR", "android.permission.READ_CONTACTS", "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"]
+show_touches = true
+
+# Before every app run (not counted as steps or time): DAVx5 is installed fresh, signed in to the test account and given
+# this calendar, so Android's calendar store, which the app reads and writes, is joined with the server.
+[android.caldav]
+url = "http://10.0.2.2:14230/remote.php/dav/"
+calendar = "{calendar}"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/at.bitfire.davdroid/at.bitfire.davdroid_405090005.apk"
+apk_url = "https://f-droid.org/archive/at.bitfire.davdroid_405090005.apk"
+version_code = 405090005
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 100                       # long journeys: the same limit for every bug (2026-12-06)
+max_stall = 8                         # steps in a row without effect before a run is stopped (long journeys)
+max_repeats = 3                       # loop guard: uses of one control without a new screen before a warning, as many again before the run stops (tarpit.py)
+decision_retries = 2
+bug_wait_s = 180  # report mode: the event reaches the server when DAVx5 uploads it (80 s after the save in Etar #2197, 2026-12-10)
+
+[probes.events]
+# The appointments that are left in the calendar on the server.
+path = "/events?calendar={calendar}"
+keep = ["summary", "start_date"]
+sort_by = "summary"

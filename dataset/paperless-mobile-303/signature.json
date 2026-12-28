@@ -1,0 +1,21 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "documents",
+    "item": [
+     {
+      "field": "owner",
+      "op": "empty"
+     },
+     {
+      "field": "tags",
+      "op": "not_contains",
+      "value": "1"
+     }
+    ]
+   }
+  ],
+  "note": "a document that is no longer in the inbox (tag 1) has no owner (the report: the inbox tags are removed as expected but the owner is unset)"
+ }
+}

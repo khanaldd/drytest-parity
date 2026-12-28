@@ -1,0 +1,55 @@
+GOAL
+BUG REPORT (from a user of this application, as the user wrote it)
+
+NoSuchMethodError: addAll
+
+Hi! Thanks for the app! I met a bug when creating a recipe:
+
+**Description**
+I cannot create a recipe manually. I installed the latest version from Fdroid.
+
+**Reproduction**
+Steps to reproduce the behavior:
+1. Click the + button to create the recipe
+2. Fill the inputs (at least title, duration, ingredients, steps)
+
+**Expected behavior**
+The recipe is created.
+
+**Actual behavior**
+An error is thrown and displayed.
+
+**Screenshots**
+![Screenshot_2022-03-27-14-19-09-868_com nextcloud_cookbook_flutter](https://user-images.githubusercontent.com/3419050/160281288-20db5709-7e0a-49a3-901c-43a86fb2b010.jpg)
+
+TEST NOTES: reproduce what the report describes. Where it gives no value, use a short ordinary one of your own. End the name of anything you create with the code b6c955f9.
+
+PLATFORM: web
+STEP 1 of at most 100
+Walk the reported workflow once. At its final check, record what the website showed and finish, including when it worked normally. A repeat is needed only if the report itself calls for one.
+
+SIGN-IN (only if the application shows it is signed out)
+Sign in to the Nextcloud server http://127.0.0.1:9234 as the user 'tester' with the password <<password>>.
+
+STEPS SO FAR
+(none yet)
+
+LAST RESULT: The journey has just started.
+
+CURRENT SCREEN
+location: /login
+title: Nextcloud
+visible text: headings: Nextcloud
+page text: Username or email Forgot password? Log in with a device
+elements:
+[0] textbox "Username or email"
+[1] textbox "Password"
+[2] link "Toggle password visibility"
+[3] button "Log in"
+[4] link "Forgot password?"
+[5] link "Log in with a device"
+[6] link "Nextcloud"
+[7] clickable "Username or email"
+
+----- THE LLM'S REPLY -----
+{"intent": "Enter username tester to sign in", "action": "type", "element": 0, "text": "tester", "submit": false, "direction": "none", "reason": ""}

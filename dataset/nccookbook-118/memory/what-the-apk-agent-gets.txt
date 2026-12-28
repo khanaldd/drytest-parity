@@ -1,0 +1,25 @@
+EXACT STEPS FROM THE WEBSITE (1 part, in order; this app's screens and labels differ: find the matching ones; enter values exactly as written; do each part once).
+Part 1 of 1: NOW: the website did "Save the new recipe"
+  - other actions on the way: Submit login form [click on button "Log in"] > Click Create recipe button to start new recipe [click on button "Create recipe"] > Add an ingredient row [click on button "Add"] > Add an instruction row [click on button "Add"]
+  - the way to it on the website: "Cookbook" (this app may name or place these differently)
+  - Username or email: "tester"
+  - Password: "<<password>>"
+  - Name: "Pancakes 3bba97fd"
+  - Preparation time (hours:minutes): "10"
+  - Ingredients: "200 g flour"
+  - Instructions: "Mix flour and cook pancakes."
+  - then the saving step (on the website: "Save changes")
+How the website's run ended, in its agent's words: "Recipe 'Pancakes 3bba97fd' was created and displayed successfully with preparation time 0:10, ingredient '200 g flour' and instruction 'Mix flour and cook pancakes.' No error was shown; the reported NoSuchMethodError did not occur on web."
+Observed web actions (use the shortest equivalent Android route):
+Enter username tester to sign in [type "tester" on textbox "Username or email"]
+Enter password to sign in [type "<<password>>" on textbox "Password"]
+Submit login form [click on button "Log in"]
+Open Cookbook app [click on link "Cookbook"]
+Click Create recipe button to start new recipe [click on button "Create recipe"]
+Fill recipe name with code [type "Pancakes 3bba97fd" on textbox "Name"]
+Set preparation time minutes to 10 [type "10" on textbox "Preparation time (hours:minutes)"]
+Add an ingredient row [click on button "Add"]
+Enter first ingredient [type "200 g flour" on textbox "Ingredients"]
+Add an instruction row [click on button "Add"]
+Enter first instruction step [type "Mix flour and cook pancakes." on textbox "Instructions"]
+Save the new recipe [click on button "Save changes"]

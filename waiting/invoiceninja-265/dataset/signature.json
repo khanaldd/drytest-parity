@@ -1,0 +1,32 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "billed",
+    "item": [
+     {
+      "field": "entries",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "field": "running",
+      "op": "==",
+      "value": false
+     },
+     {
+      "field": "logged_hours",
+      "op": "==",
+      "value": 0
+     },
+     {
+      "field": "billed_hours",
+      "op": ">",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "a task whose time entries have no length is billed with more than 0 hours (the report: a task 10:00 to 10:00 becomes a line with 1 instead of 0 hours)"
+ }
+}

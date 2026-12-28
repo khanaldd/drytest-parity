@@ -1,0 +1,25 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "edit"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "playlists",
+    "item": [
+     {
+      "field": "repeated",
+      "op": ">=",
+      "value": 1
+     }
+    ]
+   }
+  ],
+  "note": "an edited playlist was saved and holds songs twice (the report: the edited list is added to the end of the playlist instead of changing it)"
+ }
+}

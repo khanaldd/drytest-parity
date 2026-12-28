@@ -1,0 +1,7 @@
+APP:          WooCommerce, package com.woocommerce.android, source https://github.com/woocommerce/woocommerce-android
+Server:       WordPress 6.7.1 with WooCommerce 9.6.0; images wordpress:6.7.1-php8.2-apache and mariadb:10.11, pinned in docker/woocommerce-13399/compose.yml
+Website:      the shop's own administration (wp-admin)
+API:          http://127.0.0.1:12800/wp-json/wc/v3/orders, WooCommerce's REST API with an application password
+Account:      tester, made by docker/woocommerce-13399/recipe.py
+Domain:       online shop
+Site:         config/woocommerce-13399 (built 2026-12-24; journey order-with-one-address), port 12800; the emulator reaches it at 10.0.2.2:12800

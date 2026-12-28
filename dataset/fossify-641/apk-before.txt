@@ -1,0 +1,15 @@
+File:          calendar-11-foss-release.apk
+URL:           https://github.com/FossifyOrg/Calendar/releases/download/1.6.1/calendar-11-foss-release.apk
+Package:       org.fossify.calendar   (manifest parsed from the downloaded file)
+Version:       1.6.1   versionCode 11   (manifest parsed from the downloaded file)
+Target SDK:    34 (not affected by Android 17's local network rule in itself: the app opens no socket; DAVx5 does the sync)
+Min SDK:       26
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          8472123 bytes
+SHA-256:       3c6c72eaa37b83084efe643ba80640c916cd6f41aabc8ab6d9c958e1c5e4b23a
+Signer:        UNVERIFIED: the project's GitHub APKs carry scheme v2/v3 signatures only (no JAR signature, and no apksigner in this environment), so no certificate fingerprint could be read; both APKs come from the project's own GitHub releases
+Checked:       2026-12-09, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\org.fossify.calendar\calendar-11-foss-release.apk
+Released:      2025-09-01 (https://github.com/FossifyOrg/Calendar/releases/tag/1.6.1)
+Why this version: the reporter's version ("Affected app version 1.6.1"); the fix commit 7ae68dbd is not in it (compare 1.6.1...7ae68dbd: ahead)
+Cleartext:     the app itself opens no network connection (it reads the local Calendar Provider; DAVx5 does the sync to the server) — UNVERIFIED whether DAVx5 accepts a plain-http server address here

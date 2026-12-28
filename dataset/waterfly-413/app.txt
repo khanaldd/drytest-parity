@@ -1,0 +1,7 @@
+APP:          Waterfly III, package com.dreautall.waterflyiii, source https://github.com/dreautall/waterfly-iii
+Server:       Firefly III, source https://github.com/firefly-iii/firefly-iii; run here as the Docker image fireflyiii/core:version-6.1.18 (Firefly III 6.1.18, released 2024-06-17) with MariaDB 10.11 (docker/waterfly-413/compose.yml)
+Website:      Firefly III's own web UI: Transactions > New transaction
+API:          http://127.0.0.1:9251/api/v1, header "Authorization: Bearer <token>"
+Account:      the first user is made with the server's own user repository and a Personal Access Token is made with Laravel Passport (docker/waterfly-413/recipe.py); then the accounts 'Checking' and 'Grocery Store' and the bill 'Electricity' are made per run ([[prepare]] in config/waterfly-413/service.toml)
+Domain:       personal finance
+Site:         config/waterfly-413 (journey add-withdrawal-with-bill); the emulator reaches the server at 10.0.2.2:9251

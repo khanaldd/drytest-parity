@@ -1,0 +1,83 @@
+# GUI journeys on KitchenOwl (website) and the KitchenOwl Android app. Both clients get the same goal, word for word.
+# Sources: dataset/gui-journeys/batch2/candidates.json, KOL-A (kitchenowl issues 1083 and 993) and KOL-B (kitchenowl
+# issues 503 and 333). Names, amounts and days are test values. Each attempt starts on a reset server with the
+# household 'Home' (id 1); the [[journey.prepare]] calls create the rest. On a reset server the ids are always the
+# same: the account is user 1 and the household's first list is list 1.
+
+# The account is Mia's: the household has exactly the three members of the goal.
+[[journey]]
+id = "kol-a-expenses"
+blank = true
+signin = "Sign in to the KitchenOwl server {server} as the user '{username}' with the password <<password>>. If the app asks for a server first, its address is {server}."
+start_path = "/"
+goal = "Record three expenses. Mia paid 82.40 for 'Weekly groceries' (Groceries), split 8:2 between Mia and Tom, not Jo. Tom paid 23.50 for 'Cleaning supplies' in a new category 'Household', split equally by all three. Tom paid 74.10 for the next 'Weekly groceries', same split."
+probes = [
+  { probe = "expenses" },
+  { probe = "categories" },
+  { probe = "members" },
+]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/user"
+body = { name = "Mia" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/user/new"
+body = { username = "tom", name = "Tom", password = "household-tom-1" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/user/new"
+body = { username = "jo", name = "Jo", password = "household-jo-1" }
+
+[[journey.prepare]]
+method = "PUT"
+path = "/api/household/1/member/2"
+body = {}
+
+[[journey.prepare]]
+method = "PUT"
+path = "/api/household/1/member/3"
+body = {}
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/household/1/expense/categories"
+body = { name = "Groceries", color = 4283215696 }
+
+[[journey]]
+id = "kol-b-meal-plan"
+blank = true
+signin = "Sign in to the KitchenOwl server {server} as the user '{username}' with the password <<password>>. If the app asks for a server first, its address is {server}."
+start_path = "/"
+goal = "In the Home household, plan Pizza for 10 portions on Friday ({friday}) and Bolognese for 12 on Saturday ({saturday}). Meat goes on the Butcher list, everything else on Groceries. Then the Bolognese guests shrink to 6 portions: correct the plan and both lists."
+probes = [
+  { probe = "planner" },
+  { probe = "list_items", label = "groceries", args = { list = "1" } },
+  { probe = "list_items", label = "butcher", args = { list = "{butcher_id}" } },
+  { probe = "lists" },
+  { probe = "recipes" },
+]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/shoppinglist/1"
+body = { name = "Groceries" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/household/1/shoppinglist"
+body = { name = "Butcher" }
+save = { butcher_id = "id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/household/1/recipe"
+body = { name = "Pizza", description = "Make the dough, add the tomatoes and the mozzarella, and bake.", yields = 4, items = [{ name = "Tomatoes", description = "400 g", optional = false }, { name = "Flour", description = "500 g", optional = false }, { name = "Mozzarella", description = "250 g", optional = false }] }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/household/1/recipe"
+body = { name = "Bolognese", description = "Fry the onions and the beef, add the tomatoes and simmer.", yields = 4, items = [{ name = "Minced beef", description = "300 g", optional = false }, { name = "Tomatoes", description = "400 g", optional = false }, { name = "Onions", description = "100 g", optional = false }] }

@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "torrents",
+    "item": [
+     {
+      "field": "auto_tmm",
+      "op": "==",
+      "value": false
+     }
+    ]
+   }
+  ],
+  "note": "a new torrent is stored in manual mode though the server's default is automatic (the report: it is always on manual)"
+ }
+}

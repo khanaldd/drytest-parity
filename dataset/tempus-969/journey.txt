@@ -1,0 +1,26 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/eddyizm/tempus/issues/969 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Navidrome server with the account tester, one album (Parity Album by Parity Artist, Parity Track 1 to 4, silent files made by the site) and the public playlist 'Parity Public 969' that holds Parity Track 1.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the album Parity Album.
+2. Open the menu of a track that is not in the playlist.
+3. Choose Add to playlist.
+4. Tap the playlist Parity Public 969 and leave the switch alone. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the album Parity Album.
+2. Select a track.
+3. Choose Add to playlist.
+4. Choose Parity Public 969 and confirm.

@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/woocommerce-12687/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "order-with-two-coupons"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the shop's administration {server}/wp-admin as the user '{username}' with the password <<password>>. The shop is empty: the product, the two coupons and the order are still to be made. An order is stored in the shop only once it is created, so finish by creating it."
+# What the app's runs are told instead.
+signin_app = "The app opens at the sign-in for the test shop, with the user name '{username}' filled in: the password is <<password>>. The shop is empty: the product, the two coupons and the order are still to be made. An order is stored in the shop only once it is created, so finish by creating it."
+start_path = "/wp-admin/"
+goal = "Sign in to the shop's administration {server}/wp-admin as the user '{username}' with the password <<password>>. The shop is empty: the product, the two coupons and the order are still to be made. An order is stored in the shop only once it is created, so finish by creating it. Then make a product that costs 80 and two coupons, one of 10 percent and one of 100 percent. After that make a new order with the product and both coupons, and create it."
+probes = [
+  { probe = "orders" },
+  { probe = "coupons" },
+]
+expect = [
+  { probe = "orders", path = "0.number_of_coupons", equals = "2" },
+]

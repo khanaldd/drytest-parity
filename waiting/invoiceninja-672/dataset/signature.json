@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "turned",
+    "count_at_least": 1
+   }
+  ],
+  "note": "a line that is a task line in the first document is stored as a product line in its copy (the report: the new quote has the former tasks as products)"
+ }
+}

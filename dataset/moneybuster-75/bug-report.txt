@@ -1,0 +1,26 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"New bill - comment lost (v0.1.12)"
+Link:      https://gitlab.com/eneiluj/moneybuster/-/work_items/75
+Opened:    2021-10-03 by MagnusO_O
+State:     closed, closed 2021-10-03
+Fix:       0.1.14, versionCode 34 (tag v0.1.14 of 2021-10-05; the tags containing the fix are v0.1.14 and later, https://gitlab.com/eneiluj/moneybuster/-/tags/v0.1.14)
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (MagnusO_O, 2021-10-03)
+------------------------------------------------------------------------------------------------
+When adding a new bill along with a comment at the same time the bill is saved but the comment is lost.
+When changing an existing bill (older one or the just created one) and adding a comment then the comment is kept.
+
+The results (comment available or missing) is not only in MoneBuster app but also cross checked in Cospend web interface.
+
+Moneybuster v0.1.12, Cospend 1.3.7
+
+P.S. anyway thanks for adding the comment feature
+
+------------------------------------------------------------------------------------------------
+COMMENT ((not copied), )
+------------------------------------------------------------------------------------------------
+GitLab's API refused the comments without a GitLab login (HTTP 401); read them at https://gitlab.com/eneiluj/moneybuster/-/work_items/75

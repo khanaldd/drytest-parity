@@ -1,0 +1,7 @@
+APP:          Nextcloud Talk, package com.nextcloud.talk2, source https://github.com/nextcloud/talk-android
+Server:       Nextcloud 24.0.12 with Talk (spreed) 14.0.3; image nextcloud:24.0.12-apache@sha256:e4373d17ce6b625c673e9bc36f90368da306329a36de5c182bd0c8c0a7a0ab71
+Website:      Nextcloud Talk's own web page
+API:          http://127.0.0.1:13407/pictures, docker/nextcloud-talk-2280/adapter.py: the pictures sent in the conversations, read from Talk's own API
+Account:      tester, made by the image; docker/nextcloud-talk-2280/recipe.py adds Talk, the conversation and the folder Talk
+Domain:       messaging
+Site:         config/nextcloud-talk-2280 (built 2026-12-24; journey two-pictures-one-name), port 12407; the emulator reaches it at 10.0.2.2:12407

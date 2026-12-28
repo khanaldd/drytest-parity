@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/TNT-Likely/BeeCount/issues/574 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A BeeCount Cloud server with an account and no ledger data. The report is in Chinese; app and website are in English here.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Sign in to the cloud server in the app's settings.
+2. Open the assets page and add an account.
+3. Choose the type (a valuation account), type the name and the value 100, and save.
+4. Open the account and press Update valuation.
+5. Type the new value and press OK. This is where the bug acts.
+6. Synchronise.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the accounts page.
+2. Add an account with the value 100.
+3. Edit it and type the new value.

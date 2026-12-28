@@ -1,0 +1,7 @@
+APP:          Vicu, package com.rendyhd.vicu, source https://github.com/rendyhd/Vicu-Mobile
+Server:       Vikunja 2.8.0; image vikunja/vikunja:2.8.0@sha256:35d937baf3b5d5803bed6b9e11d007448b7b536df9e4346dc35551e1072636c3
+Website:      Vikunja's own web page
+API:          http://127.0.0.1:12301/api/v1; the probes read it with a token that may only read
+Account:      tester, registered by docker/vicu-98/recipe.py
+Domain:       tasks (client of Vikunja)
+Site:         config/vicu-98 (built 2026-12-23; journey type-the-time), port 12301; the emulator reaches it at 10.0.2.2:12301

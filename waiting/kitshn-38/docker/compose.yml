@@ -1,0 +1,59 @@
+# Bug kitshn-38 (kitshn #38, steps are deleted before the recipe is saved): Tandoor 2.6.9, the server of kitshn-451 (the report names no version;
+# the fault is still in the app 2.1.6 of 2026).
+# How the parts fit together is told in docker/kitshn-451/compose.yml. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:14160.
+# The adapter (adapter.py) gives the probes what they need of the stored data; it listens on 127.0.0.1:15160.
+services:
+  db_recipes:
+    restart: always
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: djangodb
+      POSTGRES_PASSWORD: ${PARITY_KITSHN_38_PASSWORD:?run ./servers.sh up kitshn-38}
+      POSTGRES_DB: djangodb
+    volumes:
+      - kitshn-38-postgresql:/var/lib/postgresql/data
+  web_recipes:
+    restart: always
+    image: vabene1111/recipes:2.6.9@sha256:969c5b3552ffbf18a6f82b3ad5babbae89bfbd30ab6e3195fd3c158bcf3062ed
+    environment:
+      SECRET_KEY: ${PARITY_KITSHN_38_PASSWORD:?run ./servers.sh up kitshn-38}
+      DB_ENGINE: django.db.backends.postgresql
+      POSTGRES_HOST: db_recipes
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: djangodb
+      POSTGRES_PASSWORD: ${PARITY_KITSHN_38_PASSWORD:?run ./servers.sh up kitshn-38}
+      POSTGRES_DB: djangodb
+      ALLOWED_HOSTS: "127.0.0.1,10.0.2.2,localhost"
+    ports:
+      - "127.0.0.1:14160:80"
+    volumes:
+      - kitshn-38-staticfiles:/opt/recipes/staticfiles
+      - kitshn-38-mediafiles:/opt/recipes/mediafiles
+    depends_on:
+      - db_recipes
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter/adapter.py"]
+    ports:
+      - "127.0.0.1:15160:8000"
+    environment:
+      SERVER_URL: http://web_recipes:80
+      ADAPTER_PORT: "8000"
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+volumes:
+  kitshn-38-postgresql:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  kitshn-38-staticfiles:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  kitshn-38-mediafiles:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

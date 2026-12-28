@@ -1,0 +1,7 @@
+APP:          Komelia, package io.github.snd_r.komelia, source https://github.com/Snd-R/Komelia
+Server:       Komga, source https://github.com/gotson/komga; run here as the Docker image gotson/komga:1.23.6 (Komga 1.23.6, released 2025-11-28) (docker/komelia-109/compose.yml)
+Website:      Komga's own web UI: the library, then the series, then the book's reader
+API:          http://127.0.0.1:9252/api/v1, header "X-API-Key: <key>"
+Account:      the admin is made with POST /api/v1/claim, an API key with POST /api/v2/users/me/api-keys, and the seed library is made with the two short image books 'Seed volume 1' and 'Seed volume 2' (docker/komelia-109/recipe.py)
+Domain:       comics and books
+Site:         config/komelia-109 (journey read-and-start-next); the emulator reaches the server at 10.0.2.2:9252

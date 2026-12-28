@@ -1,0 +1,19 @@
+Issue: https://github.com/dreautall/waterfly-iii/issues/413
+Title: Bill assignment not saved
+Opened: 2024-07-03 by ozymandias1688. Closed: 2024-07-20.
+
+Body (word for word):
+---
+When entering transactions, the entered bill is not saved. Bills assigned in the firefly iii web interface are shown however.
+
+Device is a Pixel 7 Pro.
+---
+
+Comments (word for word):
+---
+dreautall, 2024-07-06:
+Thanks for the report, that was a strange one to fix. The button actually worked, but the Flutter framework somehow messes up the "grey-out zone" when the keyboard is shown for searching the bill. I just disabled that tapping outside the dialog box will close the dialog, then it actually registers the button press again... strange thing for sure.
+---
+ozymandias1688, 2024-07-06:
+Well, thank you for making such a great app!
+---

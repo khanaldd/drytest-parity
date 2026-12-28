@@ -1,0 +1,97 @@
+# A long feature journey in GitNex (no bug report): sign in, create a repository, a milestone in it and an issue in
+# that milestone, so the agent has to find its way through the app. Used to measure what the website's memory does
+# for the app agent on a long journey (memory none against full).
+# Server: Forgejo 16.0.0 in Docker (./servers.sh up gitnex-long; docker/gitnex-long), first set up for GitNex #1658.
+# The journey is blank (2026-12-07): nothing is made beforehand; the cleanup removes the repository the run made.
+# App: GitNex 15.1.0, the current release.
+
+name = "gitnex-long"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9225"
+api_url = "http://127.0.0.1:9225"
+health_path = "/api/v1/user"
+account_field = "login"
+
+[api]
+auth_header = "Authorization"
+auth_value = "token {token}"
+token_env = "PARITY_GITNEX_LONG_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_GITNEX_LONG_PASSWORD"
+
+# The repository the agent creates: its name holds the run's tag.
+[variables]
+repo = "release-{run_tag}"
+
+# No [[prepare]]: the agent creates the repository itself. Its name holds the run's tag, so the cleanup may delete it.
+[[cleanup]]
+method = "DELETE"
+path = "/api/v1/repos/tester/{repo}"
+
+[web]
+headless = true
+alert_selectors = [".ui.negative.message", ".flash-error"]
+
+[android]
+package = "org.mian.gitnex"
+host = "10.0.2.2:9225"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+apk = "%LOCALAPPDATA%/parity/apk/org.mian.gitnex_1510.apk"
+apk_url = "https://f-droid.org/repo/org.mian.gitnex_1510.apk"
+version_code = 1510
+boot_timeout_s = 600
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 100                       # long journeys: the same limit for every bug (2026-12-06)
+max_stall = 8                         # steps in a row without effect before a run is stopped (long journeys)
+max_repeats = 3                       # loop guard: uses of one control without a new screen before a warning, as many again before the run stops (tarpit.py)
+decision_retries = 2
+
+[probes.milestones]
+path = "/api/v1/repos/tester/{repo}/milestones?state=all"
+keep = ["title", "description", "state", "open_issues", "closed_issues"]
+sort_by = "title"
+
+[probes.issue_meta]
+path = "/api/v1/repos/tester/{repo}/issues?state=all&type=issues"
+keep = ["number", "title", "body", "state", "milestone.title"]
+sort_by = "number"
+
+# A label's colour is left out: the journey lets the agent pick any colour.
+[probes.label_list]
+path = "/api/v1/repos/tester/{repo}/labels"
+keep = ["name", "description", "exclusive"]
+sort_by = "name"
+
+[probes.issue_labels]
+path = "/api/v1/repos/tester/{repo}/issues/1/labels"
+keep = ["name", "description"]
+sort_by = "name"
+
+[probes.releases]
+path = "/api/v1/repos/tester/{repo}/releases"
+keep = ["tag_name", "name", "body", "draft", "prerelease", "target_commitish"]
+sort_by = "tag_name"
+
+[probes.repo_settings]
+path = "/api/v1/repos/tester/{repo}"
+keep = ["name", "description", "website", "private", "has_wiki", "has_issues", "has_pull_requests"]

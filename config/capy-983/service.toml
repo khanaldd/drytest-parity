@@ -1,0 +1,56 @@
+# Bug capy-983: Capy Reader #983, an article that is viewed again goes back to unread (app 2025.03.1117, Miniflux 2.2.6)
+# Dataset record: dataset/capy-983/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Miniflux 2.2.6 with its Google Reader API in Docker (./servers.sh up capy-983).
+
+name = "capy-983"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12305"
+api_url = "http://127.0.0.1:13305"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_CAPY_983_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_CAPY_983_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.capyreader.app"
+host = "10.0.2.2:12305"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.capyreader.app/capyreader-2025.03.1117.apk"
+apk_url = "https://github.com/jocmp/capyreader/releases/download/2025.03.1117/app-free-release.apk"
+version_code = 1117
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/com.capyreader.app/capyreader-2025.03.1118.apk"
+apk_fixed_url = "https://github.com/jocmp/capyreader/releases/download/2025.03.1118/app-free-release.apk"
+version_code_fixed = 1118
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.entries]
+# The adapter's list of the articles (docker/capy-983/adapter.py), and whether one was read and went back to unread.
+path = "/entries"
+keep = ["title", "status", "unread_again"]
+sort_by = "title"

@@ -1,0 +1,66 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Element Android issue #3938, https://github.com/element-hq/element-android/issues/3938 (word
+for word in bug-report.txt). The reporter's steps: in a private space, Add Rooms, Create new room, Room access:
+Space members only, Create. Status: draft, not yet run; the app's labels below come from the report and are
+UNVERIFIED for 1.2.0.
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>. Then create a
+    private space named 'Team {run_tag}' that is just for you, and in that space create a new room named
+    'Planning {run_tag}' that every member of the space can join without an invitation.
+
+{run_tag} is a random word per run. The agents are not told about the bug or the join-rule format.
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    Synapse 1.41.1 with the test user. No space and no room.
+
+
+C. THE PATH IN THE APP (Element 1.2.0), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+Part 0, sign in (blank start): about 8 actions ("Get started", "I already have an account", "Other", the server
+address, "Continue", username, password, "Sign in").
+Part 1, the space:
+     1. Open the left menu.   2. Tap "Create Space".   3. Choose "Private".
+     4. Type 'Team <tag>' as the name.   5. Type a description (optional).   6. Tap "Next".
+     7. Choose "Just me".   8. Tap "Skip for now" on the page that suggests rooms.
+Part 2, the room:
+     9. Open the left menu.   10. Tap ☰ next to 'Team <tag>'.   11. Tap "Add rooms".
+    12. Tap "Create new room".   13. Type 'Planning <tag>'.
+    14. Tap "Room access".   15. Tap "Space members only".
+    16. Tap "Create". This is where the bug acts: the room's join rule gets the old allow format.
+About 16 actions after the sign-in.
+
+
+D. THE PATH ON THE WEBSITE (Element Web 1.8.2 on Synapse 1.41.1), website run1 of 2026-12-08
+------------------------------------------------------------------------------------------------
+     1. Click "Sign In".   2-4. Open the homeserver options (a button with no label), scroll, "Dismiss" (the
+        site's config already points at the test server).   5-7. Type the username and the password, click
+        "Sign in".   8. Wait.
+     9. Click "Create a space".   10. Click "Private Invite only, best for yourself or teams".
+    11. Type 'Team <tag>' into "Name".   12. Click "Create".   13. Click "Just me A private space to organize
+        your rooms".   14. Click "Skip for now".
+    15. Click "Add room".   16. Click "Create new room".   17. Type 'Planning <tag>' into "Name".
+    18. Click "Room visibility".   19. Click "Visible to space members".   20. Click "Create Room".
+    21. Wait.
+21 actions (22 steps with "done"); stored: the room 'Planning <tag>' with join rule "restricted" and an allow
+entry of type m.room_membership (the space 'Team <tag>' has "invite").
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+APK alone: the task in A. APK with memory: the task in A and the website's memory (the space it made, the room it
+made with "Visible to space members", and the labels it clicked). Never passed: the room's state.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+    GET /_synapse/admin/v1/rooms?limit=100                                  the run's rooms (the tag in their names)
+    GET /_matrix/client/r0/rooms/{room_id}/state/m.room.join_rules         join_rule, allow[].type, allow[].via
+Website: restricted, allow type m.room_membership. App before the fix: restricted, allow without a type (old
+"space"/"via" keys). App after the fix: the same as the website. Room ids differ per run and are not compared.

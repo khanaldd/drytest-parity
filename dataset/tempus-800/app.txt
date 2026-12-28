@@ -1,0 +1,7 @@
+APP:          Tempus, package com.eddyizm.tempus, source https://github.com/eddyizm/tempus
+Server:       Navidrome 0.63.2; image deluan/navidrome:0.63.2@sha256:9012939114fbb1bb641b81cf96dec5ded15f0aafefe8d47a511d7cb919658e40
+Website:      Navidrome's own web page
+API:          http://127.0.0.1:12201/rest with the account; the probes read docker/tempus-800/adapter.py on port 13201
+Account:      tester, the first user, made over the API (docker/tempus-800/recipe.py)
+Domain:       music player (client of Navidrome)
+Site:         config/tempus-800 (built 2026-12-23; journey edit-a-playlist), port 12201; the emulator reaches it at 10.0.2.2:12201

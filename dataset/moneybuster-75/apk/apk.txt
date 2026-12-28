@@ -1,0 +1,6 @@
+File:     net.eneiluj.moneybuster_32.apk
+App:      0.1.12 (as the tested device reported it)
+SHA-256:  1c6a1635620c46e49ff6af23ed92ebfe8cfc3d1e348387bcb20791ca2e0b44c8
+Size:     11022521 bytes
+From:     https://f-droid.org/archive/net.eneiluj.moneybuster_32.apk
+Install:  adb install <this file>   (the tool installs it by itself when another version is on the device)

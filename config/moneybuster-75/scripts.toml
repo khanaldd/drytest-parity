@@ -1,0 +1,20 @@
+# Fixed steps for the app's sign-in only (./app.sh moneybuster-75 --sign-in scripted), so every app run starts signed
+# in the same way. The journey itself is always driven by the LLM. On 2026-11-20 the LLM's sign-in failed three times
+# in a row: CONNECT stayed disabled after the address was typed (the app enables it only after it has checked the
+# address in the background; that day the emulator was failing and later stopped answering adb). The path below is the
+# one the LLM took in the runs of 2026-11-18 that signed in, checked by hand on 2026-12-06 up to Nextcloud's login page
+# (MoneyBuster 0.1.12, Big_Phone, Android 17). A scripted step waits for a control that is shown but disabled.
+
+[android-login.android]
+steps = [
+  { action = "click", target = "OK", role = "button", intent = "Close the welcome dialog" },
+  { action = "click", target = "Configure Nextcloud account", intent = "Choose to configure a Nextcloud account" },
+  { action = "type", target = "Server address", role = "textbox", text = "http://10.0.2.2:9218", intent = "Enter the Nextcloud address" },
+  { action = "click", target = "CONNECT", role = "button", intent = "Connect to the server (waits until the app has checked the address)" },
+  { action = "click", target = "Log in", role = "button", intent = "Open Nextcloud's login form" },
+  { action = "type", target = "user", role = "textbox", text = "tester", intent = "Enter the account name" },
+  { action = "type", target = "password", role = "textbox", text = "<<password>>", intent = "Enter the password (the tool fills it in; it is never written down)" },
+  { action = "click", target = "Log in", role = "button", intent = "Sign in" },
+  { action = "click", target = "Grant access", role = "button", intent = "Let MoneyBuster use the account" },
+  { action = "click", target = "menu button", role = "button", intent = "Open the menu once the app shows its main screen again" },
+]

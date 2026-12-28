@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "reidentified",
+    "count_at_least": 1
+   }
+  ],
+  "note": "a message that had gone out from the second identity was sent again from the default one (the report: the mail uses the default identity)"
+ }
+}

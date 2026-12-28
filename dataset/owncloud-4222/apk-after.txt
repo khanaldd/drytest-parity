@@ -1,0 +1,6 @@
+File:         owncloud_4.2.0.apk
+URL:          https://github.com/owncloud/android/releases/download/v4.2.0/owncloud_4.2.0-original-release.apk
+Package:      com.owncloud.android
+Version:      4.2.0, versionCode 42000000
+Size:         14002612 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix; versionCode read from owncloudApp/build.gradle at the tag

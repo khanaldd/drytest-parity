@@ -1,0 +1,10 @@
+File:         nextcloud-30150090.apk
+URL:          https://github.com/nextcloud/android/releases/download/stable-3.15.0/nextcloud-30150090.apk
+Package:      com.nextcloud.client
+Version:      3.15.0, versionCode 30150090
+Target SDK:   29
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         19001255 bytes
+SHA-256:      d9f5a4507cd919edcf65c19b70a9fded8b34adb027ac29bf4853c86b3fe49c9b
+Checked:      2026-12-23, read with aapt2; the same checksum as the file of the crawl's proof
+Why this version: the reporter's version, the last one before the fix

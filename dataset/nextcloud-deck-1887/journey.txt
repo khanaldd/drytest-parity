@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/stefan-niedermann/nextcloud-deck/issues/1887 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and the Deck board Parity with the list To do, the label Parity and the card 'Parity colour card' (description 'Seeded card', colour FF5733). On the phone the Nextcloud app is signed in before the clock starts.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Tap Choose account, take the account and tap OK.
+2. Allow Deck to use it.
+3. Open the card 'Parity colour card'.
+4. Change its title.
+5. Save. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Deck and the board Parity.
+2. Open the card.
+3. Change its title and confirm.

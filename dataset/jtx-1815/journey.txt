@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/TechbeeAT/jtxBoard/issues/1815 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester, the task lists parity-src and parity-dst, and in parity-src the task 'Parity seed task 1815', created on 2020-01-01. On the phone DAVx5 is set up before the clock starts.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Tasks.
+2. Open the task 'Parity seed task 1815'.
+3. Tap Edit.
+4. Tap the collection parity-src.
+5. Choose parity-dst.
+6. Save. This is where the bug acts; DAVx5 uploads the change about half a minute later.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the Tasks app and the list parity-src.
+2. Open the task.
+3. Choose the list parity-dst in its details.

@@ -1,0 +1,20 @@
+# The goal is the bug record's neutral goal (dataset/ultrasonic-528/bug.md): the task, without the
+# symptom. Neither the website agent nor the app agent is told about the bug.
+
+# Blank: every run starts on a reset server (with the site's music library), with the website signed out or the app's
+# data wiped. The agent signs in and makes the playlist of four songs from two albums (the report's "queue some
+# songs, then save the queue as a playlist").
+
+[[journey]]
+id = "queue-to-playlist"
+blank = true
+signin = "Sign in to the music server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the music server {server} as the user '{username}' with the password <<password>>. Then make a new playlist named 'Road trip {run_tag}' with these four songs, in this order: 'Song One' and 'Song Three' from the album 'First Album', then 'Song Six' and 'Song Eight' from the album 'Second Album' (both albums are by 'Parity Artist')."
+probes = [
+  { probe = "playlists" },
+]
+expect = [
+  { probe = "playlists", path = "0.name", equals = "Road trip {run_tag}" },
+  { probe = "playlists", path = "0.count", equals = "4" },
+]

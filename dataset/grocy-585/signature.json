@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "ingredients",
+    "item": [
+     {
+      "field": "amount",
+      "op": ">=",
+      "value": 10
+     },
+     {
+      "field": "qu_id",
+      "op": "==",
+      "value": 4
+     }
+    ]
+   }
+  ],
+  "note": "an ingredient given in Grammes is stored with the same number of Kilogrammes (the report: the amount set in the app is not correctly passed to the server, a factor of 1000 is not taken into account)"
+ }
+}

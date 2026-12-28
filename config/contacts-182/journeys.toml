@@ -1,0 +1,20 @@
+# The goal is the bug record's neutral goal (dataset/contacts-182/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "edit-a-contact"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty address book Contacts is there already: use it."
+# What the app's runs are told instead.
+signin_app = "No sign-in is needed: the empty address book Contacts of the test server is already synced to the phone through DAVx5: keep new contacts there, not on the phone."
+start_path = "/apps/contacts/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty address book Contacts is there already: use it. Then create the contact 'Parity Berg' with the organisation 'Berg Timber', the website 'https://berg-timber.example' and the phone number 5550182, and after that change the phone number to 5550183."
+probes = [
+  { probe = "contacts" },
+  { probe = "cleared" },
+]
+expect = [
+  { probe = "contacts", path = "0.phone", equals = "5550183" },
+  { probe = "contacts", path = "0.organisation", equals = "Berg Timber" },
+]

@@ -1,0 +1,54 @@
+# Bug squeezer-694: Logitech Media Server 8.2.0, the server version the crawl repository proved the bug with, and one software
+# player (squeezelite, no sound device) so that there is a player to set an alarm on. Both images are pinned by their digest.
+# The web service is published only on 127.0.0.1:12805; the emulator reaches it at 10.0.2.2:12805. The probes read adapter.py
+# on port 13805. No account.
+services:
+  lms:
+    image: lmscommunity/logitechmediaserver:8.2.0@sha256:88fea466ebf74ae1f7b7ba11b1c43d32c2fc626a693a05890d4d4fc50070fa39
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+    ports:
+      - "127.0.0.1:12805:9000"
+    volumes:
+      - squeezer-694-config:/config
+      - squeezer-694-music:/music
+      - squeezer-694-playlist:/playlist
+  player:
+    image: giof71/squeezelite:stable-alsa@sha256:d70905310c153ddcb33aa130a60ce81a08928cf512f031bc6cac1ed6f2f80cd9
+    restart: unless-stopped
+    depends_on: [lms]
+    environment:
+      TZ: Etc/UTC
+      SQUEEZELITE_SERVER_PORT: lms:3483
+      SQUEEZELITE_AUDIO_DEVICE: "null"
+      SQUEEZELITE_NAME: ParityPlayer
+      SQUEEZELITE_MAC_ADDRESS: "02:00:00:00:06:94"
+      SQUEEZELITE_RATES: "44100"
+    tmpfs:  # the image declares these as volumes; nothing in them is worth keeping
+      - /config
+      - /app/assets/binaries
+      - /app/assets/additional-presets.conf
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    ports:
+      - "127.0.0.1:13805:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+volumes:
+  squeezer-694-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  squeezer-694-music:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  squeezer-694-playlist:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

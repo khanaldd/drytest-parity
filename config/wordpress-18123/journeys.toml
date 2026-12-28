@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/wordpress-18123/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "rename-a-page"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the administration of the WordPress site {server}/wp-admin as the user '{username}' with the password <<password>>. There is no page yet."
+signin_app = "Sign in to the self-hosted WordPress site {server} (by its site address, not with a WordPress.com account) as the user '{username}' with the password <<password>>. There is no page yet."
+start_path = "/wp-admin/"
+goal = "Sign in to the administration of the WordPress site {server}/wp-admin as the user '{username}' with the password <<password>>. There is no page yet. Then publish a new page with the title 'Test Page 1', and afterwards change the title of that page to 'Testing Permalinks' and update it."
+probes = [
+  { probe = "content" },
+]
+expect = [
+  { probe = "content", path = "0.slug", equals = "test-page-1" },
+]

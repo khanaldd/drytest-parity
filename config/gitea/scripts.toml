@@ -1,0 +1,121 @@
+# Scripted steps for the web: fixed, deterministic stand-ins for the LLM.
+#
+# They exist so the whole pipeline can be run and checked without an API key
+# (./run.sh demo). In real use the LLM decides the steps (--policy llm) and this
+# file is not needed.
+#
+# A step names its target by the element's visible name, as printed by
+# `./run.sh observe`. A name that matches nothing, or more than one element, stops
+# the run. Add `role` or `nth` to pick one.
+
+[web-login.web]
+steps = [
+  { action = "type", target = "Username or Email Address", text = "{username}", intent = "Enter the username" },
+  { action = "type", target = "Password", role = "textbox", text = "{password}", intent = "Enter the password" },
+  { action = "click", target = "Sign In", role = "button", intent = "Submit the sign-in form" },
+]
+
+[create-repo.web]
+steps = [
+  { action = "click", target = "New Repository", role = "link", intent = "Open the new-repository form" },
+  { action = "type", target = "Repository Name", text = "{repo}", intent = "Enter the repository name" },
+  { action = "type", target = "Description", text = "{desc}", intent = "Enter the description" },
+  { action = "click", target = "Create Repository", role = "button", intent = "Create the repository" },
+]
+
+[create-issue.web]
+steps = [
+  { action = "click", target = "New Issue", role = "link", intent = "Open the new-issue form" },
+  { action = "type", target = "Title", text = "{title}", intent = "Enter the issue title" },
+  { action = "type", target = "Leave a comment", text = "{body}", intent = "Enter the issue description" },
+  { action = "click", target = "Create Issue", role = "button", intent = "Create the issue" },
+]
+
+[comment-issue.web]
+steps = [
+  { action = "type", target = "Leave a comment", text = "{comment}", intent = "Write the comment" },
+  { action = "click", target = "Comment", role = "button", intent = "Post the comment" },
+]
+
+[close-issue.web]
+steps = [
+  { action = "click", target = "Close Issue", role = "button", intent = "Close the issue" },
+]
+
+[star-repo.web]
+steps = [
+  { action = "click", target = "Star", role = "button", intent = "Star the repository" },
+]
+
+# ----- GitNex (Android) -----
+#
+# Written from GitNex 15.0.0 on Android 17 (2026-11-11), with the element names printed by
+# `.\run.ps1 observe --platform android`. Each journey starts on GitNex's home screen.
+# A step whose element has not appeared yet (the screen is still loading) is retried
+# after a short wait, up to 10 times.
+
+[android-login.android]
+steps = [
+  { action = "click", target = "HTTPS", role = "select", intent = "Open the protocol list" },
+  { action = "click", target = "HTTP", role = "option", intent = "Choose plain HTTP" },
+  { action = "type", target = "Instance URL", text = "{android_host}", intent = "Enter the server address" },
+  { action = "type", target = "Token", role = "textbox", text = "{token}", intent = "Enter the access token" },
+  { action = "click", target = "LOGIN", role = "button", intent = "Sign in" },
+  { action = "click", target = "Close", role = "button", intent = "Close the changelog shown after the first sign-in" },
+]
+
+[create-repo.android]
+steps = [
+  { action = "click", target = "My Repositories", intent = "Open my repositories" },
+  { action = "click", target = "Add", role = "button", intent = "Open the new-repository form" },
+  { action = "type", target = "Repository Name", text = "{repo}", intent = "Enter the repository name" },
+  { action = "type", target = "Repository Description", text = "{desc}", intent = "Enter the description" },
+  # GitNex switches "Private" on by default; the website creates public repositories.
+  { action = "click", target = "Private", role = "switch", intent = "Make the repository public" },
+  # On a small screen the form's Create button is below the visible area.
+  { action = "scroll", direction = "down", intent = "Scroll the form to its Create button" },
+  { action = "click", target = "Create", role = "button", intent = "Create the repository" },
+]
+
+[create-issue.android]
+steps = [
+  { action = "click", target = "My Repositories", intent = "Open my repositories" },
+  { action = "click", target = "tester demo Seed repository", intent = "Open the demo repository" },
+  { action = "click", target = "btn nav issues", intent = "Open the issues tab" },
+  { action = "click", target = "btn dock menu", intent = "Open the repository menu" },
+  { action = "click", target = "Create Issue", intent = "Open the new-issue form" },
+  { action = "type", target = "Title", role = "textbox", text = "{title}", intent = "Enter the issue title" },
+  { action = "type", target = "Description", role = "textbox", text = "{body}", intent = "Enter the issue description" },
+  { action = "scroll", direction = "down", intent = "Scroll the form to its Create button" },
+  { action = "click", target = "Create", role = "button", intent = "Create the issue" },
+]
+
+[comment-issue.android]
+steps = [
+  { action = "click", target = "My Repositories", intent = "Open my repositories" },
+  { action = "click", target = "tester demo Seed repository", intent = "Open the demo repository" },
+  { action = "click", target = "btn nav issues", intent = "Open the issues tab" },
+  { action = "click", target = "#1 Seed issue", intent = "Open issue #1" },
+  { action = "click", target = "Comment", role = "button", intent = "Open the comment box" },
+  { action = "type", target = "Comment", role = "textbox", text = "{comment}", intent = "Write the comment" },
+  { action = "click", target = "btn quick send", intent = "Post the comment" },
+]
+
+[close-issue.android]
+steps = [
+  { action = "click", target = "My Repositories", intent = "Open my repositories" },
+  { action = "click", target = "tester demo Seed repository", intent = "Open the demo repository" },
+  { action = "click", target = "btn nav issues", intent = "Open the issues tab" },
+  { action = "click", target = "#1 Seed issue", intent = "Open issue #1" },
+  # The bottom bar's back arrow is labelled "Close"; the issue is closed from the menu.
+  { action = "click", target = "Menu", role = "button", intent = "Open the issue menu" },
+  { action = "click", target = "Image Close", intent = "Close the issue" },
+]
+
+[star-repo.android]
+steps = [
+  { action = "click", target = "My Repositories", intent = "Open my repositories" },
+  { action = "click", target = "tester demo Seed repository", intent = "Open the demo repository" },
+  { action = "click", target = "btn dock menu", intent = "Open the repository menu" },
+  { action = "click", target = "Image Star", intent = "Star the repository" },
+]

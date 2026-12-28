@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/wordpress-8347/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "private-post"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the administration of the WordPress site {server}/wp-admin as the user '{username}' with the password <<password>>. The post 'Boat Repair Diary' is published there already."
+signin_app = "Sign in to the self-hosted WordPress site {server} (by its site address, not with a WordPress.com account) as the user '{username}' with the password <<password>>. The post 'Boat Repair Diary' is published there already."
+start_path = "/wp-admin/"
+goal = "Sign in to the administration of the WordPress site {server}/wp-admin as the user '{username}' with the password <<password>>. The post 'Boat Repair Diary' is published there already. Then write a new post with the title 'Night Watch' and the text 'Two lamps are out.', set its status to Private and store it."
+probes = [
+  { probe = "content" },
+]
+expect = [
+  { probe = "content", path = "1.status", equals = "private" },
+]

@@ -1,0 +1,28 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/kaaholst/android-squeezer/issues/694 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Logitech Media Server without account and one connected software player, ParityPlayer, without alarms; the server's first-start questions are answered.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Settings.
+2. Open Alarm Clock.
+3. Add an alarm.
+4. Choose 9 hours.
+5. Choose 00 minutes.
+6. Confirm. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the settings.
+2. Open Player, then Alarm Clock.
+3. Type 9:00 for a new alarm.
+4. Save.

@@ -1,0 +1,71 @@
+# Bug contacts-182: Simple Contacts #182, editing a contact deletes the fields that the app hides (app 4.0.3, Nextcloud 31.0.6)
+# Dataset record: dataset/contacts-182/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 31.0.6 with the Contacts app 7.1.4 in Docker (./servers.sh up contacts-182).
+# Simple Contacts has no server sign-in: DAVx5 joins the phone's contacts with the server, set up before the clock starts as for Etar and Fossify.
+
+name = "contacts-182"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12950"
+api_url = "http://127.0.0.1:13950"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_CONTACTS_182_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_CONTACTS_182_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".toastify"]
+
+[android]
+package = "com.simplemobiletools.contacts"
+host = "10.0.2.2:12950"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.simplemobiletools.contacts/com.simplemobiletools.contacts_23.apk"
+apk_url = "https://f-droid.org/archive/com.simplemobiletools.contacts_23.apk"
+version_code = 23
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/com.simplemobiletools.contacts/com.simplemobiletools.contacts_24.apk"
+apk_fixed_url = "https://f-droid.org/archive/com.simplemobiletools.contacts_24.apk"
+version_code_fixed = 24
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS", "android.permission.GET_ACCOUNTS"]
+show_touches = true
+
+[android.caldav]
+url = "http://10.0.2.2:12950/remote.php/dav/"
+address_books = ["Contacts"]
+apk = "%LOCALAPPDATA%/parity/apk/bugs/at.bitfire.davdroid/at.bitfire.davdroid_405090005.apk"
+apk_url = "https://f-droid.org/archive/at.bitfire.davdroid_405090005.apk"
+version_code = 405090005
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 180  # report mode: a contact reaches the server when DAVx5 uploads it
+[probes.contacts]
+# The adapter's list of the contacts (docker/contacts-182/adapter.py).
+path = "/contacts"
+keep = ["name", "phone", "email", "organisation", "job", "website", "note"]
+sort_by = "name"
+
+[probes.cleared]
+# Contacts that had an organisation or a website once and have it no longer.
+path = "/cleared"
+keep = ["name", "phone", "organisation", "website", "had"]
+sort_by = "name"

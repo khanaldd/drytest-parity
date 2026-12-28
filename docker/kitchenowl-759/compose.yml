@@ -1,0 +1,39 @@
+# Bug kitchenowl-759 (KitchenOwl #759): KitchenOwl backend 0.7.1 with web frontend 0.7.1, the first release with the UTC planner fix.
+# tombursch/kitchenowl-backend:v0.7.1 is the Docker Hub tag for the backend 0.7.1, verified 2026-12-09 (pushed 2025-06-29). The same image also exists as tombursch/kitchenowl:0.7.1, verified 2026-12-09 (pushed 2025-06-29).
+# tombursch/kitchenowl-web:v0.7.1 is the Docker Hub tag for the web frontend 0.7.1, verified 2026-12-09 (pushed 2025-06-29).
+# The repo's docker-compose.yml (at tag v0.7.1) names the services front (the web image on a floating tag, port 80:80, depends_on back) and back (the backend image on a floating tag, JWT_SECRET_KEY env, volume kitchenowl_data:/data). The backend serves on port 5000 by default (BACK_URL=back:5000 in the repo compose comments).
+# Timezone: the run must use a UTC+X timezone (Europe/Amsterdam, the reporters' CEST). Set TZ=Europe/Amsterdam on both containers; in UTC or a UTC-X zone the buggy client sends a timestamp the server reads as the right date, so there is no differential.
+# The backend is published only on 127.0.0.1:9304 (the entry's port). The web frontend is published only on 127.0.0.1:9305, reserved for this entry's web UI. The emulator reaches them at 10.0.2.2:9304 and 10.0.2.2:9305.
+# UNVERIFIED: this compose file was not run (repo-only mode, no Docker); hand validation
+# must start it, check the first-start setup finishes, and check the app accepts
+# 127.0.0.1 and 10.0.2.2 as the server address.
+services:
+  app_kitchenowl_back:
+    restart: always
+    image: tombursch/kitchenowl-backend:v0.7.1
+    environment:
+      - JWT_SECRET_KEY=PLEASE_CHANGE_ME
+      - TZ=Europe/Amsterdam
+    ports:
+      - "127.0.0.1:9304:5000"
+    volumes:
+      - kitchenowl-759-data:/data
+  app_kitchenowl_front:
+    restart: always
+    image: tombursch/kitchenowl-web:v0.7.1
+    environment:
+      - TZ=Europe/Amsterdam
+      - BACK_URL=app_kitchenowl_back:5000
+    ports:
+      - "127.0.0.1:9305:80"
+    depends_on:
+      - app_kitchenowl_back
+volumes:
+  kitchenowl-759-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

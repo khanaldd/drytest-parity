@@ -1,0 +1,30 @@
+{
+ "differences": [
+  {
+   "label": "playlists",
+   "path": "data.length",
+   "target": 0
+  }
+ ],
+ "attempted": [
+  "save"
+ ],
+ "note": "the playlist is not stored (non-null parameter): reference 1 playlist, target 0. Counts only when the run used a Save control.",
+ "live": {
+  "after": [
+   {
+    "click": "save playlist"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "playlists",
+    "count": 0
+   }
+  ],
+  "note": "the queue was saved as a playlist (Save Playlist, then Save) and no playlist is stored (the report: the playlist is not saved)"
+ }
+}

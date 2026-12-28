@@ -1,0 +1,102 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Grocy Android issue #778, https://github.com/patzly/grocy-android/issues/778
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the setup and the
+task. Their words: "when purchasing products, if the purchase unit is different to the stock unit, the
+price is not calculated correctly." "if I set the input setting to `6` places and the display setting to
+`2` places, with a conversion between purchase and stock units of `3000` (3ltr purchase to 3000ml stock
+for instance) and a price of `$4.50`, it means it will be saved as `$0.00` as the conversion is `$0.0015`
+per stock unit." "Entering the purchase via the website works as intended with the `6` input and `2`
+display settings." "Grocy: v4.0.3" "App: v3.3.2"
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Create a new product named 'Milk <tag>', kept in the location 'Fridge', that uses 'Millilitre'
+    as its stock unit and 'Litre' as its purchase unit. Then buy 3 Litres of this product for
+    $4.50. It never goes bad, so it has no due date.
+
+<tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own product.
+The agents are not told about the bug, the expected price, or where anything is in the app.
+Added to the report's words because the forms require them: the location 'Fridge' and "no due date".
+The product name 'Milk' is ours: the report gives the example "3ltr purchase to 3000ml stock" without
+naming a product.
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    the units 'Litre' and 'Millilitre', and the general conversion 1 Litre = 1000 Millilitres
+    (docker/grocy-778/recipe.py makes them). The server settings stock_decimal_places_prices_input = 6
+    and stock_decimal_places_prices_display = 2 (also set by the recipe). This is the reporter's
+    configuration; the agents do not set it.
+
+
+C. THE PATH IN THE APP (Grocy Android 3.3.2), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+Part 1, make the product (the task needs a product whose purchase unit differs from its stock unit):
+     1. On the start screen, tap the menu button at the bottom left.        A menu opens.
+     2. Tap "Master data".
+     3. Tap "Products".                                     The list says "No products".
+     4. Tap the "+" button at the bottom right.             The form "Create product" opens.
+     5. Type the name 'Milk <tag>' into "Name".
+     6. Tap the section "Default location".
+     7. Tap "Default location: None selected".              A list of locations opens.
+     8. Tap "Fridge".
+     9. Tap "Save and close" (back to the form).
+    10. Tap the section "Quantity unit".
+    11. Tap "Quantity unit stock: None selected".           A list of units opens.
+    12. Tap "Millilitre".
+    13. Tap "Save and close".                               The product is stored.
+        (The purchase unit is set to 'Litre' in the same quantity-unit section; the consume and price
+        units follow the stock and purchase units. The exact number of taps depends on the form; about
+        13 actions for part 1, as in grocy-758.)
+Part 2, buy it (the report's purchase):
+    14. Open the menu at the bottom left again.
+    15. Tap "Purchase".                                     The purchase form opens.
+    16. Type 'Milk' into "Product".
+    17. Tap 'Milk <tag>' in the list of suggestions.
+    18. Type 3 into "Amount in Litres".
+    19. Type 4.50 into the price field.
+    20. Tap "Due date", then "Never overdue", then "Save" (3 actions).
+    21. Tap the shopping-cart button at the bottom right.
+        This is where the bug acts: the app converts the price with the display setting (2 places)
+        instead of the input setting (6 places), so it stores $0.00 per Millilitre instead of $0.0015.
+About 20 actions. With the bug, the server stores a stock entry price of 0.00 for the product.
+
+
+D. THE PATH ON THE WEBSITE (grocy 4.0.3)
+------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do (same shape as
+grocy-758's website path):
+     1. Click "Manage master data".  2. Click "Products".  3. Click "Add".
+     4. Type the name.  5. Choose "Fridge" in "Default location".
+     6. Choose "Millilitre" in "Quantity unit stock" and "Litre" in "Quantity unit purchase".
+     7. Type -1 into "Default due days" (-1 is grocy's "never overdue").
+     8. Click "Save & return to products".
+     9. Click "Purchase". 10. Click the product field. 11. Type 'Milk'. 12. Press the down arrow.
+    13. Click the product in the suggestions. 14. Type 3 into "Amount". 15. Type 4.50 into "Price".
+    16. Click "OK".
+    Done: "Added 3 Litres of Milk <tag> to stock" with a stock entry price of 0.0015 per Millilitre.
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose (name, Fridge, Millilitre, Litre, 3, 4.50, -1),
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run (a stock entry price of 0.0015). The app
+agent does not know which price is right; the tool compares the stored data after the run.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen):
+    GET /api/stock                          the product's "amount" and "value" (value = SUM(price * amount) over its stock entries)
+    GET /api/objects/products               the product of this run: its name and four units
+Website: amount 3000 Millilitres, value 4.50. APK alone / with memory (before fix): amount 3000, value 0.00.
+App (after fix): amount 3000, value 4.50. (The entry's own "price" is 0.0015 per Millilitre when correct and 0.00 when buggy; see GET /api/stock/products/{productId}/entries for detail.)

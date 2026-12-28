@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/invoiceninja-265/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "invoice-a-task-of-no-length"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. The account is new: it has no client, no task and no invoice yet."
+start_path = "/"
+goal = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. The account is new: it has no client, no task and no invoice yet. Then make the client Lindner and a task for it with the rate 80 and one time entry from 10:00 to 10:00, and save it. After that put the task on a new invoice for Lindner and save the invoice."
+probes = [
+  { probe = "tasks" },
+  { probe = "billed" },
+]
+expect = [
+  { probe = "billed", path = "0.billed_hours", equals = "0.0" },
+]

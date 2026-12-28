@@ -1,0 +1,75 @@
+# Bug woocommerce-6530 (WooCommerce #6530, an order with a coupon cannot be refunded in full): the shop of woocommerce-13399 (WordPress 6.7.1, WooCommerce 9.6.0)
+# without its product and its customer; the fault is in the app. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:14220.
+# The adapter (adapter.py) gives the orders with their coupons and refunds for the probes; it listens on 127.0.0.1:15220.
+services:
+  shop:
+    image: wordpress:6.7.1-php8.2-apache@sha256:43693c77589bcad6f6babe86fa14728a19224445ff883c4dbf8660d260dd547b
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:14220:80"
+    environment: &wordpress
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress-local-test
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+        define('WP_HTTP_BLOCK_EXTERNAL', true);
+        if (!empty($$_SERVER['HTTP_HOST'])) { define('WP_HOME', 'http://' . $$_SERVER['HTTP_HOST']); define('WP_SITEURL', 'http://' . $$_SERVER['HTTP_HOST']); }
+    volumes:
+      - shop-files:/var/www/html
+  # WordPress's own command line, for the recipe; it shares the shop's files.
+  cli:
+    image: wordpress:cli-2.11-php8.2@sha256:487ad97e3c4438297df10ae6dbefd37117a7d8213a6154cc85b3b81eb8c39f70
+    user: "33:33"
+    init: true
+    command: ["sleep", "infinity"]
+    depends_on:
+      - shop
+    environment:
+      <<: *wordpress
+      SHOP_PASSWORD: ${PARITY_WOOCOMMERCE_6530_PASSWORD:?run ./servers.sh up woocommerce-6530}
+      HTTP_HOST: 127.0.0.1:14220
+    volumes:
+      - shop-files:/var/www/html
+      - ./setup.sh:/setup.sh:ro
+  db:
+    image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress-local-test
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    volumes:
+      - shop-db:/var/lib/mysql
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter/adapter.py"]
+    ports:
+      - "127.0.0.1:15220:8000"
+    environment:
+      SERVER_URL: http://shop:80
+      ADAPTER_PORT: "8000"
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+volumes:
+  shop-files:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  shop-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

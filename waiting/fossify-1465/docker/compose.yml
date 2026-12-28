@@ -1,0 +1,62 @@
+# Bug fossify-1465 (Fossify Calendar #1465, deleting the birthdays deletes events of the synced calendar): Nextcloud 32.0.5 with its Calendar app, the
+# server of fossify-1019 (the report names no version). MariaDB holds the data. Published on 127.0.0.1 only; the emulator reaches it at
+# 10.0.2.2:14230. The adapter (adapter.py) turns the server's CalDAV into JSON for the probes; it listens on 127.0.0.1:15230.
+services:
+  nextcloud:
+    image: nextcloud:32.0.5@sha256:aa9bb9bbde6e6afc756f7f101d65fbd57526165184737a85e31cc98dfbaaa2e2
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:14230:80"
+    environment:
+      NEXTCLOUD_ADMIN_USER: tester
+      NEXTCLOUD_ADMIN_PASSWORD: ${PARITY_FOSSIFY_1465_PASSWORD:?run ./servers.sh up fossify-1465}
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-local-test
+      NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 10.0.2.2 localhost nextcloud"
+    volumes:
+      - nextcloud-data:/var/www/html
+  adapter:
+    image: python:3.12.7-slim
+    command: ["python", "/adapter/adapter.py"]
+    ports:
+      - "127.0.0.1:15230:8000"
+    environment:
+      CALDAV_BASE_URL: http://nextcloud:80
+      CALDAV_USER: tester
+      CALDAV_PASSWORD: ${PARITY_FOSSIFY_1465_PASSWORD:?run ./servers.sh up fossify-1465}
+      ADAPTER_PORT: "8000"
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+  # Not SQLite: it takes one writer at a time, and a phone that uploads two events together got "database is locked" for
+  # one of them (Etar #2197, 2026-12-22).
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: nextcloud-local-test
+    command: ["--transaction-isolation=READ-COMMITTED"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - nextcloud-db:/var/lib/mysql
+volumes:
+  nextcloud-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  nextcloud-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

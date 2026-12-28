@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/shiori-49/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "save-with-archive"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Shiori server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Shiori server {server} as the user '{username}' with the password <<password>>. Then save the page https://example.com/ as a new bookmark with an archive; the app has the setting 'Create archive' for this."
+probes = [
+  { probe = "bookmarks" },
+]
+expect = [
+  { probe = "bookmarks", path = "0.has_archive", equals = "True" },
+]

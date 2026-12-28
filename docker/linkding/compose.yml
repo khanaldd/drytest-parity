@@ -1,0 +1,21 @@
+# linkding test server for parity. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:9101.
+services:
+  linkding:
+    image: sissbruecker/linkding:latest
+    ports:
+      - "127.0.0.1:9101:9090"
+    environment:
+      LD_SUPERUSER_NAME: tester
+      LD_SUPERUSER_PASSWORD: ${PARITY_LINKDING_PASSWORD:?run ./servers.sh up linkding}
+      LD_DISABLE_URL_VALIDATION: "True"
+    volumes:
+      - linkding-data:/etc/linkding/data
+volumes:
+  linkding-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

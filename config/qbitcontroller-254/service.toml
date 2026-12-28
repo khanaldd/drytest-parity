@@ -1,0 +1,57 @@
+# Bug qbitcontroller-254: qBitController #254, an RSS rule loses the choice of no subfolder (app 2.1.0, qBittorrent 4.6.7)
+# Dataset record: dataset/qbitcontroller-254/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: qBittorrent 4.6.7 in Docker (./servers.sh up qbitcontroller-254).
+
+name = "qbitcontroller-254"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12200"
+api_url = "http://127.0.0.1:13200"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_QBITCONTROLLER_254_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_QBITCONTROLLER_254_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "dev.bartuzen.qbitcontroller"
+host = "10.0.2.2:12200"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/dev.bartuzen.qbitcontroller/qbitcontroller-2.1.0-android.apk"
+apk_url = "https://github.com/Bartuzen/qBitController/releases/download/v2.1.0/qbitcontroller-2.1.0-android.apk"
+version_code = 27
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/dev.bartuzen.qbitcontroller/qbitcontroller-2.2.0-android.apk"
+apk_fixed_url = "https://github.com/Bartuzen/qBitController/releases/download/v2.2.0/qbitcontroller-2.2.0-android.apk"
+version_code_fixed = 28
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.rules]
+# The adapter's plain list of the RSS download rules (docker/qbitcontroller-254/adapter.py).
+path = "/rules"
+keep = ["name", "layout", "enabled", "must_contain", "must_not_contain", "category", "feeds"]
+sort_by = "name"

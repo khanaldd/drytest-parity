@@ -1,0 +1,10 @@
+File:         paperless-mobile_3.1.1.apk
+URL:          https://github.com/astubenbord/paperless-mobile/releases/download/v3.1.1/app-x86_64-release.apk
+Package:      de.astubenbord.paperless_mobile
+Version:      3.1.1, versionCode 4055
+Target SDK:   33
+Native code:  x86_64
+Size:         46538638 bytes
+SHA-256:      80dd7271182183c12d983df7eff1c628bc4c0a55ead8be301088f4e20d8c65f4
+Checked:      2026-12-23, read with aapt2 (package, version, target SDK, native code)
+Why this version: the version the report names

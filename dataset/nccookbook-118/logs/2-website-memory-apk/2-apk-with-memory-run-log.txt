@@ -1,0 +1,136 @@
+01:42:05  run4 of 'nccookbook-118' started: parity app nccookbook-118 --apk before --no-replay --memory full
+01:42:05  Run folder: <project>\results\nccookbook-118\runs\run4
+01:42:05  Follow this log from another window with: run.ps1 watch   (or ./run.sh watch)
+01:42:05  WHAT THIS RUN TESTS
+01:42:05    site        nccookbook-118: http://127.0.0.1:9234 (not reset between journeys: each journey run gets a random tag, makes its own things and removes them afterwards ([[prepare]] and [[cleanup]] in service.toml))
+01:42:05    where       the Android app com.nextcloud_cookbook_flutter, on the emulator (watch its window;
+01:42:05                a dot shows where each tap lands)
+01:42:05    steps by    the LLM: compatible: muse-spark-1.3 at http://127.0.0.1:8787/v1, request ids checked, one Muse side chat per tested app
+01:42:05    memory      the website test's results in <project>\results\nccookbook-118\memory, given to the agent at
+01:42:05                level 'full' (none, local, raw, plan, full, oracle)
+01:42:05    pass means  PARITY_OK: the app stored the same data on the server as the website did.
+01:42:05                Any difference is a CANDIDATE BUG for a person to check.
+01:42:05    journeys    1
+01:42:05    task        the bug report as its reporter wrote it, for every agent (PARITY_TASK=report): <project>\dataset\long-journeys\nccookbook-118\bug-report.txt; the journeys' goals are not given
+01:42:05      1. create-recipe
+01:42:05    saved in    <project>\results\nccookbook-118
+01:42:05    follow      this window shows every step; from another window: ./run.sh watch
+
+01:42:05  BUG MODE: the app is the version BEFORE the bug's fix (version code 20); a candidate bug is expected before the fix and none after it
+01:42:05  == 1/4 nccookbook-118: memory from the website test ==
+01:42:05    create-recipe   learned on the website at 2026-12-10T06:40:14Z (13 steps)
+01:42:05  == 2/4 nccookbook-118: the emulator and the app com.nextcloud_cookbook_flutter ==
+01:42:05  Preparing the Android device
+01:42:06    device emulator-5554: Android 17, com.nextcloud_cookbook_flutter 0.7.5
+01:42:06    app found: com.nextcloud_cookbook_flutter version 0.7.5 on emulator-5554
+01:42:06  == 3/4 nccookbook-118: signed in in the app? ==
+01:42:06  [android] every journey starts with the app's data wiped and signs in as part of its goal
+01:42:06  == 4/4 nccookbook-118: the journeys in the app, compared with the website ==
+01:42:06  LLM: compatible: muse-spark-1.3 at http://127.0.0.1:8787/v1, request ids checked, one Muse side chat per tested app
+01:42:08  == test-android: 1 journeys on android, compared with the web references in memory ==
+01:42:08  Memory given to the agent: level 'full' (none; local = the run's own memory only; raw = website steps as recorded; plan = the website's memory only; full = the website's memory and the run's own memory; oracle = full + the stored result, which is not a fair setting)
+01:42:08  [android] create-recipe  goal: BUG REPORT (from a user of this application, as the user wrote it)
+
+01:42:08  NoSuchMethodError: addAll
+
+01:42:08  Hi! Thanks for the app! I met a bug when creating a recipe:
+
+01:42:08  **Description**
+01:42:08  I cannot create a recipe manually. I installed the latest version from Fdroid.
+
+01:42:08  **Reproduction**
+01:42:08  Steps to reproduce the behavior:
+01:42:08  1. Click the + button to create the recipe
+01:42:08  2. Fill the inputs (at least title, duration, ingredients, steps)
+
+01:42:08  **Expected behavior**
+01:42:08  The recipe is created.
+
+01:42:08  **Actual behavior**
+01:42:08  An error is thrown and displayed.
+
+01:42:08  **Screenshots**
+01:42:08  ![Screenshot_2022-03-27-14-19-09-868_com nextcloud_cookbook_flutter](https://user-images.githubusercontent.com/3419050/160281288-20db5709-7e0a-49a3-901c-43a86fb2b010.jpg)
+
+01:42:08  TEST NOTES: reproduce what the report describes. Where it gives no value, use a short ordinary one of your own. End the name of anything you create with the code 3bba97fd.
+01:42:08  [android] create-recipe  sign-in given (config): Sign in to the Nextcloud server http://10.0.2.2:9234 as the user 'tester' with the password <<password>>.
+01:42:08  [android] create-recipe  memory given to the agent: level 'full', 25 lines, in the prompt of every step (between the goal and the steps so far):
+01:42:08  [android] create-recipe    | EXACT STEPS FROM THE WEBSITE (1 part, in order; this app's screens and labels differ: find the matching ones; enter values exactly as written; do each part once).
+01:42:08  [android] create-recipe    | Part 1 of 1: NOW: the website did "Save the new recipe"
+01:42:08  [android] create-recipe    |   - other actions on the way: Submit login form [click on button "Log in"] > Click Create recipe button to start new recipe [click on button "Create recipe"] > Add an ingredient row [click on button "Add"] > Add an instruction row [click on button "Add"]
+01:42:08  [android] create-recipe    |   - the way to it on the website: "Cookbook" (this app may name or place these differently)
+01:42:08  [android] create-recipe    |   - Username or email: "tester"
+01:42:08  [android] create-recipe    |   - Password: "<<password>>"
+01:42:08  [android] create-recipe    |   - Name: "Pancakes 3bba97fd"
+01:42:08  [android] create-recipe    |   - Preparation time (hours:minutes): "10"
+01:42:08  [android] create-recipe    |   - Ingredients: "200 g flour"
+01:42:08  [android] create-recipe    |   - Instructions: "Mix flour and cook pancakes."
+01:42:08  [android] create-recipe    |   - then the saving step (on the website: "Save changes")
+01:42:08  [android] create-recipe    | How the website's run ended, in its agent's words: "Recipe 'Pancakes 3bba97fd' was created and displayed successfully with preparation time 0:10, ingredient '200 g flour' and instruction 'Mix flour and cook pancakes.' No error was shown; the reported NoSuchMethodError did not occur on web."
+01:42:08  [android] create-recipe    | Observed web actions (use the shortest equivalent Android route):
+01:42:08  [android] create-recipe    | Enter username tester to sign in [type "tester" on textbox "Username or email"]
+01:42:08  [android] create-recipe    | Enter password to sign in [type "<<password>>" on textbox "Password"]
+01:42:08  [android] create-recipe    | Submit login form [click on button "Log in"]
+01:42:08  [android] create-recipe    | Open Cookbook app [click on link "Cookbook"]
+01:42:08  [android] create-recipe    | Click Create recipe button to start new recipe [click on button "Create recipe"]
+01:42:08  [android] create-recipe    | Fill recipe name with code [type "Pancakes 3bba97fd" on textbox "Name"]
+01:42:08  [android] create-recipe    | Set preparation time minutes to 10 [type "10" on textbox "Preparation time (hours:minutes)"]
+01:42:08  [android] create-recipe    | Add an ingredient row [click on button "Add"]
+01:42:08  [android] create-recipe    | Enter first ingredient [type "200 g flour" on textbox "Ingredients"]
+01:42:08  [android] create-recipe    | Add an instruction row [click on button "Add"]
+01:42:08  [android] create-recipe    | Enter first instruction step [type "Mix flour and cook pancakes." on textbox "Instructions"]
+01:42:08  [android] create-recipe    | Save the new recipe [click on button "Save changes"]
+01:42:08  [android] create-recipe    (end of the memory)
+01:42:27  [android] create-recipe  step 1: Enter the Nextcloud server URL to sign in [type "http://10.0.2.2:9234" on textbox "text field"]
+01:42:37  [android] create-recipe  step 2: Enter username tester to sign in [type "tester" on textbox "text field"]
+01:42:49  [android] create-recipe  step 3: Enter password to sign in [type "<<password>>" on textbox "text field"]
+01:42:57  [android] create-recipe    step 3 had no visible effect
+01:43:00  [android] create-recipe  step 4: Submit login form [click on button "Login"]
+01:43:11  [android] create-recipe  step 5: Open create recipe via the plus button [click on button ""]
+01:43:19  [android] create-recipe  step 6: Enter recipe name Pancakes 3bba97fd [type "Pancakes 3bba97fd" on textbox "text field"]
+01:43:29  [android] create-recipe  step 7: Set preparation time minutes to 10 [type "10" on textbox "text field"]
+01:43:39  [android] create-recipe  step 8: Scroll down to reveal Ingredients and Instructions sections [scroll down]
+01:43:48  [android] create-recipe  step 9: Open Ingredients section to add an ingredient [click on clickable "Ingredients:"]
+01:43:58  [android] create-recipe  step 10: Scroll down to see the expanded Ingredients controls [scroll down]
+01:44:09  [android] create-recipe  step 11: Tap the ingredient row control to add an ingredient [click on button ""]
+01:44:19  [android] create-recipe  step 12: Enter first ingredient 200 g flour [type "200 g flour" on textbox "text field"]
+01:44:30  [android] create-recipe  step 13: Open Instructions section to add a step [click on clickable "Instructions:"]
+01:44:42  [android] create-recipe  step 14: Tap the instruction row control to add an instruction [click on button ""]
+01:44:54  [android] create-recipe  step 15: Enter first instruction Mix flour and cook pancakes. [type "Mix flour and cook pancakes." on textbox "text field"]
+01:45:06  [android] create-recipe  step 16: Save the new recipe with Create [click on button "Create"]
+01:45:21  [android] create-recipe  step 17: Scroll down to check the result after tapping Create [scroll down]
+01:45:28  [android] create-recipe    step 17 had no visible effect
+01:45:32  [android] create-recipe  step 18: Wait briefly for the recipe creation to finish [wait]
+01:45:44  [android] create-recipe  step 19: Scroll up to check the top of the form for an error or confirmation [scroll up]
+01:45:56  [android] create-recipe  step 20: Scroll down to the bottom of the form to find Create again [scroll down]
+01:46:02  [android] create-recipe    step 20 had no visible effect
+01:46:08  [android] create-recipe  step 21: Go back to the recipe list to check if the recipe was created [click on button "Back"]
+01:46:23  [android] create-recipe  step 22: Refresh the recipe list to confirm no recipe was created [click on button "Refresh"]
+01:46:30  [android] create-recipe    step 22 had no visible effect
+01:46:36  [android] create-recipe  step 23: Reopen Create Recipe to retry saving, dismissing keyboard before Create this time [click on button ""]
+01:46:47  [android] create-recipe  step 24: Enter recipe name Pancakes 3bba97fd again [type "Pancakes 3bba97fd" on textbox "text field"]
+01:46:55  [android] create-recipe    loop warning after step 24: the agent is told what it has tried since step 15 and to change its approach
+01:47:04  [android] create-recipe  step 25: Finish after reproducing the reported failure [done]
+01:47:04  [android] create-recipe  steps: 25; chosen by the LLM 25, by the memory of earlier runs 0; app restarts to leave a loop 0
+01:47:07  [android] create-recipe  LLM use: 25 calls, 68,077 tokens in, 1,263 out; no price set: put PARITY_LLM_PRICE_IN and PARITY_LLM_PRICE_OUT (US dollars per million tokens) in .env to see a cost
+01:47:07  [android] create-recipe  journey ended: completed (Completed the reported steps once: created recipe Pancakes 3bba97fd with 10 min prep, ingredient '200 g flour' and instruction 'Mix flour and cook pancakes.', then tapped Create. The app stayed on the Create Recipe form and, after going back and refreshing, the list still showed All 0, so the recipe was not created.)
+01:47:07  [android] create-recipe  RESULT  STATE_MISMATCH  (CANDIDATE BUG: a person must triage it)
+01:47:07  [android] create-recipe    why: the target reported the journey as done but stored different data
+01:47:07  [android] create-recipe    - recipes: data.length: reference=1 target=0
+01:47:07  [android] create-recipe    evidence: <project>\results\nccookbook-118\runs\run4\test-android\create-recipe
+01:47:07  [test-android]  LLM total: 25 calls, 68,077 tokens in, 1,263 out; no price set: put PARITY_LLM_PRICE_IN and PARITY_LLM_PRICE_OUT (US dollars per million tokens) in .env to see a cost
+
+01:47:07  == test-android: summary ==
+01:47:07  Journey                Verdict              Reason
+01:47:07  create-recipe          STATE_MISMATCH       the target reported the journey as done but stored different data
+01:47:07                                                recipes: data.length: reference=1 target=0
+
+01:47:07  1 journeys: 0 match, 1 candidate bugs, 0 inconclusive
+01:47:07  Report: <project>\results\nccookbook-118\runs\run4\test-android\report.md
+01:47:07  Step reports (the website run and every app run of each journey, every step annotated):
+01:47:09    create-recipe: report with every step annotated: <project>\results\nccookbook-118\reports\create-recipe\README.md
+01:47:09  Everything from this run: <project>\results\nccookbook-118\runs\run4
+01:47:09    log.txt  this whole log;  test-android/report.md  every verdict with its reason;  test-android/<journey>/  screenshots, the screens as the agent read them, LLM prompts and replies, memory-given.txt (what the agent got from the website test), verdict.json
+01:47:09  LLM total for run4: 25 calls, 68,077 tokens in, 1,263 out; no price set: put PARITY_LLM_PRICE_IN and PARITY_LLM_PRICE_OUT (US dollars per million tokens) in .env to see a cost
+01:47:09  run4 finished: test-android: 0 match, 1 candidate bugs, 0 inconclusive
+01:47:09  Everything is in <project>\results\nccookbook-118\runs\run4

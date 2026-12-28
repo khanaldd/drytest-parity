@@ -1,0 +1,54 @@
+# Bug nextcloud-talk-4248: Nextcloud Talk #4248, a reminder with a date of one's own is set for today's weekday (app 20.0.1, Nextcloud 28.0.10 with Talk 18.0.11)
+# Dataset record: dataset/nextcloud-talk-4248/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 28.0.10 with Talk 18.0.11 in Docker (./servers.sh up nextcloud-talk-4248).
+
+name = "nextcloud-talk-4248"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12401"
+api_url = "http://127.0.0.1:13401"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_NEXTCLOUD_TALK_4248_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_NEXTCLOUD_TALK_4248_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.nextcloud.talk2"
+host = "10.0.2.2:12401"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.talk2/nextcloud-talk-20.0.1-generic.apk"
+apk_url = "https://github.com/nextcloud/talk-android/releases/download/v20.0.1/20.0.1-generic.apk"
+version_code = 200000190
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.reminders]
+# Every reminder set for a message, on which day it falls, and whether that is the weekday of the day the message was written.
+path = "/reminders"
+keep = ["room", "message", "at", "weekday", "todays_weekday"]
+sort_by = "at"

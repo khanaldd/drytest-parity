@@ -1,0 +1,14 @@
+File:          net.eneiluj.moneybuster_34.apk
+URL:           https://f-droid.org/archive/net.eneiluj.moneybuster_34.apk
+Package:       net.eneiluj.moneybuster   (aapt2 dump badging)
+Version:       0.1.14   versionCode 34   (aapt2 dump badging)
+Native code:   arm64-v8a armeabi-v7a x86 x86_64
+Min SDK:       21
+Size:          11084043 bytes
+SHA-256:       e336b0d469481a2d3da197b9f0c788c1dc7538203852ec2108299556fce82cb8
+Starts with PK: yes
+Checked:       2026-11-17 05:41 UTC, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\net.eneiluj.moneybuster\net.eneiluj.moneybuster_34.apk
+Released:      2021-10-05 (tag v0.1.14, https://gitlab.com/eneiluj/moneybuster/-/tags/v0.1.14; added to F-Droid 2021-10-09)
+Source:        F-Droid archive
+Why this version: the earliest tag that contains the fix commit 92181eb2 (v0.1.13 does not); SHA-256 equals the F-Droid index value

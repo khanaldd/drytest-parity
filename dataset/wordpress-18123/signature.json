@@ -1,0 +1,35 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "title"
+   },
+   {
+    "click": "update now"
+   }
+  ],
+  "when": [
+   {
+    "probe": "content",
+    "item": [
+     {
+      "field": "type",
+      "op": "==",
+      "value": "page"
+     },
+     {
+      "field": "status",
+      "op": "==",
+      "value": "publish"
+     },
+     {
+      "field": "slug",
+      "op": "!=",
+      "value_of": "first_slug"
+     }
+    ]
+   }
+  ],
+  "note": "a published page got a new title and was updated, and its address is no longer the one it was published at (the report: the permalinks also update and the previous URL returns a 404 error)"
+ }
+}

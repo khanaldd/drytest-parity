@@ -1,0 +1,80 @@
+# Journey pilot tasks of pilot-grocy (docs/journey-pilot/PROTOCOL.md; src/parity/pilot.py reads this file).
+# The milestones, conditions and the success check are the harness's: no agent sees them. Values in braces are the
+# run's looked-up ids (service.toml's [[prepare]]). Screen rules match the screen the app showed after a step.
+# UNVERIFIED until the human reference run: the screen rules, and the sign of a consumption's amount in stock_log.
+
+[[task]]
+journey = "g1-buy-and-use-stock"
+sources = ["https://grocy.info/", "https://github.com/patzly/grocy-android/blob/master/FAQ.md",
+           "https://grocy.info/changelog"]
+# The sign-in is setup: not measured and not part of the budget.
+setup = [
+  { id = "signed-in", label = "Signed in", screen = "Stock overview" },
+]
+milestones = [
+  { id = "product", label = "Created Rice in Pantry, stocked in bags", when = [
+      { probe = "products", item = [{ field = "name", op = "==", value = "Rice" },
+                                    { field = "location_id", op = "==", value = "{pantry_id}" },
+                                    { field = "qu_id_stock", op = "==", value = "{bag_id}" }] } ] },
+  { id = "purchase", label = "Recorded a purchase of six bags", when = [
+      { probe = "stock_log", item = [{ field = "transaction_type", op = "==", value = "purchase" },
+                                     { field = "amount", op = "==", value = 6 },
+                                     { field = "undone", op = "==", value = 0 }] } ] },
+  { id = "consume", label = "Used two bags", when = [
+      { probe = "stock_log", item = [{ field = "transaction_type", op = "==", value = "consume" },
+                                     { field = "amount", op = "==", value = -2 },
+                                     { field = "undone", op = "==", value = 0 }] } ] },
+  { id = "inspect", label = "Viewed what remains", screen = "Rice[\\s\\S]{0,400}?\\b4(?:[.,]0+)?\\s+Bags?\\b" },
+]
+success = [
+  { probe = "products", count = 1 },
+  { probe = "stock_entries", item = [{ field = "amount", op = "==", value = 4 },
+                                     { field = "location_id", op = "==", value = "{pantry_id}" }] },
+  { probe = "stock_log", item = [{ field = "transaction_type", op = "==", value = "purchase" },
+                                 { field = "amount", op = "==", value = 6 }, { field = "undone", op = "==", value = 0 }] },
+  { probe = "stock_log", item = [{ field = "transaction_type", op = "==", value = "consume" },
+                                 { field = "amount", op = "==", value = -2 }, { field = "undone", op = "==", value = 0 }] },
+]
+# Written 2026-12-10 14:28, before any website run, by muse-spark-1.3 with the fixed template (pilot.guide_prompt) from
+# config/pilot-grocy/docs/g1-buy-and-use-stock.md (scripts/run_pilot.py --make-guide docplan); frozen.
+docplan = """
+Create product Rice, with Pantry as its location and bags as its stock unit.
+Record a purchase of 6 bags of Rice into Pantry.
+Use 2 bags of Rice.
+Check stock to confirm 4 bags of Rice remain in Pantry.
+"""
+
+[[task]]
+journey = "user-egg-count"
+sources = ["https://www.reddit.com/r/grocy/comments/prpyxl/what_is_the_best_methodology_for_adding_freezer/"]
+setup = [{ id = "signed-in", label = "Signed in", screen = "Stock overview" }]
+milestones = [
+  { id = "configured", label = "Set up Eggs with a minimum of six", when = [{ probe = "products", item = [{ field = "name", op = "==", value = "Eggs" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "qu_id_stock", op = "in", value = ["{egg_id}", "{piece_id}"] }, { field = "min_stock_amount", op = "==", value = 6 }] }] },
+  { id = "counted", label = "Recorded eight eggs as a stock count", when = [{ probe = "stock_entries", item = [{ field = "amount", op = "==", value = 8 }, { field = "location_id", op = "==", value = "{fridge_id}" }] }, { probe = "stock_log", item = [{ field = "transaction_type", op = "==", value = "inventory-correction" }, { field = "amount", op = "==", value = 8 }, { field = "undone", op = "==", value = 0 }] }] },
+  { id = "inspected", label = "Viewed eight eggs in stock", screen = '(?=.*Stock overview)(?=.*\b8(?:[.,]0+)?\s+(?:Egg|Piece)s?\b)' },
+]
+success = [
+  { probe = "products", count = 1 },
+  { probe = "stock_entries", count = 1 },
+  { probe = "products", item = [{ field = "name", op = "==", value = "Eggs" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "qu_id_stock", op = "in", value = ["{egg_id}", "{piece_id}"] }, { field = "min_stock_amount", op = "==", value = 6 }] },
+  { probe = "stock_entries", item = [{ field = "amount", op = "==", value = 8 }, { field = "location_id", op = "==", value = "{fridge_id}" }] },
+  { probe = "stock_log", item = [{ field = "transaction_type", op = "==", value = "inventory-correction" }, { field = "amount", op = "==", value = 8 }, { field = "undone", op = "==", value = 0 }] },
+]
+docplan = "Create a product named Eggs with Fridge as its default location.\nSet its stock quantity unit to individual pieces.\nSet its minimum stock amount to 6.\nAfter the product exists, record an inventory count of 8 to set current stock to 8.\nCheck the overview to confirm the amount is 8."
+
+[[task]]
+journey = "user-milk-crate"
+sources = ["https://www.reddit.com/r/grocy/comments/1udai7o/handling_bulk_packages_that_split_into_several/"]
+setup = [{ id = "signed-in", label = "Signed in", screen = "Stock overview" }]
+milestones = [
+  { id = "purchased", label = "Purchased one crate worth six cartons", when = [{ probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{milk_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "amount", op = "==", value = 6 }, { field = "undone", op = "==", value = 0 }] }] },
+  { id = "opened", label = "Moved one opened carton to the Fridge with the 10-day date", when = [{ probe = "stock_entries", item = [{ field = "product_id", op = "==", value = "{milk_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "amount", op = "==", value = 1 }, { field = "open", op = "==", value = 1 }, { field = "best_before_date", op = "==", value_of = "opened_date", offset_days = 10 }] }] },
+  { id = "inspected", label = "Checked the cartons in the Pantry and Fridge", screen = '(?=.*\b(?:Stock entries|Stock overview|Shelf-stable milk)\b)(?=.*\bFridge\b)(?=.*\bPantry\b)(?=.*\b1(?:[.,]0+)?\s+Cartons?\b)(?=.*\b5(?:[.,]0+)?\s+Cartons?\b)' },
+]
+success = [
+  { probe = "stock_entries", count = 2 },
+  { probe = "stock_log", item = [{ field = "product_id", op = "==", value = "{milk_id}" }, { field = "transaction_type", op = "==", value = "purchase" }, { field = "amount", op = "==", value = 6 }, { field = "undone", op = "==", value = 0 }] },
+  { probe = "stock_entries", item = [{ field = "product_id", op = "==", value = "{milk_id}" }, { field = "location_id", op = "==", value = "{fridge_id}" }, { field = "amount", op = "==", value = 1 }, { field = "open", op = "==", value = 1 }, { field = "best_before_date", op = "==", value_of = "opened_date", offset_days = 10 }] },
+  { probe = "stock_entries", item = [{ field = "product_id", op = "==", value = "{milk_id}" }, { field = "location_id", op = "==", value = "{pantry_id}" }, { field = "amount", op = "==", value = 5 }, { field = "open", op = "==", value = 0 }] },
+]
+docplan = "Before starting, confirm the milk is set up to convert 1 crate into 6 cartons of 1 L and to move an opened carton to the Fridge with a due date 10 days after opening.\nLog a purchase of 1 crate of shelf-stable milk into the Pantry.\nMark 1 carton as opened.\nCheck stock: 1 opened carton in the Fridge due 10 days after opening, and 5 unopened cartons still in the Pantry."

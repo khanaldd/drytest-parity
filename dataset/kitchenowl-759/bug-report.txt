@@ -1,0 +1,54 @@
+Issue: https://github.com/TomBursch/kitchenowl/issues/759
+Title: Bug: Recipe is added one day early to the mealplan
+State: closed, opened 2025-06-01T09:48:19Z by LunarNL, closed 2025-06-03T18:54:19Z
+
+Body (word for word):
+### Is this urgent?
+
+No
+
+### What parts are affected
+
+Frontend
+
+### What is the server version
+
+113
+
+### What is the client version
+
+v0.6.15 (113)
+
+### What platform are you using
+
+Web
+
+### What's the problem 🤔
+
+When adding a recipe to the mealplan (recipe tab > open recipe > select date > pick date > OK) and then looking at the meal plan, the recipe was added a day earlier to the plan than the one I selected.
+
+Same issue is happening in the Android app.
+
+### Share your logs
+
+```Shell
+
+```
+
+### Share your configuration
+
+```yml
+
+```
+
+Comments (word for word, in order):
+- IM-markus1909, 2025-06-01T19:22:13Z: "I have the exact same problem. How does KitchenOwl determine the timezone? I'm in Europe/Vienna, maybe thats the issue here?"
+- TomBursch, 2025-06-02T16:04:54Z: "Hey, thanks for creating an issue for it. Could you share what the timezone of your device and server is?"
+- IM-markus1909, 2025-06-02T17:40:31Z: "My Ubuntu server and my devices, one Android and one iPhone, are all in CEST. The bug appears on both smartphones as well as on the webapp."
+- LunarNL, 2025-06-03T04:58:10Z: "I'm using your server and my device is also on CEST."
+- crosspolar, 2025-06-03T05:32:03Z: "I can reproduce it with the production server but not local in the development and only for plans added from the recipe directly. Plans added from Recent-Recipes are fine. I guess it's from the missing `toEndOfDay` in `recipe_page.dart`?"
+- IM-markus1909, 2025-06-03T05:59:42Z: "There is also really strange behaviour when I add a recipe from recent recipes on a day where there are already two recipe entries. It creates a copy of the weekday where I wanted to add the recipe. But as @crosspolar said, it does so on the right day from recent recipes." (Two screenshots attached; that second quirk is a separate display oddity, not part of this entry.)
+- crosspolar, 2025-06-03T17:23:45Z: "Yes, I noticed that too. I can confirm, that the Pull Request seem to fix it. How I explain it to myself: If you want to add a recipe to dinner, in my perception the time-zone doesn't matter (because dinner is dinner, where-ever you are). Therefore, all recipes are currently added to the last minute of the respective day (23:59:59), but I forgot the `toEndOfDay()` for the recipe_page. As a result, all recipes were added to hour:minute:second 00:00:00. For some reason I forgot, the server needed a time-zone so it returns `2025-06-03 21:59:59.000Z`. Without adding the recipe to the last minute, it switches the day when returning from the server."
+
+Fix: PR #762 "Use UTC for planner everywhere", merged 2025-06-03T18:54:18Z by TomBursch, merge commit 222123f714494c2167e8f6d005e4e56e92d41daa. PR body: "Closes #759". 7 files: backend `app/controller/planner/planner_controller.py` (+16/-20), backend `app/models/planner.py` (+3/-3), backend `tests/api/conftest.py` (+1/-2), `kitchenowl/lib/cubits/planner_cubit.dart` (+4/-1), `kitchenowl/lib/models/planner.dart` (+3/-2), `kitchenowl/lib/pages/household_page/planner.dart` (+3/-5), `kitchenowl/lib/pages/recipe_page.dart` (+4/-1). The client change: the recipe page now sends `DateTime.utc(cookingDate.year, cookingDate.month, cookingDate.day)` instead of the raw local date, and the planner page sends the same instead of local end-of-day 23:59:59; `RecipePlan.fromJson` normalizes the parsed date to UTC midnight; `getPlannedOfDate` matches year+month+day instead of the day only. The server change: `addPlannedRecipe` parses the timestamp with `timezone.utc` and takes the date, and `find_by_datetime` compares dates instead of datetimes.
+Fixed in release: app v0.7.1 (build 115), published 2025-06-29; backend and web v0.7.1. Containment proven both ways by the GitHub compare API: the merge commit is 10 commits ahead of v0.6.15 (not in it) and v0.7.1 is 36 commits ahead of the merge commit (in it). No v0.7.0 release exists.

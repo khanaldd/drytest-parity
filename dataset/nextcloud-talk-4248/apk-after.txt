@@ -1,0 +1,6 @@
+File:         nextcloud-talk-20.0.4.apk
+URL:          https://github.com/nextcloud/talk-android/releases/download/v20.0.4/nextcloud-talk-20.0.4.apk
+Package:      com.nextcloud.talk2
+Version:      20.0.4
+Size:         99511373 bytes (as the crawl's record gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: has the fix, as the crawl's proof used it (first fixed: 20.0.3)

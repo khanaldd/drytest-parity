@@ -1,0 +1,63 @@
+# Bug invoiceninja-488: Invoice Ninja's older app #488, the currency of a new expense changes to US dollar when a vendor is made from its form (app 5.0.90, server 5.11.79)
+# Dataset record: dataset/invoiceninja-488/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Invoice Ninja 5.11.79 in Docker (./servers.sh up invoiceninja-488).
+
+name = "invoiceninja-488"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:14150"
+api_url = "http://127.0.0.1:15150"
+health_path = "/health"
+
+[api]
+auth_header = "X-API-TOKEN"
+auth_value = "{token}"
+token_env = "PARITY_INVOICENINJA_488_TOKEN"
+
+[account]
+username = "tester"
+email = "tester@example.com"
+password_env = "PARITY_INVOICENINJA_488_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.invoiceninja.app"
+host = "10.0.2.2:14150"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.invoiceninja.app/com.invoiceninja.app_90.apk"
+apk_url = "https://f-droid.org/archive/com.invoiceninja.app_90.apk"
+version_code = 90
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/com.invoiceninja.app/com.invoiceninja.app_93.apk"
+apk_fixed_url = "https://f-droid.org/archive/com.invoiceninja.app_93.apk"
+version_code_fixed = 93
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.expenses]
+# The expenses with their currency and the company's (docker/invoiceninja-488/adapter.py).
+path = "/expenses"
+keep = ["amount", "vendor", "currency_id", "company_currency_id"]
+sort_by = "vendor"
+
+[probes.other_currency]
+# The expenses made after the company got its currency and stored in another one.
+path = "/other_currency"
+keep = ["number", "amount", "vendor", "currency_id", "company_currency_id"]
+sort_by = "number"

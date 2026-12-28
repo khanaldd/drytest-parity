@@ -1,0 +1,21 @@
+# The goal is the bug record's neutral goal (dataset/net.eneiluj.moneybuster/bug.md): the task, without the
+# symptom. Neither the website agent nor the app agent is told about the bug.
+
+# Blank (2026-12-07): every run starts on a reset server, with the website signed out or the app's data wiped. The
+# agent signs in, creates the project with its two members, then adds the bill (the step of the report). MoneyBuster
+# 0.1.12 creates Cospend projects with a Nextcloud account ("Authenticated project creation") and adds members
+# ("Add a member"), per its strings of that version.
+
+[[journey]]
+id = "project-members-bill"
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then create a new Cospend project named 'Trip {run_tag}' with the members 'Alice' and 'Bob' (if a password for the project is asked for, use the same password). Then add a bill 'Pizza' of 30.00 paid by 'Alice' for 'Alice' and 'Bob' to that project, with the comment 'Friday dinner'."
+probes = [
+  { probe = "projects" },
+]
+expect = [
+  { probe = "projects", path = "0.name", equals = "Trip {run_tag}" },
+  { probe = "projects", path = "0.nb_bills", equals = "1" },
+]

@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/invoiceninja-488/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "expense-for-a-new-vendor"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. The account is new: it has no vendor and no expense yet."
+start_path = "/"
+goal = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. The account is new: it has no vendor and no expense yet. Then set the currency of the company to Australian Dollar in the localization settings and save. After that enter a new expense of 120, make the vendor 'Office Barn' from the vendor field of that expense, and save the expense."
+probes = [
+  { probe = "expenses" },
+  { probe = "other_currency" },
+]
+expect = [
+  { probe = "expenses", path = "0.currency_id", equals = "12" },
+]

@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/jtx-1815/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "move-a-task"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The task lists parity-src and parity-dst are there already, and parity-src holds the task 'Parity seed task 1815': use them, and never make lists of your own."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "No sign-in is needed: the task lists parity-src and parity-dst of the test server are already synced to the phone as collections, and parity-src holds the task 'Parity seed task 1815': use them, and never make collections of your own."
+start_path = "/apps/tasks/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The task lists parity-src and parity-dst are there already, and parity-src holds the task 'Parity seed task 1815': use them, and never make lists of your own. Then move the task 'Parity seed task 1815' from the list parity-src to the list parity-dst."
+probes = [
+  { probe = "tasks" },
+]
+expect = [
+  { probe = "tasks", path = "0.list", equals = "parity-dst" },
+  { probe = "tasks", path = "0.created", equals = "20200101T000000Z" },
+]

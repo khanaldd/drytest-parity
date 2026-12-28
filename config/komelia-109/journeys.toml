@@ -1,0 +1,30 @@
+# The goal is the bug record's neutral goal (dataset/komelia-109/bug.md): the task, without the
+# symptom. Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/"
+goal = "Sign in with the email '{email}' and the password <<password>>."
+verify_absent = "SIGN IN"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = """The app asks for a server: enter the server address 'http://10.0.2.2:9252', then the email '{email}' and the password <<password>>, and sign in. Finish when the app shows its home screen."""
+
+[[journey]]
+id = "read-and-start-next"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Komga server {server} with the email '{email}' and the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Komga server {server} with the email '{email}' and the password <<password>>. Then read the book 'Seed volume 1' of the series 'Seed series' to its last page, then go on to 'Seed volume 2' and stop there on its first page."
+probes = [
+  { probe = "finished" },
+  { probe = "in_progress" },
+]
+expect = [
+  { probe = "finished", path = "0.name", equals = "Seed volume 1" },
+  { probe = "in_progress", path = "0.name", equals = "Seed volume 2" },
+]

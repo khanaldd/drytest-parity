@@ -1,0 +1,15 @@
+File:          ws.xsoh.etar_57.apk
+URL:           https://f-droid.org/repo/ws.xsoh.etar_57.apk
+Package:       ws.xsoh.etar   (manifest parsed from the downloaded file)
+Version:       1.0.57   versionCode 57   (manifest parsed from the downloaded file)
+Target SDK:    37 (Android 17's local network rule applies from target 37, but the app opens no socket itself (it reads the local Calendar Provider; DAVx5 does the sync))
+Min SDK:       23
+Native code:   none (no native libraries in the APK)
+Size:          9226697 bytes
+SHA-256:       dae01d93c8920aa63845868db2190bcc4aa6ff8410b1289de1ce27b1bb89c599
+Signer:        certificate SHA-256 3f3176c3ce189c98054ff9e1d32daecf00a41572f4c7bd2b2f80607252ddb06e (F-Droid key; the same on 1.0.52, 1.0.53, 1.0.57 and 1.0.58)
+Checked:       2026-12-09, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\ws.xsoh.etar\ws.xsoh.etar_57.apk
+Released:      2026-07-27 (https://github.com/Etar-Group/Etar-Calendar/releases/tag/v1.0.57)
+Why this version: the reporter's version ("Etar 1.0.57 (F-Droid, versionCode 57), the latest release"); the fix merge ae365441 is not in it (compare v1.0.57...ae365441: ahead)
+Cleartext:     the app itself opens no network connection (it reads the local Calendar Provider; DAVx5 does the sync to the server) — UNVERIFIED whether DAVx5 accepts a plain-http server address here

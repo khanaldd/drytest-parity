@@ -1,0 +1,47 @@
+[[journey]]
+id = "lnk-a-review"
+blank = true
+signin = "Sign in to Linkding at {server} with username '{username}' and password <<password>>. In the Android app choose Linkding and use <<token>> as the API token. Stay in the bookmark manager. Do not open external pages."
+start_path = "/login/"
+goal = "Mark every unread bookmark as read, add the tag 'reviewed' to each of them, and archive the ones that also carry the tag 'reference'."
+probes = [{ probe = "bookmarks" }, { probe = "archived" }]
+prepare = [
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/01", title = "Bridge notes", tag_names = ["reference"], unread = true } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/02", title = "Workshop", tag_names = ["reading"], unread = true } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/03", title = "Design sketch", tag_names = [], unread = true } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/04", title = "Review checklist", tag_names = ["reference"], unread = true } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/05", title = "Riverside", tag_names = ["reading"], unread = true } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/06", title = "Sample list", tag_names = [], unread = true } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/07", title = "Weekend", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/08", title = "Trip ideas", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/09", title = "Test page 1", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/10", title = "Recipes", tag_names = ["reference"], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/11", title = "Work notes", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/12", title = "Test page notes", tag_names = ["reading"], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/13", title = "Tutorial", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/14", title = "Garden plan", tag_names = [], unread = false } },
+]
+
+[[journey]]
+id = "lnk-b-organize"
+blank = true
+signin = "Sign in to Linkding at {server} with username '{username}' and password <<password>>. In the Android app choose Linkding and use <<token>> as the API token. Stay in the bookmark manager. Do not open external pages."
+start_path = "/login/"
+goal = "Tag every untagged bookmark by site: 'code' for github.com links, 'video' for youtube.com links, 'misc' for all others. Make the video ones read-later, and delete any misc bookmark whose title contains 'Test page'."
+probes = [{ probe = "bookmarks" }, { probe = "archived" }]
+prepare = [
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/01", title = "Bridge notes", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/02", title = "Workshop", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/03", title = "Design sketch", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/04", title = "Review checklist", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/05", title = "Riverside", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/06", title = "Sample list", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/07", title = "Weekend", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/08", title = "Trip ideas", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/09", title = "Test page 1", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/10", title = "Recipes", tag_names = [], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://github.com/parity-sample/11", title = "Work notes", tag_names = ["dev"], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/12", title = "Test page notes", tag_names = ["ref"], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://youtube.com/parity-sample/13", title = "Tutorial", tag_names = ["learning"], unread = false } },
+  { method = "POST", path = "/api/bookmarks/", body = { url = "https://example.test/parity-sample/14", title = "Garden plan", tag_names = ["home"], unread = false } },
+]

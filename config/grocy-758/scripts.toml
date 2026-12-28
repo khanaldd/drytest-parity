@@ -1,0 +1,21 @@
+# Fixed steps for the app's sign-in only (./app.sh grocy-758 --sign-in scripted), so every app run starts signed in
+# the same way. The journey itself is always driven by the LLM. App 3.3.0 warns "Compatibility issues" about grocy
+# 4.0.2 after the login, with its buttons below the screen's edge in a half-open sheet. Until 2026-12-03 the tool
+# told the agent that this screen cannot be scrolled (Android flags the sheet's scroll view as not scrollable), so
+# the LLM pressed PageDown, which does nothing, three times out of three. android_parse now counts a scroll view cut
+# off at the screen's bottom as scrollable. These steps are the path walked by hand on 2026-12-03 (Grocy Android
+# 3.3.0, Android 17 emulator).
+
+[android-login.android]
+steps = [
+  { action = "click", target = "Get started", role = "button", intent = "Start the setup" },
+  { action = "click", target = "Own server", role = "button", intent = "Choose an own server" },
+  { action = "click", target = "While using the app", role = "button", intent = "Allow the camera, which the setup asks for (it is not used)" },
+  { action = "click", target = "Enter data manually", role = "button", intent = "Enter the server address and key by hand" },
+  { action = "click", target = "HTTP", role = "radio", intent = "Choose plain HTTP" },
+  { action = "type", target = "Server URL", role = "textbox", text = "http://10.0.2.2:9227", intent = "Enter the server address" },
+  { action = "type", target = "Valid API key", role = "textbox", text = "<<token>>", intent = "Enter the API key (the tool fills in the key; it is never written down)" },
+  { action = "click", target = "Login", role = "button", intent = "Sign in" },
+  { action = "scroll", direction = "down", intent = "Scroll the compatibility warning to its buttons" },
+  { action = "click", target = "Ignore", role = "button", intent = "Ignore the warning about the server version" },
+]

@@ -1,0 +1,26 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/mudkipme/MoeMemosAndroid/issues/399 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Memos server with the account tester and no memo and no file. The picture parity-image.png is in the phone's Download folder; the website gets the same file in its file chooser.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Start a new memo.
+2. Type a text.
+3. Tap Add Image.
+4. Choose the picture parity-image.png.
+5. Tap Post. This is where the bug acts: the picture is uploaded again.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Type a text for a new memo.
+2. Attach the picture parity-image.png.
+3. Save the memo.

@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "pictures",
+    "item": [
+     {
+      "field": "messages",
+      "op": ">=",
+      "value": 2
+     }
+    ]
+   }
+  ],
+  "note": "two messages of the conversation show one and the same stored file: the second upload replaced the first (the report: the existing file is overwritten)"
+ }
+}

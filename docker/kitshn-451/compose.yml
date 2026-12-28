@@ -1,0 +1,52 @@
+# Bug kitshn-451 (kitshn #451): Tandoor Recipes 2.6.9, the reporter's server version.
+# vabene1111/recipes:2.6.9 is the Docker Hub tag for Tandoor 2.6.9, verified 2026-12-09.
+# Tandoor needs a Postgres database; this compose file follows the plain Docker Compose
+# example in the Tandoor docs (https://docs.tandoor.dev/install/docker/), with the web
+# service published only on 127.0.0.1:9299. The emulator reaches it at 10.0.2.2:9299.
+# UNVERIFIED: this compose file was not run (repo-only mode, no Docker); hand validation
+# must start it, check ALLOWED_HOSTS accepts 127.0.0.1 and 10.0.2.2, and check the
+# first-start migrations finish.
+services:
+  db_recipes:
+    restart: always
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: djangodb
+      POSTGRES_PASSWORD: ${PARITY_KITSHN_451_PASSWORD:?run ./servers.sh up kitshn-451}
+      POSTGRES_DB: djangodb
+    volumes:
+      - kitshn-451-postgresql:/var/lib/postgresql/data
+  web_recipes:
+    restart: always
+    image: vabene1111/recipes:2.6.9
+    environment:
+      SECRET_KEY: ${PARITY_KITSHN_451_PASSWORD:?run ./servers.sh up kitshn-451}
+      DB_ENGINE: django.db.backends.postgresql
+      POSTGRES_HOST: db_recipes
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: djangodb
+      POSTGRES_PASSWORD: ${PARITY_KITSHN_451_PASSWORD:?run ./servers.sh up kitshn-451}
+      POSTGRES_DB: djangodb
+      ALLOWED_HOSTS: "127.0.0.1,10.0.2.2,localhost"
+    ports:
+      - "127.0.0.1:9299:80"
+    volumes:
+      - kitshn-451-staticfiles:/opt/recipes/staticfiles
+      - kitshn-451-mediafiles:/opt/recipes/mediafiles
+    depends_on:
+      - db_recipes
+volumes:
+  kitshn-451-postgresql:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  kitshn-451-staticfiles:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  kitshn-451-mediafiles:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

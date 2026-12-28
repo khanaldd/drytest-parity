@@ -1,0 +1,7 @@
+APP:          Moe Memos, package me.mudkip.moememos, source https://github.com/mudkipme/MoeMemosAndroid
+Server:       Memos 0.30.0 (the report's 0.31.0 stood behind the proxy Mortis; app 2.0.5 accepts servers up to 0.30); image neosmemo/memos:0.30.0@sha256:71a5b4738d1bed96e92112004054f0888e92791b64eb78afd79077c96e6f9327
+Website:      Memos' own web page
+API:          http://127.0.0.1:12132/api/v1, header Authorization: Bearer <token>
+Account:      tester, the first user, made over the API with a personal access token that does not expire (docker/moememos-399/recipe.py)
+Domain:       notes (client of Memos)
+Site:         config/moememos-399 (built 2026-12-23; journey memo-with-image), port 12132; the emulator reaches it at 10.0.2.2:12132

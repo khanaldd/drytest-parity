@@ -1,0 +1,26 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "shares",
+    "count": 1
+   },
+   {
+    "probe": "shares",
+    "item": [
+     {
+      "field": "limit",
+      "op": "==",
+      "value": 5
+     },
+     {
+      "field": "downloaded",
+      "op": "==",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "the link share was changed and its count of downloads went from 2 back to 0, with the limit still 5 (the report: the download limit changes no matter what)"
+ }
+}

@@ -1,0 +1,7 @@
+APP:          KashCal, package org.onekash.kashcal, source https://github.com/KashCal/KashCal
+Server:       Nextcloud 32.0.10 with the Calendar app; image nextcloud:32.0.10-apache
+Website:      Nextcloud's own Calendar page
+API:          http://127.0.0.1:13505, the CalDAV-to-JSON adapter (docker/kashcal-292/adapter.py); header Authorization: Basic <token>
+Account:      tester, the server's first account (docker/kashcal-292/recipe.py); the calendars are made by [[prepare]]
+Domain:       calendar (CalDAV client)
+Site:         config/kashcal-292 (built 2026-12-23), port 12505; the emulator reaches it at 10.0.2.2:12505

@@ -1,0 +1,14 @@
+File:          net.eneiluj.moneybuster_32.apk
+URL:           https://f-droid.org/archive/net.eneiluj.moneybuster_32.apk
+Package:       net.eneiluj.moneybuster   (aapt2 dump badging)
+Version:       0.1.12   versionCode 32   (aapt2 dump badging)
+Native code:   arm64-v8a armeabi-v7a x86 x86_64
+Min SDK:       21
+Size:          11022521 bytes
+SHA-256:       1c6a1635620c46e49ff6af23ed92ebfe8cfc3d1e348387bcb20791ca2e0b44c8
+Starts with PK: yes
+Checked:       2026-11-17 05:41 UTC, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\net.eneiluj.moneybuster\net.eneiluj.moneybuster_32.apk
+Released:      2021-09-28 (tag v0.1.12, https://gitlab.com/eneiluj/moneybuster/-/tags/v0.1.12; added to F-Droid 2021-10-01)
+Source:        F-Droid archive
+Why this version: the version in the report title (v0.1.12); SHA-256 equals the F-Droid index value

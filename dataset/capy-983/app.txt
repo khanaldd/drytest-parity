@@ -1,0 +1,7 @@
+APP:          Capy Reader, package com.capyreader.app, source https://github.com/jocmp/capyreader
+Server:       Miniflux 2.2.6; image miniflux/miniflux:2.2.6
+Website:      Miniflux's own web page
+API:          http://127.0.0.1:13305, docker/capy-983/adapter.py (it reads Miniflux's /v1/entries)
+Account:      tester, the server's first user; docker/capy-983/recipe.py turns the Google Reader API on
+Domain:       news reader (client of Miniflux)
+Site:         config/capy-983 (built 2026-12-23; journey read-articles-again), port 12305; the emulator reaches it at 10.0.2.2:12305

@@ -1,0 +1,63 @@
+# Bug k9-4219 (K-9 Mail #4219, the Reply-To address is lost when a draft is opened): one mailbox in Dovecot, with Roundcube as
+# its website. The mail server and the website are those of k9-4872. Images pinned by their digests. Published on 127.0.0.1 only; the emulator reaches the mail server
+# at 10.0.2.2, IMAP on
+# port 14213 and SMTP on port 14215, both without encryption, as in a home network.
+# desk takes the mail that is sent (nothing leaves this computer) and answers the probes (port 15210).
+services:
+  imap:
+    image: dovecot/dovecot:2.3.21.1@sha256:547d28f9a893c93a1d2f6dc164880cd7bfa74009106dfa46b36a6a2ee636d921
+    restart: unless-stopped
+    environment:
+      PARITY_PASSWORD: ${PARITY_K9_4219_PASSWORD:?run ./servers.sh up k9-4219}
+    ports:
+      - "127.0.0.1:14213:143"
+    volumes:
+      - ./dovecot.conf:/etc/dovecot/dovecot.conf:ro
+      - dovecot-files:/etc/dovecot  # the image asks for a volume here; without a name nobody could tell whose it is
+      - mail:/srv/mail
+  desk:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/desk.py"]
+    depends_on: [imap]
+    environment:
+      MAIL_PASSWORD: ${PARITY_K9_4219_PASSWORD:?run ./servers.sh up k9-4219}
+    ports:
+      - "127.0.0.1:14215:2525"
+      - "127.0.0.1:15210:8000"
+    volumes:
+      - ./desk.py:/desk.py:ro
+      - desk-data:/data
+  webmail:
+    image: roundcube/roundcubemail:1.6.22-apache@sha256:aeff64387e68c7f3831c78c16837778f4071cb0b6f640e62902f8d7bba5ab21f
+    restart: unless-stopped
+    depends_on: [imap, desk]
+    environment:
+      ROUNDCUBEMAIL_DEFAULT_HOST: imap
+      ROUNDCUBEMAIL_DEFAULT_PORT: "143"
+      ROUNDCUBEMAIL_SMTP_SERVER: desk
+      ROUNDCUBEMAIL_SMTP_PORT: "2525"
+      ROUNDCUBEMAIL_USERNAME_DOMAIN: example.test
+      ROUNDCUBEMAIL_DB_TYPE: sqlite
+    ports:
+      - "127.0.0.1:14210:80"
+    volumes:
+      - webmail-db:/var/roundcube/db
+volumes:
+  dovecot-files:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  mail:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  desk-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  webmail-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

@@ -1,0 +1,8 @@
+APP:          GitNex, package org.mian.gitnex, source https://codeberg.org/gitnex/GitNex
+Server:       Forgejo, source https://codeberg.org/forgejo/forgejo; run here as the Docker image data.forgejo.org/forgejo/forgejo:16.0.0 (docker/gitnex-long/compose.yml)
+Website:      Forgejo's own web UI: the repository's Milestones page, then New issue with the milestone chosen in the sidebar
+API:          http://127.0.0.1:9225/api/v1, header "Authorization: token <token>"
+Account:      the admin 'tester' is made with Forgejo's command line, its API token with the REST API (docker/gitnex-long/recipe.py)
+Domain:       software project hosting (issues and milestones)
+Site:         config/gitnex-long (journey milestone-issue); the emulator reaches the server at 10.0.2.2:9225
+Kind:         a long journey without a bug, kept to measure the website's memory on a long path (see bug.md)

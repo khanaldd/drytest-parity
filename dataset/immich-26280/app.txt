@@ -1,0 +1,7 @@
+APP:          Immich, package app.alextran.immich, source https://github.com/immich-app/immich
+Server:       Immich 2.7.5; image ghcr.io/immich-app/immich-server:v2.7.5@sha256:c15bff75068effb03f4355997d03dc7e0fc58720c2b54ad6f7f10d1bc57efaa5
+Website:      Immich's own web page
+API:          http://127.0.0.1:13404/photos, docker/immich-26280/adapter.py: every photo with its local time and time zone, read from Immich's own API
+Account:      tester@example.com, made by docker/immich-26280/recipe.py
+Domain:       photos
+Site:         config/immich-26280 (built 2026-12-24; journey change-the-time-zone), port 12404; the emulator reaches it at 10.0.2.2:12404

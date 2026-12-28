@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-deck-1720/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "tick-the-boxes"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The Deck board 'Parity' is there already, and its card 'Parity shopping card' has a list of boxes: use them."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "The Nextcloud app on this phone is signed in to the test server: when Deck asks for an account, choose that one. The board 'Parity' is there already, and its card 'Parity shopping card' has a list of boxes: use them."
+start_path = "/apps/deck/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The Deck board 'Parity' is there already, and its card 'Parity shopping card' has a list of boxes: use them. Then open the card 'Parity shopping card', tick the boxes 'Buy milk' and 'Buy eggs' in its description, leave 'Buy bread' as it is, and save the card."
+probes = [
+  { probe = "cards" },
+]
+expect = [
+  { probe = "cards", path = "0.ticked", equals = "2" },
+]

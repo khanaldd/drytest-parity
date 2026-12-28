@@ -1,0 +1,9 @@
+File:         capyreader-2025.03.1117.apk (the release calls it app-free-release.apk, as it does every version)
+URL:          https://github.com/jocmp/capyreader/releases/download/2025.03.1117/app-free-release.apk
+Package:      com.capyreader.app
+Version:      2025.03.1117, versionCode 1117
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         8864928 bytes
+SHA-256:      aaad6f875fd3747bd465db28204a4fa732dae64404a5ddcd514f2d937ec24c21
+Checked:      2026-12-23, downloaded and read with aapt2; the size is that of the crawl's proof, which names no checksum
+Why this version: the last one before the fix

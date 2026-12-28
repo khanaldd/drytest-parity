@@ -1,0 +1,101 @@
+"""The request-id check, for any LLM client (PARITY_LLM_REQUEST_ID=on).
+
+Each request carries a random id, and the reply must repeat it in a `request_id`
+field. Chat bridges that read the answer from a web page (muse-harness, for
+example) can return the answer to an earlier request; such a reply is asked for
+again, and is never passed on as a decision. When the service keeps answering
+other requests, the step fails as an environment error, so the journey ends as
+inconclusive, never as a difference in the app.
+"""
+
+from __future__ import annotations
+
+import json
+import secrets
+import time
+from collections.abc import Callable
+from typing import Any
+
+from .errors import EnvError
+from .policy import LLMClient, _json_object_text
+
+REQUEST_ID_FIELD = "request_id"
+STALE_RETRIES = 4  # extra requests when a reply does not repeat this request's id
+
+
+def with_request_id(schema: dict[str, Any]) -> dict[str, Any]:
+    """The decision schema plus the field that must repeat the request's id."""
+    widened = dict(schema)
+    widened["properties"] = {**schema["properties"], REQUEST_ID_FIELD: {"type": "string"}}
+    widened["required"] = [*schema.get("required", []), REQUEST_ID_FIELD]
+    return widened
+
+
+class RequestIdGuard:
+    """Wraps an LLM client; works the same for Claude and for OpenAI-style services."""
+
+    def __init__(
+        self,
+        inner: LLMClient,
+        provider: str,
+        *,
+        new_id: Callable[[], str] = lambda: secrets.token_hex(4),
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._inner = inner
+        self._provider = provider
+        self._new_id = new_id
+        self._sleep = sleep
+        self._stale = 0
+        self.name = inner.name
+
+    def preflight(self) -> None:
+        self._inner.preflight()
+
+    @property
+    def supports_image_input(self) -> bool:
+        return bool(getattr(self._inner, "supports_image_input", False))
+
+    def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None) -> str:
+        request_id = self._new_id()
+        stamped = (f"{user}\n\nREQUEST ID: {request_id}\n"
+                   f"Copy this id into your reply as the field \"{REQUEST_ID_FIELD}\".")
+        widened = with_request_id(schema)
+        echoed: Any = None
+        for attempt in range(1 + STALE_RETRIES):
+            content = (self._inner.decide(system, stamped, widened, image=image)
+                       if image is not None else self._inner.decide(system, stamped, widened))
+            try:
+                data = json.loads(content if "plan_json" in schema.get("properties", {}) else _json_object_text(content))
+            except ValueError:
+                if "plan_json" in schema.get("properties", {}):
+                    raise
+                return content  # not a decision at all; the policy's own checks reject it
+            if not isinstance(data, dict):
+                return content
+            echoed = data.pop(REQUEST_ID_FIELD, None)
+            if echoed == request_id:
+                return json.dumps(data, ensure_ascii=False)
+            self._stale += 1
+            if attempt < STALE_RETRIES:
+                self._sleep(1.0)
+        raise EnvError(
+            f"'{self._provider}' answered {1 + STALE_RETRIES} times without this request's id "
+            f"(it may be returning replies to earlier requests); last id seen: {echoed!r}. "
+            "If the model never repeats ids, set PARITY_LLM_REQUEST_ID=off"
+        )
+
+    def usage(self) -> dict[str, int]:
+        return {**self._inner.usage(), "stale_replies": self._stale}
+
+    @property
+    def structured_mode(self) -> str | None:
+        return getattr(self._inner, "structured_mode", None)
+
+    @property
+    def chat_url(self) -> str | None:
+        return getattr(self._inner, "chat_url", None)
+
+    @property
+    def session_notes(self) -> list[str]:
+        return list(getattr(self._inner, "session_notes", []))

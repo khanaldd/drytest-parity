@@ -1,0 +1,21 @@
+# The goal is the bug record's neutral goal (dataset/com.piwigo.piwigo_ng/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about the bug.
+
+# Blank (2026-12-07): every run starts with the website signed out or the app's data wiped, and nothing made on the
+# server: the agent signs in, creates the album and uploads the photo into it with its author.
+
+[[journey]]
+id = "album-upload-with-author"
+blank = true
+signin = "Sign in to the Piwigo server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Piwigo server {server} as the user '{username}' with the password <<password>>. Then create a new album named 'Trip {run_tag}', and upload the photo 'seed.jpg' to that album with the author 'Jane Doe'."
+probes = [
+  { probe = "albums" },
+  { probe = "photos" },
+]
+expect = [
+  { probe = "albums", path = "0.name", equals = "Trip {run_tag}" },
+  { probe = "photos", path = "0.file", equals = "seed.jpg" },
+  { probe = "photos", path = "0.categories.0.name", equals = "Trip {run_tag}" },
+]

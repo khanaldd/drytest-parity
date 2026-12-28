@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/element-1757/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "reply-with-less-than"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>. The room 'Parity Room' is there already, with a message to reply to."
+start_path = "/"
+goal = "Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>. Then in the room 'Parity Room', reply to the message of paritybot with the text: blubb blibli <3 testo"
+probes = [
+  { probe = "rooms" },
+]
+expect = [
+  { probe = "rooms", path = "0.name", equals = "Parity Room" },
+]

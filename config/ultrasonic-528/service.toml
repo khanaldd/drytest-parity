@@ -1,0 +1,73 @@
+# Bug ultrasonic-528: Ultrasonic #528, saving the play queue as a new playlist stores nothing (Navidrome 0.43.0,
+# inferred).
+# Dataset record: dataset/ultrasonic-528/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Navidrome 0.43.0 in Docker (./servers.sh up ultrasonic-528); the probes read the playlists through the
+# site's adapter (docker/ultrasonic-528/adapter.py) on 127.0.0.1:9246.
+# App: Ultrasonic 2.21.0 (before the fix) and 2.22.0 (after it), the GitHub release APKs:
+# ./app.sh ultrasonic-528 [--apk after].
+
+name = "ultrasonic-528"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9236"
+api_url = "http://127.0.0.1:9246"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_ULTRASONIC_528_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_ULTRASONIC_528_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".MuiAlert-standardError", ".MuiSnackbarContent-message"]
+
+[android]
+package = "org.moire.ultrasonic"
+host = "10.0.2.2:9236"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+# Before the fix (2.21.0) and after it (2.22.0), the GitHub release APKs; the device must hold exactly the version
+# asked for.
+apk = "%LOCALAPPDATA%/parity/apk/bugs/org.moire.ultrasonic/org.moire.ultrasonic_93.apk"
+apk_url = "https://github.com/ultrasonic/ultrasonic/releases/download/2.21.0/ultrasonic-2.21.0.apk"
+version_code = 93
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/org.moire.ultrasonic/org.moire.ultrasonic_94.apk"
+apk_fixed_url = "https://github.com/ultrasonic/ultrasonic/releases/download/2.22.0/ultrasonic-2.22.0.apk"
+version_code_fixed = 94
+boot_timeout_s = 600
+# Target API 29: the storage permission and Android 17's notification question would come up at the first start.
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 100                       # long journeys: the same limit for every bug (2026-12-06)
+max_stall = 8                         # steps in a row without effect before a run is stopped (long journeys)
+max_repeats = 3                       # loop guard: uses of one control without a new screen before a warning, as many again before the run stops (tarpit.py)
+decision_retries = 2
+
+# This run's playlist (its name holds the run's tag): its number of songs and their titles in order. Ids differ
+# between runs and are not kept.
+[probes.playlists]
+path = "/playlists"
+keep = ["name", "count", "songs"]
+sort_by = "name"
+tagged_by = "name"

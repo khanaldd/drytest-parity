@@ -1,0 +1,74 @@
+THE GUI JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: KitchenOwl issue #759, https://github.com/TomBursch/kitchenowl/issues/759
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the
+task (recipe tab > open recipe > select date > pick date > OK, then look at the meal plan)
+and the maintainer-side commenter gives the cause (the recipe page was missing the
+`toEndOfDay` the planner page had, so the recipe was added at 00:00:00 local instead of
+23:59:59, and the day switches when it comes back from the server). The recipe name, the
+ingredient, the servings, and the picked date are ours (see bug.md), because the report
+gives no recipe name or ingredient, and because the bug needs a recipe that exists first.
+
+Timezone: the run must use a UTC+X timezone (Europe/Amsterdam, the reporters' CEST).
+Set TZ=Europe/Amsterdam on the backend and web containers and on the emulator. In UTC or
+a UTC-X zone the buggy client sends a timestamp the fixed server reads as the right date,
+so there is no differential. Both reporters were on CEST; the second reporter could not
+reproduce it in local development.
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+----------------------------------------------------------------------------------------------------
+    Add the recipe 'Pasta {run_tag}' to the meal planner for the date 2 days from today.
+
+<run_tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own recipe.
+The agents are not told about the bug, the expected stored values, or where anything is in the app.
+The report gives the add-to-planner task; the recipe name, the ingredient, the servings, and the picked date are ours (see bug.md).
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A KitchenOwl backend at version 0.7.1 and a KitchenOwl web frontend at version 0.7.1, with an empty database, and the timezone set to Europe/Amsterdam. No account, household, recipe, or plan is seeded: the account, the household 'Test household', and the recipe 'Pasta {run_tag}' (description 'Weeknight pasta', 1 ingredient 'Tomatoes' 400 g, 4 servings) are all made during the task. The picked date is 2 days from today.
+
+C. THE PATH IN THE APP (one action per line)
+----------------------------------------------------------------------------------------------------
+Sign up, about 4 actions (UNVERIFIED: the exact KitchenOwl sign-up labels were not walked through):
+1. Type the server address 'http://10.0.2.2:9304'.
+2. Type the username 'tester'.
+3. Type the password.
+4. Tap Sign up.
+
+Create a household, about 2 actions (UNVERIFIED: the exact household-creation labels were not walked through):
+5. Type the household name 'Test household'.
+6. Tap Create household.
+
+Create the recipe, about 9 actions (UNVERIFIED: the exact recipe-form labels were not walked through):
+7. Open Recipes.
+8. Tap New recipe.
+9. Type the recipe name 'Pasta {run_tag}'.
+10. Type the description 'Weeknight pasta'.
+11. Type the ingredient name 'Tomatoes'.
+12. Type the amount '400'.
+13. Pick the unit 'g'.
+14. Set the servings to '4'.
+15. Save the recipe.
+
+Add it to the planner, about 7 actions:
+16. Open the recipe 'Pasta {run_tag}'.
+17. Tap Add to planner.
+18. Pick the date 2 days from today.
+19. Tap OK. This is where the bug acts: on the buggy APK the picked date is sent as a local-midnight timestamp, and the server stores the day before it in a UTC+X timezone. On the fixed APK the picked date is sent as UTC midnight and the server stores the picked date.
+20. Open the Planner.
+21. Read the day the recipe is planned for.
+22. Compare it with the picked date.
+
+About 22 actions in the app, plus no setup actions the agents do not do (see B). About 22 actions in all (estimate). The bug acts at the last saving step, step 19.
+
+D. THE PATH ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open the KitchenOwl web UI.
+     2. Sign up with the username 'tester' and the same password.
+     3. Create the household 'Test household'.
+     4. Create the recipe 'Pasta {run_tag}' with the description 'Weeknight pasta', 1 ingredient 'Tomatoes' 400 g, and 4 servings.
+     5. Open the recipe, add it to the planner, pick the date 2 days from today, and tap OK.
+     6. Open the Planner and check the day the recipe sits on.
+UNVERIFIED: the KitchenOwl web UI's exact sign-up, household, recipe-form, and add-to-planner labels were not walked through; hand validation must confirm the website offers the same recipe-page add-to-planner path with the same date picker and stores the picked date.

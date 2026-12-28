@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/grocy-731/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "add-to-weekend"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>). Then add an entry to the shopping list 'Weekend': 2 pieces of 'Oats {run_tag}', a product that does not exist yet and is made on the way, kept in the location 'Pantry' and counted in the unit 'Piece'."
+probes = [
+  { probe = "entries" },
+  { probe = "products" },
+]
+expect = [
+  { probe = "entries", path = "0.shopping_list_id", equals = "2" },
+  { probe = "entries", path = "0.amount", equals = "2" },
+]

@@ -1,0 +1,47 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Cannot save exercise when added outside of the routine"
+Link:      https://github.com/wger-project/flutter/issues/1149
+Opened:    2026-03-17 by Daandeve
+State:     closed (completed), closed 2026-04-13
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Daandeve, 2026-03-17)
+------------------------------------------------------------------------------------------------
+### Priority/Impact
+
+Medium (affects some functionality)
+
+### Description
+
+I have a issue with adding exercises when logging a workout. When I try to add a extra exercise in my routine the app shows a error and does not log anything.
+
+Step by step:
+1. I have a routine created
+2. Start the routine/log for the day
+3. Add a exercise
+4. Fill the reps and weight
+5. Error
+<img width="1344" height="1118" alt="Image" src="https://github.com/user-attachments/assets/3950de94-ae31-4841-8682-350067ea2a63" />
+
+After some digging I found that the issue is with missing units for reps and weight, this is a log from the server
+```
+django.core.exceptions.ValidationError: ['Repetitions unit must be present if repetitions have a value.']
+```
+
+It took me some time to find this, a default value should be set. That should resolve this issue and also time for others experiencing this.
+
+### Server version
+
+2.5.0a1+git6715b84
+
+### Mobile app version
+
+1.10.2
+
+------------------------------------------------------------------------------------------------
+COMMENT (efrahim20319, 2026-03-31)
+------------------------------------------------------------------------------------------------
+I would like to work on this issue

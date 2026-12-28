@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/nextcloud/android/issues/7925 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and its sample files, a sender address for e-mail, nothing shared yet.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press the plus button and New folder, name the folder and create it.
+2. Open the new folder.
+3. Press the plus button and New folder, name the second folder and create it. The app opens it.
+4. Go back to the first folder.
+5. Open the share page of the second folder (its share symbol, or a long press and Share).
+6. Type an e-mail address in the search field.
+7. Choose the e-mail address in the list that opens. This is where the bug acts: the first folder is shared.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Make a folder and open it.
+2. Make a second folder in it.
+3. Open the sharing side bar of the second folder.
+4. Type an e-mail address and choose it in the list.

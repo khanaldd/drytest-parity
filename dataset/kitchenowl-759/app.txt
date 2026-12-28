@@ -1,0 +1,8 @@
+APP:          KitchenOwl, package com.tombursch.kitchenowl, source https://github.com/TomBursch/kitchenowl
+Server:       KitchenOwl backend 0.7.1, source https://github.com/TomBursch/kitchenowl; run here as the Docker image tombursch/kitchenowl-backend:0.7.1 (Docker Hub tag verified 2026-12-09, pushed 2025-06-29) (docker/kitchenowl-759/compose.yml). The same backend image also exists as tombursch/kitchenowl:0.7.1 (Docker Hub tag verified 2026-12-09, pushed 2025-06-29).
+Website:      KitchenOwl web UI 0.7.1, source https://github.com/TomBursch/kitchenowl; run here as the Docker image tombursch/kitchenowl-web:0.7.1 (Docker Hub tag verified 2026-12-09, pushed 2025-06-29) (docker/kitchenowl-759/compose.yml). The web UI is the Flutter Web build of the same Flutter client code as the Android APK.
+API:          http://127.0.0.1:9304, the KitchenOwl backend REST API; the web UI at http://127.0.0.1:9305. The exact planner endpoint path and the probe path are UNVERIFIED (see config/kitchenowl-759/service.toml; hand validation must confirm them).
+Account:      the test account 'tester', made by signing up in the app during the task (see config/kitchenowl-759/journeys.toml; the exact sign-up labels are UNVERIFIED). No account is seeded by the recipe.
+Domain:       recipe / meal planning
+Site:         config/kitchenowl-759 (journey recipe-planner-date); the emulator reaches the backend at 10.0.2.2:9304 and the web UI at 10.0.2.2:9305
+Timezone:     the run must use a UTC+X timezone (Europe/Amsterdam, the reporters' CEST). Set TZ=Europe/Amsterdam on the backend and web containers and on the emulator; in UTC or a UTC-X zone the buggy client sends a timestamp the server reads as the right date, so there is no differential.

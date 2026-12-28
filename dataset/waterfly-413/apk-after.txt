@@ -1,0 +1,15 @@
+File:          com.dreautall.waterflyiii_3331.apk
+URL:           https://github.com/dreautall/waterfly-iii/releases/download/v1.0.7/app-x86_64-release.apk
+Package:       com.dreautall.waterflyiii   (manifest parsed from the downloaded file)
+Version:       1.0.7   versionCode 3331   (manifest parsed from the downloaded file)
+Target SDK:    34
+Min SDK:       21
+Native code:   'x86_64' (the x86_64 release asset; the only native library it needs)
+Size:          14854740 bytes
+SHA-256:       982af280a68c1810abecf2147d7956c159df230e3bd240fdbd614607e0155ab5
+Signer:        certificate SHA-256 b3b639d89f1bf02d4d9f9adc08bf60f792cebc36bfc13d81311a7413e7c867dc (the same as 1.0.6)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\com.dreautall.waterflyiii\com.dreautall.waterflyiii_3331.apk
+Released:      2024-07-20 (https://github.com/dreautall/waterfly-iii/releases/tag/v1.0.7)
+Why this version: the first release with the fix (pull request #422, "v1.0.7", merged 2024-07-20; the fix commit 208f79cc is in it, compare fix...v1.0.7: ahead)
+Cleartext:     the app's AndroidManifest.xml at v1.0.7 sets android:usesCleartextTraffic="true" and its network security config sets cleartextTrafficPermitted="true" (same as 1.0.6), so plain http:// to the local server works

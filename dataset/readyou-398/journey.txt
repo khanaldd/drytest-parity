@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/ReadYouApp/ReadYou/issues/398 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to sign in, and that an article counts as read once the server has it as read. Not the steps below, not the
+    expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with the feed Harbour News: seven unread articles, three of today and one each of 2, 4, 8 and 12 days ago.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Settings > Accounts > Add accounts > Fever; type the address http://10.0.2.2:12850/api/fever.php, the user and the password and press Add.
+2. Go back to the feeds, choose the new account and let it load.
+3. Open the feed Harbour News.
+4. Press the button "Mark All as Read" and then 7d. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in.
+2. Open the feed Harbour News.
+3. Open the menu beside "Mark as read" and choose "Older than one week".

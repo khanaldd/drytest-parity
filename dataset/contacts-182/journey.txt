@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/SimpleMobileTools/Simple-Contacts/issues/182 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and an empty address book. On the phone DAVx5 is set up before the clock starts.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the settings, Manage shown contact fields, and switch on Organization and Websites.
+2. Go back and press + to make a contact.
+3. Choose where it is stored: the synced address book.
+4. Type name, number, organisation and website, and save.
+5. Open the settings again and switch both fields off.
+6. Open the contact, press Edit, change the number and save. This is where the bug acts; DAVx5 uploads the contact a few seconds later.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the Contacts app and New contact.
+2. Type name, organisation, website and number.
+3. Open the contact again and change the number.

@@ -1,0 +1,25 @@
+# Bug grocy-758 (Grocy Android #758): grocy v4.0.2, the reporter's server version ("grocy_version": "4.0.2").
+# linuxserver/grocy:v4.0.2-ls209 is the linuxserver build of grocy v4.0.2 published on 2023-08-19, the day of the report.
+# Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:9227.
+services:
+  grocy:
+    image: linuxserver/grocy:v4.0.2-ls209
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9227:80"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: UTC
+      PARITY_GROCY_758_PASSWORD: ${PARITY_GROCY_758_PASSWORD:?run ./servers.sh up grocy-758}
+    volumes:
+      - grocy-config:/config
+volumes:
+  grocy-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

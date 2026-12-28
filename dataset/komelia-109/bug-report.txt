@@ -1,0 +1,21 @@
+Issue: https://github.com/Snd-R/Komelia/issues/109
+Title: [bug] In continuous reader mode, chapters reset to page 1 instead of being marked as read
+Opened: 2026-01-23 by HydraulicGoose. Closed: 2026-01-23.
+
+Body (word for word):
+---
+When reading in continuous mode, the "Keep Reading" section gets cluttered with previously read chapters that show as being on page 1:
+
+[image]
+
+This bug seems to have been added in komelia 0.18.2.
+It's likely caused by 0e6639c. Ideally 0e6639c should work with continuous mode, but if that takes too long to implement, then simply excluding 0e6639c from continuous mode would be better than having the library being cluttered as it is now.
+
+Android 15 & 16, linux .jar
+Komelia 0.18.2 & 0.18.3
+---
+
+Comments (word for word):
+---
+(none)
+---

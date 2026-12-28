@@ -1,0 +1,25 @@
+# Bug grocy-778 (Grocy Android #758): grocy v4.0.3, the reporter's server version ("grocy_version": "4.0.2").
+# linuxserver/grocy:v4.0.3-ls233 is the linuxserver build of grocy v4.0.3 published on 2023-09-02, the day of the report.
+# Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:9250.
+services:
+  grocy:
+    image: linuxserver/grocy:v4.0.3-ls233
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9250:80"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: UTC
+      PARITY_GROCY_778_PASSWORD: ${PARITY_GROCY_778_PASSWORD:?run ./servers.sh up grocy-778}
+    volumes:
+      - grocy-config:/config
+volumes:
+  grocy-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

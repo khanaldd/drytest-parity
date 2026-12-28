@@ -1,0 +1,29 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/nextcloud/talk-android/issues/2280 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, and where the two pictures are. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with Talk, the account tester, the empty conversation 'Timetable' and the folder Talk among the files.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the conversation "Timetable".
+2. Press the paper clip and "Upload from device".
+3. Pick timetable.png in the folder Monday.
+4. Confirm the sending.
+5. Press the paper clip and "Upload from device" again.
+6. Pick timetable.png in the folder Tuesday.
+7. Confirm the sending. This is where the bug acts: the second file replaces the first one on the server.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the conversation "Timetable".
+2. Press the paper clip and "Upload new files", choose timetable.png of the folder Monday and send it.
+3. Do the same with timetable.png of the folder Tuesday. The website stores it as a second file.

@@ -1,0 +1,10 @@
+File:         it.niedermann.nextcloud.deck_1024008.apk
+URL:          https://f-droid.org/archive/it.niedermann.nextcloud.deck_1024008.apk
+Package:      it.niedermann.nextcloud.deck
+Version:      1.24.8, versionCode 1024008
+Target SDK:   35
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         20911838 bytes
+SHA-256:      5b117b5aaa472d398969363629f9b1af00633b883e00eef1cc0bfe432f3a749e
+Checked:      2026-12-23, read with aapt2 (package, version, target SDK, native code); the same file as in the crawl's proof
+Why this version: the version the report names

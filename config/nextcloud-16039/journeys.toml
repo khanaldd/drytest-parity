@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-16039/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "rename-the-link-share"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. A file with such a link share is there already: harbour-brief.pdf in the folder Projects/2026/Clients. Its link is named 'Harbour client copy', has a download limit of 5 and was downloaded twice."
+start_path = "/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then open the file harbour-brief.pdf's link share (folder Projects/2026/Clients), change its label to 'Harbour client copy v2' and save, and leave every other setting as it is."
+probes = [
+  { probe = "shares" },
+]
+expect = [
+  { probe = "shares", path = "0.downloaded", equals = "2" },
+]

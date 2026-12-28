@@ -1,0 +1,54 @@
+# Bug ultrasonic-528 (Ultrasonic #528): Navidrome 0.43.0, the newest release before the report (inferred), with its
+# own web UI. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:9236.
+# music-init writes the music library (make_music.py: one artist, two albums of four short silent MP3 files with tags)
+# before Navidrome's first scan. The probes read the playlists through 'adapter' (127.0.0.1:9246, adapter.py), which
+# makes the Subsonic requests (the account goes in their query) and answers plain JSON.
+services:
+  music-init:
+    image: python:3.12-alpine
+    command: ["python", "/make_music.py"]
+    volumes:
+      - music:/music
+      - ./make_music.py:/make_music.py:ro
+  navidrome:
+    image: deluan/navidrome:0.43.0
+    restart: unless-stopped
+    depends_on:
+      music-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:9236:4533"
+    environment:
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_SCANINTERVAL: 1m
+      ND_LOGLEVEL: info
+      ND_SESSIONTIMEOUT: 24h
+      TZ: America/New_York
+    volumes:
+      - music:/music:ro
+      - navidrome-data:/data
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    environment:
+      SUBSONIC_HOST: http://navidrome:4533
+      SUBSONIC_USER: tester
+      SUBSONIC_PASSWORD: ${PARITY_ULTRASONIC_528_PASSWORD:?run ./servers.sh up ultrasonic-528}
+    ports:
+      - "127.0.0.1:9246:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+volumes:
+  music:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  navidrome-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

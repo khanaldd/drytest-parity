@@ -1,0 +1,10 @@
+File:         moememos-v2.0.5.apk
+URL:          https://github.com/mudkipme/MoeMemosAndroid/releases/download/2.0.5/moememos-v2.0.5.apk
+Package:      me.mudkip.moememos
+Version:      2.0.5, versionCode 50
+Target SDK:   37
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         4229589 bytes
+SHA-256:      4a97090c1bfa0156bc6e5a3fb9dc8d0d5155d5f04488e8d82f62db5e8c47e406
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the last release before the fix

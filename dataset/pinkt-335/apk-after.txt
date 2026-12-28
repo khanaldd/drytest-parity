@@ -1,0 +1,6 @@
+File:         com.fibelatti.pinboard-v3.2.apk
+URL:          https://github.com/fibelatti/pinboard-kotlin/releases/download/v3.2/com.fibelatti.pinboard-v3.2-3020000-pinboardapi-release.apk
+Package:      com.fibelatti.pinboard
+Version:      3.2.0, versionCode 3020000
+Size:         4693099 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (published 2024-10-07); versionCode from the name of the release file

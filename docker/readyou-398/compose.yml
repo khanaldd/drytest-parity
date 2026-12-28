@@ -1,0 +1,57 @@
+# Bug readyou-398 (ReadYou #398, marking old articles as read marks every article): FreshRSS 1.21.0, the release current at the time
+# of the report; the images are pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12850.
+# desk serves the one feed (its articles are dated from the first start) and the probes (port 13850).
+services:
+  freshrss:
+    image: freshrss/freshrss:1.21.0@sha256:55487c0d8eafd986b43e3d3b73b18686664e5823067e738666cf98569d4bb2f4
+    restart: unless-stopped
+    depends_on:
+      desk:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:12850:80"
+    environment:
+      TZ: America/New_York
+      FRESHRSS_INSTALL: |-
+        --api_enabled
+        --db-type sqlite
+        --default_user tester
+        --language en
+      FRESHRSS_USER: |-
+        --api_password ${PARITY_READYOU_398_PASSWORD:?run ./servers.sh up readyou-398}
+        --language en
+        --no_default_feeds
+        --password ${PARITY_READYOU_398_PASSWORD:?run ./servers.sh up readyou-398}
+        --user tester
+    volumes:
+      - freshrss-data:/var/www/FreshRSS/data
+      - ./setup.php:/parity/setup.php:ro
+  desk:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/desk.py"]
+    environment:
+      FRESHRSS_USER: tester
+      FRESHRSS_PASSWORD: ${PARITY_READYOU_398_PASSWORD:?run ./servers.sh up readyou-398}
+    ports:
+      - "127.0.0.1:13850:8000"
+    volumes:
+      - ./desk.py:/desk.py:ro
+      - desk-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/feed.xml"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  freshrss-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  desk-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

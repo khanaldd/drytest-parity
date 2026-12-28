@@ -1,0 +1,27 @@
+# The goal is the bug record's neutral goal (dataset/grocy-758/bug.md): the reporter's setup and task,
+# without the symptom. Neither the website agent nor the app agent is told about the bug.
+
+# Blank (2026-12-07): every run starts on a reset server, with the website signed out or the app's data wiped, and the
+# agent signs in as part of the task. App 3.3.0 lists server versions up to 4.0.0 as supported, so after the login it
+# warns "Compatibility issues" about grocy 4.0.2 (the reporter's pair, so they ignored it too); the goal says to ignore
+# it, as the reporter did. Until 2026-12-07 a separate sign-in run also told the app agent how to reach the warning's
+# buttons (below the screen's edge); the blank goal does not.
+
+[[journey]]
+id = "new-product-buy"
+blank = true
+signin = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>; if it warns about compatibility issues with the server's version, ignore the warning). Then create a new product named 'Test Product {run_tag}', kept in the location 'Fridge', that uses the quantity unit 'Kilogramme' for everything (stock, purchase, consume and price). Then buy 2 Kilogrammes of this product. It never goes bad, so it has no due date."
+probes = [
+  { probe = "product" },
+  { probe = "stock" },
+]
+# 5 is Kilogramme's id (service.toml's [[prepare]] checks it before every run).
+expect = [
+  { probe = "product", path = "0.qu_id_stock", equals = "5" },
+  { probe = "product", path = "0.qu_id_purchase", equals = "5" },
+  { probe = "product", path = "0.qu_id_consume", equals = "5" },
+  { probe = "product", path = "0.qu_id_price", equals = "5" },
+  { probe = "stock", path = "0.amount", equals = "2" },
+]

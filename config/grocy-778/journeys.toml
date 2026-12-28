@@ -1,0 +1,36 @@
+# The goal is the bug record's neutral goal (dataset/grocy-778/bug.md): the reporter's setup and task,
+# without the symptom. Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/login"
+goal = "Sign in with the username '{username}' and the password <<password>>."
+verify_absent = "Login"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+# App 3.3.2 lists server versions up to 4.0.0 as supported, so after the login it warns "Compatibility issues"
+# about grocy 4.0.3 (the reporter's pair, so they ignored it too). The warning's buttons, Cancel and Ignore, are
+# below the screen's edge until the warning is scrolled (a swipe; PageDown does not move it); Back cancels the
+# login. Only the sign-in is told this, not the journey.
+goal = """Enter the server address 'http://10.0.2.2:9250', then sign in with the API key <<token>> (or, if the app asks for them, the username '{username}' and the password <<password>>). If the app then warns about compatibility issues with the server's version, its buttons are hidden below the screen's edge: use the action 'scroll' with direction 'down' (a key press does not move this warning), then choose 'Ignore'. Finish when the app shows its main screen."""
+
+[[journey]]
+id = "buy-milk"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>). If the app then warns about compatibility issues with the server's version, its buttons are below the screen's edge: scroll down, then choose 'Ignore'."
+start_path = "/stockoverview"
+goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>). If the app then warns about compatibility issues with the server's version, its buttons are below the screen's edge: scroll down, then choose 'Ignore'. Then create a new product named 'Milk {run_tag}', kept in the location 'Fridge', that uses 'Millilitre' as its stock unit and 'Litre' as its purchase unit. Then buy 3 Litres of this product for $4.50. It never goes bad, so it has no due date."
+probes = [
+  { probe = "product" },
+  { probe = "stock" },
+]
+expect = [
+  { probe = "product", path = "0.qu_id_stock", equals = "{millilitre_id}" },
+  { probe = "product", path = "0.qu_id_purchase", equals = "{litre_id}" },
+  { probe = "stock", path = "0.amount", equals = "3000" },
+  { probe = "stock", path = "0.value", equals = "4.5" },
+]

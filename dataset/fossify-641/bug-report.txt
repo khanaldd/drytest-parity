@@ -1,0 +1,110 @@
+Issue: https://github.com/FossifyOrg/Calendar/issues/641
+Title: Singular modification of a recurring event are not synchronized
+Opened: 2025-06-12 by Artusamak. Closed: 2025-10-09.
+
+Body (word for word):
+---
+### Checklist
+
+- [x] I can reproduce the bug with the latest version given [here](https://github.com/FossifyOrg/Calendar/releases/latest).
+- [x] I made sure that there are **no existing issues** - [open](https://github.com/FossifyOrg/Calendar/issues) or [closed](https://github.com/FossifyOrg/Calendar/issues?q=is%3Aissue+is%3Aclosed) - to which I could contribute my information.
+- [x] I made sure that there are **no existing discussions** - [open](https://github.com/FossifyOrg/Calendar/discussions) or [closed](https://github.com/FossifyOrg/Calendar/discussions?discussions_q=is%3Aclosed) - to which I could contribute my information.
+- [x] I have read the FAQs inside the app (Menu -> About -> FAQs) and my problem isn't listed.
+- [x] **I have taken the time to fill in all the required details. I understand that the bug report will be dismissed otherwise.**
+- [x] This issue contains only one bug.
+- [x] I have read and understood the [contribution guidelines](https://github.com/FossifyOrg/Calendar/blob/master/CONTRIBUTING.md).
+
+### Affected app version
+
+1.3.0
+
+### Affected Android/Custom ROM version
+
+LineageOS 21-20241221-micro-panther / Android 14
+
+### Affected device model
+
+Pixel 7
+
+### How did you install the app?
+
+F-Droid / IzzyOnDroid
+
+### Which calendar service or provider do you use, if any?
+
+Framagenda (nextcloud)
+
+### Which sync adapter app do you use for calendar synchronization, if any?
+
+DAVx5
+
+### Steps to reproduce the bug
+
+- Open your nextcloud agenda.
+- Add a weekly recurring event of x minutes on wednesdays.
+- Sync on phone, confirm that you see the event every week.
+- Now, change one occurrence to a different time only for a singular entry.
+- Force sync.
+
+
+### Expected behavior
+
+The occurrence modified should be visible in Nextcloud agenda at the correct hour.
+
+### Actual behavior
+
+Check your nextcloud agenda, the occurence you changed is not impacted and still displays the initial time.
+
+(now you kind appologize to your pal for missing the meeting ;-)).
+
+### Screenshots/Screen recordings
+
+_No response_
+
+### Additional information
+
+Thanks for your great job <3
+---
+
+Comments (word for word):
+---
+naveensingh, 2025-06-12:
+Is there any chance you have marked your calendar as [read-only](https://manual.davx5.com/accounts_collections.html#read-only-collections) in DAVx⁵? 
+
+---
+Artusamak, 2025-06-12:
+I checked, it's not the case.
+(Other type of event updates are correctly synced)
+---
+naveensingh, 2025-06-13:
+Related to https://github.com/FossifyOrg/Calendar/issues/138.
+---
+JustACasual, 2026-01-31:
+@Artusamak is this issue solved for you?
+
+I found this because I have a similar issue.
+shared nextcloud calendar on 2 devices.
+On device a, one occurance is moved to another day
+on device b, the original date of the occurance is gone, but the new one does not appear.
+Side Note, just installed Etar on device b and occurance displays correctly.
+
+---
+Artusamak, 2026-02-02:
+With the latest version of the apps, i no longer have the issue :).
+---
+naveensingh, 2026-02-02:
+> on device b, the original date of the occurance is gone, but the new one does not appear.
+
+Maybe that event was created before the fix was released? An incorrect exception entry from before can hide valid occurrences due to the way exceptions are handled in the app.
+---
+JustACasual, 2026-02-02:
+OK I just sat down, updated my app to 1.10 (f-droid) and tried to replicate the bug to file a new issue, but was not able to :) This is good news.
+
+I came from v 1.9. 
+Was there something fixed in this latest release 1.10.0? 
+---
+naveensingh, 2026-02-02:
+> Was there something fixed in this latest release 1.10.0?
+
+The event editor code was changed (see https://github.com/FossifyOrg/Calendar/pull/943), but no changes directly concerning how event exceptions are handled.
+---

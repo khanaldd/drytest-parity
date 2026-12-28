@@ -1,0 +1,7 @@
+APP:          openHAB, package org.openhab.habdroid, source https://github.com/openhab/openhab-android
+Server:       openHAB 4.1.0; image openhab/openhab:4.1.0@sha256:d40567ac1a36914b470e97831ec4537d94215367fccb28fb93fe205e60a84c27
+Website:      openHAB's Basic UI, /basicui/app
+API:          http://127.0.0.1:12120/rest
+Account:      none: openHAB lets everyone in the network use its sitemaps (implicitUserRole)
+Domain:       home automation
+Site:         config/openhab-3530 (built 2026-12-23; journey slider-to-the-end), port 12120; the emulator reaches it at 10.0.2.2:12120

@@ -1,0 +1,108 @@
+# GUI journey pilot: Tandoor Recipes website and the Android app kitshn (a client for Tandoor).
+# Server: Tandoor 2.6.9 with Postgres 16 (docker/pilot-tandoor/compose.yml): ./servers.sh up own-tandoor.
+# App: kitshn 2.1.6 (GitHub release of 2026-11-08; F-Droid offers the same file,
+# sha256 aef836c0d76f79218c05947ea5a5141becbc81b7b00b554fefebc86d32c8a6d2). Its network security config allows http.
+# Every attempt starts on a reset server, so the names of the tasks are used as they are (no run tag) and the probes
+# read every entry.
+# At its first start kitshn makes a recipe book of its own for favourites. No rule may count the recipe books.
+
+name = "own-tandoor"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:29315"
+api_url = "http://127.0.0.1:29315"
+health_path = "/api/meal-type/"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_OWN_TANDOOR_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_OWN_TANDOOR_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "de.kitshn.android"
+host = "10.0.2.2:29315"
+reset = "none"
+serial = "emulator-5554"
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+apk = "%LOCALAPPDATA%/parity/apk/pilot/de.kitshn.android/kitshn-v2.1.6-android-release.apk"
+apk_url = "https://github.com/kitshn-app/kitshn/releases/download/v2.1.6/android-release.apk"
+version_code = 20106
+boot_timeout_s = 600
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 150      # a hard cap above the sign-in plus the pilot's budget (100 decisions or 30 minutes after the sign-in, pilot.py)
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+# The planned meals. from_date and to_date are moments on the chosen day: compare them with on_day.
+[probes.meal_plan]
+path = "/api/meal-plan/?page_size=200"
+items = "results"
+keep = ["recipe.name", "servings", "meal_type.name", "from_date", "to_date"]
+sort_by = "recipe.name"
+
+[probes.meal_types]
+path = "/api/meal-type/?page_size=200"
+items = "results"
+keep = ["name"]
+sort_by = "name"
+
+# The shopping list: open entries and those ticked off in the last days.
+[probes.shopping]
+path = "/api/shopping-list-entry/?page_size=200"
+items = "results"
+keep = ["food.name", "amount", "unit.name", "checked"]
+sort_by = "food.name"
+
+[probes.recipes]
+path = "/api/recipe/?page_size=200"
+items = "results"
+keep = ["name", "servings", "keywords.*.label"]
+sort_by = "name"
+
+# Every ingredient line of every recipe, with the recipes that use it.
+[probes.ingredients]
+path = "/api/ingredient/?page_size=200"
+items = "results"
+keep = ["used_in_recipes.*.name", "food.name", "amount", "unit.name"]
+sort_by = "food.name"
+
+[probes.steps]
+path = "/api/step/?page_size=200"
+items = "results"
+keep = ["instruction"]
+sort_by = "instruction"
+
+[probes.books]
+path = "/api/recipe-book/?page_size=200"
+items = "results"
+keep = ["name"]
+sort_by = "name"
+
+# Which recipe is in which book.
+[probes.book_entries]
+path = "/api/recipe-book-entry/?page_size=200"
+items = "results"
+keep = ["book_content.name", "recipe_content.name"]
+sort_by = "recipe_content.name"

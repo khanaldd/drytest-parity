@@ -1,0 +1,7 @@
+APP:          kitshn, package de.kitshn.android, source https://github.com/kitshn-app/kitshn
+Server:       Tandoor Recipes 2.6.4; image vabene1111/recipes:2.6.4
+Website:      Tandoor's own web page
+API:          http://127.0.0.1:12705/api, header Authorization: Bearer <token>
+Account:      tester, the first user, made through /setup/ (docker/kitshn-352/recipe.py)
+Domain:       recipes and shopping (client of Tandoor)
+Site:         config/kitshn-352 (built 2026-12-23; journey recipe-to-shopping-list), port 12705; the emulator reaches it at 10.0.2.2:12705

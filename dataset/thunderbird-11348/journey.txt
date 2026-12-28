@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/thunderbird/thunderbird-android/issues/11348 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A mail server with one empty mailbox. The report turns the network off to catch the message before it is sent; here a sent message is taken, which goes through the same code.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Set up the mailbox by hand: address, password, IMAP server and port, SMTP server and port, no security.
+2. Open the account's settings, Sending mail, Manage identities.
+3. Add the identity Parity Office with its address and save.
+4. Go back and press Compose.
+5. Choose the second identity as the sender.
+6. Type the recipient, the subject and a text, and send.
+7. Open the folder Sent and the message.
+8. Choose Edit as new message in the menu and send it. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Settings, Identities, and add the second one.
+2. Compose a message, choose it as the sender, and send.
+3. Open the message in the folder Sent.
+4. Choose Edit as new and send it.

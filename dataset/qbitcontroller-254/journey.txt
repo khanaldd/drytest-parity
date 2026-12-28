@@ -1,0 +1,28 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Bartuzen/qBitController/issues/254 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A qBittorrent server with the account tester, RSS and its automatic downloads on, one feed (Parity Feed) and the category parity-cat, and no RSS rule. It cannot reach any tracker or peer.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the RSS tab.
+2. Tap the two-arrow icon (RSS downloader).
+3. Add a rule with a name.
+4. Open the rule.
+5. Set Torrent Content Layout to "Don't create subfolder".
+6. Tap Save. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the RSS tab and its RSS Downloader.
+2. Add a rule with a name.
+3. Set Torrent Content Layout to "Don't create subfolder".
+4. Save.

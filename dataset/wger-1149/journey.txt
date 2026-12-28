@@ -1,0 +1,34 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wger-project/flutter/issues/1149 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to sign in, and that a set is stored once it is saved. Not the steps below, not the
+    expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with the routine Strength: a day Full body with Bench Press, two sets of eight at 40 kg.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press "Use custom server", type the user name, the password and the address http://10.0.2.2:12840 and press Login.
+2. Press "Go to detail page" of the routine Strength.
+3. Press the day Full body: the workout starts.
+4. Open the menu at the top right (no label) and its second tab.
+5. Press the plus (no label) under Bench Press.
+6. Type a name into "Search exercise to add" and choose an exercise from the list.
+7. Press the arrow (no label) beside the added exercise.
+8. Type the repetitions and the weight.
+9. Press Save. This is where the bug acts: the app shows an error.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in.
+2. Open the routine Strength and the training log of the day Full body.
+3. Press "Swap exercise" and choose the other exercise (or add it to the day first; the log page itself has no button for an added one).
+4. Fill in the repetitions and the weight.
+5. Press Submit.

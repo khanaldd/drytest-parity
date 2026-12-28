@@ -1,0 +1,6 @@
+File:         app-release.apk
+URL:          https://github.com/rendyhd/Vicu-Mobile/releases/download/v2.8.0/app-release.apk
+Package:      com.rendyhd.vicu
+Version:      2.8.0, versionCode 57
+Size:         23439738 bytes (as the address gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2026-11-11)

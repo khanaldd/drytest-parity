@@ -1,0 +1,61 @@
+name = "pilot-linkding"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9312"
+api_url = "http://127.0.0.1:9312"
+health_path = "/api/user/profile/"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Token {token}"
+token_env = "PARITY_PILOT_LINKDING_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_PILOT_LINKDING_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".toast", ".form-input-hint"]
+
+[android]
+package = "com.fibelatti.pinboard"
+host = "10.0.2.2:9312"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+apk = "%LOCALAPPDATA%/parity/apk/com.fibelatti.pinboard_3200000.apk"
+version_code = 3200000
+boot_timeout_s = 600
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 150
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.bookmarks]
+path = "/api/bookmarks/?limit=100"
+keep = ["url", "title", "description", "notes", "is_archived", "unread", "shared", "tag_names"]
+sort_by = "url"
+items = "results"
+
+[probes.archived]
+path = "/api/bookmarks/archived/?limit=100"
+keep = ["url", "title", "description", "notes", "is_archived", "unread", "shared", "tag_names"]
+sort_by = "url"
+items = "results"

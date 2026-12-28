@@ -1,0 +1,51 @@
+# Bug nccookbook-118 (Nextcloud Cookbook Flutter app #118): Nextcloud 23.0.3 with the Cookbook server app 0.9.10, the
+# newest releases before the report (inferred). MariaDB holds the data. Published on 127.0.0.1 only; the
+# emulator reaches it at 10.0.2.2:9234. The recipe installs Cookbook at the pinned version from its release archive.
+services:
+  nextcloud:
+    image: nextcloud:23.0.3
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9234:80"
+    environment:
+      NEXTCLOUD_ADMIN_USER: tester
+      NEXTCLOUD_ADMIN_PASSWORD: ${PARITY_NCCOOKBOOK_118_PASSWORD:?run ./servers.sh up nccookbook-118}
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-local-test
+      NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 10.0.2.2 localhost"
+      TZ: America/New_York
+    volumes:
+      - nextcloud-data:/var/www/html
+  # Not SQLite: it takes one writer at a time, and a phone that uploads two events together got "database is locked" for
+  # one of them (Etar #2197, 2026-12-22).
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: nextcloud-local-test
+    command: ["--transaction-isolation=READ-COMMITTED"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - nextcloud-db:/var/lib/mysql
+volumes:
+  nextcloud-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  nextcloud-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

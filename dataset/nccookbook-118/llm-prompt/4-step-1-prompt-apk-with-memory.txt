@@ -1,0 +1,77 @@
+GOAL
+BUG REPORT (from a user of this application, as the user wrote it)
+
+NoSuchMethodError: addAll
+
+Hi! Thanks for the app! I met a bug when creating a recipe:
+
+**Description**
+I cannot create a recipe manually. I installed the latest version from Fdroid.
+
+**Reproduction**
+Steps to reproduce the behavior:
+1. Click the + button to create the recipe
+2. Fill the inputs (at least title, duration, ingredients, steps)
+
+**Expected behavior**
+The recipe is created.
+
+**Actual behavior**
+An error is thrown and displayed.
+
+**Screenshots**
+![Screenshot_2022-03-27-14-19-09-868_com nextcloud_cookbook_flutter](https://user-images.githubusercontent.com/3419050/160281288-20db5709-7e0a-49a3-901c-43a86fb2b010.jpg)
+
+TEST NOTES: reproduce what the report describes. Where it gives no value, use a short ordinary one of your own. End the name of anything you create with the code 3bba97fd.
+
+PLATFORM: android
+STEP 1 of at most 100
+Use the shortest equivalent route on Android. If the end of a form is hidden by the keyboard, dismiss it before choosing a submit control. Record the outcome of the reported attempt even when it differs from the website.
+
+EXACT STEPS FROM THE WEBSITE (1 part, in order; this app's screens and labels differ: find the matching ones; enter values exactly as written; do each part once).
+Part 1 of 1: NOW: the website did "Save the new recipe"
+  - other actions on the way: Submit login form [click on button "Log in"] > Click Create recipe button to start new recipe [click on button "Create recipe"] > Add an ingredient row [click on button "Add"] > Add an instruction row [click on button "Add"]
+  - the way to it on the website: "Cookbook" (this app may name or place these differently)
+  - Username or email: "tester"
+  - Password: "<<password>>"
+  - Name: "Pancakes 3bba97fd"
+  - Preparation time (hours:minutes): "10"
+  - Ingredients: "200 g flour"
+  - Instructions: "Mix flour and cook pancakes."
+  - then the saving step (on the website: "Save changes")
+How the website's run ended, in its agent's words: "Recipe 'Pancakes 3bba97fd' was created and displayed successfully with preparation time 0:10, ingredient '200 g flour' and instruction 'Mix flour and cook pancakes.' No error was shown; the reported NoSuchMethodError did not occur on web."
+Observed web actions (use the shortest equivalent Android route):
+Enter username tester to sign in [type "tester" on textbox "Username or email"]
+Enter password to sign in [type "<<password>>" on textbox "Password"]
+Submit login form [click on button "Log in"]
+Open Cookbook app [click on link "Cookbook"]
+Click Create recipe button to start new recipe [click on button "Create recipe"]
+Fill recipe name with code [type "Pancakes 3bba97fd" on textbox "Name"]
+Set preparation time minutes to 10 [type "10" on textbox "Preparation time (hours:minutes)"]
+Add an ingredient row [click on button "Add"]
+Enter first ingredient [type "200 g flour" on textbox "Ingredients"]
+Add an instruction row [click on button "Add"]
+Enter first instruction step [type "Mix flour and cook pancakes." on textbox "Instructions"]
+Save the new recipe [click on button "Save changes"]
+
+SIGN-IN (only if the application shows it is signed out)
+Sign in to the Nextcloud server http://10.0.2.2:9234 as the user 'tester' with the password <<password>>.
+
+STEPS SO FAR
+(none yet)
+
+LAST RESULT: The journey has just started.
+
+CURRENT SCREEN
+location: com.nextcloud_cookbook_flutter/.MainActivity
+title: com.nextcloud_cookbook_flutter
+visible text: Login | Advanced Settings
+elements:
+[0] textbox "text field" value="Server URL"
+[1] textbox "text field" value="Username"
+[2] textbox "text field" value="•••"
+[3] button "Expand"
+[4] button "Login"
+
+----- THE LLM'S REPLY -----
+{"intent": "Enter the Nextcloud server URL to sign in", "action": "type", "element": 0, "text": "http://10.0.2.2:9234", "submit": false, "direction": "none", "reason": ""}

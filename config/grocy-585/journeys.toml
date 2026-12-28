@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/grocy-585/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "recipe-ingredient"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>). The product 'Langkornreis' is there already, with the units Kilogramme and Gramme."
+start_path = "/"
+goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>). The product 'Langkornreis' is there already, with the units Kilogramme and Gramme. Then create the recipe 'Parity rice' and add 500 Grammes of 'Langkornreis' as an ingredient."
+probes = [
+  { probe = "recipes" },
+  { probe = "ingredients" },
+]
+expect = [
+  { probe = "recipes", path = "0.name", equals = "Parity rice" },
+  { probe = "ingredients", path = "0.amount", equals = "0.5" },
+]

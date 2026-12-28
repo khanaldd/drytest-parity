@@ -1,0 +1,6 @@
+File:         it.niedermann.nextcloud.deck_1024005.apk
+URL:          https://f-droid.org/archive/it.niedermann.nextcloud.deck_1024005.apk
+Package:      it.niedermann.nextcloud.deck
+Version:      1.24.5, versionCode 1024005
+Size:         17028091 bytes (as the address gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first version with the fix

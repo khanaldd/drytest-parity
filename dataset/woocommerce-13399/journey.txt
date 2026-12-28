@@ -1,0 +1,33 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/woocommerce/woocommerce-android/issues/13399 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to sign in, that the customer Mara Quill is there with two addresses, and that an
+    order is stored once it is created. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A WooCommerce shop with the account tester, the product Oak Tray and the customer Mara Quill (billing address 10 Mill Road,
+    Dayton; shipping address 77 Harbor Lane, Toledo). No order.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Type the password and press Continue.
+2. Open Orders.
+3. Start a new order.
+4. Press "Add customer" and choose Mara Quill.
+5. Press the pencil beside the customer.
+6. Scroll down to "Add a different shipping address" and switch it off.
+7. Type into any field. This is where the bug acts: the switch is on again.
+8. Press "Done", then "Create".
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open WooCommerce > Orders and press "Add order".
+2. Choose the customer Mara Quill; the website offers to load both addresses.
+3. Press the pencil at the shipping address and copy the billing address.
+4. Press "Create".

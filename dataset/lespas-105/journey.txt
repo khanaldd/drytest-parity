@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/scubajeff/lespas/issues/105 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, and that five photos are there to add. Not the steps below, not the
+    expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (made with the server and the phone, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and no files. Five photos with the names of a camera, in the phone's Download
+    folder and in the website's file chooser.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press the plus button; Android's photo window opens.
+2. Tap each of the five photos.
+3. Press Done (Add on other Android versions).
+4. Press Create new album.
+5. Type a name for the album.
+6. Tick 'Remote album'.
+7. Confirm the name with Enter. This is where the bug shows: the photos are stored under other names.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Make a folder.
+2. Open it.
+3. Upload the five photos into it.

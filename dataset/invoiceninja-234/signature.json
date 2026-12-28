@@ -1,0 +1,31 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "tasks tab"
+   },
+   {
+    "click": "add items",
+    "not_since": "products tab"
+   }
+  ],
+  "when": [
+   {
+    "probe": "invoices",
+    "item": [
+     {
+      "field": "line_items.*.type_id",
+      "op": "contains",
+      "value": "1"
+     },
+     {
+      "field": "line_items.*.type_id",
+      "op": "not_contains",
+      "value": "2"
+     }
+    ]
+   }
+  ],
+  "note": "a product was picked with Add Items on the invoice's Tasks tab, and the invoice is stored with a product line and no task line (the report: it is added to the Products tab)"
+ }
+}

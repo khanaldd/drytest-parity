@@ -1,0 +1,59 @@
+# Bug waterfly-413 (Waterfly III #413): Firefly III 6.1.18, the server version the report names (inferred: the newest
+# release before the report). MariaDB 10.11 holds the data. Published on 127.0.0.1 only; the emulator reaches it at
+# 10.0.2.2:9251.
+services:
+  firefly:
+    image: fireflyiii/core:version-6.1.18
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9251:8080"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      SITE_OWNER: tester@example.test
+      # A fixed application key of exactly 32 characters: this server only runs on this PC for tests.
+      APP_KEY: ParityTestKeyForFireflyIII000032
+      DEFAULT_LANGUAGE: en_US
+      TZ: UTC
+      TRUSTED_PROXIES: "**"
+      APP_URL: http://127.0.0.1:9251
+      LOG_CHANNEL: stack
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: firefly
+      DB_USERNAME: firefly
+      DB_PASSWORD: ${PARITY_WATERFLY_413_PASSWORD:?run ./servers.sh up waterfly-413}
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      MAIL_MAILER: log
+    volumes:
+      - firefly-upload:/var/www/html/storage/upload
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: firefly
+      MARIADB_USER: firefly
+      MARIADB_PASSWORD: ${PARITY_WATERFLY_413_PASSWORD:?run ./servers.sh up waterfly-413}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - firefly-db:/var/lib/mysql
+volumes:
+  firefly-upload:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  firefly-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

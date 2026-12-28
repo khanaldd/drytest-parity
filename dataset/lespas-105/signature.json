@@ -1,0 +1,22 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "photo taken on"
+   }
+  ],
+  "when": [
+   {
+    "probe": "pictures",
+    "item": [
+     {
+      "field": "name",
+      "op": "matches",
+      "value": "^[0-9]+([.][A-Za-z]+)?$"
+     }
+    ]
+   }
+  ],
+  "note": "photos were chosen, and a stored picture has a number for a name, not its own file name (the report: get renamed to some random number)"
+ }
+}

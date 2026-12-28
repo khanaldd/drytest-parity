@@ -1,0 +1,31 @@
+# Bug vicu-98: Vikunja 2.8.0, the server version the crawl repository proved the bug with, pinned by its digest. Published on
+# 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12301. The adapter (adapter.py) shows the probes each task's due date
+# and time as the phone's own clock reads them; it listens on 127.0.0.1:13301.
+services:
+  vikunja:
+    image: vikunja/vikunja:2.8.0@sha256:35d937baf3b5d5803bed6b9e11d007448b7b536df9e4346dc35551e1072636c3
+    user: "0:0"  # the image's own user may not write to a new volume
+    restart: unless-stopped
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: http://127.0.0.1:12301/
+      VIKUNJA_SERVICE_SECRET: ${PARITY_VICU_98_PASSWORD:?run ./servers.sh up vicu-98}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "true"
+      VIKUNJA_DATABASE_TYPE: sqlite
+      VIKUNJA_DATABASE_PATH: /db/vikunja.db
+    volumes:
+      - vicu-98-db:/db
+      - vicu-98-files:/app/vikunja/files
+    ports:
+      - "127.0.0.1:12301:3456"
+volumes:
+  vicu-98-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  vicu-98-files:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

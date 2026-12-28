@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/kashcal-292/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "move-and-rename-event"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendars '{calendar1}' (number 1) and '{calendar2}' (number 2) are there already: use them, and never make one of your own."
+start_path = "/index.php/apps/calendar/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendars '{calendar1}' (number 1) and '{calendar2}' (number 2) are there already: use them, and never make one of your own. Then create the event 'Room 1' with the note 'Room 1 from 1 July to 10 July' in the calendar '{calendar1}' and save it. Then edit it: move it to the calendar '{calendar2}', change 'Room 1' to 'Room 2' in the title and in the note, and save."
+probes = [
+  { probe = "events", args = { calendar = "{calendar2}" } },
+]
+expect = [
+  { probe = "events", path = "0.summary", equals = "Room 2" },
+]

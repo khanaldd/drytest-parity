@@ -1,0 +1,9 @@
+[[journey]]
+id = "playlist-source-order"
+blank = true
+start_path = "/"
+signin = "For the Navidrome account, use username '{username}' and password <<password>>. Use 'http://10.0.2.2:9303' on Android or 'http://app_navidrome:4533' on the Trackhop server."
+goal = "For the Navidrome account, use username '{username}' and password <<password>>. Use 'http://10.0.2.2:9303' on Android or 'http://app_navidrome:4533' on the Trackhop server. Then sync the playlist 'Road' from the iTunes Library.xml file to Navidrome, keeping the source order."
+probes = [
+  { probe = "playlist" },
+]

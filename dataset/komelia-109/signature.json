@@ -1,0 +1,27 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "in_progress",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Seed volume 1"
+     }
+    ]
+   },
+   {
+    "probe": "in_progress",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Seed volume 2"
+     }
+    ]
+   }
+  ],
+  "note": "the next volume was started and the finished one is stored as in progress (the report: chapters reset to page 1 instead of read)"
+ }
+}

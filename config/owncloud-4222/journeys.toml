@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/owncloud-4222/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "copy-in-place"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the ownCloud server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the ownCloud server {server} as the user '{username}' with the password <<password>>. Then in the folder 'Parity Files 4222', copy the file 'parity-notes' into the same folder and keep both files."
+probes = [
+  { probe = "files" },
+  { probe = "copies" },
+]
+expect = [
+  { probe = "copies", path = "0.folder", equals = "Parity Files 4222" },
+]

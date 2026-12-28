@@ -1,0 +1,34 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/nextcloud/android/issues/16039 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, and which file has such a link. Not the steps below, not the
+    expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester. The file Projects/2026/Clients/harbour-brief.pdf has a link share named
+    'Harbour client copy' with a download limit of 5 and two downloads made: the report's first two steps, which are not done
+    in the app.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the folder Projects.
+2. Open the folder 2026.
+3. Open the folder Clients.
+4. Press the share sign of harbour-brief.pdf and "Share".
+5. Open the menu of the share link and its settings.
+6. Change the label to "Harbour client copy v2".
+7. Press "Share and copy link", which saves. This is where the bug acts: the app sends the limit 5 along, and the server starts to count again.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the folders Projects, 2026 and Clients.
+2. Open the sharing side bar of harbour-brief.pdf.
+3. Open the menu of the share link and its settings.
+4. Change the label.
+5. Save (Update share).

@@ -1,0 +1,15 @@
+File:          io.github.snd_r.komelia_17u.apk
+URL:           https://github.com/Snd-R/Komelia/releases/download/0.18.3/Komelia-0.18.3-android-universal.apk
+Package:       io.github.snd_r.komelia   (manifest parsed from the downloaded file)
+Version:       0.18.3   versionCode 17   (manifest parsed from the downloaded file)
+Target SDK:    36 (not affected by Android 17's local network rule, which applies from target 37)
+Min SDK:       26
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          92136484 bytes
+SHA-256:       8d8b17a73f1b87666537de37ec202d58d0334876300e7043aae24add1f33cb23
+Signer:        certificate SHA-256 3017239956a789f12d3e34f148ff97383668af5beaff3e4b9deaf2555c743d92 (the same as 0.18.1, 0.18.2 and 0.18.4)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\io.github.snd_r.komelia\io.github.snd_r.komelia_17u.apk
+Released:      2026-01-22 (https://github.com/Snd-R/Komelia/releases/tag/0.18.3)
+Why this version: the reporter's version ("Komelia 0.18.2 & 0.18.3"); the fix commit f8e092cf (2026-01-23) is not in it (compare fix...0.18.3: behind). The GitHub universal build is used, not F-Droid's: F-Droid's builds of 0.18.x have libsqlitejdbc.so only for arm64 and crash on the x86_64 emulator (checked 2026-12-06).
+Cleartext:     the app's AndroidManifest.xml at 0.18.3 sets android:usesCleartextTraffic="true" and its network security config sets cleartextTrafficPermitted="true", so plain http:// to the local server works

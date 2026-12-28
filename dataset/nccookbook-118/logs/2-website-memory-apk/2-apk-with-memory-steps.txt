@@ -1,0 +1,78 @@
+Steps of: App 0.7.5, memory full (run4)
+One line per step: what the agent did, what happened, its own words.
+
+Step  1  type "http://10.0.2.2:9234" into "text field"  ->  screen changed  [recording: part 1, 0:11]
+          screen: Main: Login
+          agent:  "Enter the Nextcloud server URL to sign in"
+Step  2  type "tester" into "text field"  ->  screen changed  [recording: part 1, 0:21]
+          screen: Main: Login
+          agent:  "Enter username tester to sign in"
+Step  3  type "<<password>>" into "text field"  ->  no visible effect  (no-effect)  [recording: part 1, 0:32]
+          screen: Main: Login
+          agent:  "Enter password to sign in"
+Step  4  tap "Login"  ->  screen changed  [recording: part 1, 0:43]
+          screen: Main: Login
+          agent:  "Submit login form"
+Step  5  tap ""  ->  screen changed  [recording: part 1, 0:57]
+          screen: Main: Cookbook
+          agent:  "Open create recipe via the plus button"
+Step  6  type "Pancakes 3bba97fd" into "text field"  ->  screen changed  [recording: part 1, 1:03]
+          screen: Main: Create Recipe
+          agent:  "Enter recipe name Pancakes 3bba97fd"
+Step  7  type "10" into "text field"  ->  screen changed  [recording: part 1, 1:14]
+          screen: Main: Create Recipe
+          agent:  "Set preparation time minutes to 10"
+Step  8  scroll down  ->  screen changed  [recording: part 1, 1:24]
+          screen: Main: Create Recipe
+          agent:  "Scroll down to reveal Ingredients and Instructions sections"
+Step  9  tap "Ingredients:"  ->  screen changed  [recording: part 1, 1:33]
+          screen: Main: Create Recipe
+          agent:  "Open Ingredients section to add an ingredient"
+Step 10  scroll down  ->  screen changed  [recording: part 1, 1:42]
+          screen: Main: Create Recipe
+          agent:  "Scroll down to see the expanded Ingredients controls"
+Step 11  tap ""  ->  screen changed  [recording: part 1, 1:54]
+          screen: Main: Create Recipe
+          agent:  "Tap the ingredient row control to add an ingredient"
+Step 12  type "200 g flour" into "text field"  ->  screen changed  [recording: part 1, 2:02]
+          screen: Main: Create Recipe
+          agent:  "Enter first ingredient 200 g flour"
+Step 13  tap "Instructions:"  ->  screen changed  [recording: part 1, 2:14]
+          screen: Main: Create Recipe
+          agent:  "Open Instructions section to add a step"
+Step 14  tap ""  ->  screen changed  [recording: part 1, 2:27]
+          screen: Main: Create Recipe
+          agent:  "Tap the instruction row control to add an instruction"
+Step 15  type "Mix flour and cook pancakes." into "text field"  ->  screen changed  [recording: part 1, 2:37]
+          screen: Main: Create Recipe
+          agent:  "Enter first instruction Mix flour and cook pancakes."
+Step 16  tap "Create"  ->  screen changed  [recording: part 1, 2:47]
+          screen: Main: Create Recipe
+          agent:  "Save the new recipe with Create"
+Step 17  scroll down  ->  no visible effect  (no-effect)  [recording: part 2, 0:15]
+          screen: Main: Create Recipe
+          agent:  "Scroll down to check the result after tapping Create"
+Step 18  wait  ->  no visible effect  [recording: part 2, 0:26]
+          screen: Main: Create Recipe
+          agent:  "Wait briefly for the recipe creation to finish"
+Step 19  scroll up  ->  screen changed  [recording: part 2, 0:39]
+          screen: Main: Create Recipe
+          agent:  "Scroll up to check the top of the form for an error or confirmation"
+Step 20  scroll down  ->  no visible effect  (no-effect)  [recording: part 2, 0:51]
+          screen: Main: Create Recipe
+          agent:  "Scroll down to the bottom of the form to find Create again"
+Step 21  tap "Back"  ->  screen changed  [recording: part 2, 1:03]
+          screen: Main: Create Recipe
+          agent:  "Go back to the recipe list to check if the recipe was created"
+Step 22  tap "Refresh"  ->  no visible effect  (no-effect, revisit)  [recording: part 2, 1:18]
+          screen: Main: Cookbook
+          agent:  "Refresh the recipe list to confirm no recipe was created"
+Step 23  tap ""  ->  screen changed  [recording: part 2, 1:32]
+          screen: Main: Cookbook
+          agent:  "Reopen Create Recipe to retry saving, dismissing keyboard before Create this time"
+Step 24  type "Pancakes 3bba97fd" into "text field"  ->  screen changed  (revisit)  [recording: part 2, 1:41]
+          screen: Main: Create Recipe
+          agent:  "Enter recipe name Pancakes 3bba97fd again"
+Step 25  say it is done  ->  says it is done  [recording: part 2, 2:06]
+          screen: Main: Create Recipe
+          agent:  "Finish after reproducing the reported failure"

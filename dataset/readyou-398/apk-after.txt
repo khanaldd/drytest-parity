@@ -1,0 +1,6 @@
+File:         ReadYou-0.9.8-84156d2.apk
+URL:          https://github.com/ReadYouApp/ReadYou/releases/download/0.9.8/ReadYou-0.9.8-84156d2.apk
+Package:      me.ash.reader
+Version:      0.9.8
+Size:         4888691 bytes (as the server gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: it has the fix

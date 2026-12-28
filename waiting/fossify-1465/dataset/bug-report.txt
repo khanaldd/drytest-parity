@@ -1,0 +1,95 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Deleting contact birthdays/anniversaries deletes unrelated CalDAV events"
+Link:      https://github.com/FossifyOrg/Calendar/issues/1465
+Opened:    2026-12-07 by jonhnjacobjingle
+State:     open (None)
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (jonhnjacobjingle, 2026-12-07)
+------------------------------------------------------------------------------------------------
+### Checklist
+
+- [x] I can reproduce the bug with the latest version given [here](https://github.com/FossifyOrg/Calendar/releases/latest).
+- [x] I made sure that there are **no existing issues** - [open](https://github.com/FossifyOrg/Calendar/issues) or [closed](https://github.com/FossifyOrg/Calendar/issues?q=is%3Aissue+is%3Aclosed) - to which I could contribute my information.
+- [x] I made sure that there are **no existing discussions** - [open](https://github.com/orgs/FossifyOrg/discussions?discussions_q=is:open+label:calendar) or [closed](https://github.com/orgs/FossifyOrg/discussions?discussions_q=is:closed+label:calendar) - to which I could contribute my information.
+- [x] I have read the FAQs inside the app (Menu -> About -> FAQs) and my problem isn't listed.
+- [x] **I have taken the time to fill in all the required details. I understand that the bug report will be dismissed otherwise.**
+- [x] This issue contains only one bug.
+- [x] I have read and understood the [contribution guidelines](https://github.com/FossifyOrg/Calendar/blob/master/CONTRIBUTING.md).
+
+### Affected app version
+
+1.12.2
+
+### Affected Android/Custom ROM version
+
+Android 17 / GrapheneOS
+
+### Affected device model
+
+Pixel 7
+
+### How did you install the app?
+
+GitHub releases
+
+### Which calendar service or provider do you use, if any?
+
+Nextcloud
+
+### Which sync adapter app do you use for calendar synchronization, if any?
+
+DAVx5 / Nextcloud app
+
+### Steps to reproduce the bug
+
+1. Import birthdays and anniversaries from contacts into Fossify Calendar.
+2. Enable CalDAV synchronization with an existing Nextcloud calendar using DAVx⁵.
+3. Disable automatic importing of contact birthdays and anniversaries.
+4. Delete the locally imported birthday and anniversary event types, selecting "Permanently remove affected events."
+5. Allow DAVx⁵ to synchronize with the CalDAV server.
+6. Inspect the synchronized calendar and the Nextcloud Calendar trash bin.
+
+### Expected behavior
+
+Deleting locally imported contact birthdays and anniversaries should remove only the corresponding local events. Unrelated events in synchronized CalDAV calendars should remain unaffected.
+
+The CalDAV deletion logic should validate that an event originated from CalDAV before interpreting its import ID as an Android Calendar Provider event ID.
+
+### Actual behavior
+
+Numerous unrelated events were deleted from a synchronized CalDAV calendar. Only a seemingly random subset of events was affected, spanning multiple years. The deletions propagated through DAVx⁵ to Nextcloud and other CalDAV clients. Server-side deletions were confirmed through the Nextcloud Calendar trash bin.
+
+**Suspected root cause:**
+
+An AI review of the current `main` branch suggests a potential numeric ID collision between imported contact IDs and Android Calendar Provider event IDs:
+
+- `MainActivity.kt` assigns contact IDs as `importId` values for imported birthdays and anniversaries.
+- `EventsDao.getEventsByIdsWithImportIds()` retrieves events without distinguishing their origin.
+- `EventsHelper.deleteEvents()` passes these events to the CalDAV deletion logic when synchronization is enabled.
+- `Event.getCalDAVEventId()` extracts the numeric ID without validating its origin.
+- `CalDAVHelper.deleteCalDAVEvent()` deletes the corresponding Android Calendar Provider record.
+
+Consequently, deleting a locally imported contact event may inadvertently delete an unrelated CalDAV event whose numeric ID matches the contact ID. This would explain why only a seemingly random subset of synchronized events was deleted.
+
+This suspected root cause is based on AI-only source code analysis and has not been independently reproduced.
+
+**Related issues:**
+
+- #395 and #1206 concern the same birthday/anniversary deletion workflow but describe automatic recreation of deleted events.
+- #978 concerns CalDAV import ID handling but describes event duplication.
+
+None appears to address this specific deletion mechanism.
+
+Given that this bug can silently propagate unintended deletions to a remote calendar server and other synchronized clients, it represents a potentially serious data loss issue.
+
+### Screenshots/Screen recordings
+
+_No response_
+
+### Additional information
+
+_No response_

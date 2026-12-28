@@ -1,0 +1,7 @@
+APP:          Paperless Mobile, package de.astubenbord.paperless_mobile, source https://github.com/astubenbord/paperless-mobile
+Server:       Paperless-ngx 1.12.2; image paperlessngx/paperless-ngx:1.12.2@sha256:49920d0dc1aff04da945143f5bcfabd7b09f28db8dc754148a159cf93daf450a
+Website:      Paperless-ngx's own web page
+API:          http://127.0.0.1:12908/api, header Authorization: Token <token>
+Account:      tester, the administrator the image makes at its first start
+Domain:       documents (client of Paperless-ngx)
+Site:         config/paperless-mobile-120 (built 2026-12-23; journey upload-dotted-name), port 12908; the emulator reaches it at 10.0.2.2:12908

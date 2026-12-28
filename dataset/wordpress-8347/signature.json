@@ -1,0 +1,21 @@
+{
+ "live": {
+  "after": [
+   {
+    "click_exact": "private"
+   }
+  ],
+  "when": [
+   {
+    "probe": "content",
+    "values": "status",
+    "test": {
+     "op": "==",
+     "value": "draft"
+    },
+    "more_than_at_gate": true
+   }
+  ],
+  "note": "the status Private was chosen for a new post, and the post is stored as a draft after that (the report: it's saved as a Draft, not Private)"
+ }
+}

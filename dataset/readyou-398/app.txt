@@ -1,0 +1,7 @@
+APP:          ReadYou, package me.ash.reader, source https://github.com/ReadYouApp/ReadYou
+Server:       FreshRSS 1.21.0; image freshrss/freshrss:1.21.0, pinned in docker/readyou-398
+Website:      FreshRSS's own web page
+API:          http://127.0.0.1:13850/entries
+Account:      tester, made by the image from docker/readyou-398/compose.yml
+Domain:       news reader
+Site:         config/readyou-398 (built 2026-12-24; journey mark-old-articles-read), port 12850; the emulator reaches it at 10.0.2.2:12850

@@ -1,0 +1,92 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"[Bug] 更新资产估值后未同步变更，导致云端资产金额不一致"
+Link:      https://github.com/TNT-Likely/BeeCount/issues/574
+Opened:    2026-10-22 by Tainiraito
+State:     closed (completed), closed 2026-11-27
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Tainiraito, 2026-10-22)
+------------------------------------------------------------------------------------------------
+### 前置检查
+
+- [x] 我已查阅 [官方文档](https://count.beejz.com/docs/intro),确认不是使用方式问题
+- [x] 我已搜过 [已有 Issues](https://github.com/TNT-Likely/BeeCount/issues?q=is%3Aissue),没有找到重复
+- [x] 我已升级到最新版本,问题仍在
+
+### 问题描述
+
+在 Android App 中更新估值类账户的“当前估值”后，手机端显示新金额，但 BeeCount Cloud 仍保留旧金额，两端资产数据不一致。
+
+已核对 App 3.9.0 发布源码及当前 main 分支，发现更新估值的调用路径未登记账户同步变更，疑似导致该更新未被增量同步上传。
+
+### 复现步骤
+
+1.创建任意类型估值账户，设置初始估值为100，确认手机与云端金额一致。
+2.通过“更新估值”将金额改为200并保存。
+3.对比两端金额，手机为200，而云端仍为100。
+4.通过“编辑账户”重新保存。
+5.对比两端金额，手机为200，云端也更新为200。
+
+### 期望行为
+
+手机更新估值后，账户同步变更并上传 BeeCount Cloud，显示相同的最新估值。
+
+### 实际行为
+
+手机端已保存并显示新的当前估值，云端账户金额仍保留旧值。
+
+### 平台
+
+Android
+
+### App 版本
+
+3.9.0
+
+### 系统版本
+
+Android 13
+
+### 设备型号
+
+小米 10S
+
+### 同步模式
+
+BeeCount Cloud(自建)
+
+### BeeCount Cloud 服务端版本
+
+1.8.0
+
+### 日志 / 截图 / 崩溃堆栈
+
+```text
+
+```
+
+### 其他补充(非必填)
+
+代码排查结果：
+
+1. 账户详情页保存估值时调用：
+   repo.updateAccountValuation(account.id, storedValue)
+
+2. LocalRepository.updateAccountValuation 直接委托底层实现：
+
+   ```dart
+   Future<void> updateAccountValuation(int accountId, double newValue) =>
+       _accountRepo.updateAccountValuation(accountId, newValue);
+   ```
+
+3. LocalAccountRepository.updateAccountValuation 仅更新本地 accounts 表的 initialBalance 和 updatedAt，没有登记同步变更。
+
+4. 相比之下，普通 LocalRepository.updateAccount 会调用：
+   changeTracker.recordUserGlobalChange(
+     entityType: 'account',
+     ...
+     action: 'update',
+   )

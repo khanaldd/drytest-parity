@@ -1,0 +1,16 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "delete"
+   }
+  ],
+  "when": [
+   {
+    "probe": "events",
+    "count": 7
+   }
+  ],
+  "note": "the calendar of the contacts' birthdays was deleted and one of the eight appointments of the synced calendar is gone on the server (the report: unrelated events were deleted from a synchronized CalDAV calendar)"
+ }
+}

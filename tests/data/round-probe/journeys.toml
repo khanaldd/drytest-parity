@@ -1,0 +1,25 @@
+# The goal is the bug record's neutral goal (dataset/org.grakovne.lissen/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/"
+goal = "Sign in with the username '{username}' and the password <<password>>."
+verify_absent = "Submit"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = """Enter the server address 'http://10.0.2.2:9220', the username '{username}' and the password <<password>>, then log in. Finish when the app shows the library with the book 'Seed book'."""
+
+[[journey]]
+id = "play-to-five-minutes"
+start_path = "/"
+goal = "Play the audiobook 'Seed book' and move to 5 minutes into it, then pause playback."
+probes = [
+  { probe = "progress", args = { seed_item_id = "{seed_item_id}" } },
+]
+expect = [
+  { probe = "progress", path = "currentTime", equals = "300" },
+]

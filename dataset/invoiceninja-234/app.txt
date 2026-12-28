@@ -1,0 +1,7 @@
+APP:          Invoice Ninja (admin app), package com.invoiceninja.admin, source https://github.com/invoiceninja/app
+Server:       Invoice Ninja 5.14.1, source https://github.com/invoiceninja/invoiceninja; run here as the Docker image invoiceninja/invoiceninja:5.14.1 (Docker Hub tag verified 2026-12-09, pushed 2026-11-27) (docker/invoiceninja-234/compose.yml)
+Website:      Invoice Ninja's own web UI: Settings, Clients, Products, Invoices
+API:          http://127.0.0.1:9300, the Invoice Ninja JSON API; header "X-API-TOKEN: <token>"
+Account:      the test account 'tester', made by the recipe (docker/invoiceninja-234/recipe.py; the exact account-creation path is UNVERIFIED, see recipe.py)
+Domain:       invoicing
+Site:         config/invoiceninja-234 (journey invoice-task-line); the emulator reaches the server at 10.0.2.2:9300

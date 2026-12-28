@@ -1,0 +1,8 @@
+APP:          jtx Board, package at.techbee.jtx, source https://github.com/TechbeeAT/jtxBoard
+Server:       Nextcloud 31.0.4 with Tasks 0.16.1; image nextcloud:31.0.4-apache@sha256:f610d9089039d664e9a09ef69f16775bd8ed9505af163dcdde69006b2e7e825f
+Second app:   DAVx5 4.5.9 (at.bitfire.davdroid, versionCode 405090005) joins jtx Board with the server, as for Etar and Fossify
+Website:      Nextcloud Tasks
+API:          CalDAV; the probes read docker/jtx-1815/adapter.py on port 13406
+Account:      tester, made with the server; docker/jtx-1815/recipe.py adds the lists and the task
+Domain:       tasks and journals over CalDAV
+Site:         config/jtx-1815 (built 2026-12-23; journey move-a-task), port 12406; the emulator reaches it at 10.0.2.2:12406

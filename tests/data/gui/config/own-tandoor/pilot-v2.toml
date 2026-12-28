@@ -1,0 +1,116 @@
+# Private verification parameters, written before any run on 2026-12-15. No agent is shown this file.
+# The app makes a recipe book for favourites by itself, so no rule counts the recipe books.
+
+# Dataset batch 2, TAN-A. Amounts are summed per food, so the pastry may come with the quiche (the website and the
+# server do that) or be added by itself (the app leaves it out); added twice, its flour is 1000 g and is refused.
+# Butter is in both recipes and must be on the list in neither form.
+[tan-a-quiche-plan]
+checker = "spec"
+signed_in = ["Meal plan", "Books"]
+initial = [
+  { probe = "meal_plan", count = 0 },
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", rows = 2, where = [{ field = "servings", op = "==", value = 4 }] },
+  { probe = "shopping", count = 1 },
+  { probe = "shopping", item = [{ field = "food.name", op = "==", value = "Milk" }, { field = "amount", op = "==", value = 1 }, { field = "checked", op = "==", value = false }] },
+]
+milestones = [
+  { id = "dinner-planned", when = [
+    { probe = "meal_plan", item = [{ field = "recipe.name", op = "==", value = "Spinach quiche" }, { field = "servings", op = "==", value = 8 }, { field = "meal_type.name", op = "==", value = "Dinner" }, { field = "from_date", op = "on_day", value = "{saturday}" }] },
+  ] },
+  { id = "ingredients-listed", when = [
+    { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Eggs" }], equals = 8 },
+    { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Spinach" }], equals = 600 },
+    { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Cream" }], equals = 400 },
+    { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Flour" }], equals = 500 },
+  ] },
+  { id = "bought-ticked", final = true },
+]
+success = [
+  { probe = "meal_plan", count = 1 },
+  { probe = "meal_plan", item = [{ field = "recipe.name", op = "==", value = "Spinach quiche" }, { field = "servings", op = "==", value = 8 }, { field = "meal_type.name", op = "==", value = "Dinner" }, { field = "from_date", op = "on_day", value = "{saturday}" }, { field = "to_date", op = "on_day", value = "{saturday}" }] },
+  { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Eggs" }, { field = "checked", op = "==", value = true }], equals = 8 },
+  { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Spinach" }, { field = "unit.name", op = "==", value = "g" }, { field = "checked", op = "==", value = true }], equals = 600 },
+  { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Cream" }, { field = "unit.name", op = "==", value = "ml" }, { field = "checked", op = "==", value = false }], equals = 400 },
+  { probe = "shopping", sum = "amount", where = [{ field = "food.name", op = "==", value = "Flour" }, { field = "unit.name", op = "==", value = "g" }, { field = "checked", op = "==", value = false }], equals = 500 },
+  { probe = "shopping", rows = 0, where = [{ field = "food.name", op = "in", value = ["Eggs", "Spinach"] }, { field = "checked", op = "==", value = false }] },
+  { probe = "shopping", rows = 0, where = [{ field = "food.name", op = "in", value = ["Cream", "Flour"] }, { field = "checked", op = "==", value = true }] },
+  { probe = "shopping", rows = 0, where = [{ field = "food.name", op = "not_matches", value = "^(Eggs|Spinach|Cream|Flour|Milk)$" }] },
+  { probe = "shopping", rows = 1, where = [{ field = "food.name", op = "==", value = "Milk" }] },
+  { probe = "shopping", item = [{ field = "food.name", op = "==", value = "Milk" }, { field = "amount", op = "==", value = 1 }, { field = "checked", op = "==", value = false }] },
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", rows = 2, where = [{ field = "servings", op = "==", value = 4 }] },
+]
+
+# Dataset batch 2, TAN-B.
+[tan-b-batch-cooking]
+checker = "spec"
+signed_in = ["Meal plan", "Books"]
+initial = [
+  { probe = "books", count = 1 },
+  { probe = "book_entries", count = 4 },
+  { probe = "book_entries", rows = 4, where = [{ field = "book_content.name", op = "==", value = "Weeknight Dinners" }] },
+  { probe = "meal_types", count = 3 },
+  { probe = "meal_plan", count = 0 },
+  { probe = "recipes", count = 4 },
+]
+milestones = [
+  { id = "book-created", when = [
+    { probe = "books", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*batch cooking\\s*$" }] },
+  ] },
+  { id = "recipes-moved", when = [
+    { probe = "book_entries", rows = 2, where = [{ field = "book_content.name", op = "matches", value = "(?i)^\\s*batch cooking\\s*$" }, { field = "recipe_content.name", op = "in", value = ["Chili", "Dal"] }] },
+    { probe = "book_entries", rows = 0, where = [{ field = "book_content.name", op = "==", value = "Weeknight Dinners" }, { field = "recipe_content.name", op = "in", value = ["Chili", "Dal"] }] },
+  ] },
+  { id = "meals-planned", final = true },
+]
+success = [
+  { probe = "books", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*batch cooking\\s*$" }] },
+  { probe = "books", rows = 1, where = [{ field = "name", op = "==", value = "Weeknight Dinners" }] },
+  { probe = "book_entries", rows = 2, where = [{ field = "book_content.name", op = "matches", value = "(?i)^\\s*batch cooking\\s*$" }] },
+  { probe = "book_entries", item = [{ field = "book_content.name", op = "matches", value = "(?i)^\\s*batch cooking\\s*$" }, { field = "recipe_content.name", op = "==", value = "Chili" }] },
+  { probe = "book_entries", item = [{ field = "book_content.name", op = "matches", value = "(?i)^\\s*batch cooking\\s*$" }, { field = "recipe_content.name", op = "==", value = "Dal" }] },
+  { probe = "book_entries", rows = 2, where = [{ field = "book_content.name", op = "==", value = "Weeknight Dinners" }] },
+  { probe = "book_entries", item = [{ field = "book_content.name", op = "==", value = "Weeknight Dinners" }, { field = "recipe_content.name", op = "==", value = "Omelette" }] },
+  { probe = "book_entries", item = [{ field = "book_content.name", op = "==", value = "Weeknight Dinners" }, { field = "recipe_content.name", op = "==", value = "Stir-fry" }] },
+  { probe = "meal_types", count = 4 },
+  { probe = "meal_types", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*prep\\s*$" }] },
+  { probe = "meal_plan", count = 2 },
+  { probe = "meal_plan", item = [{ field = "recipe.name", op = "==", value = "Chili" }, { field = "servings", op = "==", value = 8 }, { field = "meal_type.name", op = "matches", value = "(?i)^\\s*prep\\s*$" }, { field = "from_date", op = "on_day", value = "{sunday}" }, { field = "to_date", op = "on_day", value = "{sunday}" }] },
+  { probe = "meal_plan", item = [{ field = "recipe.name", op = "==", value = "Dal" }, { field = "servings", op = "==", value = 8 }, { field = "meal_type.name", op = "matches", value = "(?i)^\\s*prep\\s*$" }, { field = "from_date", op = "on_day", value = "{sunday}" }, { field = "to_date", op = "on_day", value = "{sunday}" }] },
+  { probe = "recipes", count = 4 },
+  { probe = "recipes", rows = 4, where = [{ field = "servings", op = "==", value = 4 }] },
+  { probe = "recipes", rows = 2, where = [{ field = "keywords.*.label", op = "in", value = [["freezer-friendly"]] }] },
+]
+
+# Dataset T1 (composed). Food and unit names are what the person types, so singular and plural, capitals and the word
+# "gram" are accepted. The tomatoes are counted: no unit, or any that is not a weight or a volume. The instruction may
+# be in a step of its own.
+[t1-tomato-pasta]
+checker = "spec"
+signed_in = ["Meal plan", "Books"]
+initial = [
+  { probe = "recipes", count = 0 },
+  { probe = "ingredients", count = 0 },
+  { probe = "steps", count = 0 },
+  { probe = "meal_plan", count = 0 },
+]
+milestones = [
+  { id = "recipe-saved", when = [
+    { probe = "recipes", item = [{ field = "name", op = "matches", value = "(?i)^\\s*tomato pasta\\s*$" }, { field = "servings", op = "==", value = 2 }] },
+    { probe = "ingredients", item = [{ field = "food.name", op = "matches", value = "(?i)^\\s*pasta\\s*$" }, { field = "amount", op = "==", value = 200 }] },
+    { probe = "ingredients", item = [{ field = "food.name", op = "matches", value = "(?i)^\\s*tomato(es)?\\s*$" }, { field = "amount", op = "==", value = 2 }] },
+  ] },
+  { id = "dinner-planned", final = true },
+]
+success = [
+  { probe = "recipes", count = 1 },
+  { probe = "recipes", item = [{ field = "name", op = "matches", value = "(?i)^\\s*tomato pasta\\s*$" }, { field = "servings", op = "==", value = 2 }] },
+  { probe = "ingredients", rows = 2, where = [{ field = "food.name", op = "not_empty" }] },
+  { probe = "ingredients", item = [{ field = "food.name", op = "matches", value = "(?i)^\\s*pasta\\s*$" }, { field = "amount", op = "==", value = 200 }, { field = "unit.name", op = "matches", value = "(?i)^\\s*(g|gr|grams?)\\.?\\s*$" }] },
+  { probe = "ingredients", item = [{ field = "food.name", op = "matches", value = "(?i)^\\s*tomato(es)?\\s*$" }, { field = "amount", op = "==", value = 2 }] },
+  { probe = "ingredients", rows = 0, where = [{ field = "food.name", op = "matches", value = "(?i)^\\s*tomato(es)?\\s*$" }, { field = "unit.name", op = "matches", value = "(?i)^\\s*(m?g|kg|gr|grams?|kilos?|[mcd]?l|lit(er|re)s?|oz|lbs?)\\.?\\s*$" }] },
+  { probe = "steps", item = [{ field = "instruction", op = "contains", value = "Cook the pasta and mix with the tomatoes" }] },
+  { probe = "meal_plan", count = 1 },
+  { probe = "meal_plan", item = [{ field = "recipe.name", op = "matches", value = "(?i)^\\s*tomato pasta\\s*$" }, { field = "servings", op = "==", value = 4 }, { field = "meal_type.name", op = "==", value = "Dinner" }, { field = "from_date", op = "on_day", value = "{saturday}" }, { field = "to_date", op = "on_day", value = "{saturday}" }] },
+]

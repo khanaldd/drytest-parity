@@ -1,0 +1,13 @@
+File:          im.vector.app_40102014.apk
+URL:           https://github.com/element-hq/element-android/releases/download/v1.2.1/vector-gplay-x86_64-release-signed.apk
+Package:       im.vector.app   (aapt2 dump badging)
+Version:       1.2.1   versionCode 40102014   (aapt2 dump badging)
+Target SDK:    30 (not affected by Android 17's local network rule, which applies from target 37)
+Native code:   'x86_64'
+Size:          47644434 bytes
+SHA-256:       d3422ce3207383cbebd703a9b56d77267ba3ab899d128f977460a883bed1c449
+Signer:        certificate SHA-256 f3ff38d2e5a63884864a4e0d45c53b198e7e39c0505bd963f555d6532deabf5f (apksigner; the developer's key, the same as 1.2.0)
+Checked:       2026-12-07, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\im.vector.app\im.vector.app_40102014.apk
+Released:      2021-09-08 (https://github.com/element-hq/element-android/releases/tag/v1.2.1)
+Why this version: the first release with the fix (GitHub compare: v1.2.1 is ahead of 2982fdc; its RoomJoinRulesAllowEntry writes {"type": "m.room_membership", "room_id"})

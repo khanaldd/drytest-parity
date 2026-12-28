@@ -1,0 +1,15 @@
+File:          ws.xsoh.etar_58.apk
+URL:           https://f-droid.org/repo/ws.xsoh.etar_58.apk
+Package:       ws.xsoh.etar   (manifest parsed from the downloaded file)
+Version:       1.0.58   versionCode 58   (manifest parsed from the downloaded file)
+Target SDK:    37 (Android 17's local network rule applies from target 37, but the app opens no socket itself (it reads the local Calendar Provider; DAVx5 does the sync))
+Min SDK:       24
+Native code:   none (no native libraries in the APK)
+Size:          8786698 bytes
+SHA-256:       b5f3bb907fd8d6a1aa2689e34f2cf16bce0be8ae681cf78d02d10a3f82aeb77a
+Signer:        certificate SHA-256 3f3176c3ce189c98054ff9e1d32daecf00a41572f4c7bd2b2f80607252ddb06e (F-Droid key; the same on 1.0.52, 1.0.53, 1.0.57 and 1.0.58)
+Checked:       2026-12-09, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\ws.xsoh.etar\ws.xsoh.etar_58.apk
+Released:      2026-11-20 (https://github.com/Etar-Group/Etar-Calendar/releases/tag/v1.0.58)
+Why this version: the first release containing the fix (compare v1.0.58...ae365441: behind); release note: "Preserve guest addresses when duplicating an event"
+Cleartext:     the app itself opens no network connection (it reads the local Calendar Provider; DAVx5 does the sync to the server) — UNVERIFIED whether DAVx5 accepts a plain-http server address here

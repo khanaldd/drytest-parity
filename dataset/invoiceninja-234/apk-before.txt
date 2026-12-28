@@ -1,0 +1,12 @@
+File:          com.invoiceninja.admin_433.apk
+URL:           https://github.com/invoiceninja/app/releases/download/v5.1.40/InvoiceNinja-5.1.40-x86_64.apk
+Package:       com.invoiceninja.admin   (aapt2 dump badging)
+Version:       5.1.40   versionCode 433   (aapt2 dump badging)
+Target SDK:    36
+Native code:   'x86_64'
+Size:          76169820 bytes
+SHA-256:       ed0dc5f1ebe804e1b770ad90ae313e221f6375d6d7ac3437fed624168aa7aa9f
+Signer:        certificate SHA-256 d17fac8d589599231c31ce52a5e6fde72bba9b7ddc8b180307e25cc68803c17d (apksigner)
+Checked:       2026-12-09, from the downloaded file
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\com.invoiceninja.admin\com.invoiceninja.admin_433.apk
+Why this version: the last release before the fix (see bug.md)

@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "moved",
+    "count_at_least": 1
+   }
+  ],
+  "note": "a line was deleted and the lines that stayed are stored in another order (the report: the line that is left does not stay at its position, it jumps to the place of the deleted one)"
+ }
+}

@@ -1,0 +1,118 @@
+# The service under test: GitHub itself. The website github.com is the reference, and
+# GitHub's official Android app (com.github.android, "GitHub Mobile") is the app under test.
+#
+# Use it with:  --config config/github   (or PARITY_CONFIG=config/github in .env)
+#
+# Rules that keep this within GitHub's terms (GUIDE.md, part 8):
+#  - The account is a machine account that a PERSON created by hand ("Accounts registered by
+#    bots or other automated methods are not permitted"). The tool never creates accounts.
+#  - Every journey works in a private repository created for that run alone and deleted
+#    afterwards. A DELETE is sent only for paths that contain the run's random tag.
+#  - No starring or following journeys ("rank abuse, such as automated starring or following"
+#    is prohibited by GitHub's Acceptable Use Policies).
+
+name = "github"
+
+[server]
+kind = "hosted"                          # a real service: no local server, no snapshot
+web_url = "https://github.com"
+api_url = "https://api.github.com"
+health_path = "/user"                    # bootstrap checks that the token works ...
+account_field = "login"                  # ... and belongs to [account] username
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_GITHUB_TOKEN"        # a fine-grained personal access token, in .env
+headers = { "Accept" = "application/vnd.github+json", "X-GitHub-Api-Version" = "2022-11-28", "User-Agent" = "parity-test-tool" }
+
+[account]
+# The machine account's login name. Its password is in .env, never in this file.
+username = "CHANGE-ME"
+email = ""                               # the address on your own mail server, if you want it recorded
+password_env = "PARITY_GITHUB_PASSWORD"  # needed only when the LLM signs in (setup --policy llm)
+
+# Extra placeholders for every journey. {run_tag} is new for every journey run.
+[variables]
+sandbox = "parity-{run_tag}"
+
+# Before every journey: a private repository for this run alone, with one issue in it.
+[[prepare]]
+method = "POST"
+path = "/user/repos"
+body = { name = "{sandbox}", description = "Seed repository", private = true, auto_init = true }
+
+[[prepare]]
+method = "POST"
+path = "/repos/{owner}/{sandbox}/issues"
+body = { title = "Seed issue", body = "This issue exists before every journey." }
+
+# After every journey, even a failed one: delete that repository (and with it its issues).
+# The token needs the "Administration: read and write" permission for this.
+[[cleanup]]
+method = "DELETE"
+path = "/repos/{owner}/{sandbox}"
+
+# Sign-in codes sent by email (GitHub's "device verification"). The mailbox itself is set in
+# .env (PARITY_MAIL_*), on your own mail server. Used only if a sign-in goal types <<email_code>>.
+[mail]
+from_contains = "github.com"
+subject_contains = ""
+code_pattern = '\b(\d{6})\b'
+wait_s = 180
+
+[web]
+headless = true
+alert_selectors = [".flash", ".flash-error", ".flash-warn"]
+
+[android]
+package = "com.github.android"
+# There is no server on the device: the app talks to github.com itself.
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+# Not installed automatically: GitHub's app comes from the Play Store (GUIDE.md, part 8).
+apk = ""
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+# The app opens https://github.com/... links itself (checked in its manifest), so a journey
+# whose start_path is a page starts on that same page in the app.
+open_links = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 30
+max_stall = 3
+decision_retries = 2
+
+# Probes: read-only GitHub REST calls. Only the `keep` fields are compared.
+
+[probes.repo]
+path = "/repos/{owner}/{repo}"
+keep = ["name", "description", "private", "visibility", "archived", "default_branch",
+        "has_issues", "has_projects", "has_wiki", "has_discussions", "license.spdx_id", "owner.login"]
+
+[probes.issues]
+path = "/repos/{owner}/{repo}/issues?state=all&per_page=100"
+keep = ["number", "title", "body", "state", "state_reason", "comments", "locked", "user.login", "assignee.login"]
+sort_by = "number"
+
+[probes.comments]
+path = "/repos/{owner}/{repo}/issues/{number}/comments?per_page=100"
+keep = ["body", "user.login"]
+
+[probes.issue_labels]
+path = "/repos/{owner}/{repo}/issues/{number}/labels"
+keep = ["name"]
+sort_by = "name"

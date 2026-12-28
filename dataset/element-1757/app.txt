@@ -1,0 +1,7 @@
+APP:          Element, package im.vector.app, source https://github.com/element-hq/element-android
+Server:       Synapse 1.50.1 with Element Web 1.10.1; image matrixdotorg/synapse:v1.50.1@sha256:c5d5d3eb368e128926df88a94f545f13d0fefd0bb450ca594281b3e9a6fefbab and vectorim/element-web:v1.10.1@sha256:faa7a2cb9b2368836c04e28326f1605cc2efe458be90c583ae74aefd76f0ba5f
+Website:      Element Web 1.10.1
+API:          http://127.0.0.1:12809/_matrix/client, header Authorization: Bearer <token>
+Account:      tester, made with Synapse's own register_new_matrix_user (docker/element-1757/recipe.py)
+Domain:       chat (client of Matrix)
+Site:         config/element-1757 (built 2026-12-23; journey reply-with-less-than), port 12809; the emulator reaches it at 10.0.2.2:12809

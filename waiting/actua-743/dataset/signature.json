@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "halves",
+    "count_at_least": 1
+   }
+  ],
+  "note": "one side of the transfer was deleted and the other account keeps its side (the report: the other account keeps a live leg whose transferred_id points at a deleted row)"
+ }
+}

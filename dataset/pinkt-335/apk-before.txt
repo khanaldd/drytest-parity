@@ -1,0 +1,10 @@
+File:         com.fibelatti.pinboard-v3.1.1.apk
+URL:          https://github.com/fibelatti/pinboard-kotlin/releases/download/v3.1.1/com.fibelatti.pinboard-v3.1.1-3010100-pinboardapi-release.apk
+Package:      com.fibelatti.pinboard
+Version:      3.1.1, versionCode 3010100
+Target SDK:   34
+Native code:  none (one APK for all)
+Size:         4490837 bytes
+SHA-256:      3415653ef1e2931645ebc84708ea76b679889f74a2cc670a4d0c8b5da5b8ee6d
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the version of the report and the last one before the fix

@@ -1,0 +1,25 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "room 2"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "events",
+    "item": [
+     {
+      "field": "summary",
+      "op": "matches",
+      "value": "(?i)\\broom 1\\b"
+     }
+    ]
+   }
+  ],
+  "note": "the event was renamed to Room 2 and moved in one save, and the second calendar holds it under its old title (the report: the calendar has been changed but not the title or the note)"
+ }
+}

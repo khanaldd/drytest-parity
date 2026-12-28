@@ -1,0 +1,57 @@
+# Bug woocommerce-13399: WooCommerce app #13399, "Add a different shipping address" turns itself on again (app 25.1)
+# Dataset record: dataset/woocommerce-13399/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: WordPress 6.7.1 with WooCommerce 9.6.0 in Docker (./servers.sh up woocommerce-13399).
+
+name = "woocommerce-13399"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12800"
+api_url = "http://127.0.0.1:12800"
+health_path = "/wp-json/wc/v3/orders"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_WOOCOMMERCE_13399_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+email = "tester@example.com"
+password_env = "PARITY_WOOCOMMERCE_13399_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.woocommerce.android"
+host = "10.0.2.2:12800"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.woocommerce.android/WooCommerce-25.1-universal.apk"
+apk_url = "https://github.com/woocommerce/woocommerce-android/releases/download/25.1/WooCommerce-25.1-universal.apk"
+version_code = 771
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+# The app asks WordPress.com about every shop address typed by hand and refuses a local one. Its own sign-in link takes it.
+start_link = "woocommerce://app-login?siteUrl={server}&username={username}"
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.orders]
+# Every order with the two addresses it is stored with.
+path = "/wp-json/wc/v3/orders?per_page=50"
+keep = ["number", "status", "customer_id", "billing.address_1", "billing.city", "shipping.address_1", "shipping.city"]
+sort_by = "number"

@@ -1,0 +1,27 @@
+# The goal is the bug record's neutral goal (dataset/kitchenowl-759/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about the bug.
+# Timezone: the run must use Europe/Amsterdam on the container and the emulator (see bug.md).
+# The account and the household 'Test household' are made with the server (docker/kitchenowl-759/recipe.py); the task makes
+# the recipe, because the meal planner needs one, and then plans it.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/"
+goal = "Sign in with the username '{username}' and the password <<password>>."
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = "Enter the server address 'http://10.0.2.2:9305', then sign in with the username '{username}' and the password <<password>>. Finish when the app shows its main screen."
+
+[[journey]]
+id = "recipe-planner-date"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the KitchenOwl server {server} as the user '{username}' with the password <<password>>. Use the household 'Test household', which is already there (the list can take a moment to load)."
+start_path = "/"
+goal = "Sign in to the KitchenOwl server {server} as the user '{username}' with the password <<password>>. Use the household 'Test household', which is already there (the list can take a moment to load). Then create a recipe named 'Pasta {run_tag}' with the description 'Weeknight pasta' for 4 servings, with the ingredient 'Tomatoes', 400 g. Then add 'Pasta {run_tag}' to the meal planner for the date 2 days from today."
+probes = [
+  { probe = "planner" },
+]

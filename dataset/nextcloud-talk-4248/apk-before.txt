@@ -1,0 +1,8 @@
+File:         nextcloud-talk-20.0.1-generic.apk
+URL:          https://github.com/nextcloud/talk-android/releases/download/v20.0.1/20.0.1-generic.apk
+Package:      com.nextcloud.talk2
+Version:      20.0.1, versionCode 200000190
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         99123864 bytes
+SHA-256:      cdb14a2b5feef50943e55bb4642c3c59176eaf0ef6cbc9fa2a44b7fd30406426
+Why this version: the reporter's version

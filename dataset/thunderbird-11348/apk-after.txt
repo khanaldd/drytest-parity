@@ -1,0 +1,6 @@
+File:         net.thunderbird.android_33.apk
+URL:          https://f-droid.org/archive/net.thunderbird.android_33.apk
+Package:      net.thunderbird.android
+Version:      24.0, versionCode 33
+Size:         as published (not downloaded, the tests use only the APK with the bug)
+Why this version: it has the fix

@@ -1,0 +1,24 @@
+# Bug grocy-585 (Grocy Android #585, the amount of a recipe's ingredient is stored in the wrong unit): grocy 3.3.1, the newest version at the
+# time of the report (2022-10-12); the image is pinned by its digest. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12970.
+services:
+  grocy:
+    image: linuxserver/grocy:v3.3.1-ls173@sha256:3ce921d2fa2efdd1aa6d8826e1c087abf345a1ebe3e34c6895b731a43fdd5656
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:12970:80"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: UTC
+      PARITY_GROCY_585_PASSWORD: ${PARITY_GROCY_585_PASSWORD:?run ./servers.sh up grocy-585}
+    volumes:
+      - grocy-config:/config
+volumes:
+  grocy-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

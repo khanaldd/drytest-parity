@@ -1,0 +1,59 @@
+# Bug nextcloud-talk-2280: Nextcloud Talk #2280, a shared picture replaces an earlier one with the same file name (app 14.1.0, Nextcloud 24 with Talk 14.0.3)
+# Dataset record: dataset/nextcloud-talk-2280/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 24.0.12 with Talk 14.0.3 in Docker (./servers.sh up nextcloud-talk-2280).
+
+name = "nextcloud-talk-2280"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12407"
+api_url = "http://127.0.0.1:13407"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_NEXTCLOUD_TALK_2280_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_NEXTCLOUD_TALK_2280_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.nextcloud.talk2"
+host = "10.0.2.2:12407"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.talk2/com.nextcloud.talk2_140010090.apk"
+apk_url = "https://github.com/nextcloud/talk-android/releases/download/v14.1.0/14.1.0.apk"
+version_code = 140010090
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.talk2/com.nextcloud.talk2_150000090.apk"
+apk_fixed_url = "https://github.com/nextcloud/talk-android/releases/download/v15.0.0/15.0.0.apk"
+version_code_fixed = 150000090
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_EXTERNAL_STORAGE"]
+show_touches = true
+# Two different pictures with one file name: in two folders of the phone's Download folder; the website's file chooser gets them one after the other.
+files = ["Monday/timetable.png", "Tuesday/timetable.png"]
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.pictures]
+# Every file shown in a conversation, and how many messages show that same stored file.
+path = "/pictures"
+keep = ["room", "name", "path", "size", "messages"]
+sort_by = "path"

@@ -1,0 +1,7 @@
+APP:          Pinkt, package com.fibelatti.pinboard, source https://github.com/fibelatti/pinboard-kotlin
+Server:       linkding 1.36.0; image sissbruecker/linkding:1.36.0@sha256:6e2cfd1c32dae78ff6d0fd3000562556f123502d4b79f4e3e53b4b0592022edd
+Website:      linkding's own web page
+API:          http://127.0.0.1:12130/api, header Authorization: Token <token>; the probes read docker/pinkt-335/adapter.py on port 13130
+Account:      tester, made by the image at its first start; the recipe makes its API token
+Domain:       bookmarks (client of linkding)
+Site:         config/pinkt-335 (built 2026-12-23; journey read-later), port 12130; the emulator reaches it at 10.0.2.2:12130

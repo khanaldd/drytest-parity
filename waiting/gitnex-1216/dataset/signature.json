@@ -1,0 +1,32 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "new issue"
+   },
+   {
+    "click": "labels"
+   },
+   {
+    "click": "create"
+   }
+  ],
+  "when": [
+   {
+    "probe": "labels",
+    "count_at_least": 1
+   },
+   {
+    "probe": "issues",
+    "item": [
+     {
+      "field": "number_of_labels",
+      "op": "==",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "the labels were asked for while the issue was made, the repository has one, and the issue was stored without any (the report: no label can be applied to an issue)"
+ }
+}

@@ -1,0 +1,33 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wordpress-mobile/WordPress-Android/issues/18123 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to sign in, and that a page is stored once it is published or updated. Not the steps below, not the
+    expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A WordPress site with the account tester. No page and no post.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press "Log in", then "Log in by entering your site address"; type the address and press Next.
+2. Type the user name and the password, press Next, then Continue.
+3. Open Site Pages.
+4. Press "Create a page".
+5. Type the title Test Page 1.
+6. Press "Publish", then "Publish now".
+7. Open the page again.
+8. Change the title to Testing Permalinks.
+9. Press "Update", then "Update now". This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Pages > Add New Page and type the title Test Page 1.
+2. Press "Publish" twice.
+3. Change the title to Testing Permalinks.
+4. Press "Update".

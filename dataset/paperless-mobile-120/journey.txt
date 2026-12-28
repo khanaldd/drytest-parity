@@ -1,0 +1,24 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/astubenbord/paperless-mobile/issues/120 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Paperless-ngx server with the account tester, the correspondent 'Parity Receipts', the document type 'Receipt', the tag 'parity-120' and no document. The PDF is in the phone's Download folder; the website gets the same file in its file chooser. The report shares the file from another app; the tests stay in the app, so its own upload from the device is the way there.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the Scanner page.
+2. Choose to upload a document from this device.
+3. Pick Kassenbon_2023-02-23_05.29.pdf. This is where the bug acts: the title 29 is offered.
+4. Tap Upload.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Choose Upload documents.
+2. Pick Kassenbon_2023-02-23_05.29.pdf.

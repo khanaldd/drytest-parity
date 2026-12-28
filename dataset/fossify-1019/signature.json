@@ -1,0 +1,25 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "title"
+   },
+   {
+    "click": "save"
+   },
+   {
+    "type_into": "title"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "events",
+    "count": 1
+   }
+  ],
+  "note": "two events were saved and the server's calendar holds one (the report: the second goes to the Local calendar)"
+ }
+}

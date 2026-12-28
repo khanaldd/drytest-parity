@@ -1,0 +1,57 @@
+# Bug vicu-98: Vicu #98, a time typed by hand into the date and time field is cleared (app 2.7.0, Vikunja 2.8.0)
+# Dataset record: dataset/vicu-98/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Vikunja 2.8.0 in Docker (./servers.sh up vicu-98).
+
+name = "vicu-98"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12301"
+api_url = "http://127.0.0.1:12301/api/v1"
+health_path = "/info"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_VICU_98_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_VICU_98_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.rendyhd.vicu"
+host = "10.0.2.2:12301"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.rendyhd.vicu/vicu-2.7.0-app-release.apk"
+apk_url = "https://github.com/rendyhd/Vicu-Mobile/releases/download/v2.7.0/app-release.apk"
+version_code = 56
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/com.rendyhd.vicu/vicu-2.8.0-app-release.apk"
+apk_fixed_url = "https://github.com/rendyhd/Vicu-Mobile/releases/download/v2.8.0/app-release.apk"
+version_code_fixed = 57
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 20  # report mode: the app stores a change in the background
+
+[probes.tasks]
+path = "/tasks"
+keep = ["title", "due_date", "done"]
+sort_by = "title"

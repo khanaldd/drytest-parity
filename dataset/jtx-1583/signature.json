@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "copies",
+    "count_at_least": 1
+   }
+  ],
+  "note": "a task without a parent has the title of a task that has one (the report: the copies are not linked automatically to the parent, the linked parent field is unset)"
+ }
+}

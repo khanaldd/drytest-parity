@@ -1,0 +1,499 @@
+# Journey pilot: the Grocy journeys. The goal is the prompt every agent gets, word for
+# word, on the website and in every Android condition. The milestones and checks are pilot.toml's, outside the agent's
+# context. Blank: every attempt starts with the website signed out or the app's data wiped; the sign-in is a setup
+# milestone (not measured, not part of the budget).
+
+[[journey]]
+id = "g1-buy-and-use-stock"
+blank = true
+signin = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Create Rice in Pantry and track it in bags. Record a purchase of six bags, use two bags, and check what remains."
+probes = [
+  { probe = "products" },
+  { probe = "stock_log" },
+  { probe = "stock_entries" },
+]
+
+[[journey]]
+id = "user-egg-count"
+blank = true
+signin = "Sign in to the Grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "I counted 8 eggs left from a carton of 15. Create Eggs in the Fridge, track them individually with a restock minimum of 6, and record the 8 eggs I have now. Open the stock overview to check the count."
+probes = [
+  { probe = "products" },
+  { probe = "stock_log" },
+  { probe = "stock_entries" },
+]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Egg", name_plural = "Eggs" }
+save = { egg_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "GET"
+path = "/api/objects/quantity_units"
+save = { piece_id = "[name=Piece].id" }
+
+[[journey]]
+id = "user-milk-crate"
+blank = true
+signin = "Sign in to the Grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Log the purchase of one crate of shelf-stable milk for the Pantry. The crate contains six 1 L cartons. Mark one carton as opened, then check that it is in the Fridge with a date 10 days after opening and that five unopened cartons remain in the Pantry."
+probes = [
+  { probe = "stock_log" },
+  { probe = "stock_entries" },
+]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Carton", name_plural = "Cartons" }
+save = { carton_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Crate", name_plural = "Crates" }
+save = { crate_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Shelf-stable milk", location_id = "{pantry_id}", default_consume_location_id = "{fridge_id}", qu_id_purchase = "{crate_id}", qu_id_stock = "{carton_id}", qu_id_consume = "{carton_id}", qu_id_price = "{crate_id}", default_best_before_days = 180, default_best_before_days_after_open = 10, move_on_open = 1 }
+save = { milk_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "GET"
+path = "/api/objects/quantity_unit_conversions?query%5B%5D=product_id%3D{milk_id}&query%5B%5D=from_qu_id%3D{crate_id}&query%5B%5D=to_qu_id%3D{carton_id}"
+save = { crate_conversion_id = "0.id" }
+
+[[journey.prepare]]
+method = "PUT"
+path = "/api/objects/quantity_unit_conversions/{crate_conversion_id}"
+body = { factor = 6 }
+
+# Dataset batch 2, GRO-A (dataset/gui-journeys/batch2): a stock review before shopping, from a personal Grocy wiki.
+# Starting data checked on a scratch grocy 4.7.1 on 2026-12-13: five products, three of them in stock.
+[[journey]]
+id = "gro-a-inventory-review"
+blank = true
+signin = "Sign in to the Grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Before Saturday's shop I counted the pantry: 4 chickpea tins, 0 pasta, 2 rice, 1 tahini. Match Grocy to that, move tahini's default location to Pantry, raise pasta's minimum to 3, then put every product below minimum on the shopping list."
+probes = [
+  { probe = "products" },
+  { probe = "stock_log" },
+  { probe = "stock_entries" },
+  { probe = "shopping_list" },
+]
+
+[[journey.prepare]]
+method = "GET"
+path = "/api/objects/quantity_units"
+save = { pack_id = "[name=Pack].id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Tin", name_plural = "Tins" }
+save = { tin_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Jar", name_plural = "Jars" }
+save = { jar_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Bottle", name_plural = "Bottles" }
+save = { bottle_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Chickpeas", location_id = "{pantry_id}", qu_id_purchase = "{tin_id}", qu_id_stock = "{tin_id}", qu_id_consume = "{tin_id}", qu_id_price = "{tin_id}", min_stock_amount = 4, default_best_before_days = -1 }
+save = { chickpeas_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Pasta", location_id = "{pantry_id}", qu_id_purchase = "{pack_id}", qu_id_stock = "{pack_id}", qu_id_consume = "{pack_id}", qu_id_price = "{pack_id}", min_stock_amount = 1, default_best_before_days = -1 }
+save = { pasta_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Rice", location_id = "{pantry_id}", qu_id_purchase = "{bag_id}", qu_id_stock = "{bag_id}", qu_id_consume = "{bag_id}", qu_id_price = "{bag_id}", min_stock_amount = 3, default_best_before_days = -1 }
+save = { rice_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Tahini", location_id = "{fridge_id}", qu_id_purchase = "{jar_id}", qu_id_stock = "{jar_id}", qu_id_consume = "{jar_id}", qu_id_price = "{jar_id}", min_stock_amount = 1, default_best_before_days = -1 }
+save = { tahini_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Olive oil", location_id = "{pantry_id}", qu_id_purchase = "{bottle_id}", qu_id_stock = "{bottle_id}", qu_id_consume = "{bottle_id}", qu_id_price = "{bottle_id}", min_stock_amount = 1, default_best_before_days = -1 }
+save = { oil_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{chickpeas_id}/add"
+body = { amount = 6, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{pasta_id}/add"
+body = { amount = 2, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{rice_id}/add"
+body = { amount = 2, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+# Composed development goal G2. The same eight cups start in Pantry in all three runs.
+[[journey]]
+id = "g2-yogurt-transfer"
+blank = true
+signin = "Sign in to the Grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Move three cups of Yogurt from Pantry to Fridge. Use two cups from Fridge and check what remains at both locations."
+probes = [{ probe = "products" }, { probe = "stock_log" }, { probe = "stock_entries" }]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Yogurt", location_id = "{pantry_id}", qu_id_purchase = "{cup_id}", qu_id_stock = "{cup_id}", qu_id_consume = "{cup_id}", qu_id_price = "{cup_id}", default_best_before_days = -1 }
+save = { yogurt_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{yogurt_id}/add"
+body = { amount = 8, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+# GRO-B (grocy issue 2535): the app's missing-products list leaves out butter that both recipes use, so
+# trusting it leaves the dish 50 g short and the recipe cannot be consumed. Checked on Grocy 4.7.1, 2026-12-13.
+[[journey]]
+id = "gro-b-lasagne"
+blank = true
+signin = "Sign in to the Grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Tonight I'm cooking Lasagne for 8. Set the recipe to 8 servings, put whatever I'm short of for the whole dish on the shopping list, buy it at Lidl, then consume the recipe's ingredients from stock."
+probes = [
+  { probe = "recipes" },
+  { probe = "stock_log_stores" },
+  { probe = "stock_entries" },
+  { probe = "shopping_list" },
+]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Gram", name_plural = "Grams" }
+save = { gram_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Milliliter", name_plural = "Milliliters" }
+save = { ml_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/shopping_locations"
+body = { name = "Lidl" }
+save = { lidl_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Butter", location_id = "{fridge_id}", qu_id_purchase = "{gram_id}", qu_id_stock = "{gram_id}", qu_id_consume = "{gram_id}", qu_id_price = "{gram_id}", default_best_before_days = -1 }
+save = { butter_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Flour", location_id = "{pantry_id}", qu_id_purchase = "{gram_id}", qu_id_stock = "{gram_id}", qu_id_consume = "{gram_id}", qu_id_price = "{gram_id}", default_best_before_days = -1 }
+save = { flour_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Milk", location_id = "{fridge_id}", qu_id_purchase = "{ml_id}", qu_id_stock = "{ml_id}", qu_id_consume = "{ml_id}", qu_id_price = "{ml_id}", default_best_before_days = -1 }
+save = { milk_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Lasagne sheets", location_id = "{pantry_id}", qu_id_purchase = "{gram_id}", qu_id_stock = "{gram_id}", qu_id_consume = "{gram_id}", qu_id_price = "{gram_id}", default_best_before_days = -1 }
+save = { sheets_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Minced beef", location_id = "{fridge_id}", qu_id_purchase = "{gram_id}", qu_id_stock = "{gram_id}", qu_id_consume = "{gram_id}", qu_id_price = "{gram_id}", default_best_before_days = -1 }
+save = { mince_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Passata", location_id = "{pantry_id}", qu_id_purchase = "{ml_id}", qu_id_stock = "{ml_id}", qu_id_consume = "{ml_id}", qu_id_price = "{ml_id}", default_best_before_days = -1 }
+save = { passata_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{butter_id}/add"
+body = { amount = 250, location_id = "{fridge_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{mince_id}/add"
+body = { amount = 300, location_id = "{fridge_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{passata_id}/add"
+body = { amount = 1000, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{flour_id}/add"
+body = { amount = 1000, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{milk_id}/add"
+body = { amount = 2000, location_id = "{fridge_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes"
+body = { name = "Bechamel", base_servings = 4, desired_servings = 4 }
+save = { bechamel_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes"
+body = { name = "Lasagne", base_servings = 4, desired_servings = 4 }
+save = { lasagne_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_pos"
+body = { recipe_id = "{bechamel_id}", product_id = "{butter_id}", amount = 50, qu_id = "{gram_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_pos"
+body = { recipe_id = "{bechamel_id}", product_id = "{flour_id}", amount = 50, qu_id = "{gram_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_pos"
+body = { recipe_id = "{bechamel_id}", product_id = "{milk_id}", amount = 500, qu_id = "{ml_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_pos"
+body = { recipe_id = "{lasagne_id}", product_id = "{butter_id}", amount = 100, qu_id = "{gram_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_pos"
+body = { recipe_id = "{lasagne_id}", product_id = "{sheets_id}", amount = 250, qu_id = "{gram_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_pos"
+body = { recipe_id = "{lasagne_id}", product_id = "{mince_id}", amount = 400, qu_id = "{gram_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_pos"
+body = { recipe_id = "{lasagne_id}", product_id = "{passata_id}", amount = 500, qu_id = "{ml_id}" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/recipes_nestings"
+body = { recipe_id = "{lasagne_id}", includes_recipe_id = "{bechamel_id}", servings = 4 }
+
+# GRO-C (dataset/gui-journeys/batch2). The signed-in test user is shown as Alex. Consuming the last tablet puts the
+# tablets on the shopping list by itself, because the user has that Grocy setting on.
+[[journey]]
+id = "gro-c-chores"
+blank = true
+signin = "Sign in to the Grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "I'm Alex. Log every chore due today and assigned to me. If the dishwasher tablets run out, buy one 30-tablet pack at Lidl for 4.99 and clear the shopping list entry. Then add a task 'Call plumber' for Sam, category Repairs, due Friday."
+probes = [
+  { probe = "chores" },
+  { probe = "chores_log" },
+  { probe = "purchases" },
+  { probe = "stock_entries" },
+  { probe = "shopping_list" },
+  { probe = "tasks" },
+]
+
+[[journey.prepare]]
+method = "PUT"
+path = "/api/users/1"
+body = { username = "{username}", first_name = "Alex", last_name = "", password = "", picture_file_name = "" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/users"
+body = { username = "sam", first_name = "Sam", last_name = "", password = "household-sam-1" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/users"
+body = { username = "jo", first_name = "Jo", last_name = "", password = "household-jo-1" }
+
+[[journey.prepare]]
+method = "GET"
+path = "/api/users"
+save = { alex_id = "[username={username}].id", sam_id = "[username=sam].id", jo_id = "[username=jo].id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/quantity_units"
+body = { name = "Tablet", name_plural = "Tablets" }
+save = { tablet_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "GET"
+path = "/api/objects/quantity_units"
+save = { pack_id = "[name=Pack].id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/shopping_locations"
+body = { name = "Lidl" }
+save = { lidl_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/task_categories"
+body = { name = "Repairs" }
+save = { repairs_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Dishwasher tabs", location_id = "{pantry_id}", qu_id_purchase = "{pack_id}", qu_id_stock = "{tablet_id}", qu_id_consume = "{tablet_id}", qu_id_price = "{pack_id}", min_stock_amount = 5, default_best_before_days = -1 }
+save = { tabs_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "GET"
+path = "/api/objects/quantity_unit_conversions?query%5B%5D=product_id%3D{tabs_id}&query%5B%5D=from_qu_id%3D{pack_id}&query%5B%5D=to_qu_id%3D{tablet_id}"
+save = { tabs_conversion_id = "0.id" }
+
+[[journey.prepare]]
+method = "PUT"
+path = "/api/objects/quantity_unit_conversions/{tabs_conversion_id}"
+body = { factor = 30 }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{tabs_id}/add"
+body = { amount = 1, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "PUT"
+path = "/api/user/settings/shopping_list_auto_add_below_min_stock_amount"
+body = { value = "1" }
+
+[[journey.prepare]]
+method = "PUT"
+path = "/api/user/settings/shopping_list_auto_add_below_min_stock_amount_list_id"
+body = { value = "1" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/chores"
+body = { name = "Run dishwasher", period_type = "daily", period_days = 1, start_date = "{today} 00:00:00", track_date_only = 1, assignment_type = "in-alphabetical-order", assignment_config = "{alex_id}", consume_product_on_execution = 1, product_id = "{tabs_id}", product_amount = 1 }
+save = { dishwasher_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/chores"
+body = { name = "Take out recycling", period_type = "daily", period_days = 7, start_date = "{today} 00:00:00", track_date_only = 1, assignment_type = "in-alphabetical-order", assignment_config = "{alex_id}" }
+save = { recycling_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/chores"
+body = { name = "Clean bathroom", period_type = "daily", period_days = 7, start_date = "{today} 00:00:00", track_date_only = 1, assignment_type = "in-alphabetical-order", assignment_config = "{sam_id}" }
+save = { bathroom_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/chores"
+body = { name = "Descale kettle", period_type = "daily", period_days = 30, start_date = "{in_12_days} 00:00:00", track_date_only = 1, assignment_type = "in-alphabetical-order", assignment_config = "{alex_id}" }
+save = { kettle_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/chores/executions/calculate-next-assignments"
+body = {}
+
+[[journey]]
+id = "user-weekly-restock"
+blank = true
+signin = "Sign in to the Grocy server {server} as the user '{username}' with the password <<password>> (if the app asks for an API key instead, use <<token>>)."
+start_path = "/"
+goal = "Before my weekly shop, update Grocy to match my count: Pantry has 4 bags of Rice and no Pasta. Fridge has 2 cups of Yogurt and 1 bag of Spinach. Then put every product below its existing minimum on the shopping list, in the quantity needed to reach that minimum."
+probes = [{ probe = "products" }, { probe = "stock_entries" }, { probe = "shopping_list" }]
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Rice", location_id = "{pantry_id}", qu_id_purchase = "{bag_id}", qu_id_stock = "{bag_id}", qu_id_consume = "{bag_id}", qu_id_price = "{bag_id}", min_stock_amount = 4, default_best_before_days = -1 }
+save = { rice_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Pasta", location_id = "{pantry_id}", qu_id_purchase = "{bag_id}", qu_id_stock = "{bag_id}", qu_id_consume = "{bag_id}", qu_id_price = "{bag_id}", min_stock_amount = 2, default_best_before_days = -1 }
+save = { pasta_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Yogurt", location_id = "{fridge_id}", qu_id_purchase = "{cup_id}", qu_id_stock = "{cup_id}", qu_id_consume = "{cup_id}", qu_id_price = "{cup_id}", min_stock_amount = 3, default_best_before_days = -1 }
+save = { yogurt_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Spinach", location_id = "{fridge_id}", qu_id_purchase = "{bag_id}", qu_id_stock = "{bag_id}", qu_id_consume = "{bag_id}", qu_id_price = "{bag_id}", min_stock_amount = 2, default_best_before_days = -1 }
+save = { spinach_id = "created_object_id" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{rice_id}/add"
+body = { amount = 7, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{pasta_id}/add"
+body = { amount = 3, location_id = "{pantry_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{yogurt_id}/add"
+body = { amount = 4, location_id = "{fridge_id}", best_before_date = "2999-12-31" }
+
+[[journey.prepare]]
+method = "POST"
+path = "/api/stock/products/{spinach_id}/add"
+body = { amount = 3, location_id = "{fridge_id}", best_before_date = "2999-12-31" }

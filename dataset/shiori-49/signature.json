@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "bookmarks",
+    "item": [
+     {
+      "field": "asked_archive_is_missing",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "the app asked for an archive with the bookmark and the server has none 10 seconds later (the report: no archive is created)"
+ }
+}

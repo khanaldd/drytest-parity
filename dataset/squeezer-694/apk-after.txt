@@ -1,0 +1,6 @@
+File:         uk.org.ngo.squeezer_100.apk
+URL:          https://f-droid.org/archive/uk.org.ngo.squeezer_100.apk
+Package:      uk.org.ngo.squeezer
+Version:      2.2.5, versionCode 100
+Size:         4120274 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

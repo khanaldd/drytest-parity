@@ -1,0 +1,8 @@
+File:         Grocy-Android-v2.3.0.apk
+URL:          https://github.com/patzly/grocy-android/releases/download/v2.3.0/Grocy-Android-v2.3.0.apk
+Package:      xyz.zedler.patrick.grocy
+Version:      2.3.0, versionCode 42
+Size:         18762571 bytes
+SHA-256:      5368fc4475d1b8a6023bed75a4a7ac6e691584e6924094d3c27be09a9a41ca60
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: the version of the report

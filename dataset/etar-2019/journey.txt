@@ -1,0 +1,77 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Etar Calendar issue #2019, https://github.com/Etar-Group/Etar-Calendar/issues/2019 (word for
+word in bug-report.txt). The reporter's steps: create a recurring event in Etar with an end date (a weekly rule on
+Tuesdays with UNTIL); the server then stores UNTIL as a local time. Status: draft, not yet run; the labels below are
+read from the 1.0.52 sources and are UNVERIFIED on screen.
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    In the calendar 'Personal' of the Nextcloud server {server}, which the phone already syncs, create a weekly
+    event named 'Team meeting {run_tag}' that takes place every Tuesday from 09:00 to 10:00, starting on Tuesday
+    5 January 2027 and repeating until Tuesday 27 April 2027 (the last meeting is on that day). Save the event.
+
+{run_tag} is a random word per run. The agents are not told about the bug, UTC or RFC 5545.
+
+
+B. WHAT IS ON THE SERVER AND THE PHONE BEFORE THE TASK
+------------------------------------------------------------------------------------------------
+    Server: Nextcloud 32.0.3 with Calendar 6.1.3, the test user and its calendar 'Personal'; no event yet.
+    Phone: Etar (1.0.52 or 1.0.53) and DAVx5 4.5.9-ose; the CalDAV account of the test user added in DAVx5
+    (server http://10.0.2.2:<port>/remote.php/dav, user name, password) with 'Personal' synced, so Etar lists it.
+
+
+C. THE PATH IN THE APP (Etar 1.0.52), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+Part 1, the event:
+     1. Tap the "+" button.                                The new-event screen opens.
+     2. Type 'Team meeting <tag>' into the title field.
+     3. Tap the calendar field, choose 'Personal'.         (2 actions; skipped if it is already chosen)
+     4. Tap the start date.
+   5-6. Page the date picker to January 2027, tap 5.
+     7. Tap "OK".
+     8. Tap the start time.
+  9-10. Set 09:00 (hour, minute).
+    11. Tap "OK".
+    12. Tap the end time.
+ 13-14. Set 10:00.
+    15. Tap "OK".
+Part 2, the repetition:
+    16. Tap "One-time event" (the repeat field).           The recurrence picker opens.
+    17. Turn its switch on, choose "Weekly" in the frequency list.   (2 actions)
+    18. Check that only Tuesday ("T") is selected.
+    19. Open the end list, choose "Until a date".          (2 actions)
+    20. Tap the end date.
+ 21-22. Page to April 2027, tap 27.
+    23. Tap "OK".
+    24. Tap "Done". This is where the bug acts: Etar 1.0.52 writes UNTIL=20270427T090000 (local time, no "Z").
+Part 3, save:
+    25. Tap "Save" ("Event saved."). DAVx5 uploads the event at its next sync.
+About 25 actions.
+
+
+D. THE PATH ON THE WEBSITE (Nextcloud 32.0.3, Calendar 6.1.3)
+------------------------------------------------------------------------------------------------
+     1-3. Sign in (user name, password, "Log in").
+     4. Click "Calendar".   5. Click "+ New event".   6. Type the title.
+     7. Set the start date and time (5 January 2027, 09:00) and the end (10:00): about 3 actions.
+     8. Open the full editor ("More").   9. Click "Repeat", choose weekly, Tuesday.
+    10. Choose "End repeat": on date, 27 April 2027.
+    11. Click "Save".
+About 14 actions (labels UNVERIFIED).
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+APK alone: the task in A. APK with memory: the task in A and the website's memory (the title, the dates and times,
+weekly on Tuesday, the end date, and the labels it used). Never passed: the stored RRULE.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+    GET /remote.php/dav/calendars/<user>/personal?export&accept=jcal    the VEVENT whose summary holds the tag:
+        summary, dtstart, rrule.freq, rrule.byday, rrule.until
+Website: until in UTC ("...Z"). App before the fix: until as local time without "Z". App after the fix: UTC.
+The emulator's time zone must not be UTC, and the sync must have run before the probe.

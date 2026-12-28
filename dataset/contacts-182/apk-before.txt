@@ -1,0 +1,8 @@
+File:         com.simplemobiletools.contacts_23.apk
+URL:          https://f-droid.org/archive/com.simplemobiletools.contacts_23.apk
+Package:      com.simplemobiletools.contacts
+Version:      4.0.3, versionCode 23
+Size:         4881741 bytes
+SHA-256:      22febfbefa2d1f2d917477a75b8c8cbb89592493cdbb076499d98b066bc28aa7
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: the version of the report

@@ -1,0 +1,26 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "date and time",
+    "text": "\\d\\s*(:\\s*\\d\\d|[ap]\\.?\\s?m)"
+   },
+   {
+    "click_exact": "Done"
+   }
+  ],
+  "when": [
+   {
+    "probe": "tasks",
+    "item": [
+     {
+      "field": "due_date",
+      "op": "matches",
+      "value": ":59Z$"
+     }
+    ]
+   }
+  ],
+  "note": "a time was typed into the date and time field, and after Done the task is due at the last second of the day, which is how the app stores a date without a time (the report: pressing done clears the time)"
+ }
+}

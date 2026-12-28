@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/stefan-niedermann/nextcloud-deck/issues/1720 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and the Deck board Parity with the list To do, the label Parity and the card 'Parity shopping card' (description: three boxes, 'Buy milk', 'Buy eggs' and 'Buy bread', none ticked). On the phone the Nextcloud app is signed in before the clock starts.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Tap Choose account, take the account and tap OK.
+2. Allow Deck to use it.
+3. Open the card 'Parity shopping card'.
+4. Show the description as the finished text (view mode).
+5. Tick 'Buy milk'. This is where the bug acts.
+6. Tick 'Buy eggs'.
+7. Change to edit mode: the text still has "- [ ]".
+8. Save.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Deck and the board Parity.
+2. Open the card.
+3. Tick 'Buy milk' and 'Buy eggs' in the description.

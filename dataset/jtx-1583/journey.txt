@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/TechbeeAT/jtxBoard/issues/1583 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and the empty task list parity1583. On the phone DAVx5 is set up before the clock starts.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Tasks and press Add Task.
+2. Choose the collection parity1583 in place of Local, which is the one a new task gets.
+3. Type the title Parity umbrella and save.
+4. On its page type the subtask Parity child 1583 and add it.
+5. Open the subtask.
+6. Press Create copy and choose Copy as Todo.
+7. Change the description and save. This is where the bug acts; DAVx5 uploads the copy a few seconds later.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the Tasks app and the list parity1583.
+2. Add the task Parity umbrella.
+3. Add the subtask Parity child 1583 in its menu.
+4. Choose Duplicate task in the subtask's menu.
+5. Open the copy and change its description.

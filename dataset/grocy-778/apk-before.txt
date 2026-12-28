@@ -1,0 +1,15 @@
+File:          xyz.zedler.patrick.grocy_50.apk
+URL:           https://f-droid.org/archive/xyz.zedler.patrick.grocy_50.apk
+Package:       xyz.zedler.patrick.grocy   (manifest parsed from the downloaded file)
+Version:       3.3.2   versionCode 50   (manifest parsed from the downloaded file)
+Target SDK:    34 (not affected by Android 17's local network rule, which applies from target 37)
+Min SDK:       21
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          9442307 bytes
+SHA-256:       10a03c1d99bb15e86b4c629b29dc3a90249e3ff804a24649fd2f821b3c7f1949
+Signer:        certificate SHA-256 4b656ad485a0d644514a028153c645116cd8948e00f9c43f0e7c88793499a064 (F-Droid key; the same as 3.3.0, 3.3.1 and 3.4.1)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\xyz.zedler.patrick.grocy\xyz.zedler.patrick.grocy_50.apk
+Released:      2023-09-06 (https://github.com/patzly/grocy-android/releases/tag/v3.3.2)
+Why this version: the reporter's version ("App: v3.3.2", F-Droid build); the fix commit 0557ea41 is not in it (compare fix...v3.3.2: behind)
+Cleartext:     the app's network security config at v3.3.2 sets cleartextTrafficPermitted="true" in its base-config, so plain http:// to the local server works

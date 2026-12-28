@@ -1,0 +1,10 @@
+File:         im.vector.app_40103124.apk
+URL:          https://github.com/element-hq/element-android/releases/download/v1.3.12/vector-gplay-x86_64-release-signed.apk
+Package:      im.vector.app
+Version:      1.3.12, versionCode 40103124
+Target SDK:   31
+Native code:  x86_64
+Size:         51860488 bytes
+SHA-256:      f5574eb3f62a490f0182ee74c5b4995b99fbfa78b449d08cbe2d3676b822c63a
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the last release before the fix (published 2021-12-20); the report's fault is in every version up to it

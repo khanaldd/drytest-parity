@@ -1,0 +1,94 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: SparkyFitness issue #1272, https://github.com/CodeWithCJ/SparkyFitness/issues/1272 (word for
+word in bug-report.txt). The reporter makes a saved meal "with a description and with foods that have dietary fiber
+values (e.g. an oatmeal mix)", logs it from the web app and from the Android app, and compares the two diary
+entries. Status: draft, not yet run; the labels in C and D are read from the source at tag v0.16.6.1.
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Sign in to the SparkyFitness server {server} with the email '{username}' and the password <<password>>.
+    Then create a saved meal named 'Hemp Oatmeal {run_tag}' with the description 'Oats with hemp seeds', made of
+    60 g of 'Rolled oats' and 40 g of 'Hemp seeds'; the meal makes 1 serving. Then log one serving of this meal to
+    today's breakfast in the food diary.
+
+{run_tag} is a random word per run. The agents are not told about the bug or about the values to expect.
+Added to the report's words because the forms need them: the two foods and their amounts, the description, one
+serving and the meal type breakfast.
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    the test account and two of its foods (POST /api/foods), each with one 100 g variant:
+        'Rolled oats'  380 kcal, protein 13.2 g, carbs 67.7 g, fat 6.5 g, dietary fiber 10.1 g
+        'Hemp seeds'   553 kcal, protein 31.6 g, carbs 8.7 g, fat 48.8 g, dietary fiber 4.0 g
+    These are the report's "foods that have dietary fiber values"; the values are ours.
+
+
+C. THE PATH IN THE APP (SparkyFitness mobile 1.3.4), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+Part 0, sign in (blank start), about 5 actions: type the address into "SparkyFitness URL", continue, keep the
+"Sign In" segment, type the email and the password, sign in. The app opens on the Dashboard tab.
+Part 1, make the saved meal (the report's step 1):
+     1. Tap the "Diary" tab.
+     2. Tap "Add Food".                                     The food search opens (tabs Search, Online, Meals).
+     3. Tap "Meals".
+     4. Tap "Create new meal...".                           The form "Create Meal" opens.
+     5. Type 'Hemp Oatmeal <tag>' into "Meal Name *".
+     6. Type 'Oats with hemp seeds' into "Description (optional)".
+     7. Tap "Add Food".                                     The food search opens again (Search, Online).
+     8. Type 'oats' into "Search foods...".
+     9. Tap 'Rolled oats'.                                  The amount screen opens (100 g by default).
+    10. Type 60 into the amount.
+    11. Tap "Add Food".                                     Back in "Create Meal", one food listed.
+    12. Tap "Add Food".
+    13. Type 'hemp' into "Search foods...".
+    14. Tap 'Hemp seeds'.
+    15. Type 40 into the amount.
+    16. Tap "Add Food".
+    17. Tap "Save Meal".                                    Back in the food search, tab Meals.
+Part 2, log it (the report's step 3):
+    18. Tap 'Hemp Oatmeal <tag>'.                           The amount screen opens: 1 serving, Date, Meal.
+    19. Tap the "Meal" selector ("Select Meal").
+    20. Tap "Breakfast".
+    21. Tap "Add Meal".
+        This is where the bug acts: app 1.3.4 posts one food entry (POST /api/food-entries) named after the meal,
+        with the totals of mealToFoodInfo rounded to whole numbers and without fiber, instead of a meal entry.
+About 21 actions after the sign-in. Labels from SparkyFitnessMobile/src/screens at v0.16.6.1; not yet seen in a run.
+
+
+D. THE PATH ON THE WEBSITE (SparkyFitness v0.16.6.1)
+------------------------------------------------------------------------------------------------
+     1-3. Sign in (email, password, sign in).
+     4. Open "Foods".   5. Click "Create New Meal" (Meal Management).
+     6. Type the name into "Meal Name".   7. Type the description into "Description (Optional)".
+     8. Click "Add Food" ("Add Food to Meal").   9. Type 'oats' into "Search for foods...".   10. Click 'Rolled oats'.
+    11. Set 60 g.   12. Add it to the meal.   13-17. The same for 'Hemp seeds' with 40 g.
+    18. Click "Save Meal".
+    19. Open the food diary.   20. In the "Breakfast" card, open Add Food.   21. Click "Meals".
+    22. Click 'Hemp Oatmeal <tag>'.   23. In "Log Meal: Hemp Oatmeal <tag>", save the entry (the meal builder in diary
+        mode posts it to /api/food-entry-meals).
+Labels from SparkyFitnessFrontend/src at v0.16.6.1 (MealManagement.tsx, MealBuilder.tsx, FoodSearch.tsx,
+LogMealDialog.tsx); the diary's button labels in steps 20 and 23 are UNVERIFIED.
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory: the values it typed or chose, its steps as
+intents, the pages it passed and how it saw the task was done. Never passed: what the server stored.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen), for the run's date:
+    GET /api/food-entry-meals/by-date/{date}   the meal entry whose name holds the run's tag: name, description,
+                                               quantity, unit
+    GET /api/food-entries/by-date/{date}       the food entries of that meal entry, or the entry whose food_name
+                                               holds the run's tag: food_name, quantity, unit, calories, protein,
+                                               carbs, fat, dietary_fiber
+Website: a meal entry with the description and two food entries (60 g and 40 g, with fiber). App 1.3.4: no meal
+entry, one food entry 'Hemp Oatmeal <tag>' with calories 449, protein 21, carbs 44, fat 23 and no fiber. App
+1.4.0: as the website.

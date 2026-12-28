@@ -1,0 +1,7 @@
+APP:          BeeCount, package com.tntlikely.beecount, source https://github.com/TNT-Likely/BeeCount
+Server:       BeeCount Cloud 1.8.0; images pinned in docker/beecount-574
+Website:      BeeCount Cloud's web pages
+API:          REST of BeeCount Cloud
+Account:      tester@example.test, made with the server (docker/beecount-574/recipe.py)
+Domain:       bookkeeping
+Site:         config/beecount-574 (built 2026-12-24; journey update-a-valuation), port 12930; the emulator reaches it at 10.0.2.2:12930

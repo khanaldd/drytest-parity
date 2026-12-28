@@ -1,0 +1,20 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Editing contacts will delete/clear hidden fields instead of ignoring them"
+Link:      https://github.com/SimpleMobileTools/Simple-Contacts/issues/182
+Opened:    2018-05-30 by sriedl
+State:     closed (completed), closed 2018-06-19
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (sriedl, 2018-05-30)
+------------------------------------------------------------------------------------------------
+Using _Release 4.0.3_ with contacts from DAVdroid:
+
+I regularly use the contact fields "Organisation" and "Website".
+When I "mange shown contact fields" to **not display** those fields, and edit a contact, the Organisation field is discarded.
+
+This app behavior silently removes information from my contacts.
+
+I think the anticipated behavior is to keep hidden fields and leave them untouched after edits.

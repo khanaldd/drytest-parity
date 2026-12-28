@@ -1,0 +1,83 @@
+THE GUI JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: Invoice Ninja issue #234, https://github.com/invoiceninja/app/issues/234
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the
+task (pick a product on the Tasks tab of an invoice) and the web comparison. The client,
+product, rate and hours are ours (see bug.md), because the report gives no rate or hours.
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+----------------------------------------------------------------------------------------------------
+    Turn on Show Tasks Table in Settings. Create a client named 'Acme {run_tag}'. Create a product named 'Consultation {run_tag}' with rate 100. Then create a new invoice for 'Acme {run_tag}', open the Tasks tab, add 'Consultation {run_tag}' as a line with 2 hours, and save the invoice.
+
+<run_tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own client, product and invoice.
+The agents are not told about the bug, the expected stored values, or where anything is in the app.
+The report gives the invoice task; the client, product, rate and hours are ours (see bug.md).
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The Invoice Ninja server at version 5.14.1 with its first setup done. The test account 'tester' is made by the recipe (docker/invoiceninja-234/recipe.py). No client, product or invoice is seeded: all are created in the app during the task.
+
+C. THE PATH IN THE APP (one action per line)
+----------------------------------------------------------------------------------------------------
+Enabling the Tasks tab, about 3 actions (UNVERIFIED: the exact Settings labels were not walked through):
+1. Open Settings.
+2. Open Task Settings.
+3. Turn on Show Tasks Table.
+
+Making the client and the product, about 8 actions (UNVERIFIED: the exact form labels were not walked through):
+4. Open Clients.
+5. Start a new client.
+6. Type the name 'Acme {run_tag}'.
+7. Save the client.
+8. Open Products.
+9. Start a new product.
+10. Type the name 'Consultation {run_tag}' and the rate 100 (2 actions).
+11. Save the product.
+
+Making the invoice and adding the product from the Tasks tab (the report's own task), about 11 actions:
+12. Open Invoices.
+13. Start a new invoice.
+14. Pick the client 'Acme {run_tag}'.
+15. Open the Tasks tab.
+16. Add a line.
+17. Pick the product 'Consultation {run_tag}'.
+18. Type the hours 2.
+19. Save the line.
+20. Save the invoice. This is where the bug acts: the picked product lands on the Products tab as a product line with a quantity, instead of staying on the Tasks tab as an hourly line.
+21. Open the saved invoice.
+22. Open its line items to see the line on the Products tab.
+
+About 22 actions in all (estimate). The invoice-only path, with a client and product seeded by the server, is about 11 actions.
+
+D. THE PATH ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open Settings and turn on Show Tasks Table.
+     2. Create a client 'Acme <tag>'.
+     3. Create a product 'Consultation <tag>' with rate 100.
+     4. Create a new invoice for 'Acme <tag>'.
+     5. Open the Tasks tab.
+     6. Add 'Consultation <tag>' as a line with 2 hours.
+     7. Save the invoice.
+    Done: the invoice stores one hourly task line for 'Consultation <tag>', 2 hours, rate 100.
+    UNVERIFIED: the Invoice Ninja web UI's exact labels and the web invoice flow were not walked through; hand validation must confirm them.
+
+E. WHAT IS PASSED TO THE APP AGENT
+----------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose,
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run. The app
+agent does not know which stored values are right; the tool compares the stored data after the run.
+
+F. WHAT THE TOOL COMPARES
+----------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen), through the Invoice Ninja JSON API:
+    GET /api/v1/invoices        the invoices; find the invoice for client 'Acme <tag>'
+Website: one hourly task line for 'Consultation <tag>', 2 hours, rate 100. APK alone / with memory (before fix): one product line for 'Consultation <tag>' on the Products tab, with a quantity instead of hours. App (after fix): one hourly task line, 2 hours, rate 100.
+UNVERIFIED: the exact stored type values for a task line vs a product line (invoice_item_type_id values); hand validation must record them from the API after each run.

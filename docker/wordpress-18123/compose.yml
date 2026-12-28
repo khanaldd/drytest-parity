@@ -1,0 +1,51 @@
+# Bug wordpress-18123 (WordPress app #18123, a page's address changes with its title): WordPress 6.1.1, the release of the report's month;
+# the images are pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12810. The site answers
+# under the address it is asked by, so the browser and the phone use the same site. It asks no other server for anything.
+services:
+  wordpress:
+    image: wordpress:6.1.1-php8.1-apache@sha256:60f145aa78c6478caedc3db40edc2701741a801eb553ce8c3d1e835da35b07a0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:12810:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress-local-test
+      WORDPRESS_DB_NAME: wordpress
+      SITE_PASSWORD: ${PARITY_WORDPRESS_18123_PASSWORD:?run ./servers.sh up wordpress-18123}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+        define('WP_HTTP_BLOCK_EXTERNAL', true);
+        if (!empty($$_SERVER['HTTP_HOST'])) { define('WP_HOME', 'http://' . $$_SERVER['HTTP_HOST']); define('WP_SITEURL', 'http://' . $$_SERVER['HTTP_HOST']); }
+    volumes:
+      - site-files:/var/www/html
+      - ./setup.php:/parity/setup.php:ro
+      - ./probe.php:/parity/probe.php:ro
+  db:
+    image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress-local-test
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    volumes:
+      - site-db:/var/lib/mysql
+volumes:
+  site-files:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  site-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

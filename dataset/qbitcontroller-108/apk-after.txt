@@ -1,0 +1,6 @@
+File:         qbitcontroller-0.8.3.apk
+URL:          https://github.com/Bartuzen/qBitController/releases/download/v0.8.3/qbitcontroller-0.8.3.apk
+Package:      dev.bartuzen.qbitcontroller
+Version:      0.8.3, versionCode 16
+Size:         4266340 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (published 2024-01-06); versionCode read from app/build.gradle.kts at the tag

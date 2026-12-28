@@ -1,0 +1,90 @@
+THE GUI JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: Fossify Calendar issue #1019, https://github.com/FossifyOrg/Calendar/issues/1019
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the setup and the
+task. Their words are quoted in bug.md ("Original report").
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+----------------------------------------------------------------------------------------------------
+    Set new events to use the last used calendar. Then create an event 'Alpha <tag>' in the calendar 'cal<tag>' for tomorrow from 10:00 to 11:00. Then create a second event 'Beta <tag>' for the day after tomorrow from 10:00 to 11:00, in the same calendar as the first one. Then sync the calendar, so the server holds the events.
+
+<tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own calendar entries.
+The agents are not told about the bug, the expected stored values, or where anything is in the app.
+The report gives the setting and the task; the calendar name, dates and times are ours (see bug.md).
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    the calendar 'cal{run_tag}', made by [[prepare]] in config/fossify-1019/service.toml through the adapter (MKCALENDAR on the Nextcloud server), and removed by [[cleanup]] afterwards. The Nextcloud server has the bundled Calendar app enabled (docker/fossify-1019/recipe.py). DAVx5 is set up with the Nextcloud account (the android-login setup in journeys.toml). The agents do not set any of this.
+
+
+C. THE PATH IN THE APP (one action per line)
+----------------------------------------------------------------------------------------------------
+The setting (the report's steps 1-2), about 6 actions:
+1. Open the navigation drawer.
+2. Open Settings.
+3. Open "New events".
+4. Open "Default calendar".
+5. Choose "Last used calendar".
+6. Go back to the calendar view.
+
+The first event (the report's step 3), about 12 actions:
+7. Tap "+" to create a new event.
+8. Type the title 'Alpha {run_tag}'.
+9. Tap the calendar field and choose 'cal{run_tag}' (2 actions).
+10. Open the date field and pick tomorrow (2 actions).
+11. Set the start time to 10:00 and the end time to 11:00 (about 4 actions).
+12. Save the event.
+
+The second event (the report's steps 4-5), about 10 actions:
+13. Tap "+" to create another event.
+14. Type the title 'Beta {run_tag}'.
+15. Open the date field and pick the day after tomorrow (2 actions).
+16. Set the start time to 10:00 and the end time to 11:00 (about 4 actions).
+17. Save the event. This is where the bug acts: the calendar field shows "Local calendar" instead of 'cal{run_tag}', so the event is stored in the Local calendar and never reaches the server.
+
+Syncing (so the probe can read the server), about 4 actions:
+18. Open DAVx5.
+19. Sync the account.
+20. Wait for the sync to finish.
+
+About 32 actions in all. The end time may already default to one hour after the start time (UNVERIFIED), which would make steps 11 and 16 shorter; the counts above are estimates.
+
+
+D. THE PATH ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open the Calendar app.
+     2. Click "New event".
+     3. Type 'Alpha <tag>'.
+     4. Choose the calendar 'cal<tag>'.
+     5. Set the date to tomorrow, 10:00 to 11:00.
+     6. Save the event.
+     7. Click "New event".
+     8. Type 'Beta <tag>'.
+     9. Choose the calendar 'cal<tag>' (the website remembers the last used calendar).
+    10. Set the date to the day after tomorrow, 10:00 to 11:00.
+    11. Save the event.
+    Done: both events are in the calendar 'cal<tag>'.
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+----------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose,
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run. The app
+agent does not know which stored values are right; the tool compares the stored data after the run.
+
+
+F. WHAT THE TOOL COMPARES
+----------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen), through the adapter:
+    GET /events?calendar=cal<tag>        the calendar's events, sorted by summary ("summary" for each)
+Website: "Alpha <tag>" and "Beta <tag>" both present. APK alone / with memory (before fix): only "Alpha <tag>" present ("Beta <tag>" is in the app's Local calendar, never synced). App (after fix): both present.

@@ -1,0 +1,7 @@
+# What `./run.sh demo` must find when the target follows scripts.faulty.toml.
+# Journeys not listed here must come out as PARITY_OK.
+
+[expected]
+create-repo = "STATE_MISMATCH"
+create-issue = "TARGET_INCOMPLETE"
+close-issue = "STATE_MISMATCH"

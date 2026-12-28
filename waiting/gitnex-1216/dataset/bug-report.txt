@@ -1,0 +1,226 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Unable to apply a label to an issue"
+Link:      https://codeberg.org/gitnex/GitNex/issues/1216
+Opened:    2022-11-01 by Q3x7Dvh
+State:     closed, closed 2022-11-02
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Q3x7Dvh, 2022-11-01)
+------------------------------------------------------------------------------------------------
+## # Describe your matter briefly
+
+When creating a new issue or editing an existing one, I am unable to apply existing labels.![](https://)
+
+When I click `Labels` during creation of a new issue I receive a message that says `Nothing in here` (See attached screenshot).
+
+When I select an existing issue, click the dot menu, then click `Labels` the dialog disappears but nothing further happens.
+
+I have confirmed that labels for this repository do exist and are visible from the `Labels` tab of the GitNex app.
+<br>
+
+##### What did you expect?
+---
+I expect to see a selectable list of labels when creating a new issue and be able to select an label when editing an existing issue.
+<br>
+
+##### Some additional details
+---
+
+* The version of **Gitea** you are using: **1.17.3**
+* The version of **GitNex** you are using: **4.5.0 / 450**
+* Source of installation (Play Store, F-Droid, APK): **F-Droid**
+* Current android version and phone model/manufacturer: **Realme 7 Pro, Android 12**
+* The type of certificate your instance is using (self-signed, signed): **Signed via Let's Encrypt**
+* How you used to log in (via password or token): **Token**
+<br>
+
+---
+- [x] I carefully read the [contribution guidelines](https://codeberg.org/gitnex/GitNex/wiki/Contributing).
+  <br>
+
+------------------------------------------------------------------------------------------------
+COMMENT (qwerty287, 2022-11-01)
+------------------------------------------------------------------------------------------------
+Works here 🤔 Can you try to do some further debugging?
+
+1. Logs of the app
+2. Logs of Gitea (do you see the request there? Can you try to manually perform this request and verify that the API returns some labels?)
+
+------------------------------------------------------------------------------------------------
+COMMENT (Q3x7Dvh, 2022-11-01)
+------------------------------------------------------------------------------------------------
+#### Gitea Logs
+I assume that GitNex uses the `/repos/{owner}/{repo}/labels` endpoint to populate the labels drop-down menu.
+
+I executed:
+```shell
+$ curl -X 'GET' \
+  'https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels?token=<TOKEN>' \
+  -H 'accept: application/json'
+```
+
+and got back the list of default labels I created for this repo:
+```json
+[
+  {
+    "id": 16,
+    "name": "bug",
+    "color": "ee0701",
+    "description": "Something is not working",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/16"
+  },
+  {
+    "id": 17,
+    "name": "duplicate",
+    "color": "cccccc",
+    "description": "This issue or pull request already exists",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/17"
+  },
+  {
+    "id": 18,
+    "name": "enhancement",
+    "color": "84b6eb",
+    "description": "New feature",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/18"
+  },
+  {
+    "id": 19,
+    "name": "help wanted",
+    "color": "128a0c",
+    "description": "Need some help",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/19"
+  },
+  {
+    "id": 20,
+    "name": "invalid",
+    "color": "e6e6e6",
+    "description": "Something is wrong",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/20"
+  },
+  {
+    "id": 21,
+    "name": "question",
+    "color": "cc317c",
+    "description": "More information is needed",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/21"
+  },
+  {
+    "id": 22,
+    "name": "wontfix",
+    "color": "ffffff",
+    "description": "This won't be fixed",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/22"
+  }
+]
+```
+
+I then applied one of the labels to the repo to check:
+```shell
+$ curl -X 'POST' \
+  'https://<DOMAIN>/api/v1/repos/test_user/test_repo/issues/1/labels?token=<TOKEN>' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "labels": [
+    19
+  ]
+}'
+```
+
+and got back a successful application:
+```json
+[
+  {
+    "id": 19,
+    "name": "help wanted",
+    "color": "128a0c",
+    "description": "Need some help",
+    "url": "https://<DOMAIN>/api/v1/repos/test_user/test_repo/labels/19"
+  }
+]
+```
+
+------------------------------------------------------------------------------------------------
+COMMENT (Q3x7Dvh, 2022-11-01)
+------------------------------------------------------------------------------------------------
+#### Gitea Logs
+
+The Gitea server log shows two endpoint calls when I select the `Labels` button in GitNex:
+```log
+<IP ADDRESS>:0 - test_user [01/Nov/2022:10:45:59 &#43;0000] "GET /api/v1/repos/test_user/test_repo/labels HTTP/1.1" 200 1114 "\" \"okhttp/5.0.0-alpha.2"
+<IP ADDRESS>:0 - test_user [01/Nov/2022:10:46:00 &#43;0000] "GET /api/v1/orgs/test_user/labels HTTP/1.1" 404 131 "\" \"okhttp/5.0.0-alpha.2"
+```
+
+The call to get the list of repository labels succeeds, but the second call returns a 404 error. I would expect this, as there is no organisation with the name `test_user`.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Q3x7Dvh, 2022-11-01)
+------------------------------------------------------------------------------------------------
+#### App Logs
+
+I not having much luck with app logs. I executed logcat against the PID of the application, but even with verbose output I only get the following when I touch the `Labels` button:
+
+```
+XX-XX XX:XX:24.920 12740 12740 I oplus.android.OplusFrameworkFactoryImpl: get feature:IOplusDynamicVsyncFeature
+XX-XX XX:XX:24.921 12740 12740 I oplus.android.OplusFrameworkFactoryImpl: get feature:IOplusDynamicVsyncFeature
+XX-XX XX:XX:24.921 12740 12740 I oplus.android.OplusFrameworkFactoryImpl: get feature:IOplusDynamicVsyncFeature
+XX-XX XX:XX:24.927 12740 12740 V OplusZoomWindowDecorViewHelper: removeZoomView
+XX-XX XX:XX:24.929 12740 19890 E BLASTBufferQueue: BLASTBufferItemConsumer::onDisconnect()
+XX-XX XX:XX:24.930 12740 19890 D OpenGLRenderer: endAllActiveAnimators on 0xb40000711b09a800 (RippleDrawable) with handle 0xb400007121d16740
+XX-XX XX:XX:24.946 12740 12740 I Quality : Skipped: false 1 cost 21.817322 refreshRate 0 processName org.mian.gitnex
+```
+
+Is there any other way I can get hold of debug logs for GitNex?
+
+------------------------------------------------------------------------------------------------
+COMMENT (qwerty287, 2022-11-01)
+------------------------------------------------------------------------------------------------
+Thanks. Logging is unfortunately something not very well-working, but thanks for looking this up. This means it's a Gitnex issue. I can see what could be the reason.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Q3x7Dvh, 2022-11-01)
+------------------------------------------------------------------------------------------------
+> Thanks. Logging is unfortunately something not very well-working, but thanks for looking this up. This means it's a Gitnex issue. I can see what could be the reason.
+
+Anything I can do to help? If you have a debug APK of GitNex I can install it and log outputs.
+
+------------------------------------------------------------------------------------------------
+COMMENT (mmarif, 2022-11-01)
+------------------------------------------------------------------------------------------------
+The easiest would be to share the URL and test account for that repo. You can share it via discord with any of the maintainers OR send it to the email: hello AT gitnex DOT com
+
+------------------------------------------------------------------------------------------------
+COMMENT (Q3x7Dvh, 2022-11-01)
+------------------------------------------------------------------------------------------------
+> The easiest would be to share the URL and test account for that repo. You can share it via discord with any of the maintainers OR send it to the email: hello AT gitnex DOT com
+
+Done. Thanks!
+
+------------------------------------------------------------------------------------------------
+COMMENT (qwerty287, 2022-11-01)
+------------------------------------------------------------------------------------------------
+Thanks, I'm able to reproduce it with your test account.
+
+------------------------------------------------------------------------------------------------
+COMMENT (qwerty287, 2022-11-02)
+------------------------------------------------------------------------------------------------
+Found and fixed in #1217
+
+------------------------------------------------------------------------------------------------
+COMMENT (Q3x7Dvh, 2022-11-02)
+------------------------------------------------------------------------------------------------
+@qwerty287
+
+>Found and fixed in #1217
+
+Great, thanks for your quick work!
+
+Am I fine to close this issue?
+
+------------------------------------------------------------------------------------------------
+COMMENT (qwerty287, 2022-11-02)
+------------------------------------------------------------------------------------------------
+No, just wait until the PR is merged. The issue will be closed automatically then.

@@ -1,0 +1,37 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+Ultrasonic issue #528: "Saving playlists does not work"
+Link:      https://github.com/ultrasonic/ultrasonic/issues/528
+Opened:    2021-06-19 by Sohalt
+State:     closed (completed), closed 2021-06-21
+Fixed by:  https://github.com/ultrasonic/ultrasonic/pull/529 ("Fix save playlist", merged 2021-06-21, merge commit 6fca6d918c1f410ab30484578c7856308ce26cfe), released in 2.22.0
+Copied:    2026-12-08, from the GitHub API (issue text and all comments, as they are).
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Sohalt, 2021-06-19)
+------------------------------------------------------------------------------------------------
+## Problem description
+
+Trying to save a playlist results in a toast with an error message about a non null parameter being null. The playlist is not saved. 
+
+### Steps to reproduce
+
+Queue some songs and try to save the queue as a playlist.
+
+## System information
+
+ * **Ultrasonic version**: 2.21.0
+ * **Android version**: 11
+ * **Device info**: Google Pixel 4a
+
+------------------------------------------------------------------------------------------------
+COMMENT (tzugen, 2021-06-21)
+------------------------------------------------------------------------------------------------
+This is a bug I introduced in 2.21.
+I would propose to release 2.2.2 after the Pr has been merged
+
+------------------------------------------------------------------------------------------------
+COMMENT (ogarcia, 2021-06-21)
+------------------------------------------------------------------------------------------------
+@tzugen after merge #529 and #530 will perform a new release :wink:

@@ -1,0 +1,47 @@
+Issue: https://github.com/Etar-Group/Etar-Calendar/issues/2197
+Title: Duplicating an event merges all guest addresses into one invalid address; the copy is saved without guests
+Opened: 2026-10-23 by PropertyGen. Closed: 2026-10-29.
+
+Body (word for word):
+---
+**Describe the bug**
+"Duplicate" passes the guests of the original event to the editor without any separator between the addresses. The Guests field of the copy shows one invalid address `alice@example.combob@example.com`, and the saved copy has no guests at all.
+
+**To Reproduce**
+Steps to reproduce the behavior:
+1. Create an event "Team lunch" with the guests `alice@example.com` and `bob@example.com` and save it. The event shows both guests.
+2. Open the event → ⋮ → **Duplicate**.
+3. The Guests field shows a single chip `alice@example.combob@example.com` (marked as invalid).
+4. Tap **Done**. The new "Team lunch" event has no guests.
+
+**Expected behavior**
+The copy has the same guests as the original (`alice@example.com`, `bob@example.com`).
+
+**Screenshots**
+
+| Original event | After Duplicate |
+| :---: | :---: |
+| <img width="250" alt="Event with two guests" src="https://github.com/user-attachments/assets/9c7c3a5d-6b89-441e-8102-2fc71997f6ff" /> | <img width="250" alt="Duplicate guests merged" src="https://github.com/user-attachments/assets/eeb63160-8432-4d8b-ae46-3394dfb46f96" /> |
+| The original event with its two guests (the event's own reminder popped up at the top when the screenshot was taken). | After ⋮ → Duplicate: both addresses are merged into one invalid guest. |
+
+
+**Smartphone (please complete the following information):**
+ - Device: pixel
+ - OS: Android 11 
+ - Browser: N/A
+ - Version: Etar 1.0.57 (F-Droid, versionCode 57), the latest release
+
+**Additional context**
+Checking the calendar provider afterwards: the original event has both attendees, the copy has none.
+
+`EventInfoFragment.duplicateEvent()` joins the attendee emails with `Collectors.joining()` (no delimiter) and puts the result into `Intent.EXTRA_EMAIL`; `CalendarEventModel` splits that extra on space, comma or semicolon, so it gets one merged "address". The code is the same on current master.
+https://github.com/Etar-Group/Etar-Calendar/blob/51bf4ecf0b13659fae753ae6cf129bee1f987d52/app/src/main/java/com/android/calendar/EventInfoFragment.java#L1336-L1340
+https://github.com/Etar-Group/Etar-Calendar/blob/51bf4ecf0b13659fae753ae6cf129bee1f987d52/app/src/main/java/com/android/calendar/CalendarEventModel.java#L197-L199
+
+Possible fix: `Collectors.joining(",")`, as `ImportActivity` already does for the same extra.
+
+---
+
+Comments (word for word):
+---
+(no comments)

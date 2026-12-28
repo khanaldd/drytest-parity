@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/collect-3033/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "remove-the-second-member"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to ODK Central at {server} with the email address '{username}' and the password <<password>>. In the project 'Parity', the form 'Household visit' is there: its group of questions for one member of the household stands on one page, as in the report, and is repeated for each member. Fill it in for four members in this order: Okello Peter, Akello Rose, Opio James and Auma Grace, then take the group of Akello Rose out from its own page, and send the form."
+# What the app's runs are told instead.
+signin_app = "The server's address goes into General Settings, Server: the URL http://10.0.2.2:14280/v1/key/<<token>>/projects/1, without a user name and a password. The form 'Household visit' is there: its group of questions for one member of the household stands on one page, as in the report, and is repeated for each member. Fill it in for four members in this order: Okello Peter, Akello Rose, Opio James and Auma Grace, then take the group of Akello Rose out from its own page, and send the form."
+start_path = "/"
+goal = "Sign in to ODK Central at {server} with the email address '{username}' and the password <<password>>. In the project 'Parity', the form 'Household visit' is there: its group of questions for one member of the household stands on one page, as in the report, and is repeated for each member. Fill it in for four members in this order: Okello Peter, Akello Rose, Opio James and Auma Grace, then take the group of Akello Rose out from its own page, and send the form. Then fill in the form 'Household visit' for the village Nakasero with the head Okello Peter and the members Okello Peter, Akello Rose, Opio James and Auma Grace, take Akello Rose out again, and send the form."
+probes = [
+  { probe = "submissions" },
+]
+expect = [
+  { probe = "submissions", path = "0.all_names", equals = "Okello Peter | Opio James | Auma Grace" },
+]

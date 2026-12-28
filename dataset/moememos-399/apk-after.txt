@@ -1,0 +1,6 @@
+File:         moememos-v2.0.6.apk
+URL:          https://github.com/mudkipme/MoeMemosAndroid/releases/download/2.0.6/moememos-v2.0.6.apk
+Package:      me.mudkip.moememos
+Version:      2.0.6, versionCode 51
+Size:         4287501 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix; versionCode read from the app's build file at the tag

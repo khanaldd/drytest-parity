@@ -1,0 +1,19 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "description"
+   },
+   {
+    "click": "scrim"
+   }
+  ],
+  "when": [
+   {
+    "probe": "described",
+    "count": 0
+   }
+  ],
+  "note": "a first description was typed and the details were closed, and no photo has a description (the report: what is typed is ignored; the app throws it away when it draws the field again)"
+ }
+}

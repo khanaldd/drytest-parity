@@ -1,0 +1,27 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/kitshn-app/kitshn/issues/352 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Tandoor space with the account tester, the recipe 'Parity Stew' with salt, water, flour, tomato and onion, of which salt and water are marked "ignore for shopping", and an empty shopping list.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the recipe Parity Stew.
+2. Open its menu.
+3. Choose to add it to the shopping list.
+4. Leave the preselected ingredients as they are.
+5. Confirm. This is where the bug acts: salt and water are stored too.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the recipe Parity Stew.
+2. Open its menu.
+3. Choose to add it to the shopping list; salt and water are not selected.
+4. Confirm.

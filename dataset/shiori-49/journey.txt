@@ -1,0 +1,26 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/DesarrolloAntonio/Shiori-Android-Client/issues/49 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Shiori server with the account tester and no bookmark. The server fetches the saved page from the internet to make the archive. The server's own setting for archives stays as it comes, as in the crawl's proof.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the settings and turn on Create archive.
+2. Go back and add a bookmark by hand.
+3. Type the address of a page.
+4. Save. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Add a bookmark.
+2. Type the address of a page.
+3. Turn on Create archive.
+4. Save.

@@ -1,0 +1,16 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "keep both"
+   }
+  ],
+  "when": [
+   {
+    "probe": "copies",
+    "count": 0
+   }
+  ],
+  "note": "'Keep both' was chosen for the copy and the server has no second file (the report: the copy ends with an error)"
+ }
+}

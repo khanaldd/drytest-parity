@@ -1,0 +1,7 @@
+File:         wpandroid-14.0-universal.apk
+URL:          https://github.com/wordpress-mobile/WordPress-Android/releases/download/14.0/wpandroid-14.0-universal.apk
+Package:      org.wordpress.android
+Version:      14.0, versionCode 821
+Size:         40706171 bytes
+SHA-256:      da8de6e267a0130e66b9892ec0861494ae957e4fbeb30fb6445a9bb255057c54
+Why this version: the last release before the fix

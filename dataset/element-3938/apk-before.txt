@@ -1,0 +1,13 @@
+File:          im.vector.app_40102004.apk
+URL:           https://github.com/element-hq/element-android/releases/download/v1.2.0/vector-gplay-x86_64-release-signed.apk
+Package:       im.vector.app   (aapt2 dump badging)
+Version:       1.2.0   versionCode 40102004   (aapt2 dump badging)
+Target SDK:    30 (not affected by Android 17's local network rule, which applies from target 37)
+Native code:   'x86_64'
+Size:          47280943 bytes
+SHA-256:       c749f51c58fd17f581e6d4e2ee848962cbde4967ba8d50d2078ceddf78546735
+Signer:        certificate SHA-256 f3ff38d2e5a63884864a4e0d45c53b198e7e39c0505bd963f555d6532deabf5f (apksigner; the developer's key, the same as 1.2.1)
+Checked:       2026-12-07, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\im.vector.app\im.vector.app_40102004.apk
+Released:      2021-08-12 (https://github.com/element-hq/element-android/releases/tag/v1.2.0)
+Why this version: the last release before the fix (GitHub compare: v1.2.0 does not contain 2982fdc); restricted rooms came in 1.1.16 (CHANGES.md: "Spaces | Support restricted room access in room settings"), and v1.2.0's RoomJoinRulesAllowEntry still writes the old {"space", "via"} format. The x86_64 build of the release

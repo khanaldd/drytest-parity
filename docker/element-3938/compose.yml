@@ -1,0 +1,97 @@
+# Bug element-3938 (Element Android #3938): Synapse 1.41.1, the newest release before the report (inferred), with
+# Element Web 1.8.2 (released the same day) as the website. One nginx in front serves both on one port: /_matrix and
+# /_synapse go to Synapse, everything else to Element Web. Published on 127.0.0.1 only; the emulator reaches the
+# homeserver at 10.0.2.2:9231.
+# One answer is changed on its way to the app: Element 1.2.0 looks for the server's room kinds under "room_capabilities"
+# (GetCapabilitiesResult.kt at v1.2.0), Synapse sends them as "org.matrix.msc3244.room_capabilities", and 1.2.1 reads that
+# name. Without this 1.2.0 never offers "Space members only" (96 steps spent on it, 2026-12-22). The reporter had a
+# development build. Only the name is changed, only for the app; the website gets Synapse's answer as it is.
+# synapse-init writes homeserver.yaml from the image's template (migrate_config: SQLite, no TLS, registration closed,
+# a shared secret for the recipe's register_new_matrix_user), then synapse runs with it.
+services:
+  synapse-init:
+    image: matrixdotorg/synapse:v1.41.1
+    command: migrate_config
+    environment:
+      SYNAPSE_SERVER_NAME: parity.test
+      SYNAPSE_REPORT_STATS: "no"
+      SYNAPSE_NO_TLS: "1"
+      SYNAPSE_REGISTRATION_SHARED_SECRET: ${PARITY_ELEMENT_3938_PASSWORD:?run ./servers.sh up element-3938}
+    volumes:
+      - synapse-data:/data
+  synapse:
+    image: matrixdotorg/synapse:v1.41.1
+    restart: unless-stopped
+    depends_on:
+      synapse-init:
+        condition: service_completed_successfully
+    volumes:
+      - synapse-data:/data
+  element:
+    image: vectorim/element-web:v1.8.2
+    restart: unless-stopped
+    configs:
+      - source: element-config
+        target: /app/config.json
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - synapse
+      - element
+    ports:
+      - "127.0.0.1:9231:80"
+    configs:
+      - source: proxy-config
+        target: /etc/nginx/conf.d/default.conf
+configs:
+  element-config:
+    content: |
+      {
+        "default_server_config": {
+          "m.homeserver": {"base_url": "http://127.0.0.1:9231", "server_name": "parity.test"}
+        },
+        "disable_custom_urls": true,
+        "disable_guests": true,
+        "disable_3pid_login": true,
+        "brand": "Element",
+        "features": {"feature_spaces": true},
+        "settingDefaults": {"UIFeature.registration": false, "UIFeature.passwordReset": false},
+        "room_directory": {"servers": ["parity.test"]},
+        "show_labs_settings": false
+      }
+  proxy-config:
+    content: |
+      map $$http_user_agent $$room_kinds {
+        default "org.matrix.msc3244.room_capabilities";
+        "~MatrixAndroidSDK" "room_capabilities";
+      }
+      server {
+        listen 80;
+        client_max_body_size 50m;
+        location = /.well-known/matrix/client { return 404; }
+        location = /_matrix/client/r0/capabilities {
+          proxy_pass http://synapse:8008;
+          proxy_set_header Host $$host;
+          proxy_set_header Accept-Encoding "";
+          sub_filter_types application/json;
+          sub_filter '"org.matrix.msc3244.room_capabilities"' '"$$room_kinds"';
+        }
+        location ~ ^/(_matrix|_synapse) {
+          proxy_pass http://synapse:8008;
+          proxy_set_header Host $$host;
+          proxy_set_header X-Forwarded-For $$remote_addr;
+        }
+        location / {
+          proxy_pass http://element:80;
+        }
+      }
+volumes:
+  synapse-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

@@ -1,0 +1,26 @@
+Issue: https://github.com/xlollx/Trackhop/issues/96
+Title: iTunes file Library.xml to Navidrome song playlist tracks are not allways in order from playlist of itunes.
+State: closed, opened 2026-11-26T17:56:24Z by raykai, closed 2026-11-26T18:50:53Z
+
+Body (word for word):
+### Trackhop version (and Bridge version, if installed)
+
+2.2.2
+
+### Services involved
+
+Files
+
+### What happened
+
+I'm getting there slowly got the ratings to work but now one other bug iTunes file Library.xml to Navidrome song playlist tracks are not in order from playlist of itunes.
+
+https://github.com/user-attachments/assets/657d68e1-8067-4557-83e9-b57dffa84204
+
+Comments (word for word, in order):
+- xlollx, 2026-11-26T18:36:15Z: "Thanks for the video, it made the cause easy to see. On Navidrome, Trackhop adds songs in the playlist's order, but the ones it finds on a later run go to the end, and it had no way to move them back: **Keep the source order** wasn't even offered for Navidrome. That's fixed for the next release. Navidrome's API can't move a single song, so Trackhop writes the whole playlist back in the source's order."
+- xlollx, 2026-11-26T19:12:33Z: "It's out: [Trackhop 2.2.6](https://github.com/xlollx/Trackhop/releases/tag/v2.2.6) and [Desktop/Docker 2.2.5](https://github.com/xlollx/Trackhop/releases/tag/server-v2.2.5). Turn on **Keep the source order** in the sync and run it once: the playlists already out of order get put back too. Let me know how it looks on your side."
+- raykai, 2026-11-26T19:34:21Z: "thanks for your hard work seems to work. Any fast way to do it with REST API and PowerShell for 200+ playlist?"
+
+Fix: PR #98 "Navidrome and Subsonic keep the source's order; 2.2.6 and Desktop/Docker 2.2.5 (#96)", merged 2026-11-26T18:50:52Z, merge commit c26b01d637de2657882c9c59ffdc01a11dc24e07. Core change is 9 lines added in `android/core/src/main/kotlin/com/xlollx/songport/providers/SubsonicProvider.kt`: `canReorder` goes from false to true, and `reorderTracks` writes the playlist back whole through `replaceTracks` (`createPlaylist` with the playlist's id), copies included, because the Subsonic API has no move. Test added: `subsonicWritesThePlaylistBackInTheWantedOrder` in `ServerProvidersTest.kt`. PR body: "On Navidrome/Subsonic, 'Keep the source order' was never offered (`canReorder` false), so songs found on a later run stayed at the end of the playlist. ... Tested against Navidrome 0.58: a shuffled playlist came back in the source's order with the option on; with the option off, it stayed as it was."
+Fixed in release: app v2.2.6, published 2026-11-26; Desktop/Docker v2.2.5. Containment proven both ways by the GitHub compare API: the merge commit is 89 commits ahead of v2.2.2 (not in it) and identical to v2.2.6 (v2.2.6 IS the merge commit).

@@ -1,0 +1,6 @@
+File:         qbitcontroller-2.2.0-android.apk
+URL:          https://github.com/Bartuzen/qBitController/releases/download/v2.2.0/qbitcontroller-2.2.0-android.apk
+Package:      dev.bartuzen.qbitcontroller
+Version:      2.2.0, versionCode 28
+Size:         6257343 bytes (from the crawl's proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (published 2026-05-05); versionCode read from Versions.kt at the tag

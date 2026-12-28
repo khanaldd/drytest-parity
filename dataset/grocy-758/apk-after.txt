@@ -1,0 +1,12 @@
+File:          xyz.zedler.patrick.grocy_49.apk
+URL:           https://f-droid.org/archive/xyz.zedler.patrick.grocy_49.apk
+Package:       xyz.zedler.patrick.grocy   (aapt2 dump badging)
+Version:       3.3.1   versionCode 49   (aapt2 dump badging)
+Target SDK:    34
+Size:          9417731 bytes
+SHA-256:       6661a544d34fc9b53052d6887ea23b5c21cc6b3faedffa87ac5754dd6fdca157
+Signer:        certificate SHA-256 4b656ad485a0d644514a028153c645116cd8948e00f9c43f0e7c88793499a064 (apksigner)
+Checked:       2026-12-03, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\xyz.zedler.patrick.grocy\xyz.zedler.patrick.grocy_49.apk
+Released:      2023-08-15 (https://github.com/patzly/grocy-android/releases/tag/v3.3.1)
+Why this version: the first release with the fix (pull request #747, merged 2023-08-15); the reporter confirmed "It's fixed"

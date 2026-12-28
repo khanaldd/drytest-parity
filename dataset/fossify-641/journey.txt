@@ -1,0 +1,83 @@
+THE GUI JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: Fossify Calendar issue #641, https://github.com/FossifyOrg/Calendar/issues/641
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the setup and the
+task. Their words are quoted in bug.md ("Original report").
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+----------------------------------------------------------------------------------------------------
+    Create a weekly recurring event 'Yoga <tag>' in the calendar 'cal<tag>' for next Wednesday from 18:00 to 19:00. Then move only the second occurrence to 19:00 to 20:00. Then sync the calendar, so the server holds the events.
+
+<tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own calendar entries.
+The agents are not told about the bug, the expected stored values, or where anything is in the app.
+The report creates the event on the website and edits one occurrence on the phone; the journey creates it in the app so both agents do the whole task (see bug.md).
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    the calendar 'cal{run_tag}', made by [[prepare]] in config/fossify-641/service.toml through the adapter (MKCALENDAR on the Nextcloud server), and removed by [[cleanup]] afterwards. The Nextcloud server has the bundled Calendar app enabled (docker/fossify-641/recipe.py). DAVx5 is set up with the Nextcloud account (the android-login setup in journeys.toml). The agents do not set any of this.
+
+
+C. THE PATH IN THE APP (one action per line)
+----------------------------------------------------------------------------------------------------
+Creating the recurring event (the report's setup, done in the app so both agents do the whole task — see "What was removed"), about 14 actions:
+1. Tap "+" to create a new event.
+2. Type the title 'Yoga {run_tag}'.
+3. Tap the calendar field and choose 'cal{run_tag}' (2 actions).
+4. Open the date field and pick next Wednesday (2 actions).
+5. Set the start time to 18:00 and the end time to 19:00 (about 4 actions).
+6. Open "Repeat" and choose "Weekly" (2 actions).
+7. Save the event.
+
+Moving one occurrence (the report's steps 4-5), about 10 actions:
+8. Open the event on the second Wednesday.
+9. Tap Edit.
+10. Choose "Only this event" when asked whether to change this event or the series.
+11. Change the start time to 19:00 and the end time to 20:00 (about 4 actions).
+12. Save the change.
+
+Syncing (so the probe can read the server), about 4 actions:
+13. Open DAVx5.
+14. Sync the account.
+15. Wait for the sync to finish.
+
+About 28 actions in all. The end time may already default to one hour after the start time (UNVERIFIED), which would make steps 5 and 11 shorter; the counts above are estimates.
+
+
+D. THE PATH ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open the Calendar app.
+     2. Click "New event".
+     3. Type 'Yoga <tag>'.
+     4. Choose the calendar 'cal<tag>'.
+     5. Set the date to next Wednesday, 18:00 to 19:00.
+     6. Set it to repeat weekly.
+     7. Save the event.
+     8. Open the second Wednesday's occurrence.
+     9. Edit only this occurrence.
+    10. Move it to 19:00 to 20:00.
+    11. Save.
+    Done: the master event is at 18:00 and the second occurrence at 19:00.
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+----------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose,
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run. The app
+agent does not know which stored values are right; the tool compares the stored data after the run.
+
+
+F. WHAT THE TOOL COMPARES
+----------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen), through the adapter:
+    GET /events?calendar=cal<tag>        the calendar's events, sorted by recurrence_id ("start_time" for each: the master first, the exception second)
+Website: master 18:00, exception 19:00. APK alone / with memory (before fix): master 18:00, exception 18:00 (the exception is synced with the original timestamp). App (after fix): master 18:00, exception 19:00.

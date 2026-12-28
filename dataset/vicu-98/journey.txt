@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/rendyhd/Vicu-Mobile/issues/98 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Vikunja server with the account tester and its empty project Inbox. No task.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Make a new task and give it a title.
+2. Open When, choose Tomorrow, then Other time.
+3. Set 1:00 PM and confirm.
+4. Save the task.
+5. Open the task again, then its When, then Pick a date.
+6. In the field Date and time change 1:00 PM to 1:05 PM by hand.
+7. Press Done. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Add a task.
+2. Open it and set its due date to tomorrow at 1:00 PM.
+3. Open the due date again and change the time to 1:05 PM.
+4. Confirm.

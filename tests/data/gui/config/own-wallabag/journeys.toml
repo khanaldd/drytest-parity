@@ -1,0 +1,7 @@
+[[journey]]
+id = "archive-and-tag-two"
+start_path = "/login"
+blank = true
+goal = "Tag Fixture A - Raised beds greenhouse and reviewed. Tag Fixture B - Seed inventory reviewed. Archive both. Leave Fixture C - Control unchanged."
+signin = "Sign in to the local server at {server} as {username} using <<password>>. Use only the configured test server and deny optional permissions. Do not enable backup, sharing or cloud accounts."
+probes = [{ probe = "entries" }]

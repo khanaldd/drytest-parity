@@ -1,0 +1,60 @@
+# Bug k9-6895: K-9 Mail #6895, an answer to an own sent mail goes out from the first identity (app 6.602)
+# Dataset record: dataset/k9-6895/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: one mailbox in Dovecot, with Roundcube as its website, in Docker (./servers.sh up k9-6895).
+
+name = "k9-6895"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:14300"
+api_url = "http://127.0.0.1:15300"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "{token}"
+token_env = "PARITY_K9_6895_TOKEN"
+
+[account]
+username = "tester@example.test"
+password_env = "PARITY_K9_6895_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.fsck.k9"
+host = "10.0.2.2:14300"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.fsck.k9/com.fsck.k9_36002.apk"
+apk_url = "https://f-droid.org/archive/com.fsck.k9_36002.apk"
+version_code = 36002
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CONTACTS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 60  # report mode: the app uploads a change some seconds after it was made
+
+[probes.messages]
+# The messages in Drafts and Sent and those sent by SMTP (docker/k9-6895/desk.py).
+path = "/messages"
+keep = ["folder", "from", "to", "subject"]
+sort_by = "folder"
+
+[probes.followups]
+# The answers to own sent messages: the sender of the answer and the sender of the message it answers.
+path = "/followups"
+keep = ["subject", "to", "from", "first_from"]
+sort_by = "subject"

@@ -1,0 +1,49 @@
+# Bug nextcloud-7925 (Nextcloud Android #7925, "Shares wrong folder"): Nextcloud 20.0.6, the reporter's server version, pinned by its digest.
+# MariaDB holds the data. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12502.
+services:
+  nextcloud:
+    image: nextcloud:20.0.6-apache@sha256:31c910470b2edc409107d86bf2ec8ae9ce71cc5b335d32b022e821d643813868
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:12502:80"
+    environment:
+      NEXTCLOUD_ADMIN_USER: tester
+      NEXTCLOUD_ADMIN_PASSWORD: ${PARITY_NEXTCLOUD_7925_PASSWORD:?run ./servers.sh up nextcloud-7925}
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-local-test
+      NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 10.0.2.2 localhost"
+    volumes:
+      - nextcloud-data:/var/www/html
+  # Not SQLite: it takes one writer at a time, and a phone that uploads two events together got "database is locked" for
+  # one of them (Etar #2197, 2026-12-22).
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: nextcloud-local-test
+    command: ["--transaction-isolation=READ-COMMITTED"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - nextcloud-db:/var/lib/mysql
+volumes:
+  nextcloud-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  nextcloud-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

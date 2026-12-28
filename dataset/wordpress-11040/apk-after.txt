@@ -1,0 +1,6 @@
+File:         wpandroid-14.1-universal.apk
+URL:          https://github.com/wordpress-mobile/WordPress-Android/releases/download/14.1/wpandroid-14.1-universal.apk
+Package:      org.wordpress.android
+Version:      14.1
+Size:         40781949 bytes (as the server gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

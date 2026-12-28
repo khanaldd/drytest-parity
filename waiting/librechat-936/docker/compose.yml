@@ -1,0 +1,88 @@
+# Bug librechat-936 (LibreChat Mobile #936, no more than ten subagents whatever the server allows): LibreChat 0.8.9 with MongoDB 8.0, without the
+# optional search and file services. Images pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:14330.
+# The server allows 20 subagents for an agent, as in the report; its model is only a name, nothing is ever asked of it.
+# adapter lists the agents with their subagents for the probes (port 15330).
+services:
+  mongodb:
+    image: mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef
+    restart: unless-stopped
+    command: ["mongod", "--noauth", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping: 1}).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  api:
+    image: librechat/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3080"
+      MONGO_URI: mongodb://mongodb:27017/LibreChat
+      DOMAIN_CLIENT: http://localhost:14330
+      DOMAIN_SERVER: http://localhost:14330
+      JWT_SECRET: librechat-936-local-test-jwt-secret
+      JWT_REFRESH_SECRET: librechat-936-local-test-refresh-secret
+      CREDS_KEY: "9360000000000000000000000000000000000000000000000000000000000936"
+      CREDS_IV: "93600000000000000000000000000936"
+      ENDPOINTS: agents,custom
+      ALLOW_EMAIL_LOGIN: "true"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_SOCIAL_LOGIN: "false"
+      SEARCH: "false"
+      BAN_VIOLATIONS: "false"
+      CHECK_BALANCE: "false"
+      TESTER_PASSWORD: ${PARITY_LIBRECHAT_936_PASSWORD:?run ./servers.sh up librechat-936}
+    configs:
+      - source: librechat-config
+        target: /app/librechat.yaml
+    ports:
+      - "127.0.0.1:14330:3080"
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    depends_on: [api]
+    environment:
+      ADAPTER_PORT: "8000"
+      TESTER_PASSWORD: ${PARITY_LIBRECHAT_936_PASSWORD:?run ./servers.sh up librechat-936}
+    ports:
+      - "127.0.0.1:15330:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+configs:
+  librechat-config:
+    content: |
+      version: 1.3.0
+      cache: true
+      endpoints:
+        agents:
+          disableBuilder: false
+          maxSubagents: 20
+        custom:
+          - name: "Local"
+            apiKey: "none"
+            baseURL: "http://127.0.0.1:9/v1"
+            models:
+              default: ["small-model"]
+              fetch: false
+            titleConvo: false
+            modelDisplayLabel: "Local"
+volumes:
+  mongo-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  mongo-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

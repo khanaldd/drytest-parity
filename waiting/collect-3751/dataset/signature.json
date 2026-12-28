@@ -1,0 +1,20 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "submissions",
+    "item": [
+     {
+      "field": "family_name",
+      "op": "empty"
+     },
+     {
+      "field": "next_of_kin",
+      "op": "not_empty"
+     }
+    ]
+   }
+  ],
+  "note": "the answer of the next of kin was removed, and the form that reached the server still has it and lacks the first answer of the page (the report: the first answer is removed even if a user tries to remove another answer)"
+ }
+}

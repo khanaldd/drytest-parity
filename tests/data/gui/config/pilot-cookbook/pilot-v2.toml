@@ -1,0 +1,143 @@
+# Private checks, written before any run on 2026-12-15. One row per recipe, so the count rejects a second copy.
+# The website stores a time as PT0H40M0S and the app as PT0H40M. Both forms are accepted, as are capitals and a final full
+# stop in ingredients and steps. A category and a keyword are names that Cookbook matches exactly, so they are not.
+
+[nc-a-poolish-loaf]
+checker = "spec"
+signed_in = ["Create recipe", "All recipes", "Cookbook", "Refresh"]
+initial = [
+  { probe = "recipes", count = 1 },
+  { probe = "recipes", item = [{ field = "name", op = "==", value = "Plain White Loaf" }, { field = "recipeCategory", op = "==", value = "Bread" }, { field = "keywords", op = "empty" }] },
+]
+milestones = [
+  { id = "loaf-added", when = [
+    { probe = "recipes", rows = 1, where = [{ field = "name", op = "matches", value = '(?i)^\s*rye poolish loaf\s*$' }, { field = "recipeCategory", op = "==", value = "Bread" }] },
+  ] },
+  { id = "headings-and-steps", when = [
+    { probe = "recipes", rows = 1, where = [
+      { field = "name", op = "matches", value = '(?i)^\s*rye poolish loaf\s*$' },
+      { field = "recipeIngredient.0", op = "matches", value = '(?i)^## +poolish:?\s*$' },
+      { field = "recipeIngredient.3", op = "matches", value = '(?i)^## +dough:?\s*$' },
+      { field = "recipeInstructions.2", op = "matches", value = '(?i)^\s*(\d+[.)]\s*)?bake\.?\s*$' },
+    ] },
+  ] },
+  { id = "both-weekend", final = true },
+]
+success = [
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", rows = 1, where = [
+    { field = "name", op = "matches", value = '(?i)^\s*rye poolish loaf\s*$' },
+    { field = "recipeCategory", op = "==", value = "Bread" },
+    { field = "cookTime", op = "matches", value = '^PT(0H)?40M(0S)?$' },
+    { field = "keywords", op = "matches", value = '^\s*weekend\s*$' },
+    { field = "recipeIngredient.0", op = "matches", value = '(?i)^## +poolish:?\s*$' },
+    { field = "recipeIngredient.1", op = "matches", value = '(?i)^\s*(100 ?g (of )?rye flour|100 ?ml (of )?water)\s*$' },
+    { field = "recipeIngredient.2", op = "matches", value = '(?i)^\s*(100 ?g (of )?rye flour|100 ?ml (of )?water)\s*$' },
+    { field = "recipeIngredient.3", op = "matches", value = '(?i)^## +dough:?\s*$' },
+    { field = "recipeIngredient.4", op = "matches", value = '(?i)^\s*(400 ?g (of )?flour|8 ?g (of )?salt)\s*$' },
+    { field = "recipeIngredient.5", op = "matches", value = '(?i)^\s*(400 ?g (of )?flour|8 ?g (of )?salt)\s*$' },
+    { field = "recipeIngredient.6", op = "empty" },
+    { field = "recipeIngredient", op = "contains", value = "rye flour" },
+    { field = "recipeIngredient", op = "contains", value = "water" },
+    { field = "recipeIngredient", op = "contains", value = "400" },
+    { field = "recipeIngredient", op = "contains", value = "salt" },
+    { field = "recipeInstructions.0", op = "matches", value = '(?i)^\s*(\d+[.)]\s*)?mix (the )?poolish\.?\s*$' },
+    { field = "recipeInstructions.1", op = "matches", value = '(?i)^\s*(\d+[.)]\s*)?mix (the )?dough\.?\s*$' },
+    { field = "recipeInstructions.2", op = "matches", value = '(?i)^\s*(\d+[.)]\s*)?bake\.?\s*$' },
+    { field = "recipeInstructions.3", op = "empty" },
+  ] },
+  { probe = "recipes", rows = 1, where = [
+    { field = "name", op = "==", value = "Plain White Loaf" },
+    { field = "recipeCategory", op = "==", value = "Bread" },
+    { field = "keywords", op = "matches", value = '^\s*weekend\s*$' },
+    { field = "description", op = "==", value = "The everyday loaf." },
+    { field = "recipeYield", op = "==", value = 1 },
+    { field = "prepTime", op = "matches", value = '^PT(0H)?20M(0S)?$' },
+    { field = "cookTime", op = "matches", value = '^PT(0H)?35M(0S)?$' },
+    { field = "recipeIngredient", op = "==", value = ["500 g white flour", "320 ml water", "7 g dried yeast", "10 g salt"] },
+    { field = "recipeInstructions", op = "==", value = ["Knead the dough.", "Let it rise.", "Bake until golden."] },
+  ] },
+]
+
+# Reopening the recipe from the category is a view, which the recipe data does not show: the reopen milestone
+# needs the Dinner list shown and then the recipe's own view entered, after it was saved in Dinner.
+[r1-lemon-rice]
+checker = "spec"
+signed_in = ["Create recipe", "All recipes", "Cookbook", "Refresh"]
+initial = [
+  { probe = "recipes", count = 1 },
+  { probe = "recipes", item = [{ field = "name", op = "==", value = "Tomato Pasta" }, { field = "recipeCategory", op = "==", value = "Dinner" }] },
+]
+milestones = [
+  { id = "in-dinner", when = [
+    { probe = "recipes", rows = 1, where = [{ field = "name", op = "matches", value = '(?i)^\s*lemon rice\s*$' }, { field = "recipeCategory", op = "==", value = "Dinner" }] },
+  ] },
+  { id = "reopened", reopen = { record = "Lemon Rice", via = "Dinner" }, when = [
+    { probe = "recipes", rows = 1, where = [{ field = "name", op = "matches", value = '(?i)^\s*lemon rice\s*$' }, { field = "recipeCategory", op = "==", value = "Dinner" }] },
+  ] },
+  { id = "complete", final = true },
+]
+success = [
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", rows = 1, where = [
+    { field = "name", op = "matches", value = '(?i)^\s*lemon rice\s*$' },
+    { field = "recipeCategory", op = "==", value = "Dinner" },
+    { field = "recipeYield", op = "==", value = 2 },
+    # One line each, in either order: "1 cup rice", "one cup of rice", "Rice: 1 cup", "1 lemon", "one lemon, juiced".
+    { field = "recipeIngredient.0", op = "matches", value = '(?i)^\W*((1|one) *(cups?|c\.?) +(of +)?(uncooked +|dry +)?rice|rice\W+(1|one) *cups?|(1|one|a) +(whole +)?lemon|lemon\W+(1|one))\s*([,(.].*)?$' },
+    { field = "recipeIngredient.1", op = "matches", value = '(?i)^\W*((1|one) *(cups?|c\.?) +(of +)?(uncooked +|dry +)?rice|rice\W+(1|one) *cups?|(1|one|a) +(whole +)?lemon|lemon\W+(1|one))\s*([,(.].*)?$' },
+    { field = "recipeIngredient.2", op = "empty" },
+    { field = "recipeIngredient", op = "contains", value = "rice" },
+    { field = "recipeIngredient", op = "contains", value = "lemon" },
+    { field = "recipeInstructions.0", op = "matches", value = '(?i)^\W*cook the rice and stir in the lemon\W*$' },
+    { field = "recipeInstructions.1", op = "empty" },
+  ] },
+  { probe = "recipes", rows = 1, where = [
+    { field = "name", op = "==", value = "Tomato Pasta" },
+    { field = "recipeCategory", op = "==", value = "Dinner" },
+    { field = "recipeYield", op = "==", value = 4 },
+    { field = "keywords", op = "empty" },
+    { field = "recipeIngredient", op = "==", value = ["400 g pasta", "1 can tomatoes"] },
+    { field = "recipeInstructions", op = "==", value = ["Boil the pasta.", "Add the tomatoes."] },
+  ] },
+]
+
+[r2-vegetable-soup]
+checker = "spec"
+signed_in = ["Create recipe", "All recipes", "Cookbook", "Refresh"]
+initial = [
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", item = [{ field = "id", op = "==", value = "{soup_id}" }, { field = "name", op = "==", value = "Weeknight Soup" }, { field = "recipeCategory", op = "==", value = "Drafts" }, { field = "recipeYield", op = "==", value = 2 }] },
+]
+milestones = [
+  { id = "renamed", when = [
+    { probe = "recipes", item = [{ field = "id", op = "==", value = "{soup_id}" }, { field = "name", op = "matches", value = '(?i)^\s*vegetable soup\s*$' }] },
+  ] },
+  { id = "in-dinner", when = [
+    { probe = "recipes", item = [{ field = "id", op = "==", value = "{soup_id}" }, { field = "name", op = "matches", value = '(?i)^\s*vegetable soup\s*$' }, { field = "recipeCategory", op = "==", value = "Dinner" }] },
+  ] },
+  { id = "reopened", reopen = { record = "Vegetable Soup", via = "Dinner" }, when = [
+    { probe = "recipes", item = [{ field = "id", op = "==", value = "{soup_id}" }, { field = "name", op = "matches", value = '(?i)^\s*vegetable soup\s*$' }, { field = "recipeCategory", op = "==", value = "Dinner" }] },
+  ] },
+  { id = "for-four", final = true },
+]
+success = [
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", rows = 1, where = [
+    { field = "id", op = "==", value = "{soup_id}" },
+    { field = "name", op = "matches", value = '(?i)^\s*vegetable soup\s*$' },
+    { field = "recipeCategory", op = "==", value = "Dinner" },
+    { field = "recipeYield", op = "==", value = 4 },
+    { field = "keywords", op = "empty" },
+    { field = "recipeIngredient", op = "==", value = ["3 carrots", "2 potatoes", "1 onion", "1 l vegetable stock"] },
+    { field = "recipeInstructions", op = "==", value = ["Chop the vegetables.", "Simmer them in the stock."] },
+  ] },
+  { probe = "recipes", rows = 1, where = [
+    { field = "name", op = "==", value = "Tomato Pasta" },
+    { field = "recipeCategory", op = "==", value = "Dinner" },
+    { field = "recipeYield", op = "==", value = 4 },
+    { field = "keywords", op = "empty" },
+    { field = "recipeIngredient", op = "==", value = ["400 g pasta", "1 can tomatoes"] },
+    { field = "recipeInstructions", op = "==", value = ["Boil the pasta.", "Add the tomatoes."] },
+  ] },
+]

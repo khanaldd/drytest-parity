@@ -1,0 +1,225 @@
+{
+  "site": "nccookbook-118",
+  "journey": "create-recipe",
+  "recordings": [],
+  "screenshots": {
+    "1-apk-alone": 31,
+    "2-website": 13,
+    "3-apk-with-memory": 25
+  },
+  "runs": {
+    "alone": {
+      "run": "run2",
+      "label": "App 0.7.5, memory none (run2)",
+      "status": "completed",
+      "ended": "finished",
+      "steps": 31,
+      "verdict": "STATE_MISMATCH",
+      "tokens": 75399,
+      "bottleneck": "None: finished in 31 steps (website: 13).",
+      "details": [],
+      "no_effect": [
+        3,
+        13,
+        14,
+        15,
+        30
+      ],
+      "off_path": [],
+      "recording_places": {
+        "1": "part 1, 0:10",
+        "2": "part 1, 0:23",
+        "3": "part 1, 0:33",
+        "4": "part 1, 0:44",
+        "5": "part 1, 1:02",
+        "6": "part 1, 1:10",
+        "7": "part 1, 1:23",
+        "8": "part 1, 1:34",
+        "9": "part 1, 1:44",
+        "10": "part 1, 1:56",
+        "11": "part 1, 2:05",
+        "12": "part 1, 2:18",
+        "13": "part 1, 2:28",
+        "14": "part 1, 2:39",
+        "15": "part 2, 0:00",
+        "16": "part 2, 0:12",
+        "17": "part 2, 0:24",
+        "18": "part 2, 0:35",
+        "19": "part 2, 0:48",
+        "20": "part 2, 0:58",
+        "21": "part 2, 1:06",
+        "22": "part 2, 1:17",
+        "23": "part 2, 1:35",
+        "24": "part 2, 1:49",
+        "25": "part 2, 2:00",
+        "26": "part 2, 2:16",
+        "27": "part 2, 2:12",
+        "28": "part 2, 2:23",
+        "29": "part 2, 2:41",
+        "30": "part 3, 0:03",
+        "31": "part 3, 0:24"
+      }
+    },
+    "website": {
+      "run": "run3",
+      "label": "Website",
+      "status": "completed",
+      "ended": "finished",
+      "steps": 13,
+      "verdict": "reference",
+      "tokens": 31782,
+      "bottleneck": "none: this is the reference",
+      "details": [],
+      "no_effect": [],
+      "off_path": [],
+      "recording_places": {}
+    },
+    "memory": {
+      "run": "run4",
+      "label": "App 0.7.5, memory full (run4)",
+      "status": "completed",
+      "ended": "finished",
+      "steps": 25,
+      "verdict": "STATE_MISMATCH",
+      "tokens": 69340,
+      "bottleneck": "No navigation problem, but the app stored different data from the website.",
+      "details": [
+        "Server: recipes: data.length: website=1 app=0"
+      ],
+      "no_effect": [
+        3,
+        17,
+        20,
+        22
+      ],
+      "off_path": [],
+      "recording_places": {
+        "1": "part 1, 0:11",
+        "2": "part 1, 0:21",
+        "3": "part 1, 0:32",
+        "4": "part 1, 0:43",
+        "5": "part 1, 0:57",
+        "6": "part 1, 1:03",
+        "7": "part 1, 1:14",
+        "8": "part 1, 1:24",
+        "9": "part 1, 1:33",
+        "10": "part 1, 1:42",
+        "11": "part 1, 1:54",
+        "12": "part 1, 2:02",
+        "13": "part 1, 2:14",
+        "14": "part 1, 2:27",
+        "15": "part 1, 2:37",
+        "16": "part 1, 2:47",
+        "17": "part 2, 0:15",
+        "18": "part 2, 0:26",
+        "19": "part 2, 0:39",
+        "20": "part 2, 0:51",
+        "21": "part 2, 1:03",
+        "22": "part 2, 1:18",
+        "23": "part 2, 1:32",
+        "24": "part 2, 1:41",
+        "25": "part 2, 2:06"
+      }
+    }
+  },
+  "first_signature": {
+    "alone": {
+      "step": 22,
+      "seconds": 270.71
+    },
+    "memory": {
+      "step": 16,
+      "seconds": 189.77
+    }
+  },
+  "target_found": {
+    "alone": "yes",
+    "memory": "yes"
+  },
+  "protocol": "report",
+  "journey_cost": {
+    "website": {
+      "steps": 13,
+      "seconds": 81.0,
+      "tokens": 31782
+    },
+    "alone": {
+      "steps": 31,
+      "seconds": 368.0,
+      "tokens": 75399
+    },
+    "memory": {
+      "steps": 25,
+      "seconds": 299.0,
+      "tokens": 69340
+    }
+  },
+  "checkpoints": {
+    "Signed in": {
+      "website": 2,
+      "alone": 3,
+      "memory": 3
+    },
+    "Opened the new-recipe form": {
+      "website": 5,
+      "alone": 5,
+      "memory": 5
+    },
+    "Typed the recipe's name": {
+      "website": 6,
+      "alone": null,
+      "memory": 6
+    },
+    "Set the category": {
+      "website": null,
+      "alone": null,
+      "memory": null
+    },
+    "Set the servings": {
+      "website": null,
+      "alone": null,
+      "memory": null
+    },
+    "Set the preparation time": {
+      "website": 7,
+      "alone": null,
+      "memory": 7
+    },
+    "Added the last ingredient": {
+      "website": null,
+      "alone": null,
+      "memory": null
+    },
+    "Added the last instruction": {
+      "website": null,
+      "alone": null,
+      "memory": null
+    },
+    "Saved the recipe": {
+      "website": 12,
+      "alone": 22,
+      "memory": 16
+    }
+  },
+  "llm_use": {
+    "website": [
+      13,
+      31165,
+      617
+    ],
+    "alone": [
+      31,
+      73845,
+      1554
+    ],
+    "memory": [
+      25,
+      68077,
+      1263
+    ]
+  },
+  "data": {
+    "alone": "missing entries",
+    "memory": "missing entries"
+  }
+}

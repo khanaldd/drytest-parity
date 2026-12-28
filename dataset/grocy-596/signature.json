@@ -1,0 +1,33 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "qu conversions"
+   },
+   {
+    "type_into": "factor",
+    "number": true
+   },
+   {
+    "click": "scan"
+   }
+  ],
+  "when": [
+   {
+    "probe": "product",
+    "item": [
+     {
+      "field": "qu_id_stock",
+      "op": "!=",
+      "value_of": "qu_id_purchase"
+     }
+    ]
+   },
+   {
+    "probe": "conversions",
+    "count": 0
+   }
+  ],
+  "note": "the conversion between the product's stock unit and its purchase unit was saved (the app names that button Scan) and none is stored (the report: adding a conversion between both units shows an error)"
+ }
+}

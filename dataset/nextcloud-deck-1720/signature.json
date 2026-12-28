@@ -1,0 +1,30 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "buy "
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "cards",
+    "item": [
+     {
+      "field": "boxes",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "field": "ticked",
+      "op": "==",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "a box was ticked in the card's view and the card saved, and the description on the server has no ticked box (the report: the markdown is not changed from - [ ] to - [x])"
+ }
+}

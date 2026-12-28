@@ -1,0 +1,26 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"The first answer is removed even if a user tries to remove another answer from the field-list"
+Link:      https://github.com/getodk/collect/issues/3751
+Opened:    2020-03-31 by grzesiek2010
+State:     closed (completed), closed 2020-04-03
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (grzesiek2010, 2020-03-31)
+------------------------------------------------------------------------------------------------
+#### Software and hardware versions 
+Collect v1.x.x, Android vx.x.x, device used...
+
+#### Problem description
+The firs answer is removed even if a user tries to remove another answer from the field-list.
+
+#### Steps to reproduce the problem
+Test the attached form (try to remove the second answer): 
+[fl.xml.txt](https://github.com/opendatakit/collect/files/4408637/fl.xml.txt)
+
+------------------------------------------------------------------------------------------------
+COMMENT (mmarciniak90, 2020-03-31)
+------------------------------------------------------------------------------------------------
+This case worked as expected on v1.25.1

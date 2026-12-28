@@ -1,0 +1,6 @@
+File:         nextcloud-30150190.apk
+URL:          https://github.com/nextcloud/android/releases/download/stable-3.15.1/nextcloud-30150190.apk
+Package:      com.nextcloud.client
+Version:      3.15.1, versionCode 30150190
+Size:         19099303 bytes (as the address gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2021-03-10)

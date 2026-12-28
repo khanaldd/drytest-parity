@@ -1,0 +1,12 @@
+File:          org.mian.gitnex_1510.apk
+URL:           https://f-droid.org/repo/org.mian.gitnex_1510.apk
+Package:       org.mian.gitnex   (aapt2 dump badging)
+Version:       15.1.0   versionCode 1510   (aapt2 dump badging)
+Target SDK:    37
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          6362812 bytes
+SHA-256:       a2e0a31d2ea1c7ac05331f9a7d305aa11f30b9e124307a75f807282e3e1105c3
+Signer:        certificate SHA-256 d350accdc3aa4740bef1ded95f6f466982e697d7d390bb7b245b124f52d9ba6b (apksigner)
+Checked:       2026-12-07, from the downloaded file
+Local copy:    %LOCALAPPDATA%\parity\apk\org.mian.gitnex_1510.apk
+Why this version: the current GitNex release when the journey was written (2026-12-02); there is no bug, so no fixed version

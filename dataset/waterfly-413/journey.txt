@@ -1,0 +1,83 @@
+THE GUI JOURNEY, LINE BY LINE
+================================================================================================
+
+Where it comes from: Waterfly III issue #413, https://github.com/dreautall/waterfly-iii/issues/413
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the setup and the
+task. Their words: "When entering transactions, the entered bill is not saved. Bills assigned in the
+firefly iii web interface are shown however."
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+------------------------------------------------------------------------------------------------
+    Record a withdrawal of 12.50 from the account 'Checking' to 'Grocery Store', described as
+    'Electricity bill <tag>', and assign it to the bill 'Electricity'.
+
+<tag> is a random word per run (for example 'ae90e592'), so each run makes its own transaction.
+The agents are not told about the bug, the expected bill, or where anything is in the app.
+Added to the report's words because the forms require them: the amount 12.50, the description, and
+the accounts 'Checking' and 'Grocery Store'. The bill name 'Electricity' is ours: the report does
+not name a bill.
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+------------------------------------------------------------------------------------------------
+    the asset account 'Checking', the expense account 'Grocery Store', and the bill 'Electricity'
+    (monthly, 50.00). [[prepare]] in config/waterfly-413/service.toml makes them per run and
+    [[cleanup]] removes them afterwards. This is the reporter's existing data, not part of the task.
+
+
+C. THE PATH IN THE APP (Waterfly III 1.0.6), ONE ACTION PER LINE
+------------------------------------------------------------------------------------------------
+     1. Tap "+" (new transaction).
+     2. Keep the type withdrawal.
+     3. Tap the description.
+     4. Type 'Electricity bill <tag>'.
+     5. Tap the source account.
+     6. Type 'Checking'.
+     7. Pick 'Checking'.
+     8. Tap the destination account.
+     9. Type 'Grocery Store'.
+    10. Pick 'Grocery Store'.
+    11. Tap the amount.
+    12. Type 12.50.
+    13. Tap the bill field.                                     The bill dialog opens.
+    14. Type 'Electricity' to search for the bill.
+    15. Tap 'Electricity' in the results.
+        This is where the bug acts: the dialog closes and the bill is not selected.
+    16. Save.
+About 16 actions. The agent usually needs more steps to find the fields and the save button.
+The bill must be found by searching for it by name: that is the path the task names, because the
+bug depends on the keyboard being shown while searching (see bug.md, Trigger invariance).
+
+
+D. THE PATH ON THE WEBSITE (Firefly III 6.1.18)
+------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open "Transactions".  2. Click "New transaction".  3. Keep the type withdrawal.
+     4. Type 'Electricity bill <tag>' into "Description".
+     5. Choose 'Checking' in "Source account".  6. Choose 'Grocery Store' in "Destination account".
+     7. Type 12.50 into "Amount".  8. Choose 'Electricity' in "Bill".
+     9. Click "Store".
+    Done: the transaction is stored with the bill 'Electricity'.
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose (description, Checking, Grocery Store, 12.50, Electricity),
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run (the transaction with the bill
+'Electricity'). The app agent does not know which bill is right; the tool compares the stored data
+after the run.
+
+
+F. WHAT THE TOOL COMPARES
+------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen):
+    GET /api/v1/accounts/{checking_id}/transactions   the transaction's "bill_id" and "bill_name"
+Website: bill_name "Electricity". App (before fix): bill_id "0" (no bill). App (after fix):
+bill_name "Electricity".

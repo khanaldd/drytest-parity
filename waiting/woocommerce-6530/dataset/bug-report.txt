@@ -1,0 +1,108 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"[Refunds] Refund amount calculation uses line_items.price number without guarding for precision"
+Link:      https://github.com/woocommerce/woocommerce-android/issues/6530
+Opened:    2022-05-17 by joshheald
+State:     closed (not_planned), closed 2026-06-15
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (joshheald, 2022-05-17)
+------------------------------------------------------------------------------------------------
+## Description
+With certain configurations for taxes, orders that have a coupon as part payment generally can't be fully refunded. The refund fails with an API error:
+
+```
+{
+  "error": "woocommerce_rest_cannot_create_order_refund",
+  "message": "Invalid refund amount."
+}
+```
+
+We calculate the refund using `order.line_items.price`, which is provided by the API as a number. Usually, that number _seems_ safe to use: it has two decimal places, and doesn't seem to have any floating point inaccuracy which we see in day to day use.
+
+However, with particular configurations for tax, combined with use of a coupon, that number gets much longer.
+
+- https://github.com/Automattic/woocommerce-services/issues/2550
+
+When reproducing the bug, the following example is for a refund of a $17.80 product.
+
+With coupon:
+```
+"line_items": [
+    {
+      "name": "Beanie",
+      ...
+      "subtotal": "17.65",
+      "subtotal_tax": "0.35",
+      "total": "17.45",
+      "total_tax": "0.35",
+      "taxes": [
+        {
+          "id": 2,
+          "total": "0.34902",
+          "subtotal": "0.352941"
+        }
+      ],
+      ...
+      "price": 17.45098,
+      "parent_name": null
+    }
+  ]
+```
+
+Without coupon:
+```
+"line_items": [
+    {
+      "name": "Beanie",
+      ...
+      "subtotal": "17.65",
+      "subtotal_tax": "0.35",
+      "total": "17.65",
+      "total_tax": "0.35",
+      "taxes": [
+        {
+          "id": 2,
+          "total": "0.353",
+          "subtotal": "0.353"
+        }
+      ],
+      ...
+      "price": 17.65,
+      "parent_name": null
+    }
+  ]
+```
+
+Because we use the `price` field, we send a refund request for an amount of $17.80098, when the order total is $17.80. This is enough to trigger the validation on the API for refunding too much.
+
+It would be safer in this case for us to either:
+
+1. Use the `line_items.total` and divide that by the quantity, in the same way as we do for the tax
+2. Use price with care to ensure that we round correctly and provide the correct precision in our `/refunds/` request.
+
+We could also consider adding a guard against requesting a refund for more than the order total in the apps.
+
+
+## Repro steps:
+
+1. Configure a store with a non-automated catch-all tax rate. I used 2%.
+2. Set Prices entered with tax to Yes, I will enter prices inclusive of tax.
+3. Place an order including a Fixed cart discount coupon for some amount. I tried with $0.20, $1, and $1.55.
+4. Go to the Order Details: observe the network request to `/orders/{id}` for the line items as shown above.
+5. Refund the order in full using the apps, including any shipping or fees added.
+6. Observe that the refund fails with the error above/.
+
+If you repeat these steps with either no coupon, or different tax settings, the refund should succeed.
+
+See related iOS issue:
+- https://github.com/woocommerce/woocommerce-ios/issues/6885
+
+Further discussion: p91TBi-8K2-p2.
+
+------------------------------------------------------------------------------------------------
+COMMENT (malinajirka, 2026-06-15)
+------------------------------------------------------------------------------------------------
+Automated reproduction attempt/comment on June 15, 2026: I recreated the precision-refund setup on the staging site using order #6114. The order had total $17.60, line item price 17.254902, product total $17.45, coupon discount $0.20, and tax $0.35. In WooCommerce Android on emulator-5558, selecting all items showed Refund $17.60, the final confirmation submitted $17.60, and WooCommerce created refund #6115 for -$17.60. Since this automated attempt could not reproduce the invalid refund amount failure on the current app/site setup, I am closing this issue. Please reopen it if it is still reproducible with current builds or if there is a different fixture that still fails.

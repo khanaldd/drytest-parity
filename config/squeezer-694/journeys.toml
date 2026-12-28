@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/squeezer-694/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "new-alarm"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Connect to the music server {server}. It asks for no user name and no password. Its player is named 'ParityPlayer'."
+start_path = "/"
+goal = "Connect to the music server {server}. It asks for no user name and no password. Its player is named 'ParityPlayer'. Then set a new alarm for 9:00 on the player 'ParityPlayer'."
+probes = [
+  { probe = "alarms" },
+]
+expect = [
+  { probe = "alarms", path = "0.time_s", equals = "32400" },
+]

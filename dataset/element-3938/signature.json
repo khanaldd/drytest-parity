@@ -1,0 +1,21 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "rooms",
+    "item": [
+     {
+      "field": "join_rule_state.join_rule",
+      "op": "==",
+      "value": "restricted"
+     },
+     {
+      "field": "join_rule_state.allow.*.type",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "a room is stored as restricted with an allow entry that has no type (the old draft format the server does not read: space members cannot see the room)"
+ }
+}

@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/astubenbord/paperless-mobile/issues/303 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Paperless-ngx server with the account tester, the inbox tag 'inbox', which Paperless gives to every new document, the tag 'household', the correspondent 'Parity Energy' and the document type 'Invoice', and no document. Electricity-November.pdf is in the phone's Download folder; the website gets the same file in its file chooser. The report's first step, the upload, is part of the task: in the app's runs it is made in the app.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the Scanner page.
+2. Choose to upload a document from this device and pick Electricity-November.pdf.
+3. Upload it. Paperless stores it with the inbox tag and the account as its owner.
+4. Open the Inbox tab.
+5. Swipe the document to the left. This is where the bug acts: the inbox tag goes, and the owner too.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Choose Upload documents and pick Electricity-November.pdf.
+2. Open the document.
+3. Take the inbox tag off and save.

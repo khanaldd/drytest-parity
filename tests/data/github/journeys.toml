@@ -1,0 +1,109 @@
+# GitHub journeys: the same task on github.com (reference) and in the GitHub app (target).
+#
+# Placeholders: {username} {owner} {email} {web_url} {run_tag}, {sandbox} from service.toml,
+# and each journey's [journey.params]. {sandbox} is the private repository made for this run
+# alone: parity-<run tag>, with one issue, #1 "Seed issue".
+#
+# The password and sign-in codes are never placeholders, because a goal is sent to the LLM.
+# A goal names them as <<password>> and <<email_code>>; the agent types the marker and the
+# tool puts the real value in at the last moment.
+
+# ----- one-time sign-in per platform (a person can do it instead: setup --policy manual) -----
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/login"
+goal = """Sign in to GitHub with the username '{username}' and the password <<password>>. \
+If GitHub asks for a verification code that it sent by email, enter <<email_code>>. \
+Finish when the signed-in GitHub home page is shown."""
+verify_absent = "Sign in"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = """Sign in to GitHub.com in this app. The sign-in page opens in a browser tab: \
+sign in with the username '{username}' and the password <<password>>. If GitHub asks for a \
+verification code that it sent by email, enter <<email_code>>. If GitHub asks whether to \
+authorize the app, allow it. Decline optional extras such as notifications. Finish when the \
+app shows its signed-in home screen."""
+verify_absent = "SIGN IN TO GITHUB.COM"
+
+# ----- journeys -----
+
+[[journey]]
+id = "create-repo"
+goal = """Create a new private repository named '{repo}' with the description '{desc}'. \
+Leave every other option unchanged, and do not change any existing repository."""
+probes = [
+  { probe = "repo", args = { owner = "{owner}", repo = "{repo}" } },
+  # The run's sandbox repository must be left exactly as it was.
+  { probe = "repo", label = "sandbox", args = { owner = "{owner}", repo = "{sandbox}" } },
+]
+expect = [
+  { probe = "repo", path = "name", equals = "{repo}" },
+  { probe = "repo", path = "description", equals = "{desc}" },
+  { probe = "repo", path = "private", equals = "True" },
+  { probe = "sandbox", path = "name", equals = "{sandbox}" },
+  { probe = "sandbox", path = "description", equals = "Seed repository" },
+]
+cleanup = [
+  { method = "DELETE", path = "/repos/{owner}/{repo}" },
+]
+[journey.params]
+repo = "parity-notes-{run_tag}"
+desc = "Created by a parity journey"
+
+[[journey]]
+id = "create-issue"
+start_path = "/{owner}/{sandbox}/issues"
+goal = "In the repository '{owner}/{sandbox}', create a new issue with the title '{title}' and the description '{body}'."
+probes = [
+  { probe = "issues", args = { owner = "{owner}", repo = "{sandbox}" } },
+]
+expect = [
+  { probe = "issues", path = "1.title", equals = "{title}" },
+  { probe = "issues", path = "1.body", equals = "{body}" },
+]
+[journey.params]
+title = "Login button is misaligned"
+body = "The button overlaps the footer on small screens."
+
+[[journey]]
+id = "comment-issue"
+start_path = "/{owner}/{sandbox}/issues/1"
+goal = "In the repository '{owner}/{sandbox}', open issue #1 ('Seed issue') and add the comment '{comment}'."
+probes = [
+  { probe = "comments", args = { owner = "{owner}", repo = "{sandbox}", number = "1" } },
+  { probe = "issues", args = { owner = "{owner}", repo = "{sandbox}" } },
+]
+expect = [
+  { probe = "comments", path = "0.body", equals = "{comment}" },
+]
+[journey.params]
+comment = "Confirmed on version 2.1."
+
+[[journey]]
+id = "close-issue"
+start_path = "/{owner}/{sandbox}/issues/1"
+goal = "In the repository '{owner}/{sandbox}', close issue #1 ('Seed issue') as completed, without adding a comment."
+probes = [
+  { probe = "issues", args = { owner = "{owner}", repo = "{sandbox}" } },
+  { probe = "comments", args = { owner = "{owner}", repo = "{sandbox}", number = "1" } },
+]
+expect = [
+  { probe = "issues", path = "0.state", equals = "closed" },
+  { probe = "issues", path = "0.comments", equals = "0" },
+]
+
+[[journey]]
+id = "label-issue"
+start_path = "/{owner}/{sandbox}/issues/1"
+goal = "In the repository '{owner}/{sandbox}', add the label 'bug' to issue #1 ('Seed issue'). Do not change anything else."
+probes = [
+  { probe = "issue_labels", args = { owner = "{owner}", repo = "{sandbox}", number = "1" } },
+  { probe = "issues", args = { owner = "{owner}", repo = "{sandbox}" } },
+]
+expect = [
+  { probe = "issue_labels", path = "0.name", equals = "bug" },
+]

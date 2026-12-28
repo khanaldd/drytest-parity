@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/tempus-969/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "add-to-public-playlist"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the music server {server} as the user '{username}' with the password <<password>>. The playlist 'Parity Public 969' is there already; it is public and holds one song."
+start_path = "/"
+goal = "Sign in to the music server {server} as the user '{username}' with the password <<password>>. Then add the song 'Parity Track 2' to the existing playlist 'Parity Public 969', without touching the playlist's other settings."
+probes = [
+  { probe = "playlists" },
+]
+expect = [
+  { probe = "playlists", path = "0.public", equals = "True" },
+]

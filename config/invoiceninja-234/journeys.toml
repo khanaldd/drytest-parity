@@ -1,0 +1,26 @@
+# The goal is the bug record's neutral goal (dataset/invoiceninja-234/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/"
+goal = "Sign in with the email '{email}' and the password <<password>>."
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = "Enter the server address 'http://10.0.2.2:9300', then sign in with the email '{email}' and the password <<password>>. Finish when the app shows its main screen. UNVERIFIED: Invoice Ninja's exact sign-in screen was not walked through; hand validation must confirm it."
+
+[[journey]]
+id = "invoice-task-line"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>."
+start_path = "/"
+goal = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. Then turn on Show Tasks Table in Settings. Create a client named 'Acme {run_tag}'. Create a product named 'Consultation {run_tag}' with rate 100. Then create a new invoice for 'Acme {run_tag}', open the Tasks tab, add 'Consultation {run_tag}' as a line with 2 hours, and save the invoice."
+probes = [
+  { probe = "invoices" },
+]
+# expect is UNVERIFIED: the exact invoice_item_type_id value for a task line was not
+# confirmed from the server docs; hand validation must fill it in after a website run.

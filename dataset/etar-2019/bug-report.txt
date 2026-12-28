@@ -1,0 +1,98 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+Etar Calendar #2019: "Making a recurring event with Etar can cause errors with other caldav clients"
+Link:      https://github.com/Etar-Group/Etar-Calendar/issues/2019
+Opened:    2026-01-01 by bgstack15
+State:     closed (completed), closed 2026-02-18
+Fixed by:  https://github.com/Etar-Group/Etar-Calendar/pull/2024 ("Time switchTimezone: Also update timezone attribute, Fixes recurrence end date", merged 2026-02-18, commit 52ec9cc5a36505e79a5049e6c11ef50e6cabc2e9), released in 1.0.53
+Copied:    2026-12-08, from the GitHub API (issue text and all comments, as they are).
+
+------------------------------------------------------------------------------------------------
+THE REPORT (bgstack15, 2026-01-01)
+------------------------------------------------------------------------------------------------
+#### How to reproduce
+* Use Etar app to create a recurring event, that is, one with a RRULE with UNTIL attribute.
+
+```
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260428T130000;BYDAY=TU
+```
+
+#### What is expected
+The caldav entry on the server will store UNTIL with a UTC timestamp as demonstrated in https://datatracker.ietf.org/doc/rfc5545/. This will allow other caldav clients to parse the rule.
+```
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20231116T191500Z;BYDAY=TH
+```
+
+#### What actually happens
+The caldav entry on the server does not store the UNTIL in UTC, which breaks at least one other caldav client which complains about "Invalid UNTIL value: 20260428T130000"
+Etar still works, though.
+
+------------------------------------------------------------------------------------------------
+COMMENT (kaoneko, 2026-01-09)
+------------------------------------------------------------------------------------------------
+For anyone working on Etar or managing these here 408 open issues: I noticed this was also reported in #1996.
+
+------------------------------------------------------------------------------------------------
+COMMENT (lennart-k, 2026-01-15)
+------------------------------------------------------------------------------------------------
+I think I've tracked down the source of the error.
+
+Basically, it seems like the [Time](https://github.com/Etar-Group/Etar-Calendar/blob/master/app/src/main/java/com/android/calendar/calendarcommon2/Time.java) type holds timezone information in two attributes:
+```java
+public class Time {
+   GregorianCalendar mCalendar;
+   String timezone;
+}
+```
+There's a getter that returns a `TimeZone` timezone by parsing the `String` timezone
+```java
+private TimeZone getTimeZone() {
+    return timezone != null ? TimeZone.getTimeZone(timezone) : TimeZone.getDefault();
+}
+```
+and there's a getter that returns a `String` timezone by returning the tzid in `mCalendar`:
+```java
+public String getTimezone() {
+    return mCalendar.getTimeZone().getID();
+}
+```
+
+In [https://github.com/Etar-Group/Etar-Calendar/blob/v1.0.52/app/src/main/java/com/android/calendar/recurrencepicker/RecurrencePickerDialog.java](RecurrencePickerDialog)
+the timezone is correctly set to UTC
+```java
+model.endDate.switchTimezone(Time.TIMEZONE_UTC);
+model.endDate.normalize();
+er.until = model.endDate.format2445();
+```
+However, the `switchTimezone(String timezone)` method only updates the internal timezone of `mCalendar` but not the `String timezone` of `Time`.
+
+Now, the function formatting the datetime takes the correct `getTimezone` function.
+```java
+public String format2445() {
+    writeFieldsToCalendar();
+    final SimpleDateFormat sdf = new SimpleDateFormat(
+            allDay ? FORMAT_ALL_DAY_PATTERN
+                   : (TIMEZONE_UTC.equals(getTimezone()) ? FORMAT_TIME_UTC_PATTERN
+                                                         : FORMAT_TIME_PATTERN));
+    sdf.setTimeZone(getTimeZone());
+    return sdf.format(mCalendar.getTime());
+}
+```
+However, in `writeFieldsToCalendar();`, `clearCalendar()` is called:
+```java
+private void clearCalendar() {
+    mDstChangedByField = -1;
+    mCalendar.clear();
+    mCalendar.set(Calendar.HOUR_OF_DAY, 0); // HOUR_OF_DAY doesn't get reset with #clear
+    mCalendar.setTimeZone(getTimeZone());
+    // set fields for week number computation according to ISO 8601.
+    mCalendar.setFirstDayOfWeek(Calendar.MONDAY);
+    mCalendar.setMinimalDaysInFirstWeek(4);
+}
+```
+Which overwrites the internal timezone for `mCalendar` (retrievable with `getTimezone`) with the still wrong `String timezone` from `getTimeZone`.
+
+Hence, `getTimezone()` in `format2445()` will wrongly return `Arctic/Longyearbyen` instead of `UTC`. :(
+
+I'll create a PR. :)

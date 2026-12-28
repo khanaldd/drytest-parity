@@ -1,0 +1,22 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/fibelatti/pinboard-kotlin/issues/335 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A linkding server with the account tester, its API token, and no bookmark. It does not check addresses, so any made-up one may be used.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Add a bookmark with Read later turned on.
+2. Turn on 'Mark as read on open' in the settings and open the bookmark; or long-press it and choose 'Remove from Read Later'; or edit it and turn Read later off. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Add a bookmark that is marked as unread.
+2. Mark it as read.

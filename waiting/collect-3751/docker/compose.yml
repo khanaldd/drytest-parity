@@ -1,0 +1,160 @@
+# Bug collect-3751 (ODK Collect #3751, removing an answer clears the first one of the page): ODK Central 2024.2.0 with its web forms
+# (Enketo 7.4.0), PostgreSQL 14 and two Redis stores, as in Central's own docker-compose.yml, but over plain http and without its mail
+# server, its form converter and its certificates. Images pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at
+# 10.0.2.2:14290. Enketo shares the network of the proxy, so that 127.0.0.1:14290 is the same place for it as for a browser on this PC.
+# adapter puts in the form and lists what was sent for the probes (port 15290).
+services:
+  db:
+    image: postgres:14-alpine@sha256:e7d9e6aac7fe3232f7661da103aebc0ce38b04105b46af5e9edd5ef6bc343f20
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odk
+      POSTGRES_PASSWORD: odk-local-test
+      POSTGRES_DB: odk
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odk -d odk"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    volumes:
+      - db:/var/lib/postgresql/data
+  service:
+    image: ghcr.io/getodk/central-service:v2024.2.0@sha256:1ac661819daabeb16aa16c2f7f215395ac477c2dd3d43cfc678142818ec31ce4
+    restart: unless-stopped
+    command: ["./start-odk.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DOMAIN: "127.0.0.1"
+      HTTPS_PORT: "443"
+      TESTER_PASSWORD: ${PARITY_COLLECT_3751_PASSWORD:?run ./servers.sh up collect-3751}
+    configs:
+      - source: central-config
+        target: /usr/share/odk/config.json.template
+      - source: enketo-key
+        target: /etc/secrets/enketo-api-key
+  proxy:
+    image: ghcr.io/getodk/central-nginx:v2024.2.0@sha256:326bd27cbd94f9092053fb9aed1148a4e7ae5d5fb2f0b6baf983d3d576969a8d
+    restart: unless-stopped
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    tmpfs: ["/etc/dh", "/etc/letsencrypt", "/etc/selfsign"]  # the image's own volumes, not needed without certificates
+    ports:
+      - "127.0.0.1:14290:14290"
+    configs:
+      - source: proxy-config
+        target: /etc/nginx/conf.d/redirector.conf
+      - source: client-config
+        target: /usr/share/nginx/html/client-config.json
+  enketo:
+    image: ghcr.io/enketo/enketo:7.4.0@sha256:51ec8f463e5048f3ddca384aaec629510c14a1405e2028c8b527d0a879b938e9
+    restart: unless-stopped
+    network_mode: "service:proxy"
+    depends_on: [proxy, redis-main, redis-cache]
+    command: ["sh", "-c", "cp /tmp/enketo-config.json packages/enketo-express/config/config.json && exec yarn workspace enketo-express start"]
+    configs:
+      - source: enketo-config
+        target: /tmp/enketo-config.json
+  redis-main:
+    image: redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
+    restart: unless-stopped
+    volumes:
+      - redis-main:/data
+  redis-cache:
+    image: redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
+    restart: unless-stopped
+    command: ["redis-server", "--port", "6380", "--save", ""]
+    tmpfs: ["/data"]
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    depends_on: [service]
+    environment:
+      ADAPTER_PORT: "8000"
+      TESTER_PASSWORD: ${PARITY_COLLECT_3751_PASSWORD:?run ./servers.sh up collect-3751}
+    ports:
+      - "127.0.0.1:15290:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+      - ./form.xml:/form.xml:ro
+configs:
+  enketo-key:
+    content: "collect-3751-local-test-key"
+  client-config:
+    content: '{"oidcEnabled": false}'
+  central-config:
+    content: |
+      {
+        "default": {
+          "database": {"host": "db", "user": "odk", "password": "odk-local-test", "database": "odk", "ssl": null},
+          "email": {"serviceAccount": "no-reply@example.test", "transport": "json", "transportOpts": {}},
+          "xlsform": {"host": "127.0.0.1", "port": 9},
+          "enketo": {"url": "http://proxy:8005/-", "apiKey": "collect-3751-local-test-key"},
+          "env": {"domain": "http://127.0.0.1:14290", "sysadminAccount": "tester@example.test"},
+          "oidc": {"enabled": false},
+          "external": {"sentry": {}, "s3blobStore": {}}
+        }
+      }
+  enketo-config:
+    content: |
+      {
+        "app name": "Enketo",
+        "base path": "-",
+        "encryption key": "collect-3751-local-test-encryption",
+        "less secure encryption key": "collect-3751-local-test-less",
+        "id length": 31,
+        "linked form and data server": {
+          "name": "ODK Central",
+          "server url": "127.0.0.1:14290",
+          "api key": "collect-3751-local-test-key",
+          "authentication": {"type": "cookie", "url": "http://127.0.0.1:14290/#/login?next={RETURNURL}"}
+        },
+        "ip filtering": {"allowPrivateIPAddress": true, "allowMetaIPAddress": true, "allowIPAddressList": [], "denyAddressList": []},
+        "offline enabled": true,
+        "payload limit": "1mb",
+        "port": "8005",
+        "query parameter to pass to submission": "st",
+        "redis": {"main": {"host": "redis-main", "port": "6379"}, "cache": {"host": "redis-cache", "port": "6380"}},
+        "text field character limit": 1000000,
+        "exclude non-relevant": true
+      }
+  proxy-config:
+    content: |
+      server {
+        listen 14290;
+        client_max_body_size 50m;
+        location /- {
+          proxy_pass http://127.0.0.1:8005;
+          proxy_redirect off;
+          proxy_set_header Host $$http_host;
+        }
+        location ~ ^/v[0-9] {
+          # Central takes a browser's sign-in only over https; here the browser is on the same computer.
+          proxy_set_header X-Forwarded-Proto https;
+          proxy_set_header Host $$http_host;
+          proxy_pass http://service:8383;
+          # Central writes its own address into the list of forms; the phone reaches it at another one.
+          proxy_set_header Accept-Encoding "";
+          sub_filter_types text/xml application/xml;
+          sub_filter_once off;
+          sub_filter "http://127.0.0.1:14290" "http://$$http_host";
+          proxy_redirect http://127.0.0.1:14290 http://$$http_host;
+          proxy_read_timeout 2m;
+        }
+        location / {
+          root /usr/share/nginx/html;
+        }
+      }
+volumes:
+  db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  redis-main:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

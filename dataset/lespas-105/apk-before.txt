@@ -1,0 +1,10 @@
+File:         site.leos.apps.lespas_79.apk
+URL:          https://f-droid.org/archive/site.leos.apps.lespas_79.apk
+Package:      site.leos.apps.lespas
+Version:      2.7.2, versionCode 79
+Target SDK:   33
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         43196182 bytes
+SHA-256:      b64756e2746c5fcd5157a38bdf83ba92ad9d7640bb1c38142998b0be88278cb0
+Checked:      2026-12-23, read with aapt2; the size of the crawl's record (it names no checksum)
+Why this version: the reporter's version, the last one before the fix

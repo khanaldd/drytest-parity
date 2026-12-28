@@ -1,0 +1,20 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "comment"
+   }
+  ],
+  "when": [
+   {
+    "probe": "projects",
+    "values": "bills.*.comment",
+    "test": {
+     "op": "empty"
+    },
+    "more_than_at_gate": true
+   }
+  ],
+  "note": "a comment was typed, and the bill saved after it is stored with an empty comment (the report: the comment of a new bill is lost)"
+ }
+}

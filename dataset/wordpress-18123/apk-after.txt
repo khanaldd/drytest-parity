@@ -1,0 +1,6 @@
+File:         wpandroid-26.5.apk
+URL:          https://github.com/wordpress-mobile/WordPress-Android/releases/download/26.5/wpandroid-26.5.apk
+Package:      org.wordpress.android
+Version:      26.5
+Size:         255694097 bytes (as the server gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix in its source

@@ -1,0 +1,65 @@
+# Bug nextcloud-16039: Nextcloud Android #16039, any change to a link share sets its download count back (app 3.34.1, Nextcloud 32.0.2)
+# Dataset record: dataset/nextcloud-16039/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 32.0.2 in Docker (./servers.sh up nextcloud-16039).
+
+name = "nextcloud-16039"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12202"
+api_url = "http://127.0.0.1:13202"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_NEXTCLOUD_16039_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_NEXTCLOUD_16039_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.nextcloud.client"
+host = "10.0.2.2:12202"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.client/com.nextcloud.client_30340190.apk"
+apk_url = "https://f-droid.org/archive/com.nextcloud.client_30340190.apk"
+version_code = 30340190
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.client/com.nextcloud.client_30350090.apk"
+apk_fixed_url = "https://f-droid.org/repo/com.nextcloud.client_30350090.apk"
+version_code_fixed = 30350090
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO"]
+show_touches = true
+
+# Before every app run (not counted as steps or time): this app signs in through Chrome, which a run may not enter, so it is installed
+# fresh and signed in to the test account by its own login link. Both app runs start like this.
+[android.nextcloud]
+url = "http://10.0.2.2:12202"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.client/com.nextcloud.client_30340190.apk"
+apk_url = "https://f-droid.org/archive/com.nextcloud.client_30340190.apk"
+version_code = 30340190
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.shares]
+# The account's link shares with their download limit and how often each was downloaded (docker/nextcloud-16039/adapter.py).
+path = "/shares"
+keep = ["path", "label", "limit", "downloaded", "hide_download", "expires", "permissions"]
+sort_by = "path"

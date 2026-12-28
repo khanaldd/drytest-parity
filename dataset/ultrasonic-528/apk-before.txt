@@ -1,0 +1,13 @@
+File:          org.moire.ultrasonic_93.apk
+URL:           https://github.com/ultrasonic/ultrasonic/releases/download/2.21.0/ultrasonic-2.21.0.apk
+Package:       org.moire.ultrasonic   (aapt2 dump badging)
+Version:       2.21.0   versionCode 93   (aapt2 dump badging)
+Target SDK:    29 (not affected by Android 17's local network rule, which applies from target 37)
+Native code:   none
+Size:          5089607 bytes
+SHA-256:       382fc771c806e7f87a83c1289d173fcd6bc1e326404e95840d9942c6c954bf51
+Signer:        certificate SHA-256 08618054bee3d08ab634cc3b0a01e0a68b847a30a61752d7e44f7c7cc2ca9e10 (apksigner; the developers' release key, the same as 2.22.0; F-Droid has no build of 2.19.0 to 3.1.x (its metadata goes from 2.18.0 to 3.2.0))
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\org.moire.ultrasonic\org.moire.ultrasonic_93.apk
+Released:      2021-06-03 (https://github.com/ultrasonic/ultrasonic/releases/tag/2.21.0)
+Why this version: the reporter's version ("Ultrasonic version: 2.21.0"); the fix is not in it (GitHub compare: 2.21.0 is behind 6fca6d9)

@@ -1,0 +1,83 @@
+THE GUI JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: Trackhop issue #96, https://github.com/xlollx/Trackhop/issues/96
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the
+task (sync an iTunes Library.xml playlist to Navidrome) and the maintainer gives the cause
+(songs found on a later run go to the end; "Keep the source order" was not offered for
+Navidrome). The playlist name, the 6 songs, the shuffled seed order and the setup steps are
+ours (see bug.md), because the report gives no playlist name or song count, and because the
+bug needs a playlist that is already out of order for the reorder to be observable.
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+----------------------------------------------------------------------------------------------------
+    Sync the playlist 'Road {run_tag}' from the iTunes Library.xml file to Navidrome, keeping the source order.
+
+<run_tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own playlist.
+The agents are not told about the bug, the expected stored values, or where anything is in the app.
+The report gives the sync task; the playlist name, the Files source, the Navidrome account and the order option are ours (see bug.md).
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The Trackhop server at version 2.2.5 and the Navidrome server at version 0.58.0 with its first setup done. The test account 'tester' is made by the recipe (docker/trackhop-96/recipe.py). At least 6 audio files are in the music folder so the library has 6 distinct songs. The iTunes Library.xml file lists a playlist 'Road {run_tag}' with those 6 songs in source order (song 1, song 2, song 3, song 4, song 5, song 6). The Navidrome target playlist 'Road {run_tag}' is seeded in shuffled order (song 3, song 1, song 6, song 2, song 5, song 4) via the Subsonic API. No sync is seeded: the sync is created in the app during the task.
+
+C. THE PATH IN THE APP (one action per line)
+----------------------------------------------------------------------------------------------------
+Setting up the app, about 13 actions (UNVERIFIED: the exact Trackhop labels for the sources, accounts and sync screens were not walked through):
+1. Open Trackhop.
+2. Open Syncs.
+3. Add a source.
+4. Choose Files.
+5. Pick the iTunes Library.xml file.
+6. Save the source.
+7. Add an account.
+8. Choose Navidrome (Subsonic).
+9. Type the server address 'http://10.0.2.2:9303'.
+10. Type the username 'tester'.
+11. Type the password.
+12. Save the account.
+13. Confirm the account connects.
+
+Making the sync, about 9 actions:
+14. Create a sync.
+15. Pick the source playlist 'Road {run_tag}' from the Library.xml file.
+16. Pick the target Navidrome playlist 'Road {run_tag}'.
+17. Turn on "Keep the source order".
+18. Save the sync.
+19. Open the sync.
+20. Run the sync. This is where the bug acts: on the buggy APK the "Keep the source order" option is not offered for Navidrome at all, so the sync runs without reordering and the Navidrome playlist stays in its shuffled order. On the fixed APK the option is on and the sync rewrites the playlist in the source order.
+21. Wait for the sync to finish.
+22. Open the target playlist on Navidrome to check the order (UNVERIFIED: whether the app shows the Navidrome playlist order in place).
+
+About 22 actions in the app, plus about 6 setup actions the agents do not do (see B). About 28 actions in all (estimate). The bug acts at the last step, step 20.
+
+D. THE PATH ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open the Trackhop server web UI.
+     2. Add the Files source with the Library.xml file.
+     3. Add the Navidrome account 'tester'.
+     4. Create a sync from the Library.xml playlist 'Road <tag>' to the Navidrome playlist 'Road <tag>' with "Keep the source order" on.
+     5. Run the sync.
+     6. Read it back: the Navidrome playlist has 6 tracks in the source order.
+    Done: the playlist stores 6 tracks in the source order.
+    UNVERIFIED: the Trackhop server web UI's exact labels and the web sync-creation flow were not walked through; hand validation must confirm them, and must confirm the website reorders the playlist.
+
+E. WHAT IS PASSED TO THE APP AGENT
+----------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose,
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run. The app
+agent does not know which stored values are right; the tool compares the stored data after the run.
+
+F. WHAT THE TOOL COMPARES
+----------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen), through the Navidrome Subsonic JSON API:
+    GET /rest/getPlaylist?id=<playlist id>        the playlist; read its track order
+Website: Navidrome playlist 'Road <tag>' with 6 tracks in the source order (song 1, song 2, song 3, song 4, song 5, song 6). APK alone / with memory (before fix): Navidrome playlist 'Road <tag>' with 6 tracks in the shuffled order (song 3, song 1, song 6, song 2, song 5, song 4). App (after fix): Navidrome playlist 'Road <tag>' with 6 tracks in the source order.
+UNVERIFIED: the exact Subsonic auth parameters the tool must send (see config/trackhop-96/service.toml); hand validation must confirm them. The track count staying at 6 proves the sync ran.

@@ -1,0 +1,6 @@
+File:     org.mian.gitnex_1510.apk
+App:      15.1.0 (as the tested device reported it)
+SHA-256:  a2e0a31d2ea1c7ac05331f9a7d305aa11f30b9e124307a75f807282e3e1105c3
+Size:     6362812 bytes
+From:     https://f-droid.org/repo/org.mian.gitnex_1510.apk
+Install:  adb install <this file>   (the tool installs it by itself when another version is on the device)

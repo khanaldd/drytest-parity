@@ -1,0 +1,6 @@
+File:         Shiori.v1.50.20.apk
+URL:          https://github.com/DesarrolloAntonio/Shiori-Android-Client/releases/download/v1.50.20/Shiori.v1.50.20.apk
+Package:      com.desarrollodroide.pagekeeper
+Version:      1.50.20, versionCode 49
+Size:         15877516 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (published 2024-12-20); versionCode as the crawl repository has it

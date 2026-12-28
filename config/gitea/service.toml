@@ -1,0 +1,101 @@
+# The service under test: a self-hosted Gitea server with a web client (the
+# reference) and the GitNex Android client (the app under test).
+
+name = "gitea"
+
+[server]
+kind = "gitea"                       # which bootstrap recipe to use
+binary = "gitea"                     # installed with: brew install gitea
+port = 3000
+data_dir = "gitea"                   # the live server data, inside the state folder (.parity or PARITY_STATE)
+snapshot_dir = "gitea-snapshot"      # restored before every journey
+health_path = "/api/v1/version"
+start_timeout_s = 60
+
+[api]
+# How probes authenticate when they read the server's stored data.
+auth_header = "Authorization"
+auth_value = "token {token}"
+
+[account]
+# A test account on the private test server. Never use a real account here.
+username = "tester"
+password = "Parity-Pass-123"
+email = "tester@example.com"
+
+[web]
+headless = true                      # --show-browser opens a visible window for one run
+alert_selectors = [".flash-message", ".ui.message"]
+
+[android]
+package = "org.mian.gitnex"
+host = "10.0.2.2:3000"               # how the emulator reaches the host's 127.0.0.1:3000
+reset = "none"                       # restart the app between journeys. "snapshot" loads an emulator snapshot instead, but loading hung the emulator on this PC
+snapshot_name = "parity_ready"
+serial = ""                          # empty: the only connected device
+adb = "adb"
+reverse_ports = []
+# Started automatically when no device is connected (run.ps1 puts the SDK's emulator on the path).
+# List the names with: emulator -list-avds.  Empty = never start one.
+avd = "Big_Phone"
+emulator = "emulator"
+# Installed automatically when the app is missing. %VARS%, $VARS and ~ are expanded.
+apk = "%LOCALAPPDATA%/parity/apk/org.mian.gitnex_1510.apk"
+boot_timeout_s = 600
+# Granted before every run. Android 17 blocks apps from reaching local addresses such as
+# 10.0.2.2 without ACCESS_LOCAL_NETWORK. Notifications: avoids a prompt at start-up.
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+# Android draws a dot where each tap lands, so you can follow the run in the emulator window.
+show_touches = true
+
+[llm]
+# The default LLM. Keys never go in this file: they go in the project's .env file.
+# Anything here can be overridden from .env (PARITY_LLM_PROVIDER, PARITY_LLM_MODEL, ...).
+# Providers: claude, openai, ollama, groq, openrouter, gemini, compatible.
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"                    # claude only
+max_tokens = 16000                   # claude only
+refusal_fallback = true              # claude only
+structured = "json_schema"           # other providers: json_schema, json_object or none
+base_url = ""                        # other providers: empty = the provider's standard address
+
+[limits]
+max_steps = 25                       # a journey that needs more is reported as step_limit
+max_stall = 3                        # steps in a row with no effect before giving up
+decision_retries = 2                 # extra attempts when the LLM's decision breaks a rule
+
+# Probes: read-only API calls. Only the `keep` fields are compared, so ids and
+# timestamps never cause a false difference.
+
+[probes.repo]
+path = "/api/v1/repos/{owner}/{repo}"
+keep = ["name", "description", "private", "archived", "stars_count", "open_issues_count", "owner.login"]
+
+[probes.repos]
+path = "/api/v1/users/{owner}/repos"
+keep = ["name", "description", "private"]
+sort_by = "name"
+
+[probes.issues]
+path = "/api/v1/repos/{owner}/{repo}/issues?state=all&type=issues"
+keep = ["number", "title", "body", "state", "comments", "user.login"]
+sort_by = "number"
+
+[probes.labels]
+path = "/api/v1/repos/{owner}/{repo}/labels"
+keep = ["name", "color", "exclusive"]
+sort_by = "name"
+
+[probes.comments]
+path = "/api/v1/repos/{owner}/{repo}/issues/{number}/comments"
+keep = ["body", "user.login"]
+
+[probes.starred]
+path = "/api/v1/users/{owner}/starred"
+keep = ["name", "owner.login"]
+sort_by = "name"
+
+[probes.profile]
+path = "/api/v1/users/{owner}"
+keep = ["login", "full_name", "description", "location", "website"]

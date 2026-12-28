@@ -1,0 +1,26 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"[BUG] Task with 0 hours creates a service-line with 1 hour"
+Link:      https://github.com/invoiceninja/app/issues/265
+Opened:    2026-12-22 by n1smithy
+State:     closed (completed), closed 2026-12-22
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (n1smithy, 2026-12-22)
+------------------------------------------------------------------------------------------------
+Hello,
+
+don't know if this is an app-bug. But I use Tasks with no hours (time-log 10:00–10:00 for example) for some special jobs. Putting them into a new invoice creates service-lines with amounts of 1 instead of 0 hours.
+
+Can this be fixed, please?
+
+------------------------------------------------------------------------------------------------
+COMMENT (hillelcoren, 2026-12-22)
+------------------------------------------------------------------------------------------------
+Thanks for reporting this! It was a bug in the app: a task with no billable time was billed for its estimate, or for 1 hour if it had none.
+
+From the next release, once a task has time logged, the invoice uses exactly that time, even if it's 0. This also fixes tasks whose time is all marked as not billable. Tasks with nothing logged still use the estimate, or 1 hour.
+
+Invoices you've already created don't change, so it's worth checking recent ones for these tasks.

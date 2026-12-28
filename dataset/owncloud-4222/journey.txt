@@ -1,0 +1,26 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/owncloud/android/issues/4222 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    An ownCloud server with the account tester, the folder 'Parity Files 4222' with the file parity-notes (no extension) and the empty folder 'Archive 4222'. The same file is in the phone's Download folder and in the website's file chooser. The crawl's proof reached the website's result by downloading the file and uploading it again, because ownCloud 10's web page has no copy action.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the folder Parity Files 4222.
+2. Select the file parity-notes.
+3. Open the menu and choose Copy.
+4. Leave the folder as it is and confirm.
+5. Choose Keep both. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the folder Parity Files 4222.
+2. ownCloud 10's web page has no copy action: upload the file parity-notes into the folder that already has it.
+3. Keep both files.

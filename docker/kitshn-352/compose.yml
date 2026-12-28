@@ -1,0 +1,47 @@
+# Bug kitshn-352: Tandoor Recipes 2.6.4, the server version the crawl repository proved the bug with, pinned by its digest,
+# with the Postgres database it needs (as docker/kitshn-451/compose.yml). The web service is published only on
+# 127.0.0.1:12705; the emulator reaches it at 10.0.2.2:12705.
+services:
+  db_recipes:
+    restart: always
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: djangodb
+      POSTGRES_PASSWORD: ${PARITY_KITSHN_352_PASSWORD:?run ./servers.sh up kitshn-352}
+      POSTGRES_DB: djangodb
+    volumes:
+      - kitshn-352-postgresql:/var/lib/postgresql/data
+  web_recipes:
+    restart: always
+    image: vabene1111/recipes:2.6.4@sha256:571a6b79cf49961a3b9417e0f8d66e89887e6f9586f6caeea7f4da007a891e18
+    environment:
+      SECRET_KEY: ${PARITY_KITSHN_352_PASSWORD:?run ./servers.sh up kitshn-352}
+      DB_ENGINE: django.db.backends.postgresql
+      POSTGRES_HOST: db_recipes
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: djangodb
+      POSTGRES_PASSWORD: ${PARITY_KITSHN_352_PASSWORD:?run ./servers.sh up kitshn-352}
+      POSTGRES_DB: djangodb
+      ALLOWED_HOSTS: "127.0.0.1,10.0.2.2,localhost"
+    ports:
+      - "127.0.0.1:12705:80"
+    volumes:
+      - kitshn-352-staticfiles:/opt/recipes/staticfiles
+      - kitshn-352-mediafiles:/opt/recipes/mediafiles
+    depends_on:
+      - db_recipes
+volumes:
+  kitshn-352-postgresql:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  kitshn-352-staticfiles:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  kitshn-352-mediafiles:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

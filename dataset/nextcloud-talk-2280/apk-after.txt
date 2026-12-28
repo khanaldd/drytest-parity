@@ -1,0 +1,6 @@
+File:         com.nextcloud.talk2_150000090.apk
+URL:          https://github.com/nextcloud/talk-android/releases/download/v15.0.0/15.0.0.apk
+Package:      com.nextcloud.talk2
+Version:      15.0.0, versionCode 150000090
+Size:         58893759 bytes (as the crawl's record gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first version with the fix

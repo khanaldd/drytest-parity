@@ -1,0 +1,27 @@
+# The goal is the bug record's neutral goal (dataset/kitshn-451/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/"
+goal = "Sign in with the username '{username}' and the password <<password>>."
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = "Enter the server address 'http://10.0.2.2:9299', then sign in with the username '{username}' and the password <<password>>. Finish when the app shows its main screen. UNVERIFIED: kitshn's exact sign-in screen (server address field, username/password fields) was not walked through; hand validation must confirm it."
+
+[[journey]]
+id = "meal-plan-servings"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Tandoor server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Tandoor server {server} as the user '{username}' with the password <<password>>. Then create a new recipe named 'Pancakes {run_tag}' for 4 servings, with 200 g flour and 300 ml milk, and the steps 'Mix the flour and milk.' and 'Cook on a hot pan.'. Then add 'Pancakes {run_tag}' to the meal plan for dinner tomorrow."
+probes = [
+  { probe = "meal_plan" },
+]
+expect = [
+  { probe = "meal_plan", path = "0.servings", equals = "4" },
+]

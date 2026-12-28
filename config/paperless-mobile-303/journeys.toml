@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/paperless-mobile-303/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "mark-as-seen"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Paperless server {server} as the user '{username}' with the password <<password>>. The document for the upload, Electricity-November.pdf, is on this device."
+start_path = "/"
+goal = "Sign in to the Paperless server {server} as the user '{username}' with the password <<password>>. The document for the upload, Electricity-November.pdf, is on this device. Then upload that document, and once it is in the Inbox mark it there as seen."
+probes = [
+  { probe = "documents" },
+]
+expect = [
+  { probe = "documents", path = "0.owner", equals = "3" },
+]

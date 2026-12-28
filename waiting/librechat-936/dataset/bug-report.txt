@@ -1,0 +1,24 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"[Bug]: Agent editor caps subagents at 10 regardless of the server's limit"
+Link:      https://github.com/garfiec/Librechat-Mobile/issues/936
+Opened:    2026-11-19 by garfiec
+State:     closed (completed), closed 2026-11-19
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (garfiec, 2026-11-19)
+------------------------------------------------------------------------------------------------
+Admins can set `endpoints.agents.maxSubagents` (default 10, up to a ceiling). The app always caps at 10: on a server that raised it the user can't add more, and on one that lowered it the save fails with a 400.
+
+- Server: `packages/data-provider/src/config.ts` (`maxSubagents`), enforced in `packages/api/src/agents/validation.ts`.
+- Web: `OrchestrationHub.tsx` passes `agentsConfig.maxSubagents ?? MAX_SUBAGENTS`.
+- App: `AgentEditorViewModel.MAX_SUBAGENTS = 10`, used in `AgentCapabilitiesDelegate` and `AgentEditorForm`; `maxSubagents` isn't decoded.
+
+- [ ] Decode `maxSubagents` from the agents endpoint config and use it.
+
+------------------------------------------------------------------------------------------------
+COMMENT (garfiec, 2026-11-19)
+------------------------------------------------------------------------------------------------
+Built in #937

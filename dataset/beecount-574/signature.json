@@ -1,0 +1,29 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "update valuation"
+   },
+   {
+    "type_into": "",
+    "number": true
+   },
+   {
+    "click_exact": "OK"
+   }
+  ],
+  "when": [
+   {
+    "probe": "accounts",
+    "item": [
+     {
+      "field": "initial_balance",
+      "op": "==",
+      "value": 100
+     }
+    ]
+   }
+  ],
+  "note": "the valuation was updated in the app, and the server still has the first one (the report: the phone shows 200, the cloud still 100)"
+ }
+}

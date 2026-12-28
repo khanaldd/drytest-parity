@@ -1,0 +1,10 @@
+File:         org.openhab.habdroid_504.apk
+URL:          https://f-droid.org/archive/org.openhab.habdroid_504.apk
+Package:      org.openhab.habdroid
+Version:      3.8.0, versionCode 504
+Target SDK:   33
+Native code:  none (one APK for all)
+Size:         8027300 bytes
+SHA-256:      0520fc4f64243061ce27307d759b76ed50efd32d1e4f8bbdeaebab1d28b45014
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the last release before the fix

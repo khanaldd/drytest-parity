@@ -1,0 +1,7 @@
+APP:          Immich, package app.alextran.immich, source https://github.com/immich-app/immich
+Server:       Immich 1.83.0; image ghcr.io/immich-app/immich-server:v1.83.0@sha256:76e78d66ff56ad1e377edfcbec079ae506e8b25b89d075d3a2de2ff2f93b882a
+Website:      Immich's own web page
+API:          http://127.0.0.1:13500/photos, docker/immich-4691/adapter.py: every photo with its description, read from Immich's own API
+Account:      tester@example.com, made by docker/immich-4691/recipe.py
+Domain:       photos
+Site:         config/immich-4691 (built 2026-12-24; journey describe-a-photo), port 12500; the emulator reaches it at 10.0.2.2:12500

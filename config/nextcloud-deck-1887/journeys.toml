@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-deck-1887/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "edit-a-coloured-card"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The Deck board 'Parity' is there already, and its card 'Parity colour card' has a colour: use them."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "The Nextcloud app on this phone is signed in to the test server: when Deck asks for an account, choose that one. The board 'Parity' is there already, and its card 'Parity colour card' has a colour that was set on the website: use them."
+start_path = "/apps/deck/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The Deck board 'Parity' is there already, and its card 'Parity colour card' has a colour: use them. Then change the title of the card 'Parity colour card' to 'Parity colour card updated' and save it."
+probes = [
+  { probe = "cards" },
+]
+expect = [
+  { probe = "cards", path = "0.title", equals = "Parity colour card updated" },
+  { probe = "cards", path = "0.color", equals = "FF5733" },
+]

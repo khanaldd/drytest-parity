@@ -1,0 +1,83 @@
+01:40:12  run3 of 'nccookbook-118' started: parity web nccookbook-118 --confirm 1 --headless
+01:40:12  Run folder: <project>\results\nccookbook-118\runs\run3
+01:40:12  Follow this log from another window with: run.ps1 watch   (or ./run.sh watch)
+01:40:12  WHAT THIS RUN TESTS
+01:40:12    site        nccookbook-118: http://127.0.0.1:9234 (not reset between journeys: each journey run gets a random tag, makes its own things and removes them afterwards ([[prepare]] and [[cleanup]] in service.toml))
+01:40:12    where       the website, in a Chromium window you can watch (each element is outlined
+01:40:12                in pink before it is used)
+01:40:12    steps by    the LLM: compatible: muse-spark-1.3 at http://127.0.0.1:8787/v1, request ids checked, one Muse side chat per tested app
+01:40:12    result      each journey that finishes and passes its checks is saved as memory for the app
+01:40:12                test, in <project>\results\nccookbook-118\memory
+01:40:12    pass means  REFERENCE LEARNED: the website did the task and stored the expected data
+01:40:12    journeys    1
+01:40:12    task        the bug report as its reporter wrote it, for every agent (PARITY_TASK=report): <project>\dataset\long-journeys\nccookbook-118\bug-report.txt; the journeys' goals are not given
+01:40:12      1. create-recipe
+01:40:12    saved in    <project>\results\nccookbook-118
+01:40:12    follow      this window shows every step; from another window: ./run.sh watch
+
+01:40:12  == 1/3 nccookbook-118: the server ==
+01:40:12  Checking API access to 'nccookbook-118' at http://127.0.0.1:9234/index.php/apps/cookbook/api/recipes as 'tester'
+01:40:13  API access works. A hosted service has no test server to build; next: setup --platform web
+01:40:13  == 2/3 nccookbook-118: signed in on the website? ==
+01:40:13  [web] every journey starts signed out and signs in as part of its goal: no saved sign-in
+01:40:13  == 3/3 nccookbook-118: the journeys on the website; each one becomes memory for the app test ==
+01:40:13  LLM: compatible: muse-spark-1.3 at http://127.0.0.1:8787/v1, request ids checked, one Muse side chat per tested app
+01:40:14  == learn: 1 journeys on the web; each result becomes the reference (memory) ==
+01:40:14  [web] create-recipe  goal: BUG REPORT (from a user of this application, as the user wrote it)
+
+01:40:14  NoSuchMethodError: addAll
+
+01:40:14  Hi! Thanks for the app! I met a bug when creating a recipe:
+
+01:40:14  **Description**
+01:40:14  I cannot create a recipe manually. I installed the latest version from Fdroid.
+
+01:40:14  **Reproduction**
+01:40:14  Steps to reproduce the behavior:
+01:40:14  1. Click the + button to create the recipe
+01:40:14  2. Fill the inputs (at least title, duration, ingredients, steps)
+
+01:40:14  **Expected behavior**
+01:40:14  The recipe is created.
+
+01:40:14  **Actual behavior**
+01:40:14  An error is thrown and displayed.
+
+01:40:14  **Screenshots**
+01:40:14  ![Screenshot_2022-03-27-14-19-09-868_com nextcloud_cookbook_flutter](https://user-images.githubusercontent.com/3419050/160281288-20db5709-7e0a-49a3-901c-43a86fb2b010.jpg)
+
+01:40:14  TEST NOTES: reproduce what the report describes. Where it gives no value, use a short ordinary one of your own. End the name of anything you create with the code b6c955f9.
+01:40:14  [web] create-recipe  sign-in given (config): Sign in to the Nextcloud server http://127.0.0.1:9234 as the user 'tester' with the password <<password>>.
+01:40:27  [web] create-recipe  step 1: Enter username tester to sign in [type "tester" on textbox "Username or email"]
+01:40:31  [web] create-recipe  step 2: Enter password to sign in [type "<<password>>" on textbox "Password"]
+01:40:36  [web] create-recipe  step 3: Submit login form [click on button "Log in"]
+01:40:46  [web] create-recipe  step 4: Open Cookbook app [click on link "Cookbook"]
+01:40:52  [web] create-recipe  step 5: Click Create recipe button to start new recipe [click on button "Create recipe"]
+01:40:56  [web] create-recipe  step 6: Fill recipe name with code [type "Pancakes b6c955f9" on textbox "Name"]
+01:41:00  [web] create-recipe  step 7: Set preparation time minutes to 10 [type "10" on textbox "Preparation time (hours:minutes)"]
+01:41:06  [web] create-recipe  step 8: Add an ingredient row [click on button "Add"]
+01:41:10  [web] create-recipe  step 9: Enter first ingredient [type "200 g flour" on textbox "Ingredients"]
+01:41:15  [web] create-recipe  step 10: Add an instruction row [click on button "Add"]
+01:41:20  [web] create-recipe  step 11: Enter first instruction step [type "Mix flour and cook pancakes." on textbox "Instructions"]
+01:41:24  [web] create-recipe  step 12: Save the new recipe [click on button "Save changes"]
+01:41:30  [web] create-recipe  step 13: Finish after verifying recipe creation [done]
+01:41:31  [web] create-recipe  steps: 13; chosen by the LLM 13, by the memory of earlier runs 0; app restarts to leave a loop 0
+01:41:35  [web] create-recipe  LLM use: 13 calls, 31,165 tokens in, 617 out; no price set: put PARITY_LLM_PRICE_IN and PARITY_LLM_PRICE_OUT (US dollars per million tokens) in .env to see a cost
+01:41:35  [web] create-recipe  journey ended: completed (Recipe 'Pancakes b6c955f9' was created and displayed successfully with preparation time 0:10, ingredient '200 g flour' and instruction 'Mix flour and cook pancakes.' No error was shown; the reported NoSuchMethodError did not occur on web.)
+01:41:35  [web] create-recipe  RESULT  REFERENCE LEARNED  (13 steps; one website run, not confirmed by a second)
+01:41:35  [web] create-recipe    guide for the app: 1 result lines, 6 values, 12 steps, 0 to avoid  (read it in <project>\results\nccookbook-118\memory\create-recipe.txt)
+01:41:35  [web] create-recipe    memory: <project>\results\nccookbook-118\memory\create-recipe.json
+01:41:35  [web] create-recipe    evidence: <project>\results\nccookbook-118\runs\run3\learn\create-recipe
+01:41:35  [learn]  LLM total: 13 calls, 31,165 tokens in, 617 out; no price set: put PARITY_LLM_PRICE_IN and PARITY_LLM_PRICE_OUT (US dollars per million tokens) in .env to see a cost
+
+01:41:35  == web test of nccookbook-118: 1 of 1 journeys learned ==
+01:41:35    create-recipe   REFERENCE LEARNED     the app's agent will read <project>\results\nccookbook-118\memory\create-recipe.txt
+01:41:35  Memory for the app test: <project>\results\nccookbook-118\memory
+01:41:35    <journey>.txt  what the app's agent will read; <journey>.json  the whole website run
+01:41:35    this run's own copy: <project>\results\nccookbook-118\runs\run3\memory
+01:41:35  Everything from this run: <project>\results\nccookbook-118\runs\run3
+01:41:35    log.txt  this whole log;  plan.txt  what was tested;  learn/<journey>/  screenshots, the screens as the agent read them, LLM prompts and replies, the server's data before and after
+01:41:35  Next: ./app.sh nccookbook-118
+01:41:35  LLM total for run3: 13 calls, 31,165 tokens in, 617 out; no price set: put PARITY_LLM_PRICE_IN and PARITY_LLM_PRICE_OUT (US dollars per million tokens) in .env to see a cost
+01:41:35  run3 finished: web test: 1 of 1 journeys learned
+01:41:35  Everything is in <project>\results\nccookbook-118\runs\run3

@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/nccookbook-118/bug.md): the task, without the
+# symptom. Neither the website agent nor the app agent is told about the bug.
+
+# Blank: every run starts on a reset server, with the website signed out or the app's data wiped. The agent signs in
+# and fills in the whole recipe form, then saves it (the report's own steps).
+
+[[journey]]
+id = "create-recipe"
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then, in the Cookbook, create a new recipe named 'Pancakes {run_tag}' with the description 'Fluffy pancakes for breakfast', the category 'Breakfast', 4 servings, a preparation time of 10 minutes, a cooking time of 20 minutes and a total time of 30 minutes, the three ingredients '200 g flour', '2 eggs' and '300 ml milk', and the three instructions 'Mix the flour and the eggs', 'Whisk in the milk' and 'Fry the batter in a hot pan'. Save the recipe."
+probes = [
+  { probe = "recipes" },
+]
+expect = [
+  { probe = "recipes", path = "0.name", equals = "Pancakes {run_tag}" },
+  { probe = "recipes", path = "0.recipeCategory", equals = "Breakfast" },
+]

@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "alarms",
+    "item": [
+     {
+      "field": "time_s",
+      "op": "<",
+      "value": 4980
+     }
+    ]
+   }
+  ],
+  "note": "an alarm is stored for less than 1:23 after midnight: the app stores hours as minutes, so 9:00 becomes 00:09 (the report); every hour and minute it can send is below 4,980 seconds"
+ }
+}

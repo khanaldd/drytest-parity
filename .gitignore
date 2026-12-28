@@ -1,0 +1,50 @@
+.DS_Store
+
+# The tool's local state. Never in git: .env holds the LLM key; .parity/ holds the test servers' data,
+# tokens, passwords and saved sign-ins.
+.env
+.venv/
+.parity/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Keep run evidence and credentials local. Only the results guide is published, and a finished batch
+# after a scan for secrets, added by name (git add -f).
+results/*
+!results/README.md
+# The same for batches and sweeps written to their own folders (results-sweep-b/, result-aftercodex-fix/, ...): hundreds
+# of MB each, with copies of the APKs.
+results-*/
+result-*/
+results-*.log
+hs_err_pid*.log
+status_active.txt
+.agents/tasks/scengen-completeness/observer-run/out-cv/
+.agents/tasks/scengen-completeness/observer-run/run.log
+.agents/tasks/scengen-completeness/pip-*.log
+
+# APK files copied into the dataset folders (large).
+dataset/**/*.apk
+
+# The ScenGen paper (174 MB, over GitHub's 100 MB file limit): copy it to another machine by hand.
+3816025.pdf
+
+# ScenGen's code is a separate public repository. To get the version we compared against:
+#   git clone https://github.com/iGUITest/ScenGen && git -C ScenGen checkout 17cb338
+ScenGen/
+
+# Saved copy of the ScenGen project website. It embeds that site's Google API key.
+.agents/tasks/scengen-completeness/site.html
+
+# Screen recordings of the long-journey examples (about 40 MB); they are copied from results/ by hand.
+docs/long-journey-examples/media/
+
+# The motivation runs: the APK (large; from F-Droid, see <folder>/apk/apk.txt) and the screen recordings.
+motivation/apk/*.apk
+motivation/tests/recordings/
+docs/motivation-gitnex-1610-short/apk/*.apk
+docs/motivation-gitnex-1610-short/tests/recordings/
+# Long-journey bug folders: the APKs and the screen recordings stay out of git (see each folder's apk/apk.txt).
+dataset/*/apk/*.apk
+dataset/*/tests/recordings/

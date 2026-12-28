@@ -1,0 +1,6 @@
+File:         org.openhab.habdroid_511.apk
+URL:          https://f-droid.org/archive/org.openhab.habdroid_511.apk
+Package:      org.openhab.habdroid
+Version:      3.9.0, versionCode 511
+Size:         8052962 bytes (as the release lists it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

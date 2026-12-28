@@ -1,0 +1,10 @@
+File:         uk.org.ngo.squeezer_97.apk
+URL:          https://f-droid.org/archive/uk.org.ngo.squeezer_97.apk
+Package:      uk.org.ngo.squeezer
+Version:      2.2.4, versionCode 97
+Target SDK:   30
+Native code:  none (one APK for all)
+Size:         4215006 bytes
+SHA-256:      98e26c3bc535851a59dcf012a0cfeba0e34142a66a04ddc0b73b9f27e8f644a4
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the version of the report and the last one before the fix

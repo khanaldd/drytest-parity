@@ -1,0 +1,6 @@
+File:         beecount-4.1.0-x86_64.apk
+URL:          https://github.com/TNT-Likely/BeeCount/releases/tag/4.1.0
+Package:      com.tntlikely.beecount
+Version:      4.1.0
+Size:         as published (not downloaded, the tests use only the APK with the bug)
+Why this version: it has the fix

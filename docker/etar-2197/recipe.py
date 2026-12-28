@@ -1,0 +1,34 @@
+"""Account recipe for the etar-2197 server (Nextcloud 35.0.2 with the bundled Calendar app).
+
+The image installs Nextcloud itself from NEXTCLOUD_ADMIN_USER / NEXTCLOUD_ADMIN_PASSWORD (MariaDB, because
+MYSQL_HOST is set), so the account 'tester' exists once the server answers. The recipe enables the
+bundled Calendar app if it is not already enabled (occ app:enable calendar), and returns the HTTP Basic
+value base64(user:password) as the token: the adapter (docker/etar-2197/adapter.py) and the tool's API calls
+send it as the Authorization header, and DAVx5 uses the same account and password.
+
+The run's calendar is NOT made here: [[prepare]] in config/etar-2197/service.toml makes one calendar per run
+(cal<run tag>) through the adapter, and [[cleanup]] removes it.
+"""
+
+import base64
+
+from parity.dockersites import SITES, DockerSite, SiteContext
+from parity.errors import EnvError
+
+
+def _occ(ctx: SiteContext, *args: str) -> str:
+    return ctx.compose("exec", "-T", "-u", "www-data", "nextcloud", "php", "/var/www/html/occ", *args)
+
+
+def _account(ctx: SiteContext) -> str:
+    if " - calendar:" not in _occ(ctx, "app:list"):
+        _occ(ctx, "app:enable", "calendar")
+        if " - calendar:" not in _occ(ctx, "app:list"):
+            raise EnvError("the Calendar app could not be enabled")
+    return base64.b64encode(f"{ctx.username}:{ctx.password}".encode()).decode()
+
+
+SITES["etar-2197"] = DockerSite(
+    name="etar-2197", ready_path="/login", first_start_s=420, make_account=_account,
+    sign_in="the Nextcloud address and the account name and password in DAVx5, then the calendar in Etar",
+)

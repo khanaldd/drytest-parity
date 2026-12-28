@@ -1,0 +1,100 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Original message not flagged `\Answered` (or `\Forwarded`) when a reply is sent from a saved draft"
+Link:      https://github.com/thunderbird/thunderbird-android/issues/12178
+Opened:    2026-12-19 by jvandenbroek
+State:     open (None)
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (jvandenbroek, 2026-12-19)
+------------------------------------------------------------------------------------------------
+### Checklist
+
+- [x] I have used the search function to see if someone else has already submitted the same bug report.
+- [x] I will describe the problem with as much detail as possible.
+
+### App
+
+Thunderbird for Android
+
+### App version
+
+26.0 (versionCode 35)
+
+### Where did you get the app from?
+
+F-Droid
+
+### Android version
+
+Android 16, HyperOS 3.0.301.0.WOJEUXM (custom ROM: no, stock HyperOS)
+
+### Device model
+
+POCO X7 Pro (2412DPC0AG)
+
+### Steps to reproduce
+
+1. IMAP account, a message in INBOX without the `\Answered` flag.
+2. Open the message and tap Reply.
+3. Tap "Save as draft" without sending.
+4. Open the draft from the Drafts folder and send it.
+5. Check the flags of the original message on the server (for example in a webmail client, or `doveadm fetch flags`).
+
+### Expected behavior
+
+The original message has `\Answered`, so other clients show the reply icon.
+
+### Actual behavior
+
+The reply is sent correctly (`In-Reply-To` and `References` are set, a copy is stored in Sent), but the original only has `\Seen`. No reply icon in other clients.
+
+Control: the same flow without the draft step does set `\Answered` on the original.
+
+Test results (tested twice, once per variant):
+- Direct reply: original flagged `\Answered`.
+- Reply via draft: original not flagged.
+- The headers of both sent messages look the same (`User-Agent: Thunderbird for Android`, correct `In-Reply-To` and `References`).
+
+IMAP server: Dovecot. Flags checked server-side after sync.
+
+### Logs
+
+No logs attached (no crash, the issue is a missing flag). I can provide logs if needed.
+
+### Possible cause (from reading `main`, not verified by running a build)
+
+In `MessageCompose.java`, `relatedFlag` is only set for reply and forward actions:
+
+```java
+if (action == Action.REPLY || action == Action.REPLY_ALL) {
+    relatedFlag = Flag.ANSWERED;
+} else if (action == Action.FORWARD || action == Action.FORWARD_AS_ATTACHMENT) {
+    relatedFlag = Flag.FORWARDED;
+}
+```
+
+When a draft is opened from Drafts, the action is `EDIT_DRAFT`, so `relatedFlag` stays `null`. `relatedMessageReference` is restored from the draft (`IdentityField.ORIGINAL_MESSAGE`). `addFlagToReferencedMessage()` only sets a flag if `messageReference != null && flag != null`, so nothing is set on the original.
+
+If this is right, the same would apply to `\Forwarded` for a forward sent from a draft. I did not test that.
+
+Related: #1250 (closed, 2016) was about the flag not being set at all. I found no issue or PR about the draft case.
+
+---
+_AI assistance: this report was drafted with Claude Code (code reading and text). The reproduction and server-side flag checks were done by hand on my own device._
+
+------------------------------------------------------------------------------------------------
+COMMENT (github-actions[bot], 2026-12-19)
+------------------------------------------------------------------------------------------------
+Thanks for reporting this issue!
+
+New bug reports are initially labeled `unconfirmed` so a maintainer can review and triage them.
+
+> [!NOTE]
+> GitHub Feature, Task, and Milestone issues are created and managed by project maintainers.
+> Please submit new feature ideas on
+> [Mozilla Connect](https://connect.mozilla.org/t5/ideas/idb-p/ideas/label-name/thunderbird%20android).
+> See our [contribution guide](https://github.com/thunderbird/thunderbird-android/blob/main/docs/CONTRIBUTING.md#-bug-reports-and-feature-ideas)
+> for more information.

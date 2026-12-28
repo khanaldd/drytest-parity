@@ -1,0 +1,7 @@
+APP:          WordPress, package org.wordpress.android, source https://github.com/wordpress-mobile/WordPress-Android
+Server:       WordPress 6.1.1; images wordpress:6.1.1-php8.1-apache and mariadb:10.11, pinned in docker/wordpress-18123/compose.yml
+Website:      the site's own administration (wp-admin)
+API:          http://127.0.0.1:12810/wp-json/parity/v1/content, a read-only list made by docker/wordpress-18123/probe.php (WordPress has no application passwords before 5.6)
+Account:      tester, made by docker/wordpress-18123/setup.php
+Domain:       website
+Site:         config/wordpress-18123 (built 2026-12-24; journey rename-a-page), port 12810; the emulator reaches it at 10.0.2.2:12810

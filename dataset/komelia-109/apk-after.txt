@@ -1,0 +1,15 @@
+File:          io.github.snd_r.komelia_18u.apk
+URL:           https://github.com/Snd-R/Komelia/releases/download/0.18.4/Komelia-0.18.4-android-universal.apk
+Package:       io.github.snd_r.komelia   (manifest parsed from the downloaded file)
+Version:       0.18.4   versionCode 18   (manifest parsed from the downloaded file)
+Target SDK:    36
+Min SDK:       26
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          92136484 bytes
+SHA-256:       629acee6b3b791fedfd0d7ce686fbf03c1c2fcab8c9882c5da2940ee3565185f
+Signer:        certificate SHA-256 3017239956a789f12d3e34f148ff97383668af5beaff3e4b9deaf2555c743d92 (the same as 0.18.3)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\io.github.snd_r.komelia\io.github.snd_r.komelia_18u.apk
+Released:      2026-01-23 (https://github.com/Snd-R/Komelia/releases/tag/0.18.4)
+Why this version: the first release with the fix (the fix commit f8e092cf is in it, compare fix...0.18.4: ahead). The GitHub universal build is used, not F-Droid's, for the same reason as the before APK.
+Cleartext:     the app's AndroidManifest.xml at 0.18.4 sets android:usesCleartextTraffic="true" and its network security config sets cleartextTrafficPermitted="true" (same as 0.18.3), so plain http:// to the local server works

@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "refused",
+    "count_at_least": 1
+   }
+  ],
+  "note": "wger refused a set because its units were missing, which happens only with an exercise that was added during the workout (the report: the app shows a error and does not log anything)"
+ }
+}

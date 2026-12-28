@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/jocmp/capyreader/issues/983 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Miniflux server with the account tester, its Google Reader API on, and the feed Parity Feed (category Parity) with the unread articles Parity A to D.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the first article, Parity A.
+2. Swipe to Parity B.
+3. Swipe to Parity C.
+4. Swipe back to Parity B. This is where the bug acts first.
+5. Swipe to Parity C again.
+6. Swipe to Parity D.
+7. Go back to the list and refresh.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Parity A.
+2. Go to Parity B and Parity C with the link to the next article.
+3. Go back to Parity B.
+4. Go on to Parity C and Parity D.
+5. Go back to the list and load it again.

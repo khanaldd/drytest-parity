@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/vicu-98/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "type-the-time"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Vikunja server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Vikunja server {server} as the user '{username}' with the password <<password>>. Then make a task that is due tomorrow at 1:00 PM and save it. After that, open the task again, open its date picker and change the time to 1:05 PM by typing it into the date and time field, and save the task."
+probes = [
+  { probe = "tasks" },
+]
+expect = [
+  { probe = "tasks", path = "0.done", equals = "False" },
+]

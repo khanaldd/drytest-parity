@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/immich-26280/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "change-the-time-zone"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. The photo that was saved from Messenger, harbour-dusk.jpg, is in the Download folder of this device."
+start_path = "/"
+goal = "Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. The photo harbour-dusk.jpg is in the Download folder of this device. Then upload that photo, open it in the timeline, and change its time zone to Asia/Dhaka (+06:00) without changing its date and time."
+probes = [
+  { probe = "photos" },
+]
+expect = [
+  { probe = "photos", path = "0.local_time", equals = "2026-03-14T19:49" },
+]

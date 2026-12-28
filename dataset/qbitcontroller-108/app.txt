@@ -1,0 +1,7 @@
+APP:          qBitController, package dev.bartuzen.qbitcontroller, source https://github.com/Bartuzen/qBitController
+Server:       qBittorrent 4.6.0; image linuxserver/qbittorrent:4.6.0
+Website:      qBittorrent's own web page
+API:          http://127.0.0.1:12100/api/v2 with a session cookie; the probes read docker/qbitcontroller-108/adapter.py on port 13100
+Account:      tester: the recipe signs in with the image's first account and gives it the test's name and password
+Domain:       torrent client (remote control of qBittorrent)
+Site:         config/qbitcontroller-108 (built 2026-12-23; journey add-torrent), port 12100; the emulator reaches it at 10.0.2.2:12100

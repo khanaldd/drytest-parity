@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/pinkt-335/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "read-later"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the linkding server {server} as the user '{username}' with the password <<password>>."
+signin_app = "Connect the app to the linkding server {server} with the API token <<token>>. The app first offers a Pinboard login: switch it to Linkding."
+start_path = "/"
+goal = "Sign in to the linkding server {server} as the user '{username}' with the password <<password>>. Then add a bookmark that is marked to be read later, and then mark it as read."
+probes = [
+  { probe = "bookmarks" },
+]
+expect = [
+  { probe = "bookmarks", path = "0.unread", equals = "False" },
+]

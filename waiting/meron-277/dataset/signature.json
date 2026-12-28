@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "sent",
+    "item": [
+     {
+      "field": "answer",
+      "op": "==",
+      "value": true
+     },
+     {
+      "field": "to",
+      "op": "==",
+      "value_of": "from"
+     }
+    ]
+   }
+  ],
+  "note": "the answer was sent to the account that wrote it and not to the sender of the mail (the report: the reply addresses the original recipient when the sender is another configured account)"
+ }
+}

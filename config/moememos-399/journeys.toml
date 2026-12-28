@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/moememos-399/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "memo-with-image"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Memos server {server} as the user '{username}' with the password <<password>>."
+signin_app = "Connect the app to the Memos server {server} (the host) with the access token <<token>>. The account there is '{username}'."
+start_path = "/"
+goal = "Sign in to the Memos server {server} as the user '{username}' with the password <<password>>. Then post a memo with a short text and the picture parity-image.png."
+probes = [
+  { probe = "attachments" },
+  { probe = "memos" },
+]
+expect = [
+  { probe = "attachments", path = "0.filename", equals = "parity-image.png" },
+]

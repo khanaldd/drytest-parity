@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/immich-4691/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "describe-a-photo"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. Three photos are there already, none of them with a description."
+start_path = "/"
+goal = "Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. Three photos are there already, none of them with a description. Then open the photo of the pier in the timeline, show its details and write the description 'Alpha harbour at dawn'."
+probes = [
+  { probe = "photos" },
+  { probe = "described" },
+]
+expect = [
+  { probe = "photos", path = "2.description", equals = "Alpha harbour at dawn" },
+]

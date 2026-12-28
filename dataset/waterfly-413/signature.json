@@ -1,0 +1,26 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "link to bill"
+   },
+   {
+    "click": "electricity"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "transactions",
+    "values": "attributes.transactions.0.bill_name",
+    "test": {
+     "op": "empty"
+    },
+    "more_than_at_gate": true
+   }
+  ],
+  "note": "the bill Electricity was chosen in the transaction's bill dialog, and the transaction saved after it is stored without a bill (the report: the entered bill is not saved)"
+ }
+}

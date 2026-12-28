@@ -1,0 +1,7 @@
+APP:          Nextcloud Talk, package com.nextcloud.talk2, source https://github.com/nextcloud/talk-android
+Server:       Nextcloud 28.0.10 with Talk (spreed) 18.0.11; image nextcloud:28.0.10-apache@sha256:4244b444ae7e07aaed82493062a81e3f2dcf6cbebe39de3c5dc6fe12a84c3688
+Website:      Nextcloud Talk's own web page
+API:          http://127.0.0.1:13401/reminders, docker/nextcloud-talk-4248/adapter.py: the reminders of messages with their day, read from Talk's own API
+Account:      tester, made by the image; docker/nextcloud-talk-4248/recipe.py adds Talk and the conversation
+Domain:       messaging
+Site:         config/nextcloud-talk-4248 (built 2026-12-24; journey reminder-on-another-weekday), port 12401; the emulator reaches it at 10.0.2.2:12401

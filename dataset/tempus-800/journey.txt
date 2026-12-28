@@ -1,0 +1,28 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/eddyizm/tempus/issues/800 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Navidrome server with the account tester and one album (Parity Album by Parity Artist, Parity Track 1 to 4, silent files made by the site), and no playlist.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the library and the album Parity Album, or a song.
+2. Add several songs to a new playlist.
+3. Open the list of playlists.
+4. Open the menu of the playlist there and choose to edit it.
+5. Change its name, its songs or their order (the report calls this step optional).
+6. Save. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the album Parity Album and select its songs.
+2. Choose Add to playlist and make a new one.
+3. Open the playlist, take a song out or move one, change the name.
+4. Save.

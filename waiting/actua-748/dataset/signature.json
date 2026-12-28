@@ -1,0 +1,21 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "payees",
+    "item": [
+     {
+      "field": "name",
+      "op": "matches",
+      "value": "^Transfer: "
+     },
+     {
+      "field": "stands_for",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "an ordinary payee with the name of a transfer was made and no money moved (the report: a new ordinary payee literally named Transfer: <account>)"
+ }
+}

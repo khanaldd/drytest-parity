@@ -1,0 +1,39 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "start time"
+   },
+   {
+    "click": "done"
+   },
+   {
+    "type_into": "start time"
+   },
+   {
+    "click": "done"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "tasks",
+    "item": [
+     {
+      "field": "number_of_entries",
+      "op": "==",
+      "value": 2
+     },
+     {
+      "field": "shortest",
+      "op": "<",
+      "value": 120
+     }
+    ]
+   }
+  ],
+  "note": "two time entries were typed in and saved, and one of them is stored with the few seconds of its timer: the other was written over it (the report: adding time entries in the app corrupts the timesheet)"
+ }
+}

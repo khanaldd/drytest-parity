@@ -1,0 +1,32 @@
+# The goal is the bug record's neutral goal (dataset/dev.bartuzen.qbitcontroller/bug.md): the task, without
+# the symptom. Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/"
+goal = "Sign in with the username '{username}' and the password <<password>>."
+verify_absent = "Login"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = """The app has no server yet: add one. Fill in the URL 'http://10.0.2.2:9213', the username '{username}' and the password <<password>> (leave other fields as they are), and save it. Finish when the app shows the list of torrents."""
+
+[[journey]]
+id = "set-ratio-limit"
+# Blank (2026-12-07): every run starts on a reset server with the app's data wiped or the website signed out; the
+# agent signs in, makes the category and the torrent itself, then sets the share ratio (the bug is in that last
+# step). The magnet link has no peers: the torrent exists without downloading anything.
+blank = true
+signin = "Connect to the qBittorrent server {server} as the user '{username}' with the password <<password>> (if the app asks for a name for the server, call it 'Home')."
+start_path = "/"
+goal = """Connect to the qBittorrent server {server} as the user '{username}' with the password <<password>> (if the app asks for a name for the server, call it 'Home'). Then create the category 'Linux {run_tag}', add the torrent from the magnet link 'magnet:?xt=urn:btih:{seed_hash}&dn=Seed torrent' in that category, and limit that torrent so that it stops seeding at a share ratio of 2."""
+probes = [
+  { probe = "torrents" },
+]
+expect = [
+  { probe = "torrents", path = "0.name", equals = "Seed torrent" },
+  { probe = "torrents", path = "0.category", equals = "Linux {run_tag}" },
+  { probe = "torrents", path = "0.ratio_limit", equals = "2" },
+]

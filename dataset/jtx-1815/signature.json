@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "tasks",
+    "item": [
+     {
+      "field": "moved_with_new_date",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "a task that was in another list has a creation date it did not have there (the report: the copy in the new collection gets a new creation date)"
+ }
+}

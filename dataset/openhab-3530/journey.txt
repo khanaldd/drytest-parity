@@ -1,0 +1,22 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/openhab/openhab-android/issues/3530 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    An openHAB server with the item and the sitemap of the report (Number Test_Item, a slider from 0 to 1 with step 0.1), state 0, and its page Basic UI. They are files on the server, so no app and no website can make them.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the sitemap Parity.
+2. Move the slider Test Item to its right end. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the sitemap Parity.
+2. Move the slider Test Item to its right end.

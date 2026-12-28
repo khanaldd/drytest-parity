@@ -1,0 +1,65 @@
+# GUI journeys NC-A, R1 and R2: Nextcloud Cookbook on the website and in its Android app.
+# Server: Nextcloud 25.0.13 with Cookbook 0.10.1 (docker/pilot-cookbook/compose.yml): ./servers.sh up pilot-cookbook.
+# App: Nextcloud Cookbook 0.7.8 (GitHub release, sha256 93565e309d7e0261f4d3170379fac6948ec9fd72bb5b9d0f2282ba80e32876bb).
+# 0.7.9, the app's last version, cannot create recipes (its issue #186), and 0.7.8 reads Cookbook servers up to 0.10.1 (#181).
+# Every attempt starts on a reset server, so the recipes have their plain names and the probe reads every recipe.
+
+name = "pilot-cookbook"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9320"
+api_url = "http://127.0.0.1:9320"
+health_path = "/index.php/apps/cookbook/api/v1/recipes"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_PILOT_COOKBOOK_TOKEN"
+headers = { "OCS-APIRequest" = "true", "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_PILOT_COOKBOOK_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".toastify"]
+
+[android]
+package = "com.nextcloud_cookbook_flutter"
+host = "10.0.2.2:9320"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+apk = "%LOCALAPPDATA%/parity/apk/pilot/com.nextcloud_cookbook_flutter/nextcloud-cookbook-flutter-0.7.8.apk"
+apk_url = "https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/download/0.7.8/app-release.apk"
+version_code = 23
+boot_timeout_s = 600
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 150
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+# Every recipe with its own page (the list has only names, categories and keywords). The first lines of the ingredients
+# and instructions are also kept one by one, for rules on their text.
+[probes.recipes]
+path = "/index.php/apps/cookbook/api/v1/recipes"
+detail = "/index.php/apps/cookbook/api/v1/recipes/{recipe_id}"
+keep = ["id", "name", "recipeCategory", "recipeYield", "prepTime", "cookTime", "keywords", "description", "recipeIngredient", "recipeInstructions", "recipeIngredient.0", "recipeIngredient.1", "recipeIngredient.2", "recipeIngredient.3", "recipeIngredient.4", "recipeIngredient.5", "recipeIngredient.6", "recipeInstructions.0", "recipeInstructions.1", "recipeInstructions.2", "recipeInstructions.3"]
+sort_by = "name"

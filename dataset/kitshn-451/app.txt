@@ -1,0 +1,7 @@
+APP:          kitshn (for Tandoor), package de.kitshn.android, source https://github.com/kitshn-app/kitshn
+Server:       Tandoor Recipes 2.6.9, source https://github.com/TandoorRecipes/recipes; run here as the Docker image vabene1111/recipes:2.6.9 (Docker Hub tag verified 2026-12-09, count 1, last pushed 2026-04-16) (docker/kitshn-451/compose.yml)
+Website:      Tandoor's own web UI: Recipes, then Meal Plan
+API:          http://127.0.0.1:9299, the Tandoor JSON API; header "Authorization: Token <token>"
+Account:      the test account 'tester', made by the recipe (docker/kitshn-451/recipe.py; the exact account-creation path is UNVERIFIED, see recipe.py)
+Domain:       recipes
+Site:         config/kitshn-451 (journey meal-plan-servings); the emulator reaches the server at 10.0.2.2:9299

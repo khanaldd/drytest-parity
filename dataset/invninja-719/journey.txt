@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/invoiceninja/admin-portal/issues/719 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    An Invoice Ninja server with one company and no task. The dates must lie in the future, as in the report.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Tasks and press +.
+2. Type the description.
+3. Open the tab Times and add the first entry: date, start and end.
+4. Add the second entry and save.
+5. Edit the task again, open Times and add the third entry with its date and times.
+6. Add the fourth entry in the same way.
+7. Save. The list on the screen is sorted, the stored one is not, so an edit lands on another entry.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Tasks and New Task.
+2. Type the description and add two time entries.
+3. Save.
+4. Open the task again, add two more entries and save.

@@ -1,0 +1,36 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "duplicate"
+   }
+  ],
+  "when": [
+   {
+    "probe": "events",
+    "count_at_least": 2
+   },
+   {
+    "probe": "events",
+    "item": [
+     {
+      "field": "attendees",
+      "op": "contains",
+      "value": "@"
+     }
+    ]
+   },
+   {
+    "probe": "events",
+    "item": [
+     {
+      "field": "attendees",
+      "op": "not_contains",
+      "value": "@"
+     }
+    ]
+   }
+  ],
+  "note": "an event with guests was duplicated, and an event is stored without any guest address (the report: the copy is saved without guests)"
+ }
+}

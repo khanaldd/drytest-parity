@@ -1,0 +1,60 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Ingredient amount set in the recipe view not correctly passed to the server"
+Link:      https://github.com/patzly/grocy-android/issues/585
+Opened:    2022-10-12 by Quantum1337
+State:     closed (completed), closed 2023-01-04
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Quantum1337, 2022-10-12)
+------------------------------------------------------------------------------------------------
+Hello there,
+
+i think this topic highly relates to [Post](https://github.com/patzly/grocy-android/issues/584#issuecomment-1276537305) - (#584).
+When creating a new recipe (here "Test") within the app and adding an ingredient. The app will show me the following:
+
+![Screenshot_20221012-204415_Grocy](https://user-images.githubusercontent.com/36477626/195423358-e6001579-a411-4be7-9f52-45fbbaf5baa4.png)
+
+The WebUI has now wrong values:
+
+![image](https://user-images.githubusercontent.com/36477626/195423977-bae7f1a6-1101-45a4-a24d-6392481a4e6b.png)
+
+I think this is because you are not taking into account, that there is a factor of 1000 between the "Bestandsmengeneinheit" Kilogramm and the recipe unit Gramm
+
+The product "Langkornreis" has the following standard conversions:
+
+![image](https://user-images.githubusercontent.com/36477626/195425084-d1a87a98-5dce-46f4-b818-3d7397e915a3.png)
+
+Thank you for your work !
+
+------------------------------------------------------------------------------------------------
+COMMENT (dominiczedler, 2022-10-14)
+------------------------------------------------------------------------------------------------
+Hopefully fixed with [7d4f01f](https://github.com/patzly/grocy-android/commit/7d4f01f6c7dd01210ec4d2331dcad917f6a3eea5).
+You can test the fix with the newest nightly build. :) Thank you!
+
+------------------------------------------------------------------------------------------------
+COMMENT (Quantum1337, 2022-10-25)
+------------------------------------------------------------------------------------------------
+Seems not to be fixed. When i add an ingredient in the app, the value is passed incorrect to the server. For example:
+
+There is a conversion 1kg <-> 1000g for Meat. 
+Now i want to add 500g of Meat as an ingredient (Baseunit is kg). The server will show then 500000g.
+
+Furthermore, when I'm in the ingredient overview i have the same bug as it was fixed in #584. See:
+![Screenshot_20221025-183654_Grocy](https://user-images.githubusercontent.com/36477626/197833746-c1ea660c-4750-49f2-a87c-752a2c368cf4.png)
+
+Thanks for digging into this :)
+
+------------------------------------------------------------------------------------------------
+COMMENT (dominiczedler, 2023-01-04)
+------------------------------------------------------------------------------------------------
+Should be fixed now, please test it with the latest nightly. :)
+The mistake was that the conversions and stock unit relations were ignored on sending and displaying the amounts.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Quantum1337, 2023-01-06)
+------------------------------------------------------------------------------------------------
+It works like expected now. Thanks a lot !

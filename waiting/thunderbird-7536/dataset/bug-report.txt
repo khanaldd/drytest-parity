@@ -1,0 +1,52 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Multiple signatures inserted when editing as new message"
+Link:      https://github.com/thunderbird/thunderbird-android/issues/7536
+Opened:    2024-01-21 by Dave-Rado
+State:     open (None)
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Dave-Rado, 2024-01-21)
+------------------------------------------------------------------------------------------------
+### Checklist
+
+- [X] I have used the search function to see if someone else has already submitted the same bug report.
+- [X] I will describe the problem with as much detail as possible.
+
+### App version
+
+6.603
+
+### Where did you get the app from?
+
+Google Play
+
+### Android version
+
+8.0.0
+
+### Device model
+
+Samsung Galaxy S7
+
+### Steps to reproduce
+
+Send an email
+Open sent email
+Select Edit As New Message
+
+### Expected behavior
+
+Only one signature should be inserted
+
+### Actual behavior
+
+Multiple signatures are inserted - 2 signatures if you edit it as a new message once; 3 signatures if you edit it twice, and so on.
+
+Looks silly and unprofessional.
+
+### Logs
+
+This is easy for anyone to reproduce. No log required.

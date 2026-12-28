@@ -1,0 +1,10 @@
+File:         qbitcontroller-0.8.2.apk
+URL:          https://github.com/Bartuzen/qBitController/releases/download/v0.8.2/qbitcontroller-0.8.2.apk
+Package:      dev.bartuzen.qbitcontroller
+Version:      0.8.2, versionCode 15
+Target SDK:   34
+Native code:  none (one APK for all)
+Size:         4944660 bytes
+SHA-256:      3e022259c0a3f1b65372c4f6d708eaeb11e2da7238fe0c5d4dbc939cf735ef35
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the version of the report and the last one before the fix

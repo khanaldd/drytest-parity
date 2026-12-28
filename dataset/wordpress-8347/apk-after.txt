@@ -1,0 +1,6 @@
+File:         wpandroid-11.0.apk
+URL:          https://github.com/wordpress-mobile/WordPress-Android/releases/download/11.0/wpandroid-11.0.apk
+Package:      org.wordpress.android
+Version:      11.0
+Size:         12241741 bytes (as the server gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the milestone of the fix

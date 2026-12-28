@@ -1,0 +1,20 @@
+# The goal is the bug record's neutral goal (dataset/etar-2019/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about the bug.
+
+# Blank: every run starts on a reset server, with the website signed out or the app's data wiped. On the phone the
+# sync adapter DAVx5 holds the test account (added before every app run), so Etar shows the calendar 'Personal'; the
+# agent makes the weekly event with an end date (the report's own steps).
+
+[[journey]]
+id = "weekly-event-until"
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>> wherever a sign-in is asked for (on the phone, the calendar 'Personal' of that server is synced already). Then, in the calendar 'Personal', create a weekly event named 'Team meeting {run_tag}' that takes place every Tuesday from 09:00 to 10:00, starting on Tuesday 5 January 2027 and repeating until Tuesday 27 April 2027 (the last meeting is on that day). Save the event."
+probes = [
+  { probe = "events", args = { run_tag = "{run_tag}" } },
+]
+expect = [
+  { probe = "events", path = "0.summary", equals = "Team meeting {run_tag}" },
+  { probe = "events", path = "0.rrule_freq", equals = "WEEKLY" },
+]

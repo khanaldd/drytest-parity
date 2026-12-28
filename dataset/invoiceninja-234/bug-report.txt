@@ -1,0 +1,26 @@
+Issue: https://github.com/invoiceninja/app/issues/234
+Title: Problem with tasks
+State: closed, opened 2026-12-07T18:50:17Z by Life-Saver666, closed 2026-12-08T03:35:46Z
+
+Body (word for word):
+Since the previous issue was closed without being completed, and I couldn't re-open it, here we go:
+Referencing: https://github.com/invoiceninja/app/issues/231#issue-6815436602
+
+
+> Thanks for your answer.
+> I activated the "show tasks table" and I can now access the task and add lines.
+> HOWEVER, in the new app, when I add a line, either in the Product or Task tab, it is to enter a new vanilla item or task. I can't select existing preconfigured ones like "consultation" with a predefined rate.
+> If Instead I choose add item, I have my list of preconfigured products and services, but selecting one will automatically add it to the product tab, even if I am in the Task tab.
+> In the legacy app, no changes whatsoever.
+> 
+> So the issue persists.
+> In the web app, I can select an item from the task tab and it stays there as a task, with a distinct number of hours instead of a quantity number for items.
+>  
+
+ _Originally posted by @Life-Saver666 in [#231](https://github.com/invoiceninja/app/issues/231#issuecomment-7469516330)_
+
+Comment by hillelcoren on 2026-12-08T03:35:45Z:
+Sorry about closing the last one too soon. In the next release, a product picked on the **Tasks** tab stays there as an hourly line, with its rate filled in, instead of going to the Products tab.
+
+Fix: commit 0ef8fcf8bb64a4883a69953b03e05c119cc4f8a0, 2026-12-07, Hillel Coren: "A product picked on an invoice's Tasks tab is an hourly line there, not a product on the other tab (invoiceninja/app#234); picking a product on a task line keeps the custom fields it has (invoiceninja/app#232); the task list has an End Date column and sort, the day the task was last worked on (invoiceninja/app#233)"
+Fixed in release: v5.1.41, published 2026-12-08. Release notes: "Fixed: A product picked on the Tasks tab stays there as an hourly line and keeps the task's custom fields #232 #234"

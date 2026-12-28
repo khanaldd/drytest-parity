@@ -1,0 +1,25 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "attachments",
+    "item": [
+     {
+      "field": "memo",
+      "op": "not_empty"
+     }
+    ]
+   },
+   {
+    "probe": "attachments",
+    "item": [
+     {
+      "field": "memo",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "one copy of the picture belongs to the memo and a second one to no memo (the report: the image is stored twice, one copy unlinked)"
+ }
+}

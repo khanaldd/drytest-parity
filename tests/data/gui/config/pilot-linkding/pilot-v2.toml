@@ -1,0 +1,80 @@
+[lnk-a-review]
+checker = "spec"
+signed_in = ["Bookmarks", "All bookmarks", "Search bookmarks", "Add bookmark", "Unread", "Untagged"]
+initial = [{ probe = "bookmarks", archive = "archived", records = [
+    { url = "https://github.com/parity-sample/01", title = "Bridge notes", tag_names = ["reference"], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/02", title = "Workshop", tag_names = ["reading"], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/03", title = "Design sketch", tag_names = [], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/04", title = "Review checklist", tag_names = ["reference"], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/05", title = "Riverside", tag_names = ["reading"], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/06", title = "Sample list", tag_names = [], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/07", title = "Weekend", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/08", title = "Trip ideas", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/09", title = "Test page 1", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/10", title = "Recipes", tag_names = ["reference"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/11", title = "Work notes", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/12", title = "Test page notes", tag_names = ["reading"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/13", title = "Tutorial", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/14", title = "Garden plan", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+] }]
+milestones = [
+  { id = "first-change", completed_rows = 1 },
+  { id = "second-change", completed_rows = 2 },
+  { id = "all-correct", final = true },
+]
+success = [{ probe = "bookmarks", archive = "archived", records = [
+    { url = "https://github.com/parity-sample/01", title = "Bridge notes", tag_names = ["reference", "reviewed"], unread = false, is_archived = true, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/02", title = "Workshop", tag_names = ["reading", "reviewed"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/03", title = "Design sketch", tag_names = ["reviewed"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/04", title = "Review checklist", tag_names = ["reference", "reviewed"], unread = false, is_archived = true, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/05", title = "Riverside", tag_names = ["reading", "reviewed"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/06", title = "Sample list", tag_names = ["reviewed"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/07", title = "Weekend", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/08", title = "Trip ideas", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/09", title = "Test page 1", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/10", title = "Recipes", tag_names = ["reference"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/11", title = "Work notes", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/12", title = "Test page notes", tag_names = ["reading"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/13", title = "Tutorial", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/14", title = "Garden plan", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+] }]
+
+[lnk-b-organize]
+checker = "spec"
+signed_in = ["Bookmarks", "All bookmarks", "Search bookmarks", "Add bookmark", "Unread", "Untagged"]
+initial = [{ probe = "bookmarks", archive = "archived", records = [
+    { url = "https://github.com/parity-sample/01", title = "Bridge notes", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/02", title = "Workshop", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/03", title = "Design sketch", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/04", title = "Review checklist", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/05", title = "Riverside", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/06", title = "Sample list", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/07", title = "Weekend", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/08", title = "Trip ideas", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/09", title = "Test page 1", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/10", title = "Recipes", tag_names = [], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/11", title = "Work notes", tag_names = ["dev"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/12", title = "Test page notes", tag_names = ["ref"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/13", title = "Tutorial", tag_names = ["learning"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/14", title = "Garden plan", tag_names = ["home"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+] }]
+milestones = [
+  { id = "first-change", completed_rows = 1 },
+  { id = "second-change", completed_rows = 2 },
+  { id = "all-correct", final = true },
+]
+success = [{ probe = "bookmarks", archive = "archived", records = [
+    { url = "https://github.com/parity-sample/01", title = "Bridge notes", tag_names = ["code"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/02", title = "Workshop", tag_names = ["code"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/03", title = "Design sketch", tag_names = ["code"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/04", title = "Review checklist", tag_names = ["video"], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/05", title = "Riverside", tag_names = ["video"], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/06", title = "Sample list", tag_names = ["video"], unread = true, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/07", title = "Weekend", tag_names = ["misc"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/08", title = "Trip ideas", tag_names = ["misc"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/10", title = "Recipes", tag_names = ["misc"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://github.com/parity-sample/11", title = "Work notes", tag_names = ["dev"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/12", title = "Test page notes", tag_names = ["ref"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://youtube.com/parity-sample/13", title = "Tutorial", tag_names = ["learning"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+    { url = "https://example.test/parity-sample/14", title = "Garden plan", tag_names = ["home"], unread = false, is_archived = false, shared = false, description = "", notes = "" },
+] }]

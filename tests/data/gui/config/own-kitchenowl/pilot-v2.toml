@@ -1,0 +1,88 @@
+# Private verification parameters, written before any run on 2026-12-15. No agent is shown this file.
+
+# Dataset batch 2, KOL-A. The users are 1 (Mia, the account), 2 (Tom) and 3 (Jo) on every reset server; paid_for lists
+# the members who share an expense in that order. A share is a ratio, so 4:1 and 80:20 are 8:2 too. The balances are
+# checked as well: Mia -50.63, Tom +58.47, Jo -7.83, whatever way the shares were written. The date is free.
+[kol-a-expenses]
+checker = "spec"
+signed_in = ["Balances", "Households"]
+initial = [
+  { probe = "expenses", count = 0 },
+  { probe = "categories", count = 1 },
+  { probe = "categories", item = [{ field = "name", op = "==", value = "Groceries" }] },
+  { probe = "members", count = 3 },
+  { probe = "members", item = [{ field = "id", op = "==", value = 1 }, { field = "name", op = "==", value = "Mia" }] },
+  { probe = "members", item = [{ field = "id", op = "==", value = 2 }, { field = "name", op = "==", value = "Tom" }] },
+  { probe = "members", item = [{ field = "id", op = "==", value = 3 }, { field = "name", op = "==", value = "Jo" }] },
+]
+milestones = [
+  { id = "first-groceries", when = [
+    { probe = "expenses", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*weekly groceries\\s*$" }, { field = "amount", op = "==", value = 82.4 }, { field = "category.name", op = "==", value = "Groceries" }, { field = "paid_by_id", op = "==", value = 1 }, { field = "paid_for.*.user_id", op = "in", value = [[1, 2]] }, { field = "paid_for.*.factor", op = "in", value = [[8, 2], [4, 1], [80, 20], [16, 4], [40, 10]] }] },
+  ] },
+  { id = "cleaning-supplies", when = [
+    { probe = "categories", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*household\\s*$" }] },
+    { probe = "expenses", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*cleaning supplies\\s*$" }, { field = "amount", op = "==", value = 23.5 }, { field = "paid_by_id", op = "==", value = 2 }] },
+  ] },
+  { id = "second-groceries", final = true },
+]
+success = [
+  { probe = "expenses", count = 3 },
+  { probe = "expenses", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*weekly groceries\\s*$" }, { field = "amount", op = "==", value = 82.4 }, { field = "category.name", op = "==", value = "Groceries" }, { field = "paid_by_id", op = "==", value = 1 }, { field = "paid_for.*.user_id", op = "in", value = [[1, 2]] }, { field = "paid_for.*.factor", op = "in", value = [[8, 2], [4, 1], [80, 20], [16, 4], [40, 10]] }] },
+  { probe = "expenses", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*cleaning supplies\\s*$" }, { field = "amount", op = "==", value = 23.5 }, { field = "category.name", op = "matches", value = "(?i)^\\s*household\\s*$" }, { field = "paid_by_id", op = "==", value = 2 }, { field = "paid_for.*.user_id", op = "in", value = [[1, 2, 3]] }, { field = "paid_for.*.factor", op = "in", value = [[1, 1, 1], [2, 2, 2], [10, 10, 10], [33, 33, 33]] }] },
+  { probe = "expenses", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*weekly groceries\\s*$" }, { field = "amount", op = "==", value = 74.1 }, { field = "category.name", op = "==", value = "Groceries" }, { field = "paid_by_id", op = "==", value = 2 }, { field = "paid_for.*.user_id", op = "in", value = [[1, 2]] }, { field = "paid_for.*.factor", op = "in", value = [[8, 2], [4, 1], [80, 20], [16, 4], [40, 10]] }] },
+  { probe = "categories", count = 2 },
+  { probe = "categories", rows = 1, where = [{ field = "name", op = "==", value = "Groceries" }] },
+  { probe = "categories", rows = 1, where = [{ field = "name", op = "matches", value = "(?i)^\\s*household\\s*$" }] },
+  { probe = "members", count = 3 },
+  { probe = "members", item = [{ field = "id", op = "==", value = 1 }, { field = "expense_balance", op = ">=", value = -50.64 }, { field = "expense_balance", op = "<=", value = -50.63 }] },
+  { probe = "members", item = [{ field = "id", op = "==", value = 2 }, { field = "expense_balance", op = ">=", value = 58.46 }, { field = "expense_balance", op = "<=", value = 58.47 }] },
+  { probe = "members", item = [{ field = "id", op = "==", value = 3 }, { field = "expense_balance", op = ">=", value = -7.84 }, { field = "expense_balance", op = "<=", value = -7.83 }] },
+]
+
+# Dataset batch 2, KOL-B. The amounts on a list are free text, written by the client's scaling ("1,250 g") and by the
+# server's merging of two recipes' amounts, so the rules accept grams or kilograms, a thousands separator, and the
+# fraction signs the client writes. The server reads "1,000 g" as "1" and "000 g": adding 600 g to it gives "1, 600g",
+# which still reads as 1600 g and is accepted; its "2, 200g" (both recipes as first planned) is not. A sum written out
+# ("1000 g + 600 g") and a note in brackets are accepted too.
+# The planner keeps a day as midnight UTC, which is the evening before in the Americas, so on_day alone would accept the
+# neighbouring day; "day" is the server's own weekday of the same date.
+[kol-b-meal-plan]
+checker = "spec"
+signed_in = ["Balances", "Households"]
+initial = [
+  { probe = "planner", count = 0 },
+  { probe = "groceries", count = 0 },
+  { probe = "butcher", count = 0 },
+  { probe = "lists", count = 2 },
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", rows = 2, where = [{ field = "yields", op = "==", value = 4 }] },
+]
+milestones = [
+  { id = "meals-planned", when = [
+    { probe = "planner", rows = 1, where = [{ field = "recipe.name", op = "==", value = "Pizza" }, { field = "yields", op = "==", value = 10 }, { field = "cooking_date", op = "on_day", value = "{friday}" }, { field = "day", op = "==", value = 4 }] },
+    { probe = "planner", rows = 1, where = [{ field = "recipe.name", op = "==", value = "Bolognese" }, { field = "cooking_date", op = "on_day", value = "{saturday}" }, { field = "day", op = "==", value = 5 }] },
+  ] },
+  { id = "lists-filled", when = [
+    { probe = "butcher", item = [{ field = "name", op = "==", value = "Minced beef" }] },
+    { probe = "groceries", item = [{ field = "name", op = "==", value = "Tomatoes" }] },
+    { probe = "groceries", item = [{ field = "name", op = "==", value = "Flour" }] },
+    { probe = "groceries", item = [{ field = "name", op = "==", value = "Mozzarella" }] },
+    { probe = "groceries", item = [{ field = "name", op = "==", value = "Onions" }] },
+  ] },
+  { id = "guests-corrected", final = true },
+]
+success = [
+  { probe = "planner", count = 2 },
+  { probe = "planner", item = [{ field = "recipe.name", op = "==", value = "Pizza" }, { field = "yields", op = "==", value = 10 }, { field = "cooking_date", op = "on_day", value = "{friday}" }, { field = "day", op = "==", value = 4 }] },
+  { probe = "planner", item = [{ field = "recipe.name", op = "==", value = "Bolognese" }, { field = "yields", op = "==", value = 6 }, { field = "cooking_date", op = "on_day", value = "{saturday}" }, { field = "day", op = "==", value = 5 }] },
+  { probe = "groceries", count = 4 },
+  { probe = "groceries", item = [{ field = "name", op = "==", value = "Tomatoes" }, { field = "description", op = "matches", value = "(?i)^\\s*(1[,.]?\\s*600(\\.0+)?\\s*(g|gr|grams?)|1[.,]60*\\s*kg|1\\s*⅗\\s*kg|(1[,.]?000\\s*g|1\\s*kg)\\s*[,+&]\\s*600\\s*g|600\\s*g\\s*[,+&]\\s*(1[,.]?000\\s*g|1\\s*kg))\\s*(\\(.*\\))?\\s*$" }] },
+  { probe = "groceries", item = [{ field = "name", op = "==", value = "Flour" }, { field = "description", op = "matches", value = "(?i)^\\s*(1[,.]?\\s*250(\\.0+)?\\s*(g|gr|grams?)|1[.,]250*\\s*kg|1\\s*¼\\s*kg)\\s*(\\(.*\\))?\\s*$" }] },
+  { probe = "groceries", item = [{ field = "name", op = "==", value = "Mozzarella" }, { field = "description", op = "matches", value = "(?i)^\\s*(625(\\.0+)?\\s*(g|gr|grams?)|0?[.,]6250*\\s*kg|⅝\\s*kg)\\s*(\\(.*\\))?\\s*$" }] },
+  { probe = "groceries", item = [{ field = "name", op = "==", value = "Onions" }, { field = "description", op = "matches", value = "(?i)^\\s*(150(\\.0+)?\\s*(g|gr|grams?)|0?[.,]150*\\s*kg)\\s*(\\(.*\\))?\\s*$" }] },
+  { probe = "butcher", count = 1 },
+  { probe = "butcher", item = [{ field = "name", op = "==", value = "Minced beef" }, { field = "description", op = "matches", value = "(?i)^\\s*(450(\\.0+)?\\s*(g|gr|grams?)|0?[.,]450*\\s*kg)\\s*(\\(.*\\))?\\s*$" }] },
+  { probe = "lists", count = 2 },
+  { probe = "recipes", count = 2 },
+  { probe = "recipes", rows = 2, where = [{ field = "yields", op = "==", value = 4 }] },
+]

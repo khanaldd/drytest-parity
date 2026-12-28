@@ -1,0 +1,26 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Shopping list workflows broken"
+Link:      https://github.com/patzly/grocy-kmp/issues/21
+Opened:    2026-12-21 by matthiakl
+State:     closed (completed), closed 2026-12-21
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (matthiakl, 2026-12-21)
+------------------------------------------------------------------------------------------------
+The shopping list workflow "Add all entries to inventory" does not work.
+After starting, it directly performs the first product transaction, but still displays the product screen.
+Then when submitting, the transaction is performed again, without moving to the next item.
+
+Also in the old app there was a separate "Add all completed entries". Is this now somehow merged, or missing?
+
+------------------------------------------------------------------------------------------------
+COMMENT (patzly, 2026-12-21)
+------------------------------------------------------------------------------------------------
+Thanks for the report, you found a real bug! After each booking, the purchase page waited for the "Undo" message to disappear before moving on, but that message stays until you dismiss it. So the flow stopped after the first item, and submitting again booked the same product twice. "Add this item to stock" for a single item was affected too.
+
+It's fixed in the next nightly build: the purchase page moves on to the next item right away, and the message with "Undo" appears on the next page, or on the shopping list after the last item, like in Grocy's web frontend.
+
+The next nightly also brings "Add done items to stock" back, in the menu of the shopping list right below "Add all list items to stock". It goes through all checked off items one after the other, whatever the status filter shows, and leaves the rest on the list.

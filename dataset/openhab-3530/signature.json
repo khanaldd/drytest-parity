@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "item",
+    "item": [
+     {
+      "field": "state",
+      "op": "matches",
+      "value": "^\\d\\.\\d{4,}"
+     }
+    ]
+   }
+  ],
+  "note": "the slider's value is stored with a rounding error, such as 0.90000004 (the report: 0.9000004, and 1.0 cannot be chosen)"
+ }
+}

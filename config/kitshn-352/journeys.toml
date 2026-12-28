@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/kitshn-352/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "recipe-to-shopping-list"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Tandoor server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Tandoor server {server} as the user '{username}' with the password <<password>>. Then add the ingredients of the recipe 'Parity Stew' to the shopping list, with the selection the dialog offers."
+probes = [
+  { probe = "shopping" },
+]
+expect = [
+  { probe = "shopping", path = "0.food.name", equals = "flour" },
+]

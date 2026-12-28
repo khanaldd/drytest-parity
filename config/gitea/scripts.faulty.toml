@@ -1,0 +1,37 @@
+# Deliberately wrong target scripts, used only by `./run.sh demo`.
+# Each one plants a different kind of fault. The demo passes only if every
+# fault is caught with the verdict listed in demo.toml.
+
+# Fault: the description is never entered. The journey "finishes", but the
+# stored data differs from the reference.
+[create-repo.web]
+steps = [
+  { action = "click", target = "New Repository", role = "link", intent = "Open the new-repository form" },
+  { action = "type", target = "Repository Name", text = "{repo}", intent = "Enter the repository name" },
+  { action = "click", target = "Create Repository", role = "button", intent = "Create the repository" },
+]
+
+# Fault: the target gives up half-way, as if the feature were missing.
+[create-issue.web]
+steps = [
+  { action = "click", target = "New Issue", role = "link", intent = "Open the new-issue form" },
+  { action = "type", target = "Title", text = "{title}", intent = "Enter the issue title" },
+  { action = "fail", reason = "planted fault: no way to enter the description", intent = "Give up" },
+]
+
+# No fault: this journey is carried out correctly.
+[comment-issue.web]
+steps = [
+  { action = "type", target = "Leave a comment", text = "{comment}", intent = "Write the comment" },
+  { action = "click", target = "Comment", role = "button", intent = "Post the comment" },
+]
+
+# Fault: a false "done". The target claims success without doing anything.
+[close-issue.web]
+steps = []
+
+# No fault.
+[star-repo.web]
+steps = [
+  { action = "click", target = "Star", role = "button", intent = "Star the repository" },
+]

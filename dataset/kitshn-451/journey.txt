@@ -1,0 +1,78 @@
+THE GUI JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: kitshn issue #451, https://github.com/kitshn-app/kitshn/issues/451
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the
+task (add a recipe to the meal plan) and the server version. The recipe, its servings,
+ingredients and steps are ours (see bug.md), because the report gives no recipe.
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+----------------------------------------------------------------------------------------------------
+    Create a new recipe named 'Pancakes {run_tag}' for 4 servings, with 200 g flour and 300 ml milk, and the steps 'Mix the flour and milk.' and 'Cook on a hot pan.'. Then add 'Pancakes {run_tag}' to the meal plan for dinner tomorrow.
+
+<run_tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own recipe and meal-plan entry.
+The agents are not told about the bug, the expected stored values, or where anything is in the app.
+The report gives the meal-plan task; the recipe, date and meal type are ours (see bug.md).
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The Tandoor server at version 2.6.9 with its default meal types (Breakfast, Lunch, Dinner, Snack), made on first setup. The test account 'tester' is made by the recipe (docker/kitshn-451/recipe.py). No recipe and no meal-plan entry are seeded: both are created in the app during the task.
+
+C. THE PATH IN THE APP (one action per line)
+----------------------------------------------------------------------------------------------------
+Making the recipe, about 14 actions (UNVERIFIED: the recipe-creation UI steps were not walked through):
+1. Open the app's menu.
+2. Open Recipes.
+3. Start a new recipe.
+4. Type the name 'Pancakes {run_tag}'.
+5. Type the servings 4.
+6. Add an ingredient 'Flour' with amount 200 and unit 'g' (about 3 actions).
+7. Add an ingredient 'Milk' with amount 300 and unit 'ml' (about 3 actions).
+8. Add a step 'Mix the flour and milk.' (about 2 actions).
+9. Add a step 'Cook on a hot pan.' (about 2 actions).
+10. Save the recipe.
+
+Adding it to the meal plan (the report's own task), about 9 actions:
+11. Open Meal Plan.
+12. Start a new meal-plan entry.
+13. Pick a date (tomorrow).
+14. Pick a meal type (Dinner).
+15. Open the recipe field and pick 'Pancakes {run_tag}' (2 actions).
+16. Save the meal-plan entry. This is where the bug acts: the app fills the servings from the recipe ID instead of the recipe's servings, so it stores the recipe ID instead of 4.
+
+About 25 actions in all (estimate). The meal-plan-only path, with a recipe seeded by the server, is about 16 to 18 actions.
+
+D. THE PATH ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open Recipes.
+     2. Click "New recipe" / "Create recipe".
+     3. Type 'Pancakes <tag>' and servings 4.
+     4. Add 200 g flour and 300 ml milk.
+     5. Add the two steps.
+     6. Save the recipe.
+     7. Open Meal Plan.
+     8. Click "Add" / "New meal plan entry".
+     9. Pick tomorrow and Dinner.
+    10. Pick 'Pancakes <tag>'.
+    11. Save the entry.
+    Done: the meal-plan entry stores servings 4.
+    UNVERIFIED: the Tandoor web UI's exact labels and the web meal-plan flow were not walked through; hand validation must confirm them.
+
+E. WHAT IS PASSED TO THE APP AGENT
+----------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose,
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run. The app
+agent does not know which stored values are right; the tool compares the stored data after the run.
+
+F. WHAT THE TOOL COMPARES
+----------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen), through the Tandoor JSON API:
+    GET /api/meal-plan/        the meal-plan entries; find the entry whose recipe name is 'Pancakes <tag>'
+Website: servings 4. APK alone / with memory (before fix): servings equal to the recipe ID (for example 12). App (after fix): servings 4.

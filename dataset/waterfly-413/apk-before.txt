@@ -1,0 +1,15 @@
+File:          com.dreautall.waterflyiii_3241.apk
+URL:           https://github.com/dreautall/waterfly-iii/releases/download/v1.0.6/app-x86_64-release.apk
+Package:       com.dreautall.waterflyiii   (manifest parsed from the downloaded file)
+Version:       1.0.6   versionCode 3241   (manifest parsed from the downloaded file)
+Target SDK:    34 (not affected by Android 17's local network rule, which applies from target 37)
+Min SDK:       21
+Native code:   'x86_64' (the x86_64 release asset; the only native library it needs)
+Size:          14851536 bytes
+SHA-256:       fa802ac067e75f49d05b9a129dc72e401700ee8488c539caf990ea90276eae95
+Signer:        certificate SHA-256 b3b639d89f1bf02d4d9f9adc08bf60f792cebc36bfc13d81311a7413e7c867dc (the same as 1.0.7 and the 0.3.x entries)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\com.dreautall.waterflyiii\com.dreautall.waterflyiii_3241.apk
+Released:      2024-06-23 (https://github.com/dreautall/waterfly-iii/releases/tag/v1.0.6)
+Why this version: the last release before the report (2024-07-03); the fix commit 208f79cc (2024-07-06) is not in it (compare fix...v1.0.6: the release predates the fix)
+Cleartext:     the app's AndroidManifest.xml at v1.0.6 sets android:usesCleartextTraffic="true" and its network security config sets cleartextTrafficPermitted="true", so plain http:// to the local server works

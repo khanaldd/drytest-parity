@@ -1,0 +1,6 @@
+File:         com.simplemobiletools.contacts_24.apk
+URL:          https://f-droid.org/archive/com.simplemobiletools.contacts_24.apk
+Package:      com.simplemobiletools.contacts
+Version:      4.0.4, versionCode 24
+Size:         as published (not downloaded, the tests use only the APK with the bug)
+Why this version: it has the fix

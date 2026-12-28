@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-talk-2280/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "two-pictures-one-name"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The conversation 'Timetable' is there already. Two different pictures, both named timetable.png, are on this device: one in the folder Monday, one in the folder Tuesday."
+start_path = "/apps/spreed/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then, in the conversation 'Timetable', send the picture timetable.png of the folder Monday, and after it the picture timetable.png of the folder Tuesday."
+probes = [
+  { probe = "pictures" },
+]
+expect = [
+  { probe = "pictures", path = "0.room", equals = "Timetable" },
+]

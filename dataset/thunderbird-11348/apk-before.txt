@@ -1,0 +1,8 @@
+File:         net.thunderbird.android_32.apk
+URL:          https://f-droid.org/archive/net.thunderbird.android_32.apk
+Package:      net.thunderbird.android
+Version:      23.1, versionCode 32
+Size:         10822051 bytes
+SHA-256:      9f503a2e35d4764b1f614efcb666b07fde8f12b69f42c692e417439a31c5a434
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: the last release before the fix

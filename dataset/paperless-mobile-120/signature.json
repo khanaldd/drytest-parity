@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "documents",
+    "item": [
+     {
+      "field": "title",
+      "op": "matches",
+      "value": "^29(\\.pdf)?$"
+     }
+    ]
+   }
+  ],
+  "note": "the document is stored under the title 29 (the report: Kassenbon_2023-02-23_05.29.pdf becomes 29)"
+ }
+}

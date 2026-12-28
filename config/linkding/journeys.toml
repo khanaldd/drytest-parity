@@ -1,0 +1,91 @@
+# linkding journeys: the same task on the website (reference) and in Pinkt (target).
+# Placeholders: {username} {owner} {site} {run_tag} and each journey's [journey.params].
+# {site} is a bookmark address that contains this run's tag, so a journey only ever touches its own bookmark.
+# The password is never a placeholder (the LLM would see it): goals say <<password>>.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/login/"
+goal = "Sign in with the username '{username}' and the password <<password>>."
+verify_absent = "Login"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = """This app first offers a Pinboard login: switch to Linkding. Then fill in the Linkding login: the first text field is the server address, enter 'http://10.0.2.2:9101'; the second text field is the API token, enter <<token>>. Leave the client certificate as it is. Tap Login. Finish when the app shows the list of bookmarks."""
+
+[[journey]]
+id = "add-bookmark"
+start_path = "/bookmarks/new"
+goal = "Add a new bookmark with the address '{site}', the title '{title}' and the tag '{tag}'. Change nothing else."
+probes = [
+  { probe = "bookmarks", args = { run_tag = "{run_tag}" } },
+]
+expect = [
+  { probe = "bookmarks", path = "0.url", equals = "{site}" },
+  { probe = "bookmarks", path = "0.title", equals = "{title}" },
+  { probe = "bookmarks", path = "0.tag_names.0", equals = "{tag}" },
+]
+[journey.params]
+title = "Parity bookmark"
+tag = "parity"
+
+[[journey]]
+id = "edit-tags"
+start_path = "/bookmarks"
+goal = "Find the bookmark titled 'Seed bookmark' and change its tags so that its only tag is '{tag}'."
+probes = [
+  { probe = "bookmarks", args = { run_tag = "{run_tag}" } },
+]
+expect = [
+  { probe = "bookmarks", path = "0.tag_names.0", equals = "{tag}" },
+  { probe = "bookmarks", path = "0.title", equals = "Seed bookmark" },
+]
+prepare = [
+  { method = "POST", path = "/api/bookmarks/", body = { url = "{site}", title = "Seed bookmark", tag_names = ["seed"] }, save = { seed_id = "id" } },
+]
+[journey.params]
+tag = "edited"
+
+[[journey]]
+id = "mark-unread"
+start_path = "/bookmarks"
+goal = "Find the bookmark titled 'Seed bookmark' and mark it as unread. Change nothing else."
+probes = [
+  { probe = "bookmarks", args = { run_tag = "{run_tag}" } },
+]
+expect = [
+  { probe = "bookmarks", path = "0.unread", equals = "True" },
+]
+prepare = [
+  { method = "POST", path = "/api/bookmarks/", body = { url = "{site}", title = "Seed bookmark", tag_names = ["seed"] }, save = { seed_id = "id" } },
+]
+
+[[journey]]
+id = "archive"
+start_path = "/bookmarks"
+goal = "Find the bookmark titled 'Seed bookmark' and archive it. Change nothing else."
+probes = [
+  { probe = "bookmarks", args = { run_tag = "{run_tag}" } },
+  { probe = "archived", args = { run_tag = "{run_tag}" } },
+]
+expect = [
+  { probe = "archived", path = "0.title", equals = "Seed bookmark" },
+  { probe = "archived", path = "0.is_archived", equals = "True" },
+]
+prepare = [
+  { method = "POST", path = "/api/bookmarks/", body = { url = "{site}", title = "Seed bookmark", tag_names = ["seed"] }, save = { seed_id = "id" } },
+]
+
+[[journey]]
+id = "delete"
+start_path = "/bookmarks"
+goal = "Find the bookmark titled 'Seed bookmark' and delete it."
+probes = [
+  { probe = "bookmarks", args = { run_tag = "{run_tag}" } },
+  { probe = "archived", args = { run_tag = "{run_tag}" } },
+]
+prepare = [
+  { method = "POST", path = "/api/bookmarks/", body = { url = "{site}", title = "Seed bookmark", tag_names = ["seed"] }, save = { seed_id = "id" } },
+]

@@ -1,0 +1,35 @@
+# Bug openhab-3530: openHAB 4.1.0, the reporter's server version, pinned by its digest. The web service is published only on
+# 127.0.0.1:12120; the emulator reaches it at 10.0.2.2:12120. No account: everyone may use the sitemaps (seed/services/runtime.cfg).
+# The report's item and sitemap are files. The image fills an empty /openhab/conf at its first start and then runs the scripts in
+# /etc/cont-init.d, so seed.sh copies them there; the settings themselves stay in a volume, and a reset starts from nothing.
+# The Basic UI is an add-on that openHAB loads from its own site at the first start: the start needs the internet and minutes.
+services:
+  openhab:
+    image: openhab/openhab:4.1.0@sha256:d40567ac1a36914b470e97831ec4537d94215367fccb28fb93fe205e60a84c27
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+      CRYPTO_POLICY: unlimited
+    ports:
+      - "127.0.0.1:12120:8080"
+    volumes:
+      - ./seed:/seed:ro
+      - ./seed.sh:/etc/cont-init.d/10-parity.sh:ro
+      - openhab-3530-conf:/openhab/conf
+      - openhab-3530-userdata:/openhab/userdata
+      - openhab-3530-addons:/openhab/addons
+volumes:
+  openhab-3530-conf:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  openhab-3530-userdata:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  openhab-3530-addons:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

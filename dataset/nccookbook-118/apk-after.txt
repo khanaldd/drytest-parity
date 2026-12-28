@@ -1,0 +1,13 @@
+File:          com.nextcloud_cookbook_flutter_21.apk
+URL:           https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/download/0.7.6/app-release_0.7.6.apk
+Package:       com.nextcloud_cookbook_flutter   (aapt2 dump badging)
+Version:       0.7.6   versionCode 21   (aapt2 dump badging)
+Target SDK:    31 (not affected by Android 17's local network rule, which applies from target 37)
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Size:          22813310 bytes
+SHA-256:       815e395a9aa296c1187a9897050018dc09cd0294abc70d6d21a20c8e5532f772
+Signer:        certificate SHA-256 d3bfa5cca400c139dd33972bb9c570f58aaa4d4be31f694b1ad33bab4066686e (apksigner; the developer's key, the same as 0.7.5)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\com.nextcloud_cookbook_flutter\com.nextcloud_cookbook_flutter_21.apk
+Released:      2022-04-10 (https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/tag/0.7.6)
+Why this version: the first release with the fix; GitHub compare: 0.7.6 is ahead of 67c20e2 ("Fixes #118"). A fat APK with x86_64 code

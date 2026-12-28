@@ -1,0 +1,73 @@
+# Bug jtx-1583: jtx Board #1583, the copy of a task that has a parent has none (app 2.09.01, Nextcloud 31.0.4)
+# Dataset record: dataset/jtx-1583/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 31.0.4 with the Tasks app 0.18.1 in Docker (./servers.sh up jtx-1583). It answers CalDAV (XML only), so the probes
+# read it through docker/jtx-1583/adapter.py.
+# jtx Board has no server sign-in: DAVx5 joins its collections with the server, set up before the clock starts as for Etar and Fossify.
+
+name = "jtx-1583"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12880"
+api_url = "http://127.0.0.1:13880"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_JTX_1583_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_JTX_1583_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".toastify"]
+
+[android]
+package = "at.techbee.jtx"
+host = "10.0.2.2:12880"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/at.techbee.jtx/at.techbee.jtx_209010003.apk"
+apk_url = "https://f-droid.org/archive/at.techbee.jtx_209010003.apk"
+version_code = 209010003
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/at.techbee.jtx/at.techbee.jtx_210010011.apk"
+apk_fixed_url = "https://f-droid.org/archive/at.techbee.jtx_210010011.apk"
+version_code_fixed = 210010011
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[android.caldav]
+url = "http://10.0.2.2:12880/remote.php/dav/"
+task_lists = ["parity1583"]
+apk = "%LOCALAPPDATA%/parity/apk/bugs/at.bitfire.davdroid/at.bitfire.davdroid_404030200.apk"
+apk_url = "https://f-droid.org/archive/at.bitfire.davdroid_404030200.apk"
+version_code = 404030200
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 180  # report mode: the copy reaches the server when DAVx5 uploads it
+
+[probes.tasks]
+# The adapter's list of the tasks, each with the title of its parent (docker/jtx-1583/adapter.py).
+path = "/tasks"
+keep = ["title", "list", "description", "due", "priority", "status", "has_parent", "parent"]
+sort_by = "title"
+
+[probes.copies]
+# Tasks without a parent that have the title of a task with one.
+path = "/copies"
+keep = ["title", "description", "has_parent"]
+sort_by = "title"

@@ -1,0 +1,29 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/KashCal/KashCal/issues/363 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and the empty calendar cal<run tag>. The reporter used Radicale, which has no calendar page; both store the event the app sends.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Create an event with a title in the calendar cal<run tag>.
+2. Give it a tag.
+3. Save.
+4. Open the event.
+5. Open its menu and tap Duplicate.
+6. Save the copy. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Create an event with a title and a tag (more details) in the calendar cal<run tag>.
+2. Save.
+3. Open the event, open its menu and choose Duplicate.
+4. Save the copy.

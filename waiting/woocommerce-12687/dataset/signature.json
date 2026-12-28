@@ -1,0 +1,32 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "add coupon"
+   },
+   {
+    "click": "add coupon"
+   },
+   {
+    "click_exact": "create"
+   }
+  ],
+  "when": [
+   {
+    "probe": "coupons",
+    "count_at_least": 2
+   },
+   {
+    "probe": "orders",
+    "item": [
+     {
+      "field": "number_of_coupons",
+      "op": "<",
+      "value": 2
+     }
+    ]
+   }
+  ],
+  "note": "two coupons were added to the order and it is stored with fewer (the report: one of the coupons is removed from the order after the list of coupons was opened)"
+ }
+}

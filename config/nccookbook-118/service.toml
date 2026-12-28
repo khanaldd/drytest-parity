@@ -1,0 +1,74 @@
+# Bug nccookbook-118: Nextcloud Cookbook (Flutter app) #118, a recipe filled in by hand is never stored
+# ("NoSuchMethodError: addAll"); Nextcloud 23.0.3 with Cookbook 0.9.10 (inferred).
+# Dataset record: dataset/nccookbook-118/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 23.0.3 with Cookbook 0.9.10 in Docker (./servers.sh up nccookbook-118).
+# App: Nextcloud Cookbook 0.7.5 (before the fix) and 0.7.6 (after it), the GitHub release APKs:
+# ./app.sh nccookbook-118 [--apk after].
+
+name = "nccookbook-118"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9234"
+api_url = "http://127.0.0.1:9234"
+health_path = "/index.php/apps/cookbook/api/recipes"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_NCCOOKBOOK_118_TOKEN"
+headers = { "OCS-APIRequest" = "true", "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_NCCOOKBOOK_118_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".toastify.toast-error"]
+
+[android]
+package = "com.nextcloud_cookbook_flutter"
+host = "10.0.2.2:9234"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+# Before the fix (0.7.5) and after it (0.7.6), the GitHub release APKs; the device must hold exactly the version asked
+# for.
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud_cookbook_flutter/com.nextcloud_cookbook_flutter_20.apk"
+apk_url = "https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/download/0.7.5/app-release_0.7.5.apk"
+version_code = 20
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud_cookbook_flutter/com.nextcloud_cookbook_flutter_21.apk"
+apk_fixed_url = "https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/download/0.7.6/app-release_0.7.6.apk"
+version_code_fixed = 21
+boot_timeout_s = 600
+# Target API 29: Android 17 would ask at the first start whether it may send notifications.
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 100                       # long journeys: the same limit for every bug (2026-12-06)
+max_stall = 8                         # steps in a row without effect before a run is stopped (long journeys)
+max_repeats = 3                       # loop guard: uses of one control without a new screen before a warning, as many again before the run stops (tarpit.py)
+decision_retries = 2
+
+# This run's recipe (its name holds the run's tag), with every field the task sets. Ids, dates and the image differ
+# between runs and are not kept.
+[probes.recipes]
+# Cookbook 0.9.10 has no /api/v1 routes (they answer its HTML page); /api/recipes is its JSON API.
+path = "/index.php/apps/cookbook/api/recipes"
+detail = "/index.php/apps/cookbook/api/recipes/{recipe_id}"
+keep = ["name", "description", "recipeCategory", "recipeYield", "prepTime", "cookTime", "totalTime", "recipeIngredient", "recipeInstructions"]
+sort_by = "name"
+tagged_by = "name"

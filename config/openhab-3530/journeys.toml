@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/openhab-3530/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "slider-to-the-end"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Connect to the openHAB server {server}. It asks for no user name and no password; its sitemap is named 'Parity'."
+start_path = "/basicui/app"
+goal = "Connect to the openHAB server {server}. It asks for no user name and no password; its sitemap is named 'Parity'. Then move the slider 'Test Item' to its largest value."
+probes = [
+  { probe = "item" },
+]
+expect = [
+  { probe = "item", path = "state", equals = "1" },
+]

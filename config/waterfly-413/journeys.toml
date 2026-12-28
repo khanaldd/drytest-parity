@@ -1,0 +1,28 @@
+# The goal is the bug record's neutral goal (dataset/waterfly-413/bug.md): the task, without the
+# symptom. Neither the website agent nor the app agent is told about the bug.
+
+[[setup]]
+id = "web-login"
+platform = "web"
+start_path = "/login"
+goal = "On the page 'Login to Firefly III', fill the field 'Email address' with '{email}' and the field 'Password' with <<password>>, then press the 'Sign in' button."
+verify_absent = "Login to Firefly III"
+
+[[setup]]
+id = "android-login"
+platform = "android"
+goal = """Enter the server address 'http://10.0.2.2:9251'. Then enter the personal access token <<token>> in the token field. Confirm. Finish when the app shows its main screen with the list of transactions."""
+
+[[journey]]
+id = "add-withdrawal-with-bill"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Firefly III server {server} with the email '{email}' and the password <<password>> (if the app asks for an access token instead, use <<token>>)."
+start_path = "/"
+goal = "Sign in to the Firefly III server {server} with the email '{email}' and the password <<password>> (if the app asks for an access token instead, use <<token>>). Then record a withdrawal of 12.50 from the account 'Checking' to 'Grocery Store', described as 'Electricity bill {run_tag}', and assign it to the bill 'Electricity'. Search for the bill by name in the bill dialog."
+probes = [
+  { probe = "transactions", args = { checking_id = "{checking_id}" } },
+]
+expect = [
+  { probe = "transactions", path = "0.attributes.transactions.0.bill_name", equals = "Electricity" },
+]

@@ -1,0 +1,26 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/bartuzen/qBitController/issues/108 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A qBittorrent server with the account tester, the default torrent management mode set to automatic, the category parity-cat with a folder of its own, and no torrent. It cannot reach any tracker or peer.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Tap Add Torrent.
+2. Type a magnet link.
+3. Leave the Torrent Management Mode at Default.
+4. Tap Add. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Add Torrent Link.
+2. Type a magnet link.
+3. Leave the Torrent Management Mode as it is.
+4. Choose Download.

@@ -1,0 +1,10 @@
+File:         owncloud_4.1.1.apk
+URL:          https://github.com/owncloud/android/releases/download/v4.1.1/owncloud_4.1.1-original-release.apk
+Package:      com.owncloud.android
+Version:      4.1.1, versionCode 41000100
+Target SDK:   33
+Native code:  none (one APK for all)
+Size:         14105451 bytes
+SHA-256:      1036cdd82bd1a5fe2989b82b3f470d519e417ebc436da2f4e40b7475d3440ec4
+Checked:      2026-12-23, downloaded and read with aapt2 (package, version, target SDK, native code)
+Why this version: the version of the report and the last one before the fix

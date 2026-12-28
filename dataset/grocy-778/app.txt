@@ -1,0 +1,7 @@
+APP:          Grocy Android, package xyz.zedler.patrick.grocy, source https://github.com/patzly/grocy-android
+Server:       grocy, source https://github.com/grocy/grocy; run here as the Docker image linuxserver/grocy:v4.0.3-ls233 (grocy 4.0.3, published 2023-09-02) (docker/grocy-778/compose.yml)
+Website:      grocy's own web UI: Master data > Products > Add, then the Purchase page
+API:          http://127.0.0.1:9250/api, header "GROCY-API-KEY: <key>"
+Account:      the image's default admin is renamed to the test account; its API key is made on the page Manage API keys; then the units Litre and Millilitre and the conversion 1 Litre = 1000 Millilitres are added, the location 'Fridge' is made if missing, and the settings stock_decimal_places_prices_input = 6 and stock_decimal_places_prices_display = 2 are set (docker/grocy-778/recipe.py)
+Domain:       household inventory
+Site:         config/grocy-778 (journey buy-milk); the emulator reaches the server at 10.0.2.2:9250

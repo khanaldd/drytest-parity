@@ -1,0 +1,12 @@
+File:          com.tombursch.kitchenowl_113.apk
+URL:           https://github.com/TomBursch/kitchenowl/releases/download/v0.6.15/kitchenowl_Android.apk
+Package:       com.tombursch.kitchenowl   (aapt2 dump badging)
+Version:       0.6.15   versionCode 113   (aapt2 dump badging)
+Target SDK:    35
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          37508286 bytes
+SHA-256:       d1f0d368b172d23d6d78a77936f457dffb741517869c7020204093453b3bc3dd
+Signer:        certificate SHA-256 279fc916253b30e84d6743d2cefea53d35845cfc254c3babd032785885f4c9da (apksigner)
+Checked:       2026-12-09, from the downloaded file
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\com.tombursch.kitchenowl\com.tombursch.kitchenowl_113.apk
+Why this version: the last release before the fix (see bug.md)

@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/grocykmp-21/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "shopping-list-into-stock"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>>. There is no product yet and the shopping list is empty. Put two new products on the shopping list, one of each, before the list is put into stock."
+# What the app's runs are told instead.
+signin_app = "Connect to the own grocy server {server} by hand (protocol HTTP) with the API key <<token>>. There is no product yet and the shopping list is empty. Put two new products on the shopping list, one of each, before the list is put into stock."
+start_path = "/"
+goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>>. There is no product yet and the shopping list is empty. Put two new products on the shopping list, one of each, before the list is put into stock. Then put the new products 'Oat milk' and 'Rye bread' (location Fridge, unit Piece) on the shopping list, one of each, and add all items of the list to the stock."
+probes = [
+  { probe = "bought" },
+  { probe = "list" },
+]
+expect = [
+  { probe = "bought", path = "1.product", equals = "Rye bread" },
+]

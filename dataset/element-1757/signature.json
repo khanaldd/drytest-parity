@@ -1,0 +1,15 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "rooms",
+    "values": "messages.chunk.*.content.formatted_body",
+    "test": {
+     "op": "matches",
+     "value": "(?s)</mx-reply>.*<(?![A-Za-z/!])"
+    }
+   }
+  ],
+  "note": "a reply is stored with a raw \"<\" in its formatted text (the report: it is not turned into &lt;)"
+ }
+}

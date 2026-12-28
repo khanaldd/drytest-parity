@@ -1,0 +1,8 @@
+File:         immich-2.7.5-x86_64.apk
+URL:          https://github.com/immich-app/immich/releases/download/v2.7.5/app-x86_64-release.apk
+Package:      app.alextran.immich
+Version:      2.7.5, versionCode 7046
+Native code:  x86_64
+Size:         71102359 bytes
+SHA-256:      ae3a662c7b32fe090d4eed35c4fc8586f5d1faa41a252b401aa1581b0dca97e6
+Why this version: the last version before 3.0.0, which has the fix; the bug was reported for 2.5.6

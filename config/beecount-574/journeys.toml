@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/beecount-574/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "update-a-valuation"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the BeeCount Cloud server {server} with the email '{email}' and the password <<password>>."
+# What the app's runs are told instead.
+signin_app = "Connect the app to the BeeCount Cloud server {server} with the email '{email}' and the password <<password>>, so that it synchronizes."
+start_path = "/"
+goal = "Sign in to the BeeCount Cloud server {server} with the email '{email}' and the password <<password>>. Then create an account of a valuation type (such as real estate) named 'Parity flat' with the valuation 100, and then update its valuation to 200."
+probes = [
+  { probe = "accounts" },
+]
+expect = [
+  { probe = "accounts", path = "0.name", equals = "Parity flat" },
+  { probe = "accounts", path = "0.initial_balance", equals = "200.0" },
+]

@@ -1,0 +1,8 @@
+File:         com.invoiceninja.app_173.apk
+URL:          https://f-droid.org/archive/com.invoiceninja.app_173.apk
+Package:      com.invoiceninja.app
+Version:      5.0.173, versionCode 173
+Size:         52376495 bytes
+SHA-256:      e669c1cc8e05a73012b2e9a27d28b732efc68675a89885648747080fe3bde725
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: the reported version is 5.0.172; 5.0.173 has the same code (task_edit_times.dart)

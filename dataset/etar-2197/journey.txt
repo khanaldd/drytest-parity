@@ -1,0 +1,82 @@
+THE GUI JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: Etar issue #2197, https://github.com/Etar-Group/Etar-Calendar/issues/2197
+(word for word in bug-report.txt). We did not make up this journey: the reporter gives the setup and the
+task. Their words are quoted in bug.md ("Original report").
+
+
+A. THE TASK, AS BOTH AGENTS GET IT (word for word)
+----------------------------------------------------------------------------------------------------
+    Create an event 'Team lunch <tag>' with the guests alice@example.com and bob@example.com for tomorrow from 12:00 to 13:00 in the calendar 'cal<tag>'. Then duplicate the event. Then sync the calendar, so the server holds the events.
+
+<tag> is a random word per run (for example 'ae90e592'), so each run makes and removes its own calendar entries.
+The agents are not told about the bug, the expected stored values, or where anything is in the app.
+The report gives the task; the calendar name, date and times are ours (see bug.md).
+
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    the calendar 'cal{run_tag}', made by [[prepare]] in config/etar-2197/service.toml through the adapter (MKCALENDAR on the Nextcloud server), and removed by [[cleanup]] afterwards. The Nextcloud server has the bundled Calendar app enabled (docker/etar-2197/recipe.py). DAVx5 is set up with the Nextcloud account (the android-login setup in journeys.toml). The agents do not set any of this.
+
+
+C. THE PATH IN THE APP (one action per line)
+----------------------------------------------------------------------------------------------------
+Creating the event (the report's step 1), about 14 actions:
+1. Tap "+" to create a new event.
+2. Type the title 'Team lunch {run_tag}'.
+3. Tap the calendar field and choose 'cal{run_tag}' (2 actions).
+4. Open the date field and pick tomorrow (2 actions).
+5. Set the start time to 12:00 and the end time to 13:00 (about 4 actions).
+6. Open the guests field, type alice@example.com and add it, then type bob@example.com and add it (about 4 actions).
+7. Save the event.
+
+Duplicating it (the report's steps 2-4), about 6 actions:
+8. Open the saved event.
+9. Tap the ⋮ menu.
+10. Tap "Duplicate".
+11. The editor opens with the Guests field showing one merged invalid address (the bug).
+12. Tap "Done". The copy is saved with no guests.
+
+Syncing (so the probe can read the server), about 4 actions:
+13. Open DAVx5.
+14. Sync the account.
+15. Wait for the sync to finish.
+
+About 24 actions in all. The end time may already default to one hour after the start time (UNVERIFIED), which would make step 5 shorter; the counts above are estimates.
+
+
+D. THE PATH ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+Draft: not yet checked against a run. What the website agent is expected to do:
+     1. Open the Calendar app.
+     2. Click "New event".
+     3. Type 'Team lunch <tag>'.
+     4. Choose the calendar 'cal<tag>'.
+     5. Set the date to tomorrow, 12:00 to 13:00.
+     6. Add the attendees alice@example.com and bob@example.com.
+     7. Save the event.
+     8. Open the saved event.
+     9. Click ⋮, then "Duplicate".
+    10. Save the duplicate.
+    Done: two "Team lunch <tag>" events, each with both attendees.
+
+
+E. WHAT IS PASSED TO THE APP AGENT
+----------------------------------------------------------------------------------------------------
+Test 1 (APK alone): the task in A, nothing else.
+Test 3 (APK with memory): the task in A, plus the website's memory, which is the whole of
+memory/what-the-apk-agent-gets.txt:
+    - the values the website typed or chose,
+    - the website's steps as intents,
+    - the pages it passed,
+    - how the website showed it was done, and one thing to avoid.
+Never passed: what the server stored after the website run. The app
+agent does not know which stored values are right; the tool compares the stored data after the run.
+
+
+F. WHAT THE TOOL COMPARES
+----------------------------------------------------------------------------------------------------
+After each run the tool reads the server (not the screen), through the adapter:
+    GET /events?calendar=cal<tag>        the calendar's events, sorted by summary ("summary" and "attendees" for each)
+Website: two events, each with attendees "alice@example.com, bob@example.com". APK alone / with memory (before fix): the original with both attendees, the copy with none. App (after fix): both with both attendees. (Both expectations name the same attendee list, so the order of the two events does not matter.)

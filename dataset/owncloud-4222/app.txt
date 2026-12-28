@@ -1,0 +1,7 @@
+APP:          ownCloud, package com.owncloud.android, source https://github.com/owncloud/android
+Server:       ownCloud 10.13.4; image owncloud/server:10.13.4@sha256:c453113d1fde344ef36cc99ddef958223fc10b4702bb0b5496396535d67c705e
+Website:      ownCloud's own web page
+API:          http://127.0.0.1:12304/remote.php/dav with the account; the probes read docker/owncloud-4222/adapter.py on port 13304
+Account:      tester, the administrator the image makes at its first start
+Domain:       files (client of ownCloud)
+Site:         config/owncloud-4222 (built 2026-12-23; journey copy-in-place), port 12304; the emulator reaches it at 10.0.2.2:12304

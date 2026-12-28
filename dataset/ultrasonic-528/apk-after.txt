@@ -1,0 +1,13 @@
+File:          org.moire.ultrasonic_94.apk
+URL:           https://github.com/ultrasonic/ultrasonic/releases/download/2.22.0/ultrasonic-2.22.0.apk
+Package:       org.moire.ultrasonic   (aapt2 dump badging)
+Version:       2.22.0   versionCode 94   (aapt2 dump badging)
+Target SDK:    29 (not affected by Android 17's local network rule, which applies from target 37)
+Native code:   none
+Size:          5074717 bytes
+SHA-256:       83f9e3574247864009ed3ccd9c53f079478c5977d92037d18e5c54d2b3e07ddf
+Signer:        certificate SHA-256 08618054bee3d08ab634cc3b0a01e0a68b847a30a61752d7e44f7c7cc2ca9e10 (apksigner; the developers' release key, the same as 2.21.0)
+Checked:       2026-12-08, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\org.moire.ultrasonic\org.moire.ultrasonic_94.apk
+Released:      2021-06-29 (https://github.com/ultrasonic/ultrasonic/releases/tag/2.22.0)
+Why this version: the first release with the fix (GitHub compare: 2.22.0 is ahead of 6fca6d9; its release notes list "#528: Saving playlists does not work.")

@@ -1,0 +1,7 @@
+APP:          Nextcloud, package com.nextcloud.client, source https://github.com/nextcloud/android
+Server:       Nextcloud 32.0.2; image nextcloud:32.0.2-apache@sha256:39ded1d1fa259732ee2d7aff46313a0c417f9c840414242cf45c8b9ae03e2de6
+Website:      Nextcloud's own web page
+API:          http://127.0.0.1:13202/shares, docker/nextcloud-16039/adapter.py: the link shares with their limit and count, read from Nextcloud's own API
+Account:      tester, made by the image; docker/nextcloud-16039/recipe.py adds the file, its link, the limit and two downloads
+Domain:       files
+Site:         config/nextcloud-16039 (built 2026-12-24; journey rename-the-link-share), port 12202; the emulator reaches it at 10.0.2.2:12202

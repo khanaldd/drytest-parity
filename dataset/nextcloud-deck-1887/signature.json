@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "cards",
+    "item": [
+     {
+      "field": "lost_its_color",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "a card that had a colour has none any more (the report: editing any other field in the app clears it)"
+ }
+}

@@ -1,0 +1,9 @@
+File:         KashCal-2026.08.29-release.apk
+URL:          https://github.com/KashCal/KashCal/releases/download/v2026.08.29/KashCal-2026.08.29-release.apk
+Package:      org.onekash.kashcal
+Version:      2026.08.29, versionCode 736
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         11980936 bytes
+SHA-256:      dc97b72430794558abe0e83be9effed7aeed871290af96f67d3136495666dfd7
+Checked:      2026-12-23, downloaded and read with aapt2; the checksum is that of the crawl's proof
+Why this version: the last one before the fix

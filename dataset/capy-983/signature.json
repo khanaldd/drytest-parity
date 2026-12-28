@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "entries",
+    "item": [
+     {
+      "field": "unread_again",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "an article that was read is unread again on the server (the report: items that are viewed again get marked as unread)"
+ }
+}

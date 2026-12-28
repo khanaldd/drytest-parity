@@ -1,0 +1,27 @@
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/element-hq/element-android/issues/1757 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Synapse server with the account tester and the made-up account paritybot, and the room 'Parity Room' (not encrypted) with both in it and one message of paritybot: testo pesto <3 blabla
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the room Parity Room.
+2. Long-press the message of paritybot.
+3. Choose Reply.
+4. Type a text with "<" in it, such as: blubb blibli <3 testo
+5. Send it. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the room Parity Room.
+2. Point at the message of paritybot and choose Reply.
+3. Type the same text.
+4. Send it.

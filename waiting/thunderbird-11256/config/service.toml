@@ -1,0 +1,73 @@
+# Bug thunderbird-11256: Thunderbird for Android #11256, emptying the trash leaves the messages on the server (app 21.0)
+# Dataset record: dataset/thunderbird-11256/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: One mailbox in Dovecot, with Roundcube as its website, in Docker (./servers.sh up thunderbird-11256).
+
+name = "thunderbird-11256"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:14250"
+api_url = "http://127.0.0.1:15250"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "{token}"
+token_env = "PARITY_THUNDERBIRD_11256_TOKEN"
+
+[account]
+username = "tester@example.test"
+password_env = "PARITY_THUNDERBIRD_11256_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "net.thunderbird.android"
+host = "10.0.2.2:14250"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/net.thunderbird.android/net.thunderbird.android_28.apk"
+apk_url = "https://f-droid.org/archive/net.thunderbird.android_28.apk"
+version_code = 28
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/net.thunderbird.android/net.thunderbird.android_29.apk"
+apk_fixed_url = "https://f-droid.org/archive/net.thunderbird.android_29.apk"
+version_code_fixed = 29
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CONTACTS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.messages]
+# The messages in Drafts and Sent and those sent by SMTP (docker/thunderbird-11256/desk.py).
+path = "/messages"
+keep = ["folder", "from", "to", "subject", "text"]
+sort_by = "subject"
+
+[probes.trash]
+# The messages in the folder Trash (docker/thunderbird-11256/desk.py).
+path = "/trash"
+keep = ["folder", "from", "subject"]
+sort_by = "subject"
+
+[probes.inbox]
+path = "/inbox"
+keep = ["folder", "from", "subject"]
+sort_by = "subject"
+
+[probes.folders]
+# How many letters the inbox and the folder Trash hold.
+path = "/folders"
+keep = ["folder", "letters"]
+sort_by = "folder"

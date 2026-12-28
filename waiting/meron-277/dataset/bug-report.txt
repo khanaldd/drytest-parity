@@ -1,0 +1,34 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Bug: Reply addresses the original recipient when the sender is another configured account"
+Link:      https://github.com/nonbili/meron/issues/277
+Opened:    2026-12-10 by pedroortizg
+State:     closed (completed), closed 2026-12-11
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (pedroortizg, 2026-12-10)
+------------------------------------------------------------------------------------------------
+### Environment
+- Meron Desktop 0.6.5 on Windows
+- Multiple independent email accounts, including Gmail OAuth and custom IMAP/SMTP accounts
+
+### Steps to reproduce
+1. Configure accounts A and B in Meron (e.g. `a@example.com` and `b@example.net`).
+2. Send a message from B to A. In the tested setup, A forwards incoming mail to a separate Gmail mailbox, also configured in Meron. The original From and To headers are preserved.
+3. Open the incoming message in the receiving mailbox and choose Reply.
+
+### Actual result
+The reply's To field is `a@example.com` (the original recipient), not `b@example.net`. The same behavior was reproduced in the reverse direction. Meron's read_thread output also returns the incorrect reply.to value. Gmail's original message headers and reply recipient are correct; no Reply-To override is present.
+
+### Expected result
+For an incoming message, Reply should address Reply-To, or From if Reply-To is absent, even if the sender is another configured account. A follow-up to an actual outgoing message should retain the existing behavior of addressing its original recipients.
+
+### Diagnosis
+In [reply.rs (v0.6.5)](https://github.com/nonbili/meron/blob/v0.6.5/meron-core/src/reply.rs#L49), `own_target` is determined by whether From belongs to the global set of configured addresses; [thread_read.rs](https://github.com/nonbili/meron/blob/v0.6.5/meron-core/src/thread_read.rs) passes `all_self_addrs`. This conflates an incoming message from a different configured account with a genuinely outgoing message. A control test using an unconfigured external sender yielded the correct reply recipient.
+
+### Suggested fix / acceptance tests
+Determine outgoing vs. incoming in the context of the message's mailbox and direction, rather than solely from global address membership. Ensure that an intended incoming sender (including an explicit Reply-To) is not removed just because it is another configured identity. Test both directions between configured accounts, external senders, explicit Reply-To, genuine sent-message follow-ups, self-addressed mail and Reply All. Desktop and MCP should agree on the recipient.
+
+No provider-side configuration changes were needed to reproduce this. The example addresses are placeholders.

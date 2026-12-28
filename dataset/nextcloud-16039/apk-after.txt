@@ -1,0 +1,6 @@
+File:         com.nextcloud.client_30350090.apk
+URL:          https://f-droid.org/repo/com.nextcloud.client_30350090.apk
+Package:      com.nextcloud.client
+Version:      3.35.0, versionCode 30350090
+Size:         77442376 bytes (as the crawl's record gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2026-01-19)

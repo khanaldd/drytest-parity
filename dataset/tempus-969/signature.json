@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "playlists",
+    "item": [
+     {
+      "field": "private_since_songs_were_added",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "a playlist that was public got a track and is private now (the report: adding a track to a public playlist makes it private)"
+ }
+}

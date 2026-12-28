@@ -1,0 +1,6 @@
+File:         at.techbee.jtx_210010011.apk
+URL:          https://f-droid.org/archive/at.techbee.jtx_210010011.apk
+Package:      at.techbee.jtx
+Version:      2.10.01.ose, versionCode 210010011
+Size:         11543765 bytes (as the server gives it; not downloaded, the tests use only the APK with the bug)
+Why this version: it has the fix

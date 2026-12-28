@@ -1,0 +1,83 @@
+# Bug moneybuster-75: MoneyBuster #75, a new bill's comment is lost (Nextcloud 22.1.1, Cospend 1.3.7).
+# Dataset record: dataset/net.eneiluj.moneybuster/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 22.1.1 in Docker (./servers.sh up moneybuster-75), not reset between runs.
+# App: MoneyBuster 0.1.12 (before the fix) and 0.1.14 (after it): ./app.sh moneybuster-75 [--apk after].
+
+name = "moneybuster-75"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9218"
+api_url = "http://127.0.0.1:9218"
+health_path = "/index.php/apps/cospend/api/ping"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_MONEYBUSTER_75_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_MONEYBUSTER_75_PASSWORD"
+
+# Blank (2026-12-07): nothing is made beforehand; the agent creates the project 'Trip {run_tag}', its members and the
+# bill. The cleanup finds that project by its name and deletes it (with its members and bills).
+[[cleanup]]
+method = "GET"
+path = "/index.php/apps/cospend/projects"
+save = { made_project = "[name=Trip {run_tag}].id" }
+
+[[cleanup]]
+method = "DELETE"
+path = "/index.php/apps/cospend/api-priv/projects/{made_project}"
+
+[web]
+headless = true
+alert_selectors = [".toastify", ".toast-error"]
+
+[android]
+package = "net.eneiluj.moneybuster"
+host = "10.0.2.2:9218"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+# Before the fix (0.1.12) and after it (0.1.14); the device must hold exactly the version asked for.
+apk = "%LOCALAPPDATA%/parity/apk/bugs/net.eneiluj.moneybuster/net.eneiluj.moneybuster_32.apk"
+apk_url = "https://f-droid.org/archive/net.eneiluj.moneybuster_32.apk"
+version_code = 32
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/net.eneiluj.moneybuster/net.eneiluj.moneybuster_34.apk"
+apk_fixed_url = "https://f-droid.org/archive/net.eneiluj.moneybuster_34.apk"
+version_code_fixed = 34
+boot_timeout_s = 600
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 100                       # long journeys: the same limit for every bug (2026-12-06)
+max_stall = 8                         # steps in a row without effect before a run is stopped (long journeys)
+max_repeats = 3                       # loop guard: uses of one control without a new screen before a warning, as many again before the run stops (tarpit.py)
+decision_retries = 2
+
+# This run's project (its name holds the run's tag) with its members and its bills. The project list is Cospend's own
+# web route (GET /projects, which answers to the account's basic auth: checked on Nextcloud 22.1.1 / Cospend 1.3.7 on
+# 2026-12-07); a project's bills come from the private API, one project at a time. Ids, colours, dates and category
+# ids (made per project) differ between runs, so only names, amounts and the comment are kept.
+[probes.projects]
+path = "/index.php/apps/cospend/projects"
+detail = "/index.php/apps/cospend/api-priv/projects/{id}/bills"
+detail_at = "bills"
+detail_as = "bills"
+keep = ["name", "members.*.name", "nb_bills", "bills.*.what", "bills.*.amount", "bills.*.comment", "bills.*.repeat"]
+sort_by = "name"
+tagged_by = "name"

@@ -1,0 +1,68 @@
+# Bug paperless-mobile-303: Paperless-ngx 1.17.4, the reporter's server version, pinned by its digest, with the database and the
+# message broker it needs. The web service is published only on 127.0.0.1:12501; the emulator reaches it at 10.0.2.2:12501. The
+# image makes the account at its first start.
+services:
+  broker:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+  db:
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${PARITY_PAPERLESS_MOBILE_303_PASSWORD:?run ./servers.sh up paperless-mobile-303}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperless"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    volumes:
+      - paperless-mobile-303-db:/var/lib/postgresql/data
+  paperless:
+    image: paperlessngx/paperless-ngx:1.17.4@sha256:2daa90449bc5a57ce6b58792f873f0da6d09039b74caa9f89e28010e40ef770e
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_started
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBPASS: ${PARITY_PAPERLESS_MOBILE_303_PASSWORD:?run ./servers.sh up paperless-mobile-303}
+      PAPERLESS_SECRET_KEY: ${PARITY_PAPERLESS_MOBILE_303_PASSWORD:?run ./servers.sh up paperless-mobile-303}
+      PAPERLESS_ADMIN_USER: tester
+      PAPERLESS_ADMIN_PASSWORD: ${PARITY_PAPERLESS_MOBILE_303_PASSWORD:?run ./servers.sh up paperless-mobile-303}
+      PAPERLESS_TIME_ZONE: Etc/UTC
+    ports:
+      - "127.0.0.1:12501:8000"
+    volumes:
+      - paperless-mobile-303-data:/usr/src/paperless/data
+      - paperless-mobile-303-media:/usr/src/paperless/media
+      - paperless-mobile-303-consume:/usr/src/paperless/consume
+      - paperless-mobile-303-export:/usr/src/paperless/export
+volumes:
+  paperless-mobile-303-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-303-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-303-media:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-303-consume:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-303-export:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

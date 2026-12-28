@@ -1,0 +1,8 @@
+File:         at.techbee.jtx_209010003.apk
+URL:          https://f-droid.org/archive/at.techbee.jtx_209010003.apk
+Package:      at.techbee.jtx
+Version:      2.09.01.ose, versionCode 209010003
+Size:         11020308 bytes
+SHA-256:      4ef8385b605f1e01305af6e2a4876d78d55be89112f4fe8481e849f4e05f18f5
+Checked:      2026-12-24, downloaded and read with aapt2
+Why this version: it is the version of the report

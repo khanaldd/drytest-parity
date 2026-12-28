@@ -1,0 +1,60 @@
+# Bug immich-26280 (Immich #26280, a new time zone moves the photo's time): Immich 2.7.5, the last release before the fix, as in the crawl's
+# proof; the images are pinned by their digests. The machine-learning service is left out: nothing here needs it. Published on
+# 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12404. The adapter (adapter.py) lists the photos for the tool's probes; it
+# listens on 127.0.0.1:13404.
+services:
+  immich:
+    image: ghcr.io/immich-app/immich-server:v2.7.5@sha256:c15bff75068effb03f4355997d03dc7e0fc58720c2b54ad6f7f10d1bc57efaa5
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "127.0.0.1:12404:2283"
+    environment:
+      DB_HOSTNAME: db
+      DB_USERNAME: immich
+      DB_PASSWORD: immich-local-test
+      DB_DATABASE_NAME: immich
+      REDIS_HOSTNAME: redis
+      IMMICH_MACHINE_LEARNING_ENABLED: "false"
+    volumes:
+      - immich-data:/data
+  adapter:
+    image: python:3.12-alpine
+    command: ["python", "/adapter/adapter.py"]
+    ports:
+      - "127.0.0.1:13404:8000"
+    environment:
+      IMMICH_URL: http://immich:2283
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+  redis:
+    image: docker.io/valkey/valkey:9@sha256:3b55fbaa0cd93cf0d9d961f405e4dfcc70efe325e2d84da207a0a8e6d8fde4f9
+  db:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    environment:
+      POSTGRES_USER: immich
+      POSTGRES_PASSWORD: immich-local-test
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U immich -d immich"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    volumes:
+      - immich-db:/var/lib/postgresql/data
+volumes:
+  immich-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  immich-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

@@ -1,0 +1,54 @@
+# Owned disposable Wallabag (docker/own-wallabag): the same goal, fixture entries and app as pilot-wallabag, on this
+# checkout's own project and port. Every attempt starts on a reset server with a fresh user and the three entries.
+# App: wallabag 2.6.0 (234), dataset/gui-journeys/enrollment-41/wallabag/apk-provenance.json. The emulator reaches the
+# server through adb reverse (127.0.0.1:29343), as in the qualification run.
+
+name = "own-wallabag"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:29343"
+api_url = "http://127.0.0.1:29343"
+health_path = "/api/user.json"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_OWN_WALLABAG_TOKEN"
+
+[account]
+username = "tester"
+email = "tester@example.test"
+password_env = "PARITY_OWN_WALLABAG_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "fr.gaulupeau.apps.InThePoche"
+host = "127.0.0.1:29343"
+serial = "emulator-5554"
+reset = "none"
+adb = "adb"
+avd = "Medium_Phone_API_37.0"
+reverse_ports = [29343]
+apk = "dataset/gui-journeys/enrollment-41/wallabag/artifacts/wallabag-2.6.0-234.apk"
+version_code = 234
+grant = []
+
+[llm]
+provider = "compatible"
+model = "muse-spark-1.3"
+
+[limits]
+max_steps = 150
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+# Every entry of the test user, archived or not, with its tags' labels.
+[probes.entries]
+path = "/api/entries.json?perPage=100&detail=metadata"
+items = "_embedded.items"
+keep = ["title", "is_archived", "tags.*.label"]
+sort_by = "title"

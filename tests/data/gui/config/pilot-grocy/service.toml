@@ -1,0 +1,121 @@
+# Journey pilot: Grocy web and Grocy Android, the latest stable releases when the
+# pilot started (2026-12-10).
+# Server: grocy v4.7.1 (linuxserver/grocy:v4.7.1-ls354, docker/pilot-grocy/compose.yml): ./servers.sh up pilot-grocy.
+# It starts with the units Bag and Cup and the locations Pantry and Fridge (docker/pilot-grocy/recipe.py).
+# App: Grocy Android 3.8.3 (GitHub release of 2026-01-02, sha256 9ccfd634283bf03d2ad5f54c14d98d055f95037d0b6ecae129a61dc1190ee8b2).
+# Every attempt starts on a reset server (scripts/run_pilot.py), so the names of the tasks are used as they are (no run
+# tag) and the probes read every entry.
+
+name = "pilot-grocy"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:9310"
+api_url = "http://127.0.0.1:9310"
+health_path = "/api/system/info"
+
+[api]
+auth_header = "GROCY-API-KEY"
+auth_value = "{token}"
+token_env = "PARITY_PILOT_GROCY_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_PILOT_GROCY_PASSWORD"
+
+# The seeded ids the checks compare with (config/pilot-grocy/pilot.toml: "{pantry_id}", "{bag_id}", ...). A seed that
+# is missing stops the journey before it starts (the save finds nothing).
+[[prepare]]
+method = "GET"
+path = "/api/objects/locations"
+save = { pantry_id = "[name=Pantry].id", fridge_id = "[name=Fridge].id" }
+
+[[prepare]]
+method = "GET"
+path = "/api/objects/quantity_units"
+save = { bag_id = "[name=Bag].id", cup_id = "[name=Cup].id" }
+
+[web]
+headless = true
+alert_selectors = [".alert", ".toast"]
+
+[android]
+package = "xyz.zedler.patrick.grocy"
+host = "10.0.2.2:9310"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+apk = "%LOCALAPPDATA%/parity/apk/pilot/xyz.zedler.patrick.grocy/Grocy-Android-v3.8.3.apk"
+apk_url = "https://github.com/patzly/grocy-android/releases/download/v3.8.3/Grocy-Android-v3.8.3.apk"
+# 3.8.3's version code (aapt dump badging, 2026-12-10). With it the device holds exactly this version: the emulator had
+# Grocy Android 3.3.2 (version code 50) from the bug dataset, which would otherwise have been used.
+version_code = 64
+boot_timeout_s = 600
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 150      # a hard cap above the sign-in plus the pilot's budget (100 decisions or 30 minutes after the sign-in, pilot.py)
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.products]
+path = "/api/objects/products"
+keep = ["id", "name", "location_id", "qu_id_stock", "qu_id_purchase", "qu_id_consume", "min_stock_amount"]
+sort_by = "name"
+
+# Every stock transaction: purchases, consumptions and transfers, with whether it was undone.
+[probes.stock_log]
+path = "/api/objects/stock_log"
+keep = ["product_id", "amount", "transaction_type", "location_id", "undone"]
+
+# The stock rows as they are now: what is left, and where.
+[probes.stock_entries]
+path = "/api/objects/stock"
+keep = ["product_id", "amount", "location_id", "open", "opened_date", "best_before_date"]
+sort_by = "location_id"
+
+# The shopping list's rows: which product, how much, and whether it was ticked off.
+[probes.shopping_list]
+path = "/api/objects/shopping_list"
+keep = ["product_id", "amount", "done"]
+
+# Stock transactions with the store, for journeys that say where to buy.
+[probes.stock_log_stores]
+path = "/api/objects/stock_log"
+keep = ["product_id", "amount", "transaction_type", "shopping_location_id", "undone"]
+
+# Recipes with their base and chosen servings.
+[probes.recipes]
+path = "/api/objects/recipes"
+keep = ["id", "name", "base_servings", "desired_servings"]
+sort_by = "name"
+
+[probes.chores]
+path = "/api/chores"
+keep = ["chore_id", "chore_name", "next_estimated_execution_time", "next_execution_assigned_to_user_id"]
+sort_by = "chore_name"
+
+[probes.chores_log]
+path = "/api/objects/chores_log"
+keep = ["chore_id", "done_by_user_id", "undone", "skipped"]
+
+[probes.purchases]
+path = "/api/objects/stock_log"
+keep = ["product_id", "amount", "price", "transaction_type", "shopping_location_id", "undone"]
+
+[probes.tasks]
+path = "/api/objects/tasks"
+keep = ["name", "category_id", "assigned_to_user_id", "due_date", "done"]

@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/element-3938/bug.md): the task, without the
+# symptom. Neither the website agent nor the app agent is told about the bug.
+
+# Blank: every run starts on a reset server, with the website signed out or the app's data wiped. The agent signs in,
+# makes a private space, then a room in it that the space's members can join (the report's own steps).
+
+[[journey]]
+id = "space-members-room"
+blank = true
+signin = "Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>."
+start_path = "/"
+goal = "Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>. Then create a private space named 'Team {run_tag}' that is just for you, and in that space create a new room named 'Planning {run_tag}' that every member of the space can join without an invitation."
+probes = [
+  { probe = "rooms" },
+]
+expect = [
+  { probe = "rooms", path = "0.name", equals = "Planning {run_tag}" },
+  { probe = "rooms", path = "0.join_rule_state.join_rule", equals = "restricted" },
+]
