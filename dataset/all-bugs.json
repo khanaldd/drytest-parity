@@ -4,6 +4,7 @@
   "title": "Deleting a transfer leg or changing it to an expense leaves the other leg behind",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -12,6 +13,7 @@
   "title": "Picking \"Transfer: <account>\" on a split line creates a payee with that name instead of a transfer",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -20,6 +22,7 @@
   "title": "Schedule templates fund non-monthly schedules with a different formula",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -28,6 +31,7 @@
   "title": "[Bug] Insertion of newlines breaks editing flow",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "15"
  },
@@ -36,6 +40,7 @@
   "title": "BeeCount #574: [Bug] 更新资产估值后未同步变更，导致云端资产金额不一致",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -44,6 +49,7 @@
   "title": "Capy Reader #983: Re-viewed items get marked as unread on refresh",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "15"
  },
@@ -52,6 +58,7 @@
   "title": "When repeat with field-list appearance is deleted, the wrong repeat instance is removed",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -60,6 +67,7 @@
   "title": "The first answer is removed even if a user tries to remove another answer from the field-list",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -68,6 +76,7 @@
   "title": "New contacts are added to wrong Acccount",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "25"
  },
@@ -76,6 +85,7 @@
   "title": "Simple Contacts #182: Editing contacts will delete/clear hidden fields instead of ignoring them",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -84,6 +94,7 @@
   "title": "America/Costa_Rica events shifted by +1 hour (UTC-5 instead of UTC-6)",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "31"
  },
@@ -92,6 +103,7 @@
   "title": "Capture App (v2.9.1) not storing attribute option combination after event completion",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "28"
  },
@@ -100,6 +112,7 @@
   "title": "Filename not recognized",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "8"
  },
@@ -108,6 +121,7 @@
   "title": "Badly formatted mentions in body",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -116,6 +130,7 @@
   "title": "Element Android #1757: \"<\" in replies don't get quoted",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -124,6 +139,7 @@
   "title": "Element Android #3938: Membership setting on creating new room doesn't work",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -132,6 +148,7 @@
   "title": "Polls: unable to create a poll with more than 10 answers",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -140,6 +157,7 @@
   "title": "Offline calendar changed to online calendar when editing yearly recurring all-day event",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "27"
  },
@@ -148,6 +166,7 @@
   "title": "Selecting a date for an event is one day off",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "19 floor (23 incl. month nav)"
  },
@@ -156,6 +175,7 @@
   "title": "Etar Calendar #2019: Making a recurring event with Etar can cause errors with other caldav clients",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -164,6 +184,7 @@
   "title": "Etar #2197: Duplicating an event merges all guest addresses into one invalid address; the copy is saved without guests",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -172,6 +193,7 @@
   "title": "Finish watching something offline doesn't remove the progress of the item.",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "20"
  },
@@ -180,6 +202,7 @@
   "title": "Source: https://github.com/krille-chan/fluffychat/issues/3997 opened 2026-11-16 by skillz-xx, closed 2026-12-02, 278 words verbatim captured via GitHub API 2026-12-23 (screening only).",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "15"
  },
@@ -188,6 +211,7 @@
   "title": "Fossify Calendar #1019: \"Last used calendar\" setting ignored in v1.10, always defaults to \"Local calendar\"",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -196,6 +220,7 @@
   "title": "Deleting contact birthdays/anniversaries deletes unrelated CalDAV events",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -204,6 +229,7 @@
   "title": "Fossify Calendar #641: Singular modification of a recurring event are not synchronized",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -212,6 +238,7 @@
   "title": "Unable to apply a label to an issue",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -220,6 +247,7 @@
   "title": "Grocy Android #585: Ingredient amount set in the recipe view not correctly passed to the server",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -228,6 +256,7 @@
   "title": "Grocy Android #596: New master product: Stock units vs. shopping units",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -236,6 +265,7 @@
   "title": "Grocy Android #731: Adding new item to shopping list reverts to previous shopping list",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "21"
  },
@@ -244,6 +274,7 @@
   "title": "Grocy Android #758: Incorrect implicit unit conversion when adding stocks",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -252,6 +283,7 @@
   "title": "Grocy Android #778: Decimal places for display used for quantity unit conversion instead of input.",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -260,6 +292,7 @@
   "title": "Shopping list workflows broken",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -268,6 +301,7 @@
   "title": "Immich #26280: Changing time zone in the mobile app changes the time and stores UTC",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "16"
  },
@@ -276,6 +310,7 @@
   "title": "Immich #4691: Asset description ignores first character typing",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "26"
  },
@@ -284,6 +319,7 @@
   "title": "Unable to set asset location in iOS app",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": ""
  },
@@ -292,6 +328,7 @@
   "title": "Invoice Ninja (admin portal) #719: Creating / editing manual time entries in the mobile application corrupts the task's timesheets",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -300,6 +337,7 @@
   "title": "No Tax on Invoice",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -308,6 +346,7 @@
   "title": "[\"Feature Request\"] Do not hide the put-at-end-Option for articles/positions",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -316,6 +355,7 @@
   "title": "Invoice Ninja #234: Problem with tasks",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -324,6 +364,7 @@
   "title": "[BUG] Task with 0 hours creates a service-line with 1 hour",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -332,6 +373,7 @@
   "title": "Expenses - Currency changes to US Dollar",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -340,6 +382,7 @@
   "title": "BUG: Expense shown as paid although paid-switch is off/deactivated",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "18"
  },
@@ -348,6 +391,7 @@
   "title": "Duplicating/cloning quotes into quotes turns tasks into products",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -356,6 +400,7 @@
   "title": "jtx Board #1583: [BUG] When duplicating a task that is linked to a parent, the parent link is unset",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "~18 (no locked enumeration in folder)"
  },
@@ -364,6 +409,7 @@
   "title": "jtx Board #1815: task(s) moving between collections don't save creation date",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "23"
  },
@@ -372,6 +418,7 @@
   "title": "Reply flag (\\Answered) not set when replying",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "17-21 floor"
  },
@@ -380,6 +427,7 @@
   "title": "Opening Draft loses Reply-To header",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -388,6 +436,7 @@
   "title": "Wrong identity chosen when replying from sent mail",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -396,6 +445,7 @@
   "title": "mail sent from identity without display name gets displayname 'null' for messages saved as draft",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -404,6 +454,7 @@
   "title": "Attachments not rendered, lost upon saving draft",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "31"
  },
@@ -412,6 +463,7 @@
   "title": "KashCal #292: Changes to the title and note are not carried over after synchronisation when switching calendars",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "19"
  },
@@ -420,6 +472,7 @@
   "title": "KashCal #363: Tags are not applied after duplicating an event",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "24"
  },
@@ -428,6 +481,7 @@
   "title": "Pasting multiple lines into a list puts all data on a single list.",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": ""
  },
@@ -436,6 +490,7 @@
   "title": "KitchenOwl #759: Recipe added to the meal planner lands one day early",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -444,6 +499,7 @@
   "title": "kitshn #352: Ignored ingredients for shopping list are preselected instead of disabled",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -452,6 +508,7 @@
   "title": "Unclear at what point deletion actually takes place when deleting steps",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -460,6 +517,7 @@
   "title": "kitshn #451: Meal plan default servings is wild",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -468,6 +526,7 @@
   "title": "In \"Long Strip\" reading mode the progress is not sent to the server if you scroll to a new volume",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "10"
  },
@@ -476,6 +535,7 @@
   "title": "Marking a book as unread in Koharia doesn't mark it unread in Komga",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -484,6 +544,7 @@
   "title": "Exiting reader on page 1 of a book results in book not being added to \"Keep Reading\"",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": ""
  },
@@ -492,6 +553,7 @@
   "title": "Komelia #109: In continuous reader mode, chapters reset to page 1 instead of being marked as read",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -500,6 +562,7 @@
   "title": "Multipart audiobook progress stuck at first-track percentage",
   "set": "route-dependent",
   "ready": false,
+  "setup": "not yet",
   "proof": "ROUTE-DEPENDENT",
   "proof_steps": "15"
  },
@@ -508,6 +571,7 @@
   "title": "Les Pas #105: File names are reset when adding photos to new remote album",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "18"
  },
@@ -516,6 +580,7 @@
   "title": "Unhiding Albums Deletes Any Pictures Stored in Any Albums with the Same Name",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "12"
  },
@@ -524,6 +589,7 @@
   "title": "[Bug]: Agent editor caps subagents at 10 regardless of the server's limit",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -532,6 +598,7 @@
   "title": "Can't add/create a new tag to a link from android app",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "24"
  },
@@ -540,6 +607,7 @@
   "title": "Android app share function saves a previously saved link",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "27"
  },
@@ -548,6 +616,7 @@
   "title": "Audiobooks not getting finished on server",
   "set": "route-dependent",
   "ready": false,
+  "setup": "not yet",
   "proof": "ROUTE-DEPENDENT",
   "proof_steps": "8-10"
  },
@@ -556,6 +625,7 @@
   "title": "Bug: Reply addresses the original recipient when the sender is another configured account",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -564,6 +634,7 @@
   "title": "Moe Memos #399: Posting a memo with an image while online uploads the image twice",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -572,6 +643,7 @@
   "title": "MoneyBuster #75: New bill - comment lost (v0.1.12)",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -580,6 +652,7 @@
   "title": "Cannot Set Date Fields Individually in Database Activity Entries",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -588,6 +661,7 @@
   "title": "Nextcloud Cookbook (Flutter app) #118: NoSuchMethodError: addAll",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -596,6 +670,7 @@
   "title": "Nextcloud Android #16039: Download limit resets when changing anything in a link share",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "20"
  },
@@ -604,6 +679,7 @@
   "title": "Nextcloud Android #7925: Shares wrong folder",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "21"
  },
@@ -612,6 +688,7 @@
   "title": "Nextcloud Deck #1720: Checkbox state is not persisted to Markup after Update",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "20"
  },
@@ -620,6 +697,7 @@
   "title": "Nextcloud Deck #1887: Editing a colored card clears its color with Deck server 1.18.2",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -628,6 +706,7 @@
   "title": "Moving cards to another column sets the due time to 0:00",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "24"
  },
@@ -636,6 +715,7 @@
   "title": "Labels in cards are added with every save action",
   "set": "route-dependent",
   "ready": false,
+  "setup": "not yet",
   "proof": "ROUTE-DEPENDENT",
   "proof_steps": ""
  },
@@ -644,6 +724,7 @@
   "title": "When creating a note named \"2021-03-24 - Example title\", the separator dash is removed",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "12"
  },
@@ -652,6 +733,7 @@
   "title": "Source: https://github.com/nextcloud/notes-android/issues/935",
   "set": "route-dependent",
   "ready": false,
+  "setup": "not yet",
   "proof": "ROUTE-DEPENDENT",
   "proof_steps": ""
  },
@@ -660,6 +742,7 @@
   "title": "Nextcloud Talk #2280: Rename shared file if one with same file name already exists",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "19"
  },
@@ -668,6 +751,7 @@
   "title": "Nextcloud Talk #4248: The selection of a personalized date on the calendar reminder for a message doesn't works correctly",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "21"
  },
@@ -676,6 +760,7 @@
   "title": "Mention is not kept when removing space",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "21"
  },
@@ -684,6 +769,7 @@
   "title": "Triggers not working on Groups on ODK Collect",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "25"
  },
@@ -692,6 +778,7 @@
   "title": "Temperature setpoint sends update in incorrect unit",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "14"
  },
@@ -700,6 +787,7 @@
   "title": "openHAB #3530: Slider rounding issue with values below 1",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "7"
  },
@@ -708,6 +796,7 @@
   "title": "Completed task time displayed differently in overview vs edit mode",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "21-26"
  },
@@ -716,6 +805,7 @@
   "title": "Share password not encoded",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -724,6 +814,7 @@
   "title": "ownCloud #4222: Conflict in copy: File without extension",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -732,6 +823,7 @@
   "title": "Paperless Mobile #120: Filename truncated when PDF with \".\" in name is shared to Paperless mobile",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "14"
  },
@@ -740,6 +832,7 @@
   "title": "Paperless Mobile #303: Marking an inbox document as seen unsets the owner property",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "ROUTE-DEPENDENT",
   "proof_steps": "22"
  },
@@ -748,6 +841,7 @@
   "title": "[Bug]: Document editing form does not respect device / server date format, timezone",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "18 floor"
  },
@@ -756,6 +850,7 @@
   "title": "Pinkt #335: \"Mark as read on open\" and \"Edit bookmark\" options on Linkding 1.36.0 are broken",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "16"
  },
@@ -764,6 +859,7 @@
   "title": "Problem with adding multiple tags on uploading photos",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "19"
  },
@@ -772,6 +868,7 @@
   "title": "Photos uploaded from Piwigo NG aren't importing with metadata",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "19"
  },
@@ -780,6 +877,7 @@
   "title": "qBitController #108: Adding a torrent no longer respect default management mode",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "13"
  },
@@ -788,6 +886,7 @@
   "title": "qBitController #254: \"Torrent Content Layout\" dropdown menu is broken",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "19"
  },
@@ -796,6 +895,7 @@
   "title": "ReadYou #398: \"Mark Feed/Category as Read\" buttons do not correctly update articles as read on remote Fever repositories",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "12"
  },
@@ -804,6 +904,7 @@
   "title": "Cannot see shared link, it creates everytime a new one",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "16"
  },
@@ -812,6 +913,7 @@
   "title": "Shiori client #49: Archive not being created",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "14"
  },
@@ -820,6 +922,7 @@
   "title": "Sharing to Shiori saves URL as title (issue #53; exact title verify at prove-prep)",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "12"
  },
@@ -828,6 +931,7 @@
   "title": "Event type incorrectly changed when editing",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "36"
  },
@@ -836,6 +940,7 @@
   "title": "Squeezer #694: Failed setting up new Alarm Clock",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "8"
  },
@@ -844,6 +949,7 @@
   "title": "Loosing parent relation after copying and moving task",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -852,6 +958,7 @@
   "title": "Tempus #800: Editing the playlist breaks the track list in it",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -860,6 +967,7 @@
   "title": "Tempus #969: Adding a track through the playlist chooser can change the playlist visibility",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "16"
  },
@@ -868,6 +976,7 @@
   "title": "21.0b2 Empty trash option does not remove any emails.",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -876,6 +985,7 @@
   "title": "Thunderbird #11348: \"Edit as new mail\" after send fail always sets the identity to default identity?",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -884,6 +994,7 @@
   "title": "Original message not flagged `\\Answered` (or `\\Forwarded`) when a reply is sent from a saved draft",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -892,6 +1003,7 @@
   "title": "Multiple signatures inserted when editing as new message",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -900,6 +1012,7 @@
   "title": "Trackhop #96: iTunes Library.xml playlist synced to Navidrome comes back out of order",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -908,6 +1021,7 @@
   "title": "magnet link space handling",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "26"
  },
@@ -916,6 +1030,7 @@
   "title": "Alternate Up/Down Speeds Reversed",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "10"
  },
@@ -924,6 +1039,7 @@
   "title": "▶️/\"Start Now\" Reversed",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "7"
  },
@@ -932,6 +1048,7 @@
   "title": "Alternative limits don't work properly",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "10"
  },
@@ -940,6 +1057,7 @@
   "title": "Ultrasonic #528: Saving playlists does not work",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -948,6 +1066,7 @@
   "title": "Meal plan api error - could not create meal plan",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -956,6 +1075,7 @@
   "title": "Vicu #98: Date/time field: manual edit clears the time on done",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "24"
  },
@@ -964,6 +1084,7 @@
   "title": "vikunja-app-29 — Select-all delete keeps list description text",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "30"
  },
@@ -972,6 +1093,7 @@
   "title": "Waterfly III #413: Bill assignment not saved",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -980,6 +1102,7 @@
   "title": "Transactions registered in wrong timezone.",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -988,6 +1111,7 @@
   "title": "Workout log not logging on correct date",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "25"
  },
@@ -996,6 +1120,7 @@
   "title": "Unable to change options in new rep entry",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -1004,6 +1129,7 @@
   "title": "wger #1149: Cannot save exercise when added outside of the routine",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -1012,6 +1138,7 @@
   "title": "incorrect timezone handling for ingredient logs, causes consumed items to show up for yesterday instead of today",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "20 floor (21 incl. OK dialog)"
  },
@@ -1020,6 +1147,7 @@
   "title": "Workout Session - start/end time are invalid",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "27"
  },
@@ -1028,6 +1156,7 @@
   "title": "Copying previous set with no RiR saves RiR=0 instead of null",
   "set": "test",
   "ready": false,
+  "setup": "not yet",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -1036,6 +1165,7 @@
   "title": "Coupons disappearing from an order",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -1044,6 +1174,7 @@
   "title": "WooCommerce #13399: Add a different shipping address switch control loses its state",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -1052,6 +1183,7 @@
   "title": "[Refunds] Refund amount calculation uses line_items.price number without guarding for precision",
   "set": "waiting",
   "ready": false,
+  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -1060,6 +1192,7 @@
   "title": "WordPress #11040: Slug isn't being set on self-hosted sites",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -1068,6 +1201,7 @@
   "title": "WordPress #18123: Permalinks change when updating page title",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  },
@@ -1076,6 +1210,7 @@
   "title": "WordPress #8347: Private status not saved correctly",
   "set": "test",
   "ready": true,
+  "setup": "ready",
   "proof": null,
   "proof_steps": null
  }

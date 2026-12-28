@@ -15,8 +15,7 @@ for try in 1 2 3; do
   sleep $((try * 15))
 done
 echo no | "$manager/avdmanager" create avd --force --name "$PARITY_AVD" --package "$image" --device pixel_6 >/dev/null
-config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/$PARITY_AVD.avd/config.ini"
-[ -f "$config" ] || config=$(find "$HOME" -path "*$PARITY_AVD.avd/config.ini" 2>/dev/null | head -1)
+config="$ANDROID_AVD_HOME/$PARITY_AVD.avd/config.ini"
 while IFS='=' read -r key value; do
   sed -i "/^$key *=/d" "$config"
   echo "$key=$value" >> "$config"
@@ -33,6 +32,5 @@ disk.dataPartition.size=10G
 sdcard.size=512M
 SET
 "$ANDROID_HOME/emulator/emulator" -accel-check || true
-"$ANDROID_HOME/emulator/emulator" -list-avds
-missing=$(find "$ANDROID_HOME/emulator/qemu/linux-x86_64" -name "qemu-system-x86_64*" -exec ldd {} \; 2>/dev/null | grep "not found" | grep -v "lib64/" | sort -u | head -8 || true)
-echo "::notice title=phone::$(grep Revision "$ANDROID_HOME/emulator/source.properties") ; libraries the program looks for elsewhere: ${missing//$'\n'/, }"
+"$ANDROID_HOME/emulator/emulator" -list-avds | grep -x "$PARITY_AVD"
+echo "::notice title=phone::emulator $(grep Revision "$ANDROID_HOME/emulator/source.properties"), $(grep -h Revision "$ANDROID_HOME/system-images/android-37.0/google_apis_playstore/x86_64/source.properties") of the system image"

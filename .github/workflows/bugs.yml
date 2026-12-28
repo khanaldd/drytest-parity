@@ -1,13 +1,13 @@
 # Tests bugs of the dataset, each on a machine of its own: its server in Docker, the phone, the browser.
 #   check   no language model: does the server start with its data, does the app install and open?
 #   full    the three runs: APK alone, website, APK + memory (needs the secret PARITY_LLM_API_KEY, a key for Meta's Model API)
-# A push to a branch try-<bug> checks that bug.
+# A push to a branch try-<bug>, or try-unchecked, starts the check.
 name: bugs
 on:
   workflow_dispatch:
     inputs:
       bugs:
-        description: "Bug names with spaces between, or: ready (every bug that has its setup files)"
+        description: "Bug names with spaces between, or: ready (every bug that can be run), or: unchecked (every new setup)"
         default: grocy-758
       mode:
         type: choice
@@ -39,12 +39,13 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
-          ready = [bug["bug"] for bug in json.load(open("dataset/all-bugs.json")) if bug["ready"]]
+          known = {bug["bug"]: bug["setup"] for bug in json.load(open("dataset/all-bugs.json"))}
+          groups = {"ready": "ready", "unchecked": "to be checked"}
           asked = os.environ["ASKED"].split() or [os.environ["BRANCH"].removeprefix("try-")]
-          bugs = ready if asked == ["ready"] else asked
-          unknown = [bug for bug in bugs if bug not in ready]
-          if unknown:
-              raise SystemExit(f"::error::not a bug that is ready: {' '.join(unknown)}")
+          bugs = [bug for bug, setup in known.items() if setup == groups[asked[0]]] if asked[0] in groups else asked
+          unknown = [bug for bug in bugs if known.get(bug, "not yet") == "not yet"]
+          if unknown or not bugs:
+              raise SystemExit(f"::error::no such bug with its setup files: {' '.join(unknown) or asked[0]}")
           print("bugs=" + json.dumps(bugs))
           print("mode=" + os.environ["MODE"])
           print("at_once=" + str(max(1, min(20, int(os.environ["AT_ONCE"])))))
@@ -71,6 +72,8 @@ jobs:
       - name: Machine
         run: |
           echo "LOCALAPPDATA=$HOME/.local/share" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.android/avd"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           sudo timedatectl set-timezone "$TZ"
