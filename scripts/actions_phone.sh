@@ -15,6 +15,12 @@ for try in 1 2 3; do
   sleep $((try * 15))
 done
 echo no | "$manager/avdmanager" create avd --force --name "$PARITY_AVD" --package "$image" --device pixel_6 >/dev/null
+# Older avdmanager versions can write android-0 for the 37.0 image.
+avd_ini="$ANDROID_AVD_HOME/$PARITY_AVD.ini"
+target="$(grep '^target=' "$avd_ini" || true)"
+echo "AVD target before correction: $target"
+if [ "$target" = "target=android-0" ]; then sed -i 's/^target=android-0$/target=android-37.0/' "$avd_ini"; fi
+grep -Fqx 'target=android-37.0' "$avd_ini" || { echo "::error::Unexpected AVD target: $target"; exit 1; }
 config="$ANDROID_AVD_HOME/$PARITY_AVD.avd/config.ini"
 while IFS='=' read -r key value; do
   sed -i "/^$key *=/d" "$config"
