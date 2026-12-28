@@ -89,7 +89,7 @@
  },
  {
   "bug": "dhis2-58142",
-  "title": "dhis2-58142 — PROVEN (run 51773898856, verified 28 steps)",
+  "title": "Capture App (v2.9.1) not storing attribute option combination after event completion",
   "set": "test",
   "ready": false,
   "proof": "PROVEN",
@@ -137,7 +137,7 @@
  },
  {
   "bug": "etar-1686",
-  "title": "etar-1686 — HOLD (tier-A claimed NOT established; floor 11, NOT PROVEN)",
+  "title": "Offline calendar changed to online calendar when editing yearly recurring all-day event",
   "set": "test",
   "ready": false,
   "proof": "PROVEN",
@@ -177,7 +177,7 @@
  },
  {
   "bug": "fluffychat-3997",
-  "title": "fluffychat-3997 — forwarding a thread message to the room saves it back into the thread (READY-B nominal)",
+  "title": "Source: https://github.com/krille-chan/fluffychat/issues/3997 opened 2026-11-16 by skillz-xx, closed 2026-12-02, 278 words verbatim captured via GitHub API 2026-12-23 (screening only).",
   "set": "test",
   "ready": false,
   "proof": "PROVEN",
@@ -649,7 +649,7 @@
  },
  {
   "bug": "nextcloud-notes-935",
-  "title": "nextcloud-notes-935 — HOLD (R2 sliceA, tier A claimed/floor B) — NOT YET RUN",
+  "title": "Source: https://github.com/nextcloud/notes-android/issues/935",
   "set": "route-dependent",
   "ready": false,
   "proof": "ROUTE-DEPENDENT",
@@ -761,7 +761,7 @@
  },
  {
   "bug": "piwigo-139",
-  "title": "piwigo-139 — upload with multiple tags saves only one tag (READY-B, screening only, NOT PROVEN)",
+  "title": "Problem with adding multiple tags on uploading photos",
   "set": "test",
   "ready": false,
   "proof": "PROVEN",
@@ -921,7 +921,7 @@
  },
  {
   "bug": "tremotesf-294",
-  "title": "tremotesf-294 — \"Start Now\" sends torrent-start, queued torrent stays queued (HOLD-B, screening only, NOT PROVEN)",
+  "title": "▶️/\"Start Now\" Reversed",
   "set": "test",
   "ready": false,
   "proof": "PROVEN",

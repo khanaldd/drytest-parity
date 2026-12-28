@@ -21,14 +21,14 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [capy-983](../dataset/capy-983) | Capy Reader #983: Re-viewed items get marked as unread on refresh | 15 | yes |
 | [connectyou-104](../dataset/connectyou-104) | New contacts are added to wrong Acccount | 25 | not yet |
 | [davx5-3159](../dataset/davx5-3159) | America/Costa_Rica events shifted by +1 hour (UTC-5 instead of UTC-6) | 31 | not yet |
-| [dhis2-58142](../dataset/dhis2-58142) | dhis2-58142 — PROVEN (run 51773898856, verified 28 steps) | 28 | not yet |
+| [dhis2-58142](../dataset/dhis2-58142) | Capture App (v2.9.1) not storing attribute option combination after event completion | 28 | not yet |
 | [docspell-31](../dataset/docspell-31) | Filename not recognized | 8 | not yet |
 | [element-1506](../dataset/element-1506) | Badly formatted mentions in body | 22 | not yet |
 | [element-1757](../dataset/element-1757) | Element Android #1757: "<" in replies don't get quoted | 11 | yes |
-| [etar-1686](../dataset/etar-1686) | etar-1686 — HOLD (tier-A claimed NOT established; floor 11, NOT PROVEN) | 27 | not yet |
+| [etar-1686](../dataset/etar-1686) | Offline calendar changed to online calendar when editing yearly recurring all-day event | 27 | not yet |
 | [etar-1904](../dataset/etar-1904) | Selecting a date for an event is one day off | 19 floor (23 incl. month nav) | not yet |
 | [findroid-406](../dataset/findroid-406) | Finish watching something offline doesn't remove the progress of the item. | 20 | not yet |
-| [fluffychat-3997](../dataset/fluffychat-3997) | fluffychat-3997 — forwarding a thread message to the room saves it back into the thread (READY-B nominal) | 15 | not yet |
+| [fluffychat-3997](../dataset/fluffychat-3997) | Source: https://github.com/krille-chan/fluffychat/issues/3997 opened 2026-11-16 by skillz-xx, closed 2026-12-02, 278 words verbatim captured via GitHub API 2026-12-23 (screening only). | 15 | not yet |
 | [grocy-731](../dataset/grocy-731) | Grocy Android #731: Adding new item to shopping list reverts to previous shopping list | 21 | yes |
 | [immich-26280](../dataset/immich-26280) | Immich #26280: Changing time zone in the mobile app changes the time and stores UTC | 16 | yes |
 | [immich-4691](../dataset/immich-4691) | Immich #4691: Asset description ignores first character typing | 26 | yes |
@@ -69,7 +69,7 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [paperless-mobile-303](../dataset/paperless-mobile-303) | Paperless Mobile #303: Marking an inbox document as seen unsets the owner property | 22 | yes |
 | [paperless-mobile-596](../dataset/paperless-mobile-596) | [Bug]: Document editing form does not respect device / server date format, timezone | 18 floor | not yet |
 | [pinkt-335](../dataset/pinkt-335) | Pinkt #335: "Mark as read on open" and "Edit bookmark" options on Linkding 1.36.0 are broken | 16 | yes |
-| [piwigo-139](../dataset/piwigo-139) | piwigo-139 — upload with multiple tags saves only one tag (READY-B, screening only, NOT PROVEN) | 19 | not yet |
+| [piwigo-139](../dataset/piwigo-139) | Problem with adding multiple tags on uploading photos | 19 | not yet |
 | [piwigo-166](../dataset/piwigo-166) | Photos uploaded from Piwigo NG aren't importing with metadata | 19 | not yet |
 | [qbitcontroller-108](../dataset/qbitcontroller-108) | qBitController #108: Adding a torrent no longer respect default management mode | 13 | yes |
 | [qbitcontroller-254](../dataset/qbitcontroller-254) | qBitController #254: "Torrent Content Layout" dropdown menu is broken | 19 | yes |
@@ -84,7 +84,7 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [tempus-969](../dataset/tempus-969) | Tempus #969: Adding a track through the playlist chooser can change the playlist visibility | 16 | yes |
 | [transdroid-618](../dataset/transdroid-618) | magnet link space handling | 26 | not yet |
 | [tremotesf-292](../dataset/tremotesf-292) | Alternate Up/Down Speeds Reversed | 10 | not yet |
-| [tremotesf-294](../dataset/tremotesf-294) | tremotesf-294 — "Start Now" sends torrent-start, queued torrent stays queued (HOLD-B, screening only, NOT PROVEN) | 7 | not yet |
+| [tremotesf-294](../dataset/tremotesf-294) | ▶️/"Start Now" Reversed | 7 | not yet |
 | [tremotesf-53](../dataset/tremotesf-53) | Alternative limits don't work properly | 10 | not yet |
 | [vicu-98](../dataset/vicu-98) | Vicu #98: Date/time field: manual edit clears the time on done | 24 | yes |
 | [vikunja-app-29](../dataset/vikunja-app-29) | vikunja-app-29 — Select-all delete keeps list description text | 30 | not yet |
@@ -166,4 +166,4 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [lagrange-288](../dataset/lagrange-288) | Multipart audiobook progress stuck at first-track percentage | 15 | not yet |
 | [lissen-337](../dataset/lissen-337) | Audiobooks not getting finished on server | 8-10 | not yet |
 | [nextcloud-deck-644](../dataset/nextcloud-deck-644) | Labels in cards are added with every save action | - | not yet |
-| [nextcloud-notes-935](../dataset/nextcloud-notes-935) | nextcloud-notes-935 — HOLD (R2 sliceA, tier A claimed/floor B) — NOT YET RUN | - | not yet |
+| [nextcloud-notes-935](../dataset/nextcloud-notes-935) | Source: https://github.com/nextcloud/notes-android/issues/935 | - | not yet |
