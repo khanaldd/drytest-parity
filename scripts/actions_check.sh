@@ -18,10 +18,11 @@ stage() {  # name, command ...
   fi
 }
 opens() {  # the app is installed anew, opened, and its first screen is read as the agent reads it
-  local package
+  local package activity
   package=$(.venv/bin/python -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["android"]["package"])' "config/$bug/service.toml")
   bash run.sh --config "config/$bug" device || return 1
-  adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null || return 1
+  activity=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tail -1 | tr -d '\r')
+  adb shell am start -W -n "'$activity'" || return 1
   sleep 15
   adb exec-out screencap -p > "$out/first-screen.png"
   adb shell uiautomator dump /sdcard/first.xml >/dev/null && adb shell cat /sdcard/first.xml > "$out/first-screen.xml"
@@ -30,5 +31,5 @@ opens() {  # the app is installed anew, opened, and its first screen is read as 
 }
 if [ -f "docker/$bug/compose.yml" ]; then stage server bash servers.sh up "$bug"; fi
 stage probes bash run.sh check-site "$bug"
-stage app opens
+stage app opens; echo "::notice title=screen::$(tail -n 13 "$out/app.txt" | cut -c1-120 | awk "{printf \"%s%%0A\", \$0}")"
 df -h / | tail -1
