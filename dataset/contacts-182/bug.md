@@ -6,7 +6,7 @@
 - APK after fix:    4.0.4, versionCode 24 (see apk-after.txt)
 - Server version:   Nextcloud 31.0.6 with Contacts 7.1.4
 - Server API check: CardDAV: ORG and URL of the contact (docker/contacts-182/adapter.py)
-- Record from:      our own search of the projects' issues (dataset/CANDIDATES.md, 2026-12-24)
+- Record from:      our own search of the projects' issues (2026-12-24)
 
 ## Symptom on the server (one sentence)
 Fields of a contact that the app does not show are deleted on the server when the contact is edited in the app.

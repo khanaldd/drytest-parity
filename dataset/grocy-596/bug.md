@@ -6,7 +6,7 @@
 - APK after fix:    3.3.0, versionCode 48 (see apk-after.txt)
 - Server version:   grocy 3.3.2
 - Server API check: GET /api/objects/quantity_unit_conversions has no entry for the product
-- Record from:      our own search of the projects' issues (dataset/CANDIDATES.md, 2026-12-24)
+- Record from:      our own search of the projects' issues (2026-12-24)
 
 ## Symptom on the server (one sentence)
 A unit conversion that is added to a product in the app is refused, so it is not stored and the stock unit cannot be changed.

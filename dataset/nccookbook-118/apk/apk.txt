@@ -1,6 +1,0 @@
-File:     com.nextcloud_cookbook_flutter_20.apk
-App:      0.7.5 (as the tested device reported it)
-SHA-256:  7adad0abe0b4ad72b600dba1c8c3c6712a7771e67c6c2487cbc2b7143a802dff
-Size:     21940913 bytes
-From:     https://github.com/Teifun2/nextcloud-cookbook-flutter/releases/download/0.7.5/app-release_0.7.5.apk
-Install:  adb install <this file>   (the tool installs it by itself when another version is on the device)

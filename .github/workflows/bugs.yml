@@ -1,6 +1,6 @@
 # Tests bugs of the dataset, each on a machine of its own: its server in Docker, the phone, the browser.
 #   check   no language model: does the server start with its data, does the app install and open?
-#   full    the three runs: APK alone, website, APK + memory (needs the secrets PARITY_LLM_BASE_URL and PARITY_LLM_API_KEY)
+#   full    the three runs: APK alone, website, APK + memory (needs the secret PARITY_LLM_API_KEY, a key for Meta's Model API)
 # A push to a branch try-<bug> checks that bug.
 name: bugs
 on:
@@ -28,7 +28,7 @@ jobs:
       mode: ${{ steps.pick.outputs.mode }}
       at_once: ${{ steps.pick.outputs.at_once }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { sparse-checkout: dataset/all-bugs.json, sparse-checkout-cone-mode: false }
       - id: pick
         env:
@@ -67,7 +67,7 @@ jobs:
       PARITY_FRESH_APP: "1"
       TZ: America/New_York
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Machine
         run: |
           echo "LOCALAPPDATA=$HOME/.local/share" >> "$GITHUB_ENV"
@@ -78,9 +78,9 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           # Room for the phone and the server's images
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift "$ANDROID_HOME/ndk"
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr libpulse0 libxkbfile1 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1 libxi6 libxtst6 >/dev/null
           df -h / | tail -1; nproc; free -g | sed -n 2p
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - name: Tool
         run: |
@@ -103,27 +103,25 @@ jobs:
         env:
           PARITY_LLM_PROVIDER: compatible
           PARITY_LLM_MODEL: muse-spark-1.3
-          PARITY_LLM_BASE_URL: ${{ secrets.PARITY_LLM_BASE_URL }}
+          PARITY_LLM_BASE_URL: https://api.meta.ai/v1
+          PARITY_LLM_SIDECHAT: "off"
           PARITY_LLM_API_KEY: ${{ secrets.PARITY_LLM_API_KEY }}
         run: |
-          [ -n "$PARITY_LLM_BASE_URL" ] && [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the two model secrets are not set"; exit 1; }
+          [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret PARITY_LLM_API_KEY is not set"; exit 1; }
           .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions
-      - name: Take the model's address and key out of what is kept
+      - name: Take the model's key out of what is kept
         if: always() && needs.plan.outputs.mode == 'full'
         env:
-          ADDRESS: ${{ secrets.PARITY_LLM_BASE_URL }}
           KEY: ${{ secrets.PARITY_LLM_API_KEY }}
         run: |
           .venv/bin/python - <<'PY'
           import os, pathlib
-          secret = [value.encode() for value in (os.environ["KEY"], os.environ["ADDRESS"], os.environ["ADDRESS"].split("://")[-1].split("/")[0]) if value]
+          secret = os.environ["KEY"].encode()
           for path in pathlib.Path("results").rglob("*"):
               if path.is_file():
-                  data = new = path.read_bytes()
-                  for value in secret:
-                      new = new.replace(value, b"[taken out]")
-                  if new != data:
-                      path.write_bytes(new)
+                  data = path.read_bytes()
+                  if secret and secret in data:
+                      path.write_bytes(data.replace(secret, b"[taken out]"))
           PY
       - uses: actions/upload-artifact@v4
         if: always()

@@ -6,7 +6,7 @@
 - APK after fix:    24.0, versionCode 33 (see apk-after.txt)
 - Server version:   Dovecot 2.3.21.1 with Roundcube 1.6.22
 - Server API check: the From line of the messages in the folder Sent (docker/thunderbird-11348/desk.py)
-- Record from:      our own search of the projects' issues (dataset/CANDIDATES.md, 2026-12-24)
+- Record from:      our own search of the projects' issues (2026-12-24)
 
 ## Symptom on the server (one sentence)
 A message of the second identity that is edited as a new message goes out from the default identity.

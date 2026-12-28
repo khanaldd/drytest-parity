@@ -6,7 +6,7 @@
 - APK after fix:    3.0.0, versionCode 43 (see apk-after.txt)
 - Server version:   grocy 3.3.1
 - Server API check: GET /api/objects/recipes_pos: amount and qu_id
-- Record from:      our own search of the projects' issues (dataset/CANDIDATES.md, 2026-12-24)
+- Record from:      our own search of the projects' issues (2026-12-24)
 
 ## Symptom on the server (one sentence)
 An ingredient of 500 grammes is stored with the amount 500 in the product's stock unit, kilogrammes.

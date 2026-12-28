@@ -1,18 +1,8 @@
-# Bugs that wait for their dry run
+# Bugs that wait for a first try
 
-**28 dry runs are left for later** (noted on 2026-12-24). The user stopped the search for more datasets that evening; these were built before and go on later.
+28 bugs whose setup is written, but whose bug nobody has yet seen in the app with this tool. They are not among the 103 bugs to be tested. A first try is one run with the APK alone on an empty server; it is not counted. `<bug>/` holds the bug's `config`, `docker` and `dataset` files.
 
-A dry run is one try by the agent with the APK alone, on an empty server. It is not counted. A bug is taken into the dataset only if its stored
-data shows the bug and the run took 20 steps or more ([CANDIDATES.md](../dataset/CANDIDATES.md)). So not all 28 will be taken.
-
-| | Bugs |
-|---|---|
-| Tested (all three runs), 2026-12-24 19:00 | 58 |
-| Waiting for a dry run, listed here | 28 |
-| Set aside, not compared | 2: immich-4691, sparkyfitness-1272 |
-| Together | 88 |
-
-## The list, in the order in which they are tried
+## The list
 
 The steps are an estimate from the app's code and the report, not a measurement.
 
@@ -47,17 +37,6 @@ The steps are an estimate from the app's code and the report, not a measurement.
 | 27 | [thunderbird-11256](https://github.com/thunderbird/thunderbird-android/issues/11256) | Thunderbird for Android | 21.0b2 Empty trash option does not remove any emails. | 28 |
 | 28 | [invoiceninja-488](https://github.com/invoiceninja/admin-portal/issues/488) | Invoice Ninja (legacy app) | Expenses - Currency changes to US Dollar | not estimated |
 
-## Also left for later: four proven bugs of the dataset repository
-
-Read on 2026-12-25 in khanaldd/datasettest-parity, `proved_dataset/10-or-above-steps`; nothing is built for them here yet. The steps are those of the proof there.
-
-| Bug | App | Steps | Note |
-|---|---|---|---|
-| seadroid-901 | Seafile | 16 | an app we have not tested |
-| invoiceninja-663 | Invoice Ninja (legacy app) | 18 | setup like invoiceninja-234 and invninja-719 |
-| etar-1904 | Etar | 19 | 13 of the steps set up DAVx5 |
-| linkwarden-1621 | Linkwarden | 27 | shares from Chrome into the app; the tool cannot leave the app yet |
-
 ## Known before the next try
 
 - **collect-3033**: the bug showed on the phone at step 60 of its last dry run (the wrong member was removed). The model stopped answering at step 65,
@@ -66,20 +45,3 @@ Read on 2026-12-25 in khanaldd/datasettest-parity, `proved_dataset/10-or-above-s
 - **collect-3751**: uses the same server as collect-3033, with the same correction for the phone's address.
 - The servers of actua-748, actua-857 and actua-743 (their reader) and of moodle-4810 are built once on a computer, by the first `./servers.sh up`. Moodle takes about a minute.
 - **actua-743**: its check has not met a real case yet.
-
-## How to go on
-
-Only when no real run is going (one phone, one run at a time):
-
-    .venv/Scripts/python.exe waiting/dry_run.py --check     loads every bug as the tool does, starts nothing
-    .venv/Scripts/python.exe waiting/dry_run.py             tries queue.txt from top to bottom
-    .venv/Scripts/python.exe waiting/dry_run.py SLUG ...    tries only these
-
-A bug that was tried is taken out of `queue.txt`; the runs are kept in `.parity/dry-runs/`. A file `waiting/STOP` ends it after the current one.
-A bug that is taken: its record is written with `records/recs.py` (add it there and to `seen.json`), its row goes into [dataset/README.md](../dataset/README.md)
-and CANDIDATES.md, its slug into `ORDER` of the results' `run_all.py`, and its folder here is deleted. A rejected one leaves its reason in CANDIDATES.md.
-
-## What is in this folder
-
-- `<bug>/`: `config`, `docker` and `dataset` of each bug; the dry run copies them to `config/<bug>`, `docker/<bug>` and `dataset/<bug>`. The app files are not in git; `service.toml` has their addresses.
-- `queue.txt`: the order. `finds/`: what the searches found, with the cause in the code, the exact steps and the fix, reserves included. `records/`: writes a bug's record.

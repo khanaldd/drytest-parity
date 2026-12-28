@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # The phone of a GitHub Actions machine: the same virtual device as in the local tests (Android 37 with Google Play,
 # 1080 x 2400 at 420 dpi, 2 GB), without a window. The tool starts it itself (PARITY_AVD).
-set -euo pipefail
+set -Eeuo pipefail
+log=/tmp/phone.log
+exec > >(tee "$log") 2>&1
+trap 'code=$?; sleep 1; echo "::error title=phone::line $LINENO, exit $code: $(tail -n 8 "$log" | cut -c1-250 | awk "{printf \"%s%%0A\", \$0}")"' ERR
 image="system-images;android-37.0;google_apis_playstore;x86_64"
 manager="$ANDROID_HOME/cmdline-tools/latest/bin"
 yes 2>/dev/null | "$manager/sdkmanager" --licenses >/dev/null || true
@@ -29,4 +32,7 @@ vm.heapSize=336
 disk.dataPartition.size=10G
 sdcard.size=512M
 SET
-"$ANDROID_HOME/emulator/emulator" -version | head -1
+"$ANDROID_HOME/emulator/emulator" -accel-check || true
+"$ANDROID_HOME/emulator/emulator" -list-avds
+missing=$(find "$ANDROID_HOME/emulator/qemu/linux-x86_64" -name "qemu-system-x86_64*" -exec ldd {} \; 2>/dev/null | grep "not found" | grep -v "lib64/" | sort -u | head -8 || true)
+echo "::notice title=phone::$(grep Revision "$ANDROID_HOME/emulator/source.properties") ; libraries the program looks for elsewhere: ${missing//$'\n'/, }"

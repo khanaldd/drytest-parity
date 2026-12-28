@@ -162,7 +162,9 @@ class App:
         batch_mode = mode == "report" or (mode == "goal" and os.getenv("PARITY_LONG_GOAL") == "1")
         report_ledger = os.environ.get("PARITY_REPORT_MUSE_SESSIONS", "").strip() if batch_mode else ""
         report_sessions = None
-        if report_ledger:
+        # PARITY_LLM_SIDECHAT=off: the model is reached through its maker's own API. Nothing is remembered between two
+        # requests there (each one carries the task, all steps so far and the screen), so there is no chat to check.
+        if report_ledger and os.environ.get("PARITY_LLM_SIDECHAT", "").strip().lower() != "off":
             settings = resolve_llm(config.service.llm, os.environ)
             model = settings.model.casefold()
             if settings.kind == "openai" and settings.base_url and (model == "muse" or model.startswith("muse-")):

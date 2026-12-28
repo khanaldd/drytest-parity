@@ -802,3 +802,17 @@ def test_a_lost_reply_is_asked_for_again_in_a_report_run(tmp_path, monkeypatch, 
                            match="Try again" if server_error else "time limit"):
             client._reply({"model": "m"})
     assert limits == [REPLY_SECONDS if isolated else None] * calls
+
+
+@pytest.mark.parametrize("said, checked", [("", True), ("on", True), ("off", False)])
+def test_muse_through_its_makers_own_api_has_no_chat_to_check(tmp_path, monkeypatch, said, checked):
+    from parity.config import load_config
+    from parity.orchestrator import App
+
+    for name, value in dict(PARITY_TASK="report", PARITY_REPORT_MUSE_SESSIONS=str(tmp_path / "ledger"), PARITY_LLM_SIDECHAT=said,
+                            PARITY_LLM_PROVIDER="compatible", PARITY_LLM_MODEL="muse-spark-1.3",
+                            PARITY_LLM_BASE_URL="https://api.meta.ai/v1").items():
+        monkeypatch.setenv(name, value)
+    app = App(tmp_path, load_config(Path(__file__).resolve().parents[1] / "config" / "gitea"), lambda _: None)
+    assert (app.muse_chat.report_sessions is not None) is checked
+    assert app.llm_settings().sidechat is checked

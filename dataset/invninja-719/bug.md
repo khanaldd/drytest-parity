@@ -6,7 +6,7 @@
 - APK after fix:    5.0.183, versionCode 183 (see apk-after.txt)
 - Server version:   Invoice Ninja 5.11.79
 - Server API check: the time_log of the task, read every two seconds by docker/invninja-719/adapter.py
-- Record from:      our own search of the projects' issues (dataset/CANDIDATES.md, 2026-12-24)
+- Record from:      our own search of the projects' issues (2026-12-24)
 
 ## Symptom on the server (one sentence)
 A stored time entry of a task is written over when another one is edited in the app.

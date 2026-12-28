@@ -6,7 +6,7 @@
 - APK after fix:    4.1.0 (see apk-after.txt)
 - Server version:   BeeCount Cloud 1.8.0
 - Server API check: the account's initial balance in the web API
-- Record from:      our own search of the projects' issues (dataset/CANDIDATES.md, 2026-12-24)
+- Record from:      our own search of the projects' issues (2026-12-24)
 
 ## Symptom on the server (one sentence)
 The new value of an account that the app takes with "Update valuation" never reaches the server.
