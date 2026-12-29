@@ -380,6 +380,14 @@ def bug_point(run: RunRecord, folder: Path, live: LiveSignature) -> dict | None:
     return {"step": index, "seconds": seconds, "tokens": tokens}
 
 
+def model_settings(said: str | None) -> str | None:
+    """A run's model settings without the account that answered: each of a bug's runs uses another one of the same model on
+    purpose (PARITY_MUSE_GATEWAYS, run_long_journeys.py). Any other address is a difference."""
+    for gateway in os.environ.get("PARITY_MUSE_GATEWAYS", "").split():
+        said = said and re.sub(rf" at {re.escape(gateway)}(?=,|$)", " at a Muse account", said)
+    return said and re.sub(r"x-muse-hold, ", "", said)
+
+
 def check_report_pair(records: dict[str, RunRecord], evidence: dict[str, Path]) -> None:
     """Reject mismatched artifacts before publishing evidence as a paired report trial."""
     goal_batch = any(run.versions.get("batch_goal") for run in records.values())
@@ -405,7 +413,7 @@ def check_report_pair(records: dict[str, RunRecord], evidence: dict[str, Path]) 
                 for key in ("alone", "memory")]
     if [entry.get("memory") for entry in metadata] != ["none", "full"]:
         raise ValueError("APK runs used unexpected memory levels")
-    if metadata[0].get("llm") != metadata[1].get("llm"):
+    if model_settings(metadata[0].get("llm")) != model_settings(metadata[1].get("llm")):
         raise ValueError("model settings changed between APK runs")
     from parity.report_hints import HEADING as SHEET
     from parity.report_memory import HEADING, usable_report

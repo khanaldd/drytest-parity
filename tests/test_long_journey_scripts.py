@@ -628,3 +628,19 @@ def test_an_account_is_reserved_and_waited_for(monkeypatch):
     for status in (404, 0):  # an older harness; no gateway answers
         monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_, status=status: (status, {}))
         assert held_account([one], [], "x") is None
+
+
+def test_another_account_of_the_same_model_is_no_other_setting(monkeypatch):
+    one, two = "http://muse:8781/v1", "http://muse:8782/v1"
+
+    def said(gateway, headers="x-muse-account, x-muse-hold, x-muse-thread", model="muse-spark-1.3"):
+        return f"compatible: {model} at {gateway}, headers {headers}"
+
+    same = bug_folder.model_settings
+    assert same(said(one)) != same(said(two))  # no accounts were given: another address is another model
+    monkeypatch.setenv("PARITY_MUSE_GATEWAYS", f"{one} {two}")
+    assert same(said(one)) == same(said(two)) == same(said(two, "x-muse-account, x-muse-thread"))
+    assert same(said(one)) != same(said("http://muse:9999/v1"))
+    assert same(said(one)) != same(said(two, model="another"))
+    assert same(said(one)) != same(said(two, "x-muse-account, x-muse-hold"))  # not each request in a new chat
+    assert same(None) is None
