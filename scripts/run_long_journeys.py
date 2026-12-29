@@ -418,8 +418,9 @@ def accounts_left(gateways: list[str], used: list[tuple[str, str]]) -> bool:
     for gateway in gateways:
         try:
             with urllib.request.urlopen(gateway.removesuffix("/v1") + "/health", timeout=20) as reply:  # noqa: S310
-                if any((gateway, str(a["port"])) not in used for a in json.load(reply)["accounts"] if not a["duplicate"]):
-                    return True
+                accounts = json.load(reply)["accounts"]
+                if not accounts or any((gateway, str(a["port"])) not in used for a in accounts if not a["duplicate"]):
+                    return True  # none listed: its browser is still starting
         except (OSError, ValueError, KeyError):
             return True
     return False
