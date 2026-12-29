@@ -124,6 +124,8 @@ class MuseChat:
 REPLY_SECONDS = 60.0  # how long a report run waits for one reply (the slowest of 1,007 took 9 seconds)
 REPLY_TRIES = 3
 REPLY_PAUSE_S = 2.0
+NOT_READY = "isn't ready"  # the Muse harness, for up to 40 s after one failed reply: it looks at the account again
+READY_WAIT_S = 240.0  # so long a request waits for that; 362 of 596 runs were lost without it (2026-12-29)
 
 
 class OpenAIStyleClient:
@@ -165,7 +167,7 @@ class OpenAIStyleClient:
             request = dict(request, timeout=REPLY_SECONDS)
         for number in range(1, tries + 1):
             try:
-                return self._call(lambda: self._client.chat.completions.create(**request))
+                return self._call(lambda: self._when_ready(request, READY_WAIT_S if tries > 1 else 0))
             except (PolicyError, self._openai.InternalServerError) as exc:
                 failed = isinstance(exc, self._openai.InternalServerError)
                 if number == tries or not (failed or isinstance(exc.__cause__, self._openai.APITimeoutError)):
@@ -177,6 +179,19 @@ class OpenAIStyleClient:
                 if failed:
                     time.sleep(REPLY_PAUSE_S)
         raise AssertionError("unreachable")
+
+    def _when_ready(self, request: dict[str, Any], wait_s: float) -> Any:
+        """The reply, asked for again while the harness is looking at the account. The request did not reach the model yet."""
+        start = time.monotonic()
+        while True:
+            try:
+                return self._client.chat.completions.create(**request)
+            except self._openai.InternalServerError as exc:
+                waited = time.monotonic() - start
+                if exc.status_code != 503 or NOT_READY not in str(exc) or waited >= wait_s:
+                    raise
+                time.sleep(REPLY_PAUSE_S)
+                self._usage["waited_for_account_s"] = round(self._usage.get("waited_for_account_s", 0) + REPLY_PAUSE_S, 1)
 
     def _call(self, request: Callable[[], T]) -> T:
         """Run one SDK call. ConfigError = the user must fix something; PolicyError = this call failed."""

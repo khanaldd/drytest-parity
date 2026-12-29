@@ -643,6 +643,9 @@ class Batch:
                         return row_of(slug, None, problem, repeat)
                     code, output = self.stage(f"{label}: {key} again", command, 3600 if key == "website" else 5400,
                                               lambda _: True, attempts=1)
+                if MODEL_LOST.search(output) and REPORT_MUSE_ISOLATION_FAILED not in output:
+                    # Never the arm's result: 28 of 95 bugs got a run of 0 to 23 steps this way (2026-12-29).
+                    return row_of(slug, None, f"{key}: the model went away in every try", repeat)
                 if key != "website" and PHONE_LOST.search(output):
                     # The same rule for both app runs, once, whatever the agent had done; the lost run is kept (2026-12-23:
                     # the emulator hung in the middle of kashcal-363's memory run).
@@ -673,6 +676,8 @@ class Batch:
                     code, output = self.stage(f"{label}: website again", command, 3600, lambda _: True, attempts=1)
                     if REPORT_MUSE_ISOLATION_FAILED in output:
                         return row_of(slug, None, f"{key}: {REPORT_MUSE_ISOLATION_FAILED}", repeat)
+                    if MODEL_LOST.search(output) and not usable:
+                        return row_of(slug, None, f"{key}: the model went away in the second try", repeat)
                     second = run_folder(output)
                     if code == 0 and second and verified_handoff(results, slug, second, output, partial=True):
                         run = second

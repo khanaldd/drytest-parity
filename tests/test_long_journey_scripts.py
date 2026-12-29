@@ -343,6 +343,9 @@ def test_a_run_whose_model_went_away_is_repeated_once_in_every_arm(tmp_path):
     # Once only: a second loss is the bug's problem, not a third try.
     runs, _, picked, problem = played(["", "", asleep, asleep])
     assert runs == [app, web, app, app] and picked == 1 and "isolation failure" in problem
+    # A lost run is never the arm's result, also when its last try was lost: nothing after it is run (2026-12-29).
+    runs, _, _, problem = played([lost, lost])
+    assert runs == [app, app] and problem == "alone: the model went away in every try"
 
 
 def test_a_run_whose_phone_stopped_answering_is_made_once_more(tmp_path):

@@ -595,6 +595,8 @@ def test_report_stage_confirms_a_distinct_muse_thread_before_returning_a_decisio
 
 
 def test_pilot_pins_the_muse_gateway_and_skips_an_old_thread(monkeypatch):
+    import openai
+
     from parity import llm_openai
     from parity.llm_openai import MuseChat, OpenAIStyleClient
 
@@ -626,6 +628,8 @@ def test_pilot_pins_the_muse_gateway_and_skips_an_old_thread(monkeypatch):
 
 
 def test_pilot_does_not_proceed_if_it_cannot_confirm_a_new_chat(monkeypatch):
+    import openai
+
     from parity import llm_openai
     from parity.llm_openai import MuseChat, OpenAIStyleClient
 
@@ -655,6 +659,8 @@ def test_without_the_setting_no_muse_headers_are_sent():
 def test_the_side_chat_address_is_read_again_until_the_page_has_moved_to_it(monkeypatch):
     # Muse moves the page to the new side chat a moment after the reply: the first read can still give the
     # home page. The address is read again (up to SIDECHAT_ADDRESS_TRIES times), not given up at once.
+    import openai
+
     from parity import llm_openai
     from parity.llm_openai import OpenAIStyleClient
 
@@ -679,6 +685,8 @@ def test_the_side_chat_address_is_read_again_until_the_page_has_moved_to_it(monk
 
 
 def test_a_harness_that_gives_no_chat_address_is_noted_and_never_reopens_a_new_chat(monkeypatch):
+    import openai
+
     from parity import llm_openai
     from parity.llm_openai import OpenAIStyleClient
 
@@ -773,6 +781,7 @@ def test_a_lost_reply_is_asked_for_again_in_a_report_run(tmp_path, monkeypatch, 
     import sys
 
     import openai
+
     from parity import llm_openai
     from parity.llm_openai import REPLY_SECONDS, MuseChat, OpenAIStyleClient
 
@@ -816,3 +825,35 @@ def test_muse_through_its_makers_own_api_has_no_chat_to_check(tmp_path, monkeypa
     app = App(tmp_path, load_config(Path(__file__).resolve().parents[1] / "config" / "gitea"), lambda _: None)
     assert (app.muse_chat.report_sessions is not None) is checked
     assert app.llm_settings().sidechat is checked
+
+
+def test_an_account_the_harness_looks_at_again_is_waited_for(tmp_path, monkeypatch):
+    import sys
+
+    import openai
+
+    from parity import llm_openai
+    from parity.llm_openai import MuseChat, OpenAIStyleClient
+
+    settings = resolve_llm(FILE_DEFAULT, _muse_environment("http://127.0.0.1:9", PARITY_LLM_SIDECHAT="off"))
+    client = OpenAIStyleClient(settings, "k", MuseChat(require_fresh=True, report_sessions=tmp_path / "ledger"))
+    with openai.DefaultHttpxClient() as http_client:
+        request = http_client.build_request("POST", "http://127.0.0.1:9")
+    Response = sys.modules[type(request).__module__].Response
+    answers = [502, *[503] * 12]
+    monkeypatch.setattr(llm_openai.time, "sleep", lambda _: None)
+
+    def create(**_):
+        if answers:
+            status = answers.pop(0)
+            raise openai.InternalServerError("The account on port 8792 isn't ready, or another client holds it." if status == 503
+                                             else "Muse error", response=Response(status, request=request), body=None)
+        return "reply"
+
+    monkeypatch.setattr(client._client.chat.completions, "create", create)
+    assert client._reply({"model": "m"}) == "reply"
+    assert client._usage["lost_replies"] == 1 and client._usage["waited_for_account_s"] == 24
+    monkeypatch.setattr(llm_openai, "READY_WAIT_S", 0)
+    answers[:] = [503] * 9
+    with pytest.raises(PolicyError, match="no reply from .*HTTP 503"):
+        client._reply({"model": "m"})
