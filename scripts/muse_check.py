@@ -26,7 +26,10 @@ def call(address: str, body: dict | None = None, key: str = "", timeout: float =
         with urllib.request.urlopen(request, timeout=timeout) as reply:  # noqa: S310
             return reply.status, json.loads(reply.read() or b"{}"), {k.lower(): v for k, v in reply.headers.items()}
     except urllib.error.HTTPError as exc:
-        return exc.code, {}, {}
+        try:
+            return exc.code, json.loads(exc.read()).get("error", {}).get("message", ""), {}
+        except (ValueError, AttributeError):
+            return exc.code, {}, {}
 
 
 def ask(root: str, account: str, key: str) -> tuple[bool, str]:
