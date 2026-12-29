@@ -1,0 +1,29 @@
+# Can GitHub reach the Muse accounts, and does each one answer? A push to the branch muse-check starts it.
+name: muse
+on:
+  workflow_dispatch:
+  push:
+    branches: ["muse-check*"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  reach:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Connect Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:github-muse
+      - name: Every port
+        env:
+          PARITY_LLM_API_KEY: ${{ secrets.MUSE_GATEWAY_API_KEY }}
+        run: |
+          echo "::notice title=Tailscale::$(tailscale ping -c 3 100.122.219.79 2>&1 | tail -1 | sed -E 's/[0-9]+(\.[0-9]+){3}(:[0-9]+)?/(address)/g')"
+          python3 scripts/muse_check.py 100.122.219.79 8780 8781 8782 8783 8784 8785 8786 8797 8798 8799
