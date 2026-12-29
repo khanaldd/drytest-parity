@@ -301,6 +301,33 @@ def test_servers_up_chooses_the_password_before_the_start_and_keeps_secrets_out_
     assert not any("exec" in command for command, _env in calls)
 
 
+@pytest.mark.parametrize(("said", "tries"), [("Error response from daemon: toomanyrequests: retry-after: 59ns", 3), ("no space left on device", 1)])
+def test_a_busy_image_registry_is_asked_again_and_another_error_is_not(tmp_path, said, tries):
+    from parity import docker_recipes  # noqa: F401 - registers the linkding recipe
+    from parity.dockersites import Servers
+    from parity.errors import EnvError
+
+    ups, pauses = [], []
+
+    def runner(command, **_):
+        if "up" in command:
+            ups.append(command)
+            if len(ups) < 3:
+                return SimpleNamespace(returncode=1, stdout="", stderr=said)
+        return SimpleNamespace(returncode=0, stdout="PARITY_KEY=tok-123\n" if "exec" in command else "", stderr="")
+
+    servers = Servers(Path(__file__).resolve().parents[1], tmp_path / "servers.env", tmp_path / "sessions", lambda _: None, runner=runner,
+                      http=lambda _method, _url, _headers, _body=None: (200, {}), sleep=pauses.append, clock=lambda: 0.0)
+    _record_ownership(servers, [])
+    if tries == 1:
+        with pytest.raises(EnvError, match="no space left"):
+            servers.up("linkding")
+    else:
+        servers.up("linkding")
+        assert pauses[:2] == [15, 30]
+    assert len(ups) == tries
+
+
 # ----- what the guide keeps from the website: the pages passed and the sign that it was done -----
 
 
