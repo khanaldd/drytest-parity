@@ -40,10 +40,10 @@ def ask(root: str, account: str, key: str) -> tuple[bool, str]:
                 {"role": "user", "content": question}]}, key, account=account)
             took.append(f"{time.monotonic() - begun:.1f} s")
             if status != 200:
-                return False, "the key is refused" if status == 401 else f"a question got HTTP {status}"
+                return False, "the key is refused" if status == 401 else f"a question got HTTP {status} after {took[-1]}: {str(reply)[:160]}"
             texts.append(reply["choices"][0]["message"]["content"] or "")
     except Exception as exc:  # noqa: BLE001 - every account gets its line
-        return False, f"no answer: {type(exc).__name__}"
+        return False, f"no answer after {time.monotonic() - begun:.0f} s: {type(exc).__name__}"
     if word not in texts[0]:
         return False, f"a wrong answer: {texts[0][:60]!r}"
     return True, f"answers in {' and '.join(took)}, " + (
@@ -76,6 +76,10 @@ def main() -> int:
         rows = [row for part in pool.map(lambda port: look(host, port, key), ports) for row in part]
     text = [f"{name}: {'OK' if good else 'NOT OK'}, {said}" for name, good, said in rows]
     print("\n".join(text))
+    ready = [name.split(" account ") for name, ok, _ in rows if ok]
+    if ready:  # one account asked while the others rest: is the time above Muse's own, or the computer's with all at once?
+        port, account = ready[0]
+        text.append(f"{port} account {account} alone: {ask(f'http://{host}:{port}', account, key)[1]}")
     for port in ("8787", "9999"):  # an account's own port, which must stay closed, and one nobody uses: what does "no" look like here?
         try:
             socket.create_connection((host, int(port)), 8).close()
