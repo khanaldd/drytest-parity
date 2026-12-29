@@ -1,7 +1,8 @@
 # Tests bugs of the dataset, each on a machine of its own: its server in Docker, the phone, the browser.
 #   check   no language model: does the server start with its data, does the app install and open?
-#   full    the three runs: APK alone, website, APK + memory (needs the secret PARITY_LLM_API_KEY, a key for Meta's Model API)
-# A push to a branch try-<bug>, or try-unchecked, starts the check.
+#   full    the three runs: APK alone, website, APK + memory (needs the secret PARITY_LLM_API_KEY: a key for
+#           Meta's Model API, or, with the secret PARITY_LLM_BASE_URL, the key of a muse-harness gateway run with --fresh)
+# A push to a branch try-<bug>, or try-unchecked, starts the check; one to run-<bug>, or run-ready, the runs.
 name: bugs
 on:
   workflow_dispatch:
@@ -17,7 +18,7 @@ on:
         description: "How many at the same time (at most 20 on a free account)"
         default: "10"
   push:
-    branches: ["try-*"]
+    branches: ["try-*", "run-*"]
 permissions:
   contents: read
 jobs:
@@ -33,15 +34,15 @@ jobs:
       - id: pick
         env:
           ASKED: ${{ inputs.bugs }}
-          MODE: ${{ inputs.mode || 'check' }}
-          AT_ONCE: ${{ inputs.at_once || '10' }}
+          MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'run-') && 'full') || 'check' }}
+          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '3') || '10' }}
           BRANCH: ${{ github.ref_name }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           known = {bug["bug"]: bug["setup"] for bug in json.load(open("dataset/all-bugs.json"))}
           groups = {"ready": "ready", "unchecked": "to be checked"}
-          asked = os.environ["ASKED"].split() or [os.environ["BRANCH"].removeprefix("try-")]
+          asked = os.environ["ASKED"].split() or [os.environ["BRANCH"].removeprefix("try-").removeprefix("run-")]
           bugs = [bug for bug, setup in known.items() if setup == groups[asked[0]]] if asked[0] in groups else asked
           unknown = [bug for bug in bugs if known.get(bug, "not yet") == "not yet"]
           if unknown or not bugs:
@@ -106,25 +107,42 @@ jobs:
         env:
           PARITY_LLM_PROVIDER: compatible
           PARITY_LLM_MODEL: muse-spark-1.3
-          PARITY_LLM_BASE_URL: https://api.meta.ai/v1
+          PARITY_LLM_BASE_URL: ${{ secrets.PARITY_LLM_BASE_URL || 'https://api.meta.ai/v1' }}
           PARITY_LLM_SIDECHAT: "off"
           PARITY_LLM_API_KEY: ${{ secrets.PARITY_LLM_API_KEY }}
         run: |
           [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret PARITY_LLM_API_KEY is not set"; exit 1; }
+          case "$PARITY_LLM_BASE_URL" in
+            https://api.meta.ai/*) ;;
+            *) # muse-harness on a server of its own: every request in a new chat, each of a bug's runs on another account
+              accounts=$(curl -sS -m 60 "${PARITY_LLM_BASE_URL%/v1}/health" | python3 -c '
+          import json, sys
+          health = json.load(sys.stdin)
+          assert health.get("fresh"), "start the gateway with --fresh"
+          ready = [str(a["port"]) for a in health["accounts"] if a["ready"] and not a["duplicate"]]
+          assert len(ready) >= 3, f"{len(ready)} Muse accounts are ready, three are needed"
+          print(",".join(ready))') || { echo "::error::the Muse server is not ready for runs"; exit 1; }
+              echo "::notice title=Muse::accounts $accounts"
+              export PARITY_MUSE_ACCOUNTS="$accounts" PARITY_LLM_HEADERS="x-muse-thread=new" ;;
+          esac
           .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions
       - name: Take the model's key out of what is kept
         if: always() && needs.plan.outputs.mode == 'full'
         env:
           KEY: ${{ secrets.PARITY_LLM_API_KEY }}
+          ADDRESS: ${{ secrets.PARITY_LLM_BASE_URL }}
         run: |
           .venv/bin/python - <<'PY'
           import os, pathlib
-          secret = os.environ["KEY"].encode()
+          address = os.environ["ADDRESS"].removesuffix("/v1")
+          secrets = [text.encode() for text in (os.environ["KEY"], address, address.partition("://")[2]) if text]
           for path in pathlib.Path("results").rglob("*"):
               if path.is_file():
                   data = path.read_bytes()
-                  if secret and secret in data:
-                      path.write_bytes(data.replace(secret, b"[taken out]"))
+                  if any(secret in data for secret in secrets):
+                      for secret in secrets:
+                          data = data.replace(secret, b"[taken out]")
+                      path.write_bytes(data)
           PY
       - uses: actions/upload-artifact@v4
         if: always()

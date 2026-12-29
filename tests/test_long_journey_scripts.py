@@ -576,3 +576,17 @@ def test_direct_muse_checks_login_and_keeps_the_gateway_key_local(tmp_path, monk
 
     wait_for_muse(tmp_path, lambda text: None, request=ask, sleep=lambda _: None)
     assert calls == ["/health", "/health", "/v1/models"]
+
+
+def test_each_run_of_a_bug_uses_another_muse_account():
+    from run_long_journeys import account_headers
+
+    ports = ["8787", "8788", "8789"]
+    given = [account_headers("x-muse-thread=new; x-muse-account=1", ports, "grocy-758", run) for run in range(3)]
+    assert all(value.startswith("x-muse-thread=new;x-muse-account=") for value in given)
+    assert {value.rpartition("=")[2] for value in given} == set(ports)
+    first = {account_headers("", ports, slug, 0) for slug in ("grocy-758", "etar-1686", "k9-954", "wger-790", "readyou-398")}
+    assert len(first) > 1  # the account that comes first turns with the bug
+    assert account_headers("X-Trace=1", [], "grocy-758", 0) == "X-Trace=1"
+    with pytest.raises(SystemExit, match="need three"):
+        account_headers("", ports[:2], "grocy-758", 0)
