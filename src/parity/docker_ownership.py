@@ -36,6 +36,10 @@ def _free(port):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         if hasattr(socket,"SO_EXCLUSIVEADDRUSE"):
             probe.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        else:
+            # Linux keeps a port for a minute after its last connection closed, though no program holds it any more: the
+            # server a run had just stopped blocked its own next start for 90 s. With this only a listener counts.
+            probe.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
         try:
             probe.bind(("127.0.0.1",port))
             return True
