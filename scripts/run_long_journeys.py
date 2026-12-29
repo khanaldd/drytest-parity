@@ -46,6 +46,8 @@ _RUN_FOLDER = re.compile(r"Run folder: .*[\\/](run\d+)\s*$", re.M)
 JOURNEY_RESULT = re.compile(r"\[(?:web|android)\] \S+  RESULT  (?!SETUP)\S")
 # A run that ended because the model went away (its gateway stopped answering, the PC slept), whatever the agent had done.
 MODEL_LOST = re.compile(r"journey ended: policy_error \(no reply from |Muse report isolation failure|could not connect to http\S+; is the service")
+ACCOUNT_WAIT_S = 3 * 3600  # so long a run waits for a Muse account
+SILENT_PAUSE_S = 60  # before accounts that did not answer are tried again
 REROUTES = 3  # so many other Muse accounts are tried for one run whose account failed
 # A run that ended, also after its own second try, because the phone did not answer the tool. An app that hangs or crashes is not meant.
 PHONE_LOST = re.compile(r"why: the target run failed: (?:adb (?:timed out|\S.* failed)|no Android device|could not (?:dump|read) the Android UI"
@@ -423,10 +425,11 @@ def accounts_left(gateways: list[str], used: list[tuple[str, str]]) -> bool:
     return False
 
 
-def held_account(gateways: list[str], used: list[tuple[str, str]], name: str, wait_s: float = 3 * 3600, pause_s: float = 10.0
+def held_account(gateways: list[str], used: list[tuple[str, str]], name: str, wait_s: float = ACCOUNT_WAIT_S, pause_s: float = 10.0
                  ) -> tuple[str, str] | None:
     """(gateway, account) reserved under `name` for a bug's next run: one this bug has not used and no other test holds. The
     accounts this bug held before are given back first; then it waits until another test has ended, which is no run's time.
+    So does it when no gateway can be reached: the PC they run on slept or restarted (2026-12-28: all ten gone in one second).
     None when a gateway cannot reserve (an older Muse harness): then free_account chooses."""
     for gateway in gateways:
         gateway_call(gateway, "/release", {"name": name})
@@ -438,7 +441,7 @@ def held_account(gateways: list[str], used: list[tuple[str, str]], name: str, wa
             if status == 200 and reply.get("account"):
                 return gateway, str(reply["account"])
             said.append(status)
-        if any(status not in (0, 409) for status in said) or not any(said):
+        if any(status in (404, 405) for status in said):
             return None
         if not accounts_left(gateways, used):
             raise RuntimeError(f"no Muse account is left: this bug has tried or used {len(used)}")
@@ -574,14 +577,25 @@ class Batch:
         return not os.environ.get("PARITY_AVD") or keep_fast(self.say, self.log_path.with_suffix(".emulator.txt")) is not None
 
     def take_account(self, gateways: list[str], used: list[tuple[str, str]], slug: str, repeat: int, label: str) -> None:
-        """Another Muse account for the bug's next run, one that answers. `used` also keeps those that did not answer."""
+        """Another Muse account for the bug's next run, one that answers. Those that do not are tried again when none is left."""
         name = f"{slug}.{repeat}.{os.environ.get('GITHUB_RUN_ID', os.getpid())}"
+        silent: list[tuple[str, str]] = []
+        end = time.monotonic() + ACCOUNT_WAIT_S
         while True:
-            held = held_account(gateways, used, name)
-            used.append(held or free_account(gateways, used, f"{slug} {repeat} {label}"))
-            if account_answers(*used[-1], name):
+            try:
+                held = held_account(gateways, used + silent, name)
+            except RuntimeError:
+                if not silent or time.monotonic() > end:
+                    raise
+                silent.clear()
+                time.sleep(SILENT_PAUSE_S)
+                continue
+            account = held or free_account(gateways, used + silent, f"{slug} {repeat} {label}")
+            if account_answers(*account, name):
+                used.append(account)
                 break
-            self.say(f"{label}: Muse account {used[-1][1]} does not answer; another one")
+            silent.append(account)
+            self.say(f"{label}: Muse account {account[1]} does not answer; another one")
         kept = [part for part in os.environ.get("PARITY_LLM_HEADERS", "").split(";") if part.strip()]
         self.env["PARITY_LLM_BASE_URL"] = used[-1][0]
         self.env["PARITY_LLM_HEADERS"] = ";".join([*kept, f"x-muse-account={used[-1][1]}", *([f"x-muse-hold={name}"] if held else [])])
