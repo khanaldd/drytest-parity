@@ -136,6 +136,17 @@ _REPORT_BULLETS = (
      "- Make a record, fill a field or change a setting only if the report needs it or the application asks for it. If the "
      "SIGN-IN block says that something has to be switched on or chosen in the application, do that before you open the "
      "first form.\n"
+     # Told that the calendar was there, both runs with memory began the event before the sign-in the app lets one skip, and
+     # had to start again (kashcal-292, kashcal-363, 2026-12-29).
+     "- When the SIGN-IN block has a server or an account, connect the application to it before you make, open or look for "
+     "anything of the report, also when the application lets you skip that or go on without an account. What is on the server "
+     "shows only then.\n"
+     # A date and time field got the time alone, the app read it as another day, and the fault did not come up (vicu-98).
+     "- When a field holds more than what you change (a date and a time, an address, several lines), type its whole text as it "
+     "stands there, in the same form, with only that part changed.\n"
+     # The run took the entry out that the app had just damaged, and saved a sound record (invninja-719).
+     "- When the application itself damages something the way the report says, leave it so: do not repair, remove or enter it "
+     "again. Save it if it can be saved as it is, then you are done.\n"
      # BeeCount saved the server's address and stayed offline until its entry was tapped; both runs went on and nothing they
      # did reached the server (beecount-574, 2026-12-29).
      "- After signing in, read the next screens before you go on: while the application still says that it is offline, signed "
