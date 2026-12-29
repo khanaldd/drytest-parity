@@ -45,6 +45,12 @@ Log = Callable[[str], None]
 Runner = Callable[..., subprocess.CompletedProcess[str]]
 
 
+# What a busy registry or a short break of the network says while images are downloaded (2026-12-28: ghcr.io, "toomanyrequests").
+IMAGE_NOT_SENT = re.compile(r"toomanyrequests|too many requests|TLS handshake timeout|i/o timeout|connection reset|unexpected EOF|"
+                            r"50[0234] (Internal|Bad|Service|Gateway)", re.I)
+IMAGE_PAUSES_S = (15, 30, 60)
+
+
 @dataclass
 class SiteContext:
     """What a site's account recipe gets: the server's address, the account to make, and Docker."""
@@ -311,7 +317,15 @@ class Servers:
         from .docker_ownership import owner_for
         self._extra_env = {password_key: values[password_key], "PARITY_CHECKOUT_OWNER": owner_for(self.root)}
         self.log(f"Starting '{name}' in Docker (project {PREFIX}{name}); the first start can take several minutes")
-        self.compose(name, "up", "-d")
+        for pause_s in (*IMAGE_PAUSES_S, None):  # `up` goes on where the last try stopped
+            try:
+                self.compose(name, "up", "-d")
+                break
+            except EnvError as exc:
+                if pause_s is None or not IMAGE_NOT_SENT.search(str(exc)):
+                    raise
+                self.log(f"  the server's images did not arrive; once more in {pause_s} s ({str(exc)[-150:]})")
+                self._sleep(pause_s)
         self.wait_until_up(base + site.ready_path, site.first_start_s)
         self.log(f"  {name} answers at {base}")
         token = values.get(token_key, "")
