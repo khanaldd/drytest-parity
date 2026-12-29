@@ -1,5 +1,5 @@
 APP:          Nextcloud Notes, package it.niedermann.owncloud.notes, source https://github.com/nextcloud/notes-android
-Server:       Nextcloud 17.0.10 (image pinned by digest, SQLite) with the Notes app 3.6.4 from its GitHub release
+Server:       Nextcloud 17.0.10 (image pinned by digest; data in MariaDB, the proof used SQLite) with the Notes app 3.6.4 from its GitHub release
 Website:      the Notes app in Nextcloud
 API:          http://127.0.0.1:17610/index.php/apps/notes/api/v1
 Account:      tester, made by docker/nextcloud-notes-1104/compose.yml

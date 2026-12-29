@@ -1,20 +1,45 @@
 # Bug nextcloud-notes-1104: Nextcloud 17.0.10 with the Notes app 3.6.4, the reporter's versions and those the crawl repository proved
-# the bug with; the image is pinned by its digest. The data is in SQLite, as in the proof. Published on 127.0.0.1 only; the emulator
+# the bug with; the image is pinned by its digest. MariaDB holds the data (the proof used SQLite). Published on 127.0.0.1 only; the emulator
 # reaches it at 10.0.2.2:17610. The probes read Notes' own API.
 services:
   nextcloud:
     image: nextcloud:17.0.10-apache@sha256:4ab8d8f7e7684ecfe7ad30af21a7a30e6bedccea9001d69b636ce25bc188ff78
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "127.0.0.1:17610:80"
     environment:
       NEXTCLOUD_ADMIN_USER: tester
       NEXTCLOUD_ADMIN_PASSWORD: ${PARITY_NEXTCLOUD_NOTES_1104_PASSWORD:?run ./servers.sh up nextcloud-notes-1104}
-      SQLITE_DATABASE: nextcloud
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-local-test
       NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 10.0.2.2 localhost"
     volumes:
       - nextcloud-data:/var/www/html
+  # Not SQLite: it takes one writer at a time (Etar #2197, 2026-12-22).
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: nextcloud-local-test
+    command: ["--transaction-isolation=READ-COMMITTED"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - nextcloud-db:/var/lib/mysql
 volumes:
+  nextcloud-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
   nextcloud-data:
     labels:
       io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

@@ -39,7 +39,7 @@ jobs:
         env:
           ASKED: ${{ inputs.bugs }}
           MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'run-') && 'full') || 'check' }}
-          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '3') || '10' }}
+          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '10') || '10' }}
           BRANCH: ${{ github.ref_name }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
@@ -50,7 +50,7 @@ jobs:
           order, _, named = os.environ["MESSAGE"].partition("\n")[0].partition(":")
           if order in ("run", "check") and named.strip() and os.environ["BRANCH"].startswith(("try-", "run-")):
               os.environ["ASKED"], os.environ["MODE"] = named, "full" if order == "run" else "check"
-              os.environ["AT_ONCE"] = "3" if order == "run" else "10"
+              os.environ["AT_ONCE"] = "10"
           asked = os.environ["ASKED"].split() or [os.environ["BRANCH"].removeprefix("try-").removeprefix("run-")]
           bugs = [bug for bug, setup in known.items() if setup == groups[asked[0]]] if asked[0] in groups else asked
           unknown = [bug for bug in bugs if known.get(bug, "not yet") == "not yet"]
