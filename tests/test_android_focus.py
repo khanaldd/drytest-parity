@@ -225,7 +225,8 @@ class Phone(FakeAdb):
                                      package=self.front))]
         self.replies = {"dumpsys activity activities": f"topResumedActivity=ActivityRecord{{1 u0 {self.front}/.Main t1}}",
                         "category.HOME": f"priority=0 isDefault=true\n{HOME}/.NexusLauncherActivity",
-                        "category.LAUNCHER": f"priority=0\n{PKG}/.Main"}
+                        "category.LAUNCHER": f"priority=0\n{PKG}/.Main",
+                        "action.VIEW": "priority=0\ncom.browser/.Tab"}
         return super().__call__(command, capture_output, timeout)
 
 
@@ -326,3 +327,30 @@ def test_an_app_that_opens_the_list_of_accounts_at_its_start_has_started():
         driver._ensure_app_in_front()
     driver._account_windows = ACCOUNT_WINDOWS[NEXTCLOUD]
     driver._ensure_app_in_front()
+
+
+def test_a_web_page_that_a_tap_opened_is_closed_and_the_app_comes_back():
+    phone = Phone()
+    driver = driver_with(phone)
+    driver.isolate(setup=False)
+    obs = driver.observe()
+    for times in range(REOPENS):
+        phone.front = "com.browser"
+        assert driver.observe().location.startswith(PKG + "/") and driver.reopened == times + 1
+        assert "browser" in driver.left_app and "am force-stop com.browser" in " ".join(phone.shell_commands())
+        driver.act(Action("wait", "Wait"), obs)
+        assert not driver.left_app
+    assert not [c for c in phone.shell_commands() if "input tap" in c]
+    phone.front = "com.browser"
+    with pytest.raises(EnvError, match="isolation failed"):
+        driver.observe()
+
+
+def test_the_apps_of_the_run_before_are_stopped():
+    from types import SimpleNamespace
+
+    from parity.drivers.android_speed import stop_apps
+
+    said = []
+    stop_apps(SimpleNamespace(shell=lambda text, check=True: said.append(text) or "package:a.b\r\npackage:c.d_e\n"))
+    assert said == ["pm list packages -3", "am force-stop a.b", "am force-stop c.d_e"]
