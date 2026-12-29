@@ -35,7 +35,7 @@ jobs:
         env:
           ASKED: ${{ inputs.bugs }}
           MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'run-') && 'full') || 'check' }}
-          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '3') || '10' }}
+          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '5') || '10' }}
           BRANCH: ${{ github.ref_name }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
@@ -117,6 +117,8 @@ jobs:
         env:
           PARITY_LLM_PROVIDER: compatible
           PARITY_LLM_MODEL: muse-spark-1.3
+          MUSE_HOST: 100.122.219.79 # the user's Muse server: one account on each port, one key for all
+          MUSE_PORTS: 8780 8781 8782 8783 8784 8785 8786 8797 8798 8799
           PARITY_LLM_BASE_URL: http://100.122.219.79:8780/v1
           PARITY_LLM_HEADERS: x-muse-thread=new # each request in a new Muse chat: it carries all that Muse needs
           PARITY_LLM_SIDECHAT: "off"
@@ -125,16 +127,8 @@ jobs:
           mkdir -p results; setsid bash -c 'while :; do adb -s emulator-5554 wait-for-device; adb -s emulator-5554 logcat -b all -v threadtime; sleep 2; done' >> results/android-logcat.txt 2>&1 &
           LOGCAT_PID=$!
           trap 'kill -- -"$LOGCAT_PID" 2>/dev/null || true; wait "$LOGCAT_PID" 2>/dev/null || true; timeout 20 adb -s emulator-5554 logcat -b crash -d -v threadtime > results/android-crash.txt 2>&1 || true; timeout 20 adb -s emulator-5554 shell dumpsys dropbox --print > results/android-dropbox.txt 2>&1 || true' EXIT
-          ready=$(curl -fsS --max-time 60 "${PARITY_LLM_BASE_URL%/v1}/health" | python3 -c '
-          import json, sys
-          print(*[a["port"] for a in json.load(sys.stdin)["accounts"] if a["ready"] and not a["duplicate"]])') \
-            || { echo "::error::the Muse server does not answer"; exit 1; }
-          [ -n "$ready" ] || { echo "::error::no Muse account is signed in on the server"; exit 1; }
-          if [ "$(wc -w <<< "$ready")" -ge 3 ]; then
-            export PARITY_MUSE_ACCOUNTS="$ready"; echo "::notice title=Muse::accounts $ready, another one for each of the three runs"
-          else
-            echo "::warning title=Muse::only account $ready is ready: the three runs share it, and Muse can look into an account's other chats"
-          fi
+          PARITY_MUSE_GATEWAYS=""; for port in $MUSE_PORTS; do PARITY_MUSE_GATEWAYS+="http://$MUSE_HOST:$port/v1 "; done
+          export PARITY_MUSE_GATEWAYS
           [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret MUSE_GATEWAY_API_KEY is not set"; exit 1; }
           code=0; .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions > >(tee results/said.txt) 2>&1 || code=$?
           sleep 1; line=$(grep -E "alone .* steps.*with memory" results/said.txt | tail -1 || true)
