@@ -799,3 +799,31 @@ def test_a_helper_that_stopped_is_started_again_after_one_reading_without_it(mon
     driver.observe()
     driver.observe()
     assert driver._link is None and started == [1]  # not for ever
+
+
+class Stubborn(FakeLink):
+    """A keyboard that Back does not close; `arrow`: its own arrow at the bottom left does."""
+
+    def __init__(self, arrow):
+        super().__init__()
+        self.arrow, self.keyboard = arrow, True
+
+    def where(self):
+        return f"{PKG}/.Main", self.keyboard
+
+    def tap(self, x, y):
+        self.sent.append(("tap", x, y))
+        self.keyboard = self.keyboard and not (self.arrow and x < 200 and y > 2300)
+
+    def swipe(self, x1, y1, x2, y2, ms):
+        self.sent.append(("swipe", x1, y1, x2, y2))
+
+
+@pytest.mark.parametrize("arrow", [True, False])
+def test_a_keyboard_that_back_does_not_close_is_never_swiped_across(clock, arrow):
+    link = Stubborn(arrow)
+    driver, _ = linked(link)
+    driver.act(Action("scroll", "look further", direction="down"), driver.observe())
+    assert link.sent[0][:2] == ("key", 4) and len([s for s in link.sent if s[0] == "key"]) == 1 and link.sent[1][0] == "tap"
+    swipe = next(s for s in link.sent if s[0] == "swipe")
+    assert link.keyboard is not arrow and (swipe[2] > 2400 * 0.6 if arrow else max(swipe[2], swipe[4]) < 2400 * 0.6)

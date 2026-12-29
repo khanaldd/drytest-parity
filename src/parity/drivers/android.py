@@ -397,6 +397,7 @@ _WHEEL_FIELD = "numberpicker input"  # the name android_parse gives android:id/n
 UNCHANGED_WAIT_S = 0.9  # how long a screen may take to show the first answer to a tap
 TAPPED_WAIT_S = 2.5  # the same after a tap on a button or a row: an app can ask its server first and show no sign of it (WooCommerce's
 # customer list). In 5 of 12 cases a "no visible effect" was followed by a wait that did show the answer (218 runs, 2026-12-24).
+KEYBOARD_GONE_S = 3.0  # how long it may take to close; an app that draws all the time is slow
 KEYBOARD_WAIT_S = 1.5  # how long the keyboard may take to open after a tap on a field
 ENTER_WAIT_S = 1.5  # how long an app may take to show something new after a text was confirmed with Enter
 LOADING_WAIT_S = 4.0  # how long a screen that says it is loading is read again
@@ -1283,7 +1284,7 @@ class AndroidDriver:
                 # computing swipe bounds, also when no field on the list has the focus: Deck's description had just
                 # changed to its view, the keyboard was still open, and the swipe wrote "to" into the text (Deck #1720,
                 # 2026-12-23). Nothing is pressed when no keyboard is showing.
-                self._hide_keyboard()
+                closed = self._hide_keyboard()
                 width, height = self._screen_size()
                 self._check_input()
                 if action.direction in ("left", "right") and action.text:
@@ -1300,7 +1301,7 @@ class AndroidDriver:
                     start, end = (far, near) if action.direction == "right" else (near, far)
                     self._swipe(start, y, end, y)
                 else:
-                    self._swipe_page(action.direction or "down")
+                    self._swipe_page(action.direction or "down", closed)
             elif action.type == "press":
                 code = PRESS_KEYS.get(action.text or "")
                 if code is None:
@@ -1311,8 +1312,9 @@ class AndroidDriver:
                 self._key(code)
                 way = _PAGE_KEYS.get(action.text or "")
                 if way and not any(e.focused for e in observation.elements) and self._still_shows(observation, 0.6):
+                    closed = self._hide_keyboard()
                     self._check_input()
-                    self._swipe_page(way)
+                    self._swipe_page(way, closed)
             elif action.type == "back":
                 self._key(4)
                 self._went_back = True
@@ -1470,11 +1472,11 @@ class AndroidDriver:
                 return True
         return False
 
-    def _swipe_page(self, way: str) -> None:
-        """Move the page up or down with the finger, across the middle of the screen."""
+    def _swipe_page(self, way: str, whole: bool = True) -> None:
+        """Move the page up or down with the finger, across the middle of the screen. Not `whole`: above an open keyboard."""
         width, height = self._screen_size()
         x = width // 2
-        top, bottom = int(height * 0.3), int(height * 0.7)
+        top, bottom = (int(height * 0.3), int(height * 0.7)) if whole else (int(height * 0.2), int(height * 0.54))
         start, end = (bottom, top) if way == "down" else (top, bottom)
         self._swipe(x, start, x, end)
 
@@ -1861,19 +1863,39 @@ class AndroidDriver:
         shown = self._read(self._link.observe(150, 200, 800))  # type: ignore[union-attr]
         return any(e.role != "textbox" and words in e.name.casefold() for e in shown.elements)
 
-    def _hide_keyboard(self) -> None:
+    def _hide_keyboard(self) -> bool:
+        """Close the keyboard and see that it is gone. False: it is still open, so nothing may be swiped across it.
+
+        Grocy's purchase form took the Back key for itself, and nobody looked: the keyboard hid half the form, and each
+        scroll wrote a word into its product field, in both app runs (grocy-778, 2026-12-29). Then the keyboard's own
+        arrow at the bottom left closes it. Not a second Back: one that comes late would leave the screen."""
         # Back closes the keyboard only while it is showing; otherwise it would leave the screen.
         if self._link:
             try:
-                if self._link.where()[1]:
-                    self._check_input()
-                    self._key(4)
-                return
+                if not self._link.where()[1]:
+                    return True
+                self._check_input()
+                self._key(4)
+                if self._keyboard_gone():
+                    return True
+                width, height = self._screen_size()
+                self._check_input()
+                self._tap(int(width * 0.105), int(height * 0.974))
+                return self._keyboard_gone()
             except (LinkError, Refused) as exc:
                 self._drop_agent(exc)
         if "mInputShown=true" in self._adb.shell("dumpsys input_method", check=False):
             self._check_input()
             self._adb.shell("input keyevent 4")
+        return True
+
+    def _keyboard_gone(self) -> bool:
+        end = time.monotonic() + KEYBOARD_GONE_S
+        while self._link.where()[1]:  # type: ignore[union-attr]
+            if time.monotonic() >= end:
+                return False
+            self._sleep(0.1)
+        return True
 
     # ----- reporting -----
 
