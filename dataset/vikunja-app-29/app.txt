@@ -1,7 +1,0 @@
-APP:          Vikunja, package io.vikunja.app, source https://github.com/go-vikunja/app
-Server:       Vikunja 2.9.1; image vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
-Website:      Vikunja's own web page
-API:          http://127.0.0.1:16050/api/v1; the probes read it with a token that may only read
-Account:      tester, made by docker/vikunja-app-29/recipe.py
-Domain:       tasks
-Site:         config/vikunja-app-29 (built 2026-12-28; journey empty-a-description), port 16050; the emulator reaches it at 10.0.2.2:16050

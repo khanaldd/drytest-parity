@@ -489,7 +489,10 @@ def test_pair_checks_source_model_and_baseline_isolation(tmp_path):
 
 
 def test_goal_based_long_case_is_explicit_and_not_a_substitute_for_a_missing_report(tmp_path):
-    assert batch.case_mode(ROOT, "gitnex-long") == "goal"
+    record = tmp_path / "dataset" / "a-long-task" / "bug.md"
+    record.parent.mkdir(parents=True)
+    record.write_text("# A task\n\n- Kind: long journey, no bug report\n", encoding="utf-8")
+    assert batch.case_mode(tmp_path, "a-long-task") == "goal"
     assert batch.case_mode(ROOT, "invoiceninja-234") == "report"
     assert batch.case_mode(tmp_path, "unknown") == "report"
 

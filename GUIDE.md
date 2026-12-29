@@ -195,8 +195,8 @@ After every `app.sh` run the tool writes one folder per journey, `results/<site>
 with the website run and every app run since it. Make it again at any time, or for chosen runs:
 
 ```bash
-./run.sh report gitnex-long                                         # every journey, every app run
-./run.sh report gitnex-long --journey milestone-issue --runs run6,run7 --out docs/examples
+./run.sh report grocy-758                                           # every journey, every app run
+./run.sh report grocy-758 --journey new-product-buy --runs run6,run7 --out docs/examples
 ```
 
 ```text

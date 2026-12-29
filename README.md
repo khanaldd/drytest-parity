@@ -10,7 +10,7 @@ step, performs it and records it.
 
 ## The dataset
 
-[dataset/ALL-BUGS.md](dataset/ALL-BUGS.md) lists every bug: 103 real bugs to be tested, 28 that wait for a first try ([waiting](waiting/README.md)), and 4 kept aside. Each comes from a user's public report. `dataset/<bug>/` holds the report and the record; `proof/` in it, where it is there, shows that the bug is real. No test results are here yet.
+[dataset/ALL-BUGS.md](dataset/ALL-BUGS.md) lists every bug: 95 real bugs, all ready to be tested. Each comes from a user's public report. `dataset/<bug>/` holds the report and the record; `proof/` in it, where it is there, shows that the bug is real. No test results are here yet.
 
 A bug can be run when it has a folder in `config/` and one in `docker/`. The app files are not in git: `apk-before.txt` has the address of each, and the tool downloads it.
 

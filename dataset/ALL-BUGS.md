@@ -1,28 +1,23 @@
 # All bugs
 
-**103 bugs are to be tested**; 95 of them can be run now. 28 more wait for a first try, and 4 are kept aside because their bug shows on one way through the app and not on another. Together 135. Each is one public report of a real user about a real app.
+**95 bugs, all ready to be tested.** Each is one public report of a real user about a real app.
 
 | Group | Bugs |
 |---|---|
-| To be tested, with a separate proof | 76 |
-| To be tested, checked by us with the buggy app and the website | 27 |
-| **To be tested** | **103** |
-| Waiting for a first try | 28 |
-| Kept aside (route-dependent) | 4 |
-| **All** | **135** |
+| With a separate proof | 68 |
+| Checked by us with the buggy app and the website | 27 |
+| **All** | **95** |
 
 A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khanaldd/datasettest-parity) means: the buggy app stored the wrong data 3 of 3 times, the fixed app the right data 3 of 3 times, and the website the right data. One bug of the set, paperless-mobile-303, is route-dependent in that proof. The app files are not here; `apk-before.txt` has the address of each.
 
-## To be tested, with a separate proof: 76
+## With a separate proof: 68
 
 | Bug | What is reported | Steps in the proof | Ready to run |
 |---|---|---|---|
 | [avocook-129](../dataset/avocook-129) | [Bug] Insertion of newlines breaks editing flow | 15 | yes |
 | [capy-983](../dataset/capy-983) | Capy Reader #983: Re-viewed items get marked as unread on refresh | 15 | yes |
-| [connectyou-104](../dataset/connectyou-104) | New contacts are added to wrong Acccount | 25 | not yet |
 | [davx5-3159](../dataset/davx5-3159) | America/Costa_Rica events shifted by +1 hour (UTC-5 instead of UTC-6) | 31 | yes |
 | [dhis2-58142](../dataset/dhis2-58142) | Capture App (v2.9.1) not storing attribute option combination after event completion | 28 | yes |
-| [docspell-31](../dataset/docspell-31) | Filename not recognized | 8 | not yet |
 | [element-1506](../dataset/element-1506) | Badly formatted mentions in body | 22 | yes |
 | [element-1757](../dataset/element-1757) | Element Android #1757: "<" in replies don't get quoted | 11 | yes |
 | [etar-1686](../dataset/etar-1686) | Offline calendar changed to online calendar when editing yearly recurring all-day event | 27 | yes |
@@ -36,7 +31,6 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [invoiceninja-663](../dataset/invoiceninja-663) | BUG: Expense shown as paid although paid-switch is off/deactivated | 18 | yes |
 | [jtx-1583](../dataset/jtx-1583) | jtx Board #1583: [BUG] When duplicating a task that is linked to a parent, the parent link is unset | ~18 (no locked enumeration in folder) | yes |
 | [jtx-1815](../dataset/jtx-1815) | jtx Board #1815: task(s) moving between collections don't save creation date | 23 | yes |
-| [k9-1250](../dataset/k9-1250) | Reply flag (\Answered) not set when replying | 17-21 floor | not yet |
 | [k9-954](../dataset/k9-954) | Attachments not rendered, lost upon saving draft | 31 | yes |
 | [kashcal-292](../dataset/kashcal-292) | KashCal #292: Changes to the title and note are not carried over after synchronisation when switching calendars | 19 | yes |
 | [kashcal-363](../dataset/kashcal-363) | KashCal #363: Tags are not applied after duplicating an event | 24 | yes |
@@ -48,13 +42,11 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [lespas-105](../dataset/lespas-105) | Les Pas #105: File names are reset when adding photos to new remote album | 18 | yes |
 | [lespas-40](../dataset/lespas-40) | Unhiding Albums Deletes Any Pictures Stored in Any Albums with the Same Name | 12 | yes |
 | [linkwarden-1617](../dataset/linkwarden-1617) | Can't add/create a new tag to a link from android app | 24 | yes |
-| [linkwarden-1621](../dataset/linkwarden-1621) | Android app share function saves a previously saved link | 27 | not yet |
 | [moememos-399](../dataset/moememos-399) | Moe Memos #399: Posting a memo with an image while online uploads the image twice | 11 | yes |
 | [nextcloud-16039](../dataset/nextcloud-16039) | Nextcloud Android #16039: Download limit resets when changing anything in a link share | 20 | yes |
 | [nextcloud-7925](../dataset/nextcloud-7925) | Nextcloud Android #7925: Shares wrong folder | 21 | yes |
 | [nextcloud-deck-1720](../dataset/nextcloud-deck-1720) | Nextcloud Deck #1720: Checkbox state is not persisted to Markup after Update | 20 | yes |
 | [nextcloud-deck-1887](../dataset/nextcloud-deck-1887) | Nextcloud Deck #1887: Editing a colored card clears its color with Deck server 1.18.2 | 22 | yes |
-| [nextcloud-deck-204](../dataset/nextcloud-deck-204) | Moving cards to another column sets the due time to 0:00 | 24 | not yet |
 | [nextcloud-notes-1104](../dataset/nextcloud-notes-1104) | When creating a note named "2021-03-24 - Example title", the separator dash is removed | 12 | yes |
 | [nextcloud-talk-2280](../dataset/nextcloud-talk-2280) | Nextcloud Talk #2280: Rename shared file if one with same file name already exists | 19 | yes |
 | [nextcloud-talk-4248](../dataset/nextcloud-talk-4248) | Nextcloud Talk #4248: The selection of a personalized date on the calendar reminder for a message doesn't works correctly | 21 | yes |
@@ -76,7 +68,6 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [readyou-398](../dataset/readyou-398) | ReadYou #398: "Mark Feed/Category as Read" buttons do not correctly update articles as read on remote Fever repositories | 12 | yes |
 | [seadroid-901](../dataset/seadroid-901) | Cannot see shared link, it creates everytime a new one | 16 | yes |
 | [shiori-49](../dataset/shiori-49) | Shiori client #49: Archive not being created | 14 | yes |
-| [shiori-53](../dataset/shiori-53) | Sharing to Shiori saves URL as title (issue #53; exact title verify at prove-prep) | 12 | not yet |
 | [simplecalendar-571](../dataset/simplecalendar-571) | Event type incorrectly changed when editing | 36 | yes |
 | [squeezer-694](../dataset/squeezer-694) | Squeezer #694: Failed setting up new Alarm Clock | 8 | yes |
 | [tasks-1407](../dataset/tasks-1407) | Loosing parent relation after copying and moving task | 22 | yes |
@@ -84,17 +75,15 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [tempus-969](../dataset/tempus-969) | Tempus #969: Adding a track through the playlist chooser can change the playlist visibility | 16 | yes |
 | [transdroid-618](../dataset/transdroid-618) | magnet link space handling | 26 | yes |
 | [tremotesf-292](../dataset/tremotesf-292) | Alternate Up/Down Speeds Reversed | 10 | yes |
-| [tremotesf-294](../dataset/tremotesf-294) | ▶️/"Start Now" Reversed | 7 | not yet |
 | [tremotesf-53](../dataset/tremotesf-53) | Alternative limits don't work properly | 10 | yes |
 | [vicu-98](../dataset/vicu-98) | Vicu #98: Date/time field: manual edit clears the time on done | 24 | yes |
-| [vikunja-app-29](../dataset/vikunja-app-29) | vikunja-app-29 — Select-all delete keeps list description text | 30 | not yet |
 | [waterfly-779](../dataset/waterfly-779) | Transactions registered in wrong timezone. | 22 | yes |
 | [wger-1084](../dataset/wger-1084) | Workout log not logging on correct date | 25 | yes |
 | [wger-576](../dataset/wger-576) | incorrect timezone handling for ingredient logs, causes consumed items to show up for yesterday instead of today | 20 floor (21 incl. OK dialog) | yes |
 | [wger-790](../dataset/wger-790) | Workout Session - start/end time are invalid | 27 | yes |
 | [wger-990](../dataset/wger-990) | Copying previous set with no RiR saves RiR=0 instead of null | 11 | yes |
 
-## To be tested, checked by us: 27
+## Checked by us: 27
 
 | Bug | What is reported | Steps in the proof | Ready to run |
 |---|---|---|---|
@@ -125,45 +114,3 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [wordpress-11040](../dataset/wordpress-11040) | WordPress #11040: Slug isn't being set on self-hosted sites | - | yes |
 | [wordpress-18123](../dataset/wordpress-18123) | WordPress #18123: Permalinks change when updating page title | - | yes |
 | [wordpress-8347](../dataset/wordpress-8347) | WordPress #8347: Private status not saved correctly | - | yes |
-
-## Waiting for a first try: 28
-
-| Bug | What is reported | Steps in the proof | Ready to run |
-|---|---|---|---|
-| [actua-743](../waiting/actua-743) | Deleting a transfer leg or changing it to an expense leaves the other leg behind | - | not yet |
-| [actua-748](../waiting/actua-748) | Picking "Transfer: <account>" on a split line creates a payee with that name instead of a transfer | - | not yet |
-| [actua-857](../waiting/actua-857) | Schedule templates fund non-monthly schedules with a different formula | - | not yet |
-| [collect-3033](../waiting/collect-3033) | When repeat with field-list appearance is deleted, the wrong repeat instance is removed | - | not yet |
-| [collect-3751](../waiting/collect-3751) | The first answer is removed even if a user tries to remove another answer from the field-list | - | not yet |
-| [element-4735](../waiting/element-4735) | Polls: unable to create a poll with more than 10 answers | - | not yet |
-| [fossify-1465](../waiting/fossify-1465) | Deleting contact birthdays/anniversaries deletes unrelated CalDAV events | - | not yet |
-| [gitnex-1216](../waiting/gitnex-1216) | Unable to apply a label to an issue | - | not yet |
-| [grocykmp-21](../waiting/grocykmp-21) | Shopping list workflows broken | - | not yet |
-| [invoiceninja-178](../waiting/invoiceninja-178) | No Tax on Invoice | - | not yet |
-| [invoiceninja-217](../waiting/invoiceninja-217) | ["Feature Request"] Do not hide the put-at-end-Option for articles/positions | - | not yet |
-| [invoiceninja-265](../waiting/invoiceninja-265) | [BUG] Task with 0 hours creates a service-line with 1 hour | - | not yet |
-| [invoiceninja-488](../waiting/invoiceninja-488) | Expenses - Currency changes to US Dollar | - | not yet |
-| [invoiceninja-672](../waiting/invoiceninja-672) | Duplicating/cloning quotes into quotes turns tasks into products | - | not yet |
-| [k9-4219](../waiting/k9-4219) | Opening Draft loses Reply-To header | - | not yet |
-| [k9-6895](../waiting/k9-6895) | Wrong identity chosen when replying from sent mail | - | not yet |
-| [k9-7111](../waiting/k9-7111) | mail sent from identity without display name gets displayname 'null' for messages saved as draft | - | not yet |
-| [kitshn-38](../waiting/kitshn-38) | Unclear at what point deletion actually takes place when deleting steps | - | not yet |
-| [librechat-936](../waiting/librechat-936) | [Bug]: Agent editor caps subagents at 10 regardless of the server's limit | - | not yet |
-| [meron-277](../waiting/meron-277) | Bug: Reply addresses the original recipient when the sender is another configured account | - | not yet |
-| [moodle-4810](../waiting/moodle-4810) | Cannot Set Date Fields Individually in Database Activity Entries | - | not yet |
-| [thunderbird-11256](../waiting/thunderbird-11256) | 21.0b2 Empty trash option does not remove any emails. | - | not yet |
-| [thunderbird-12178](../waiting/thunderbird-12178) | Original message not flagged `\Answered` (or `\Forwarded`) when a reply is sent from a saved draft | - | not yet |
-| [thunderbird-7536](../waiting/thunderbird-7536) | Multiple signatures inserted when editing as new message | - | not yet |
-| [untare-56](../waiting/untare-56) | Meal plan api error - could not create meal plan | - | not yet |
-| [wger-1100](../waiting/wger-1100) | Unable to change options in new rep entry | - | not yet |
-| [woocommerce-12687](../waiting/woocommerce-12687) | Coupons disappearing from an order | - | not yet |
-| [woocommerce-6530](../waiting/woocommerce-6530) | [Refunds] Refund amount calculation uses line_items.price number without guarding for precision | - | not yet |
-
-## Kept aside: 4
-
-| Bug | What is reported | Steps in the proof | Ready to run |
-|---|---|---|---|
-| [lagrange-288](../dataset/lagrange-288) | Multipart audiobook progress stuck at first-track percentage | 15 | not yet |
-| [lissen-337](../dataset/lissen-337) | Audiobooks not getting finished on server | 8-10 | not yet |
-| [nextcloud-deck-644](../dataset/nextcloud-deck-644) | Labels in cards are added with every save action | - | not yet |
-| [nextcloud-notes-935](../dataset/nextcloud-notes-935) | Source: https://github.com/nextcloud/notes-android/issues/935 | - | not yet |

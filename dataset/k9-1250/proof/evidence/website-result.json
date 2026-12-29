@@ -1,9 +1,0 @@
-{
-  "tag": "website",
-  "before": {
-    "answered_flag": "absent"
-  },
-  "after": {
-    "answered_flag": "present"
-  }
-}

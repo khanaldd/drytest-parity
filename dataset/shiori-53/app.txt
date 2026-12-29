@@ -1,7 +1,0 @@
-APP:          Shiori, package com.desarrollodroide.pagekeeper, source https://github.com/DesarrolloAntonio/Shiori-Android-Client
-Server:       Shiori 1.8.0 behind nginx 1.27, both images pinned by digest
-Website:      Shiori's own web page
-API:          http://127.0.0.1:18140 (docker/shiori-53/adapter.py)
-Account:      tester, made by docker/shiori-53/recipe.py
-Domain:       bookmarks
-Site:         config/shiori-53 (built 2026-12-28; journey share-from-firefox), port 17640; the emulator reaches it at 10.0.2.2:17640

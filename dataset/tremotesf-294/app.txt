@@ -1,7 +1,0 @@
-APP:          Tremotesf, package org.equeim.tremotesf, source https://github.com/equeim/tremotesf-android
-Server:       Transmission 4.0.5; image linuxserver/transmission:4.0.5-r3-ls240@sha256:c6a95f014f7ec812c9173be5a0afef4656e7c09be1c2d063786f42bdc3ee3d8a
-Website:      Transmission's own web page
-API:          http://127.0.0.1:17730/transmission/rpc; the probes read docker/tremotesf-294/adapter.py on port 18230
-Account:      none: the server asks for no user name and no password
-Domain:       torrent client
-Site:         config/tremotesf-294 (built 2026-12-28; journey start-the-second-torrent-now), port 17730; the emulator reaches it at 10.0.2.2:17730

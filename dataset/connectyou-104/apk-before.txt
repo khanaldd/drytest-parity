@@ -1,9 +1,0 @@
-File:         app-release.apk (kept as connect-you-2.3-app-release.apk)
-URL:          https://github.com/you-apps/ConnectYou/releases/download/v2.3/app-release.apk
-Package:      com.bnyro.contacts
-Version:      2.3, versionCode 14
-Target SDK:   33
-Size:         1926207 bytes
-SHA-256:      f2758751795ebc91b7977a6a12eb21e610b03a4445e4b6df6a857f849ac69c2c
-Checked:      2026-12-28, read with aapt2
-Why this version: the version of the report

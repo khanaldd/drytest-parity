@@ -1,8 +1,0 @@
-# The mysql client in the app image requires TLS and verifies the server certificate, which the test database (loopback only)
-# has none of: "TLS/SSL error" while the schema is loaded (2026-12-10).
-[client]
-skip-ssl
-[client-mariadb]
-skip-ssl
-[mysql]
-skip-ssl

@@ -1,32 +1,5 @@
 [
  {
-  "bug": "actua-743",
-  "title": "Deleting a transfer leg or changing it to an expense leaves the other leg behind",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "actua-748",
-  "title": "Picking \"Transfer: <account>\" on a split line creates a payee with that name instead of a transfer",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "actua-857",
-  "title": "Schedule templates fund non-monthly schedules with a different formula",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "avocook-129",
   "title": "[Bug] Insertion of newlines breaks editing flow",
   "set": "test",
@@ -52,33 +25,6 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "15"
- },
- {
-  "bug": "collect-3033",
-  "title": "When repeat with field-list appearance is deleted, the wrong repeat instance is removed",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "collect-3751",
-  "title": "The first answer is removed even if a user tries to remove another answer from the field-list",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "connectyou-104",
-  "title": "New contacts are added to wrong Acccount",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "25"
  },
  {
   "bug": "contacts-182",
@@ -108,15 +54,6 @@
   "proof_steps": "28"
  },
  {
-  "bug": "docspell-31",
-  "title": "Filename not recognized",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "8"
- },
- {
   "bug": "element-1506",
   "title": "Badly formatted mentions in body",
   "set": "test",
@@ -140,15 +77,6 @@
   "set": "test",
   "ready": true,
   "setup": "ready",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "element-4735",
-  "title": "Polls: unable to create a poll with more than 10 answers",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -216,29 +144,11 @@
   "proof_steps": null
  },
  {
-  "bug": "fossify-1465",
-  "title": "Deleting contact birthdays/anniversaries deletes unrelated CalDAV events",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "fossify-641",
   "title": "Fossify Calendar #641: Singular modification of a recurring event are not synchronized",
   "set": "test",
   "ready": true,
   "setup": "ready",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "gitnex-1216",
-  "title": "Unable to apply a label to an issue",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -288,15 +198,6 @@
   "proof_steps": null
  },
  {
-  "bug": "grocykmp-21",
-  "title": "Shopping list workflows broken",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "immich-26280",
   "title": "Immich #26280: Changing time zone in the mobile app changes the time and stores UTC",
   "set": "test",
@@ -333,47 +234,11 @@
   "proof_steps": null
  },
  {
-  "bug": "invoiceninja-178",
-  "title": "No Tax on Invoice",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "invoiceninja-217",
-  "title": "[\"Feature Request\"] Do not hide the put-at-end-Option for articles/positions",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "invoiceninja-234",
   "title": "Invoice Ninja #234: Problem with tasks",
   "set": "test",
   "ready": true,
   "setup": "ready",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "invoiceninja-265",
-  "title": "[BUG] Task with 0 hours creates a service-line with 1 hour",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "invoiceninja-488",
-  "title": "Expenses - Currency changes to US Dollar",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -385,15 +250,6 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "18"
- },
- {
-  "bug": "invoiceninja-672",
-  "title": "Duplicating/cloning quotes into quotes turns tasks into products",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
  },
  {
   "bug": "jtx-1583",
@@ -412,42 +268,6 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "23"
- },
- {
-  "bug": "k9-1250",
-  "title": "Reply flag (\\Answered) not set when replying",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "17-21 floor"
- },
- {
-  "bug": "k9-4219",
-  "title": "Opening Draft loses Reply-To header",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "k9-6895",
-  "title": "Wrong identity chosen when replying from sent mail",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "k9-7111",
-  "title": "mail sent from identity without display name gets displayname 'null' for messages saved as draft",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
  },
  {
   "bug": "k9-954",
@@ -504,15 +324,6 @@
   "proof_steps": "11"
  },
  {
-  "bug": "kitshn-38",
-  "title": "Unclear at what point deletion actually takes place when deleting steps",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "kitshn-451",
   "title": "kitshn #451: Meal plan default servings is wild",
   "set": "test",
@@ -558,15 +369,6 @@
   "proof_steps": null
  },
  {
-  "bug": "lagrange-288",
-  "title": "Multipart audiobook progress stuck at first-track percentage",
-  "set": "route-dependent",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "ROUTE-DEPENDENT",
-  "proof_steps": "15"
- },
- {
   "bug": "lespas-105",
   "title": "Les Pas #105: File names are reset when adding photos to new remote album",
   "set": "test",
@@ -585,15 +387,6 @@
   "proof_steps": "12"
  },
  {
-  "bug": "librechat-936",
-  "title": "[Bug]: Agent editor caps subagents at 10 regardless of the server's limit",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "linkwarden-1617",
   "title": "Can't add/create a new tag to a link from android app",
   "set": "test",
@@ -601,33 +394,6 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "24"
- },
- {
-  "bug": "linkwarden-1621",
-  "title": "Android app share function saves a previously saved link",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "27"
- },
- {
-  "bug": "lissen-337",
-  "title": "Audiobooks not getting finished on server",
-  "set": "route-dependent",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "ROUTE-DEPENDENT",
-  "proof_steps": "8-10"
- },
- {
-  "bug": "meron-277",
-  "title": "Bug: Reply addresses the original recipient when the sender is another configured account",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
  },
  {
   "bug": "moememos-399",
@@ -644,15 +410,6 @@
   "set": "test",
   "ready": true,
   "setup": "ready",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "moodle-4810",
-  "title": "Cannot Set Date Fields Individually in Database Activity Entries",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -702,24 +459,6 @@
   "proof_steps": "22"
  },
  {
-  "bug": "nextcloud-deck-204",
-  "title": "Moving cards to another column sets the due time to 0:00",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "24"
- },
- {
-  "bug": "nextcloud-deck-644",
-  "title": "Labels in cards are added with every save action",
-  "set": "route-dependent",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "ROUTE-DEPENDENT",
-  "proof_steps": ""
- },
- {
   "bug": "nextcloud-notes-1104",
   "title": "When creating a note named \"2021-03-24 - Example title\", the separator dash is removed",
   "set": "test",
@@ -727,15 +466,6 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "12"
- },
- {
-  "bug": "nextcloud-notes-935",
-  "title": "Source: https://github.com/nextcloud/notes-android/issues/935",
-  "set": "route-dependent",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "ROUTE-DEPENDENT",
-  "proof_steps": ""
  },
  {
   "bug": "nextcloud-talk-2280",
@@ -918,15 +648,6 @@
   "proof_steps": "14"
  },
  {
-  "bug": "shiori-53",
-  "title": "Sharing to Shiori saves URL as title (issue #53; exact title verify at prove-prep)",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "12"
- },
- {
   "bug": "simplecalendar-571",
   "title": "Event type incorrectly changed when editing",
   "set": "test",
@@ -972,38 +693,11 @@
   "proof_steps": "16"
  },
  {
-  "bug": "thunderbird-11256",
-  "title": "21.0b2 Empty trash option does not remove any emails.",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "thunderbird-11348",
   "title": "Thunderbird #11348: \"Edit as new mail\" after send fail always sets the identity to default identity?",
   "set": "test",
   "ready": true,
   "setup": "ready",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "thunderbird-12178",
-  "title": "Original message not flagged `\\Answered` (or `\\Forwarded`) when a reply is sent from a saved draft",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "thunderbird-7536",
-  "title": "Multiple signatures inserted when editing as new message",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },
@@ -1035,15 +729,6 @@
   "proof_steps": "10"
  },
  {
-  "bug": "tremotesf-294",
-  "title": "▶️/\"Start Now\" Reversed",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "7"
- },
- {
   "bug": "tremotesf-53",
   "title": "Alternative limits don't work properly",
   "set": "test",
@@ -1062,15 +747,6 @@
   "proof_steps": null
  },
  {
-  "bug": "untare-56",
-  "title": "Meal plan api error - could not create meal plan",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "vicu-98",
   "title": "Vicu #98: Date/time field: manual edit clears the time on done",
   "set": "test",
@@ -1078,15 +754,6 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "24"
- },
- {
-  "bug": "vikunja-app-29",
-  "title": "vikunja-app-29 — Select-all delete keeps list description text",
-  "set": "test",
-  "ready": false,
-  "setup": "not yet",
-  "proof": "PROVEN",
-  "proof_steps": "30"
  },
  {
   "bug": "waterfly-413",
@@ -1114,15 +781,6 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "25"
- },
- {
-  "bug": "wger-1100",
-  "title": "Unable to change options in new rep entry",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
  },
  {
   "bug": "wger-1149",
@@ -1161,29 +819,11 @@
   "proof_steps": "11"
  },
  {
-  "bug": "woocommerce-12687",
-  "title": "Coupons disappearing from an order",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
-  "proof": null,
-  "proof_steps": null
- },
- {
   "bug": "woocommerce-13399",
   "title": "WooCommerce #13399: Add a different shipping address switch control loses its state",
   "set": "test",
   "ready": true,
   "setup": "ready",
-  "proof": null,
-  "proof_steps": null
- },
- {
-  "bug": "woocommerce-6530",
-  "title": "[Refunds] Refund amount calculation uses line_items.price number without guarding for precision",
-  "set": "waiting",
-  "ready": false,
-  "setup": "not yet",
   "proof": null,
   "proof_steps": null
  },

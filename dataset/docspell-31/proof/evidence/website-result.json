@@ -1,9 +1,0 @@
-{
-  "tag": "website",
-  "before": {
-    "item_name_kind": null
-  },
-  "after": {
-    "item_name_kind": "filename"
-  }
-}

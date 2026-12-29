@@ -1,9 +1,0 @@
-{
-  "tag": "website",
-  "before": {
-    "title": null
-  },
-  "after": {
-    "title": "Foo Bar"
-  }
-}
