@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/thunderbird/thunderbird-android/issues/954 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The mailbox tester@example.test. Its folder Drafts holds one draft that another mail program wrote: 'Troubleshooting data for the help desk' with the attachment profile-log.zip (120,000 bytes; the whole message is larger than the 128 KiB that the app fetches by default). All other folders are empty.
+
+C. A PATH IN THE APP (from the crawl's proof; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Open the folder Drafts and load its messages.
+2. Open the draft from the other mail program.
+3. Add a sentence to its text.
+4. Open the menu and choose Save as draft. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in to Roundcube and open the folder Drafts.
+2. Open the draft with a double click.
+3. Add the sentence.
+4. Save.

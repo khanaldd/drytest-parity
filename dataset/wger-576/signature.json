@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "diary",
+    "item": [
+     {
+      "field": "hours_off",
+      "op": "<=",
+      "value": -1
+     }
+    ]
+   }
+  ],
+  "note": "a diary entry is stored hours before the time that the app sent for it, because the time came without its zone and the server read it in its own (the report: both time and timezone get altered, logged items are classified under the wrong day)"
+ }
+}

@@ -1,0 +1,42 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Photos uploaded from Piwigo NG aren't importing with metadata"
+Link:      https://github.com/Piwigo/piwigo-flutter-app/issues/166
+Opened:    2023-08-08 by nugget210
+State:     open (None)
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (nugget210, 2023-08-08)
+------------------------------------------------------------------------------------------------
+If I upload a photo from the web version all metadata is there but if I use the this Piwigo NG app it's all missing - has anyone else come across this?
+
+I've tested this from multiple phones and it's doing the same thing for me on both.
+
+------------------------------------------------------------------------------------------------
+COMMENT (remi-martin, 2023-08-11)
+------------------------------------------------------------------------------------------------
+Hi, in the app settings you can enable or not the upload of metadatas. However, I think there is a bug with this and it seems that metadata are lost before the upload. My thoughts are that it comes from the cache that is created after the user picks his images.
+
+I'll investigate on this asap.
+
+------------------------------------------------------------------------------------------------
+COMMENT (remi-martin, 2023-08-11)
+------------------------------------------------------------------------------------------------
+This is fixed and will be applied next update 2.2.1.
+
+------------------------------------------------------------------------------------------------
+COMMENT (nugget210, 2023-08-13)
+------------------------------------------------------------------------------------------------
+Thanks so much for looking into this mate!  I'll test when I get a chance with the new version.
+
+------------------------------------------------------------------------------------------------
+COMMENT (remi-martin, 2023-08-25)
+------------------------------------------------------------------------------------------------
+2.2.2 is out, please can you tell me if this issue is now fixed ?
+
+------------------------------------------------------------------------------------------------
+COMMENT (nugget210, 2023-08-28)
+------------------------------------------------------------------------------------------------
+Sorry I didn't get back to you sooner. This has definitely fixed the issue for me - thanks very much!

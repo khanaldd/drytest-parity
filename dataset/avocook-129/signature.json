@@ -1,0 +1,37 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "carrots"
+   },
+   {
+    "chose": "Cook for ten minutes"
+   },
+   {
+    "click": "save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "recipes",
+    "item": [
+     {
+      "field": "name",
+      "op": "contains",
+      "value": "Onion soup"
+     },
+     {
+      "field": "recipeIngredient",
+      "op": "not_empty"
+     },
+     {
+      "field": "recipeIngredient",
+      "op": "not_contains",
+      "value": "carrots"
+     }
+    ]
+   }
+  ],
+  "note": "the second ingredient and then the text after the new line were typed, the recipe was saved, and the server holds it without the second ingredient (the report: everything that has been changed in the mean time is lost)"
+ }
+}

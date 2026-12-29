@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Snd-R/Komelia/issues/105 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is there and which values to use (signin in
+    config/komelia-105/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (not made by the agents)
+----------------------------------------------------------------------------------------------------
+    A Komga server with the account and a library with the series 'Seed series': 'Seed volume 1' (2 pages) and 'Seed volume 2' (3 pages), both unread, as many pages as in the proof.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the series 'Seed series' and its book 'Seed volume 1'.
+2. Press Read.
+3. Go through its pages to the last one.
+4. Go on: the app says that the book has ended.
+5. Go on once more: 'Seed volume 2' opens at its first page. This is where the bug acts: nothing is sent to the server.
+6. Leave the reader.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the series and its first book.
+2. Read it to its last page.
+3. Go on to the next book.
+4. Stay on its first page and close the reader.

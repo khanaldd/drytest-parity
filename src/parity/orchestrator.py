@@ -514,6 +514,7 @@ class App:
                 headless=self.service.web.headless and not self.show_browser,
                 alert_selectors=self.service.web.alert_selectors,
                 viewport=self.service.web.viewport,
+                timezone=self.service.android.timezone,  # the website's user lives where the phone's user lives
                 record_dir=record_dir,
                 upload_files=tuple(self.config.directory / "files" / name for name in self.service.android.files),
             )

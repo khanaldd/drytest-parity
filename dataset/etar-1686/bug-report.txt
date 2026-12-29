@@ -1,0 +1,67 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Offline calendar changed to online calendar when editing yearly recurring all-day event"
+Link:      https://github.com/Etar-Group/Etar-Calendar/issues/1686
+Opened:    2024-06-22 by ingokloecker
+State:     closed (completed), closed 2024-06-27
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (ingokloecker, 2024-06-22)
+------------------------------------------------------------------------------------------------
+It's great that the calendar can now be changed when editing an event, but there seems to be a bug.
+
+Prerequisite:
+* You need to have an offline calendar and an online calendar.
+
+How to reproduce:
+* Create an all-day event with yearly recurrence in the offline calendar.
+* Edit the event. Select "Change all events in this series" (which is the only choice available; another bug?).
+
+Expected result:
+* As calendar the offline calendar is shown/chosen.
+
+Actual result:
+* The online calendar is shown/chosen as calendar.
+* The list of calendars contains only online calendars. This explains the first observation, but it's obviously wrong.
+
+This bug can have serious consequences. By editing an event containing sensitive data one could inadvertently publish it in a shared calendar if one doesn't notice that the calendar changed.
+
+Oddly, the problem doesn't occur for a non-recurring event.
+
+I'm using Etar 1.0.46 installed from F-Droid.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Gitsaibot, 2024-06-22)
+------------------------------------------------------------------------------------------------
+@jonas-haeusler Can you have a look?
+
+------------------------------------------------------------------------------------------------
+COMMENT (jonas-haeusler, 2024-06-22)
+------------------------------------------------------------------------------------------------
+I think we must always include the current calendar inside the `CALENDARS_WHERE_SYNCED_WRITEABLE_VISIBLE` query: https://github.com/Etar-Group/Etar-Calendar/blob/0a00f538803a9680980a499a41b7a5b3b758fd62/app/src/main/java/com/android/calendar/event/EditEventHelper.java#L223C25-L223C25, regardless whether the calendar is synced or not.
+
+I'll try to take a look tomorrow.
+
+Am 22. Juni 2024 22:54:12 MESZ schrieb Gitsaibot ***@***.***>:
+>@jonas-haeusler Can you have a look?
+>
+>-- 
+>Reply to this email directly or view it on GitHub:
+>https://github.com/Etar-Group/Etar-Calendar/issues/1686#issuecomment-2184187071
+>You are receiving this because you were mentioned.
+>
+>Message ID: ***@***.***>
+
+------------------------------------------------------------------------------------------------
+COMMENT (jonas-haeusler, 2024-06-26)
+------------------------------------------------------------------------------------------------
+#1689 should fix the issue.
+
+@ingokloecker, it would be nice if you could test the change and report back. you can find the patched apk here: https://github.com/Etar-Group/Etar-Calendar/suites/25353005187/artifacts/1641800146
+
+------------------------------------------------------------------------------------------------
+COMMENT (ingokloecker, 2024-06-27)
+------------------------------------------------------------------------------------------------
+I tested the patched apk. Looks good. I could change the title of a recurring event without removing it from the offline calendar.

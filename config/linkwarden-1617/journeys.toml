@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/linkwarden-1617/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "organise-a-link"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Linkwarden server {server} as the user '{username}' with the password <<password>>. One link is saved there, 'Example Domain' (https://example.com/parity-linkwarden-1617), and there is a collection 'Reading Parity'. Edit this link: change its name to 'Parity Linkwarden 1617', its collection to 'Reading Parity', its tag to the new tag 'Nature' and its description to 'Tag creation check', and save it."
+start_path = "/"
+goal = "Sign in to the Linkwarden server {server} as the user '{username}' with the password <<password>>. Then edit the saved link 'Example Domain' (https://example.com/parity-linkwarden-1617): name it 'Parity Linkwarden 1617', put it into the collection 'Reading Parity', give it the new tag 'Nature' and the description 'Tag creation check', and save it."
+probes = [
+  { probe = "links" },
+]
+expect = [
+  { probe = "links", path = "0.collection.name", equals = "Reading Parity" },
+]

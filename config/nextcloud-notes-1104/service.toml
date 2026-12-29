@@ -1,0 +1,64 @@
+# Bug nextcloud-notes-1104: Nextcloud Notes #1104, the dash between date and title is taken out of a note's name (app 3.2.2, Nextcloud 17.0.10 with Notes 3.6.4)
+# Dataset record: dataset/nextcloud-notes-1104/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 17.0.10 with the Notes app 3.6.4 in Docker (./servers.sh up nextcloud-notes-1104).
+# The app has no sign-in of its own: it takes the account of the Nextcloud app, which is set up before the clock starts.
+
+name = "nextcloud-notes-1104"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17610"
+api_url = "http://127.0.0.1:17610/index.php/apps/notes/api/v1"
+health_path = "/notes"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_NEXTCLOUD_NOTES_1104_TOKEN"
+headers = { "Accept" = "application/json", "OCS-APIRequest" = "true" }
+
+[account]
+username = "tester"
+password_env = "PARITY_NEXTCLOUD_NOTES_1104_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "it.niedermann.owncloud.notes"
+host = "10.0.2.2:17610"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/it.niedermann.owncloud.notes/it.niedermann.owncloud.notes_3002002.apk"
+apk_url = "https://f-droid.org/archive/it.niedermann.owncloud.notes_3002002.apk"
+version_code = 3002002
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+# Before every app run (not counted as steps or time): the Nextcloud app is installed fresh and signed in to the test account.
+# Choosing that account in Notes is part of the run. 3.10.1 is the version of the proof; the server is too old for a new one.
+[android.nextcloud]
+url = "http://10.0.2.2:17610"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.client/nextcloud-30100190.apk"
+apk_url = "https://github.com/nextcloud/android/releases/download/stable-3.10.1/nextcloud-30100190.apk"
+version_code = 30100190
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 30  # report mode: the app uploads a note in the background
+
+[probes.notes]
+# Notes' own list. The title is the name of the note's file without its ending; the content is the text as it was typed.
+path = "/notes"
+keep = ["title", "content", "category", "favorite"]
+sort_by = "title"

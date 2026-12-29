@@ -1,0 +1,6 @@
+File:         app-fdroid-release.apk
+URL:          https://github.com/equeim/tremotesf-android/releases/download/2.11.0/app-fdroid-release.apk
+Package:      org.equeim.tremotesf
+Version:      2.11.0
+Size:         3585155 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

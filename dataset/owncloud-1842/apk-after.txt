@@ -1,0 +1,6 @@
+File:         com.owncloud.android_20300000.apk
+URL:          https://f-droid.org/archive/com.owncloud.android_20300000.apk
+Package:      com.owncloud.android
+Version:      2.3.0
+Size:         4272968 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the version with the fix that the proof used

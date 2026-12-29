@@ -1,0 +1,56 @@
+# Bug piwigo-166: Piwigo 13.3.0 with MariaDB 10.6.12, the versions the crawl repository proved the bug with, pinned by their digests.
+# Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:17450. The adapter (adapter.py, 127.0.0.1:17950) reads the photos
+# for the probes.
+services:
+  db:
+    image: mariadb:10.6.12@sha256:88a3f438630f2ac2ff1301da7f8b5f4751e7a205cbc3f2bd0b38d3813640b0df
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: piwigo-166-local-test
+      MYSQL_DATABASE: piwigo
+      MYSQL_USER: piwigo
+      MYSQL_PASSWORD: piwigo-166-local-test
+    volumes:
+      - piwigo-166-db:/var/lib/mysql
+  piwigo:
+    image: linuxserver/piwigo:13.3.0@sha256:eb5afa5e8391fb7a6213449f6bf61de790dc0b65fe0c1a3e0641262e49649419
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Europe/Paris
+    ports:
+      - "127.0.0.1:17450:80"
+    volumes:
+      - piwigo-166-config:/config
+      - piwigo-166-gallery:/gallery
+  adapter:
+    image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    restart: unless-stopped
+    command: ["python", "/adapter/adapter.py"]
+    environment:
+      PIWIGO_URL: http://piwigo:80
+      PIWIGO_USER: tester
+      PIWIGO_PASSWORD: ${PARITY_PIWIGO_166_PASSWORD:?run ./servers.sh up piwigo-166}
+      ADAPTER_PORT: "8000"
+    ports:
+      - "127.0.0.1:17950:8000"
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+volumes:
+  piwigo-166-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  piwigo-166-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  piwigo-166-gallery:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

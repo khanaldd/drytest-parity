@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/haiwen/seadroid/issues/901 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin in
+    config/seadroid-901/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Seafile server with the account tester@example.com and the library Parity901; its folder ParityFolder901 holds the empty text file report-parity901.txt. There is no share link. The report shares a file that is there.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the library Parity901 and its folder ParityFolder901.
+2. Open the menu of report-parity901.txt and choose Share, then Share link.
+3. Choose Copy link: the app makes the link and copies it.
+4. Open the menu of the same file and choose Share, Share link and Copy link again. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the library, the folder and the share window of report-parity901.txt.
+2. Make a share link without a password and copy it.
+3. Close the window and open it for the same file again: the link is there; copy it.

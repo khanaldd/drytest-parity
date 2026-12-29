@@ -1,0 +1,20 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "all events"
+   }
+  ],
+  "when": [
+   {
+    "probe": "personal",
+    "values": "repeats",
+    "test": {
+     "op": "not_empty"
+    },
+    "more_than_at_gate": true
+   }
+  ],
+  "note": "after 'Change all events in the series' was chosen, one more repeating event is in the calendar on the server than before (the report: the event of the offline calendar gets the online calendar when it is edited)"
+ }
+}

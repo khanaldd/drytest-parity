@@ -1,0 +1,63 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Loosing parent relation after copying and moving task"
+Link:      https://github.com/tasks/tasks/issues/1407
+Opened:    2021-03-11 by sliverc
+State:     closed (completed), closed 2022-08-17
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (sliverc, 2021-03-11)
+------------------------------------------------------------------------------------------------
+When I copy a parent task with subtasks and then move it to another list the relation between parent task and sub tasks gets lost. Each subtask is then its own task.
+
+Steps to reproduce:
+* In `List 1` create a task `Test` with two sub tasks `Test 1` and `Test 2`
+* Select `Test` tasks and use `Copy` function
+* Select copied task `Test` and use move function to move it to `List 2`
+* Go to `List 2` - there are no three single tasks `Test`, `Test 1`, and `Test 2` instead of one task with two sub tasks.
+
+------------------------------------------------------------------------------------------------
+COMMENT (andbillions, 2021-05-29)
+------------------------------------------------------------------------------------------------
+I have the same issue when duplicating a task with subtasks on the same list. This is a CALDAV Nextcloud list in my case.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Klemet, 2021-08-12)
+------------------------------------------------------------------------------------------------
+I have the same issue, and also use tasks with CALDAV Nextcloud.
+
+------------------------------------------------------------------------------------------------
+COMMENT (rikberkelder, 2021-10-06)
+------------------------------------------------------------------------------------------------
+I'm also experiencing this issue with caldav nextcloud. this is very annoying as i have some quite large lists i'd like to be able to copy and reuse multiple times
+
+------------------------------------------------------------------------------------------------
+COMMENT (dtsd, 2022-04-12)
+------------------------------------------------------------------------------------------------
+I experience this when moving task from one list to another. It's davx5 and nextcloud here.
+
+------------------------------------------------------------------------------------------------
+COMMENT (abaker, 2022-04-12)
+------------------------------------------------------------------------------------------------
+@dtsd just to clarify, you are not copying the task are you?
+
+------------------------------------------------------------------------------------------------
+COMMENT (dtsd, 2022-04-12)
+------------------------------------------------------------------------------------------------
+> @dtsd just to clarify, you are not copying the task are you?
+
+No, just open task details, click list, choose another one, click save. Right away it's okay, a few hours later it's three separate tasks. Perhaps on next sync at app start.
+
+------------------------------------------------------------------------------------------------
+COMMENT (PBecker78, 2022-04-17)
+------------------------------------------------------------------------------------------------
+I have a similiar issue, when copying a task with subtask in the same list. I use CALDAV Nextcloud and also tested it with EteSync.
+The outcome is the same, no matter which sync service I use.
+I observe the following:
+
+- I create a task with subtasks, after sync the structure parent task / subtasks is ok.
+- I copy the parent task, the structure parent task / subtasks remains in the copied tasks.
+- After sync the subtasks of the copied task appear as own tasks, but no longer as subtasks.
+- If I drag & drop the subtasks back under their parent task, the structure parent task / subtask remains unchanged after sync.

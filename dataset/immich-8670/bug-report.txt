@@ -1,0 +1,156 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Unable to set asset location in iOS app"
+Link:      https://github.com/immich-app/immich/issues/8670
+Opened:    2024-04-09 by raisinbear
+State:     closed (completed), closed 2026-10-15
+Fix:       https://github.com/immich-app/immich/pull/32460, in 3.4.0
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (raisinbear, 2024-04-09)
+------------------------------------------------------------------------------------------------
+### The bug
+
+Hi,
+I just tried to set a location for one (and more) photos through the iOS app. First, not sure how the pick on map part is supposed to work - if at all - since no map is displayed if no location exists yet - merely a marker on black background. I then proceeded to paste the coordinates copied from a photo in the same location. After confirming, the location is neither updated in the app nor on web. Just to be sure, I tried to input in local culture and invariant culture format, but in both scenarios, the location isn’t set. I see no output in the logs whatsoever.
+Setting the location through the web interface works!
+Once more thanks for all the effort and the great work! 😊
+
+### The OS that Immich Server is running on
+
+Raspbian
+
+### Version of Immich Server
+
+v1.101.0
+
+### Version of Immich Mobile App
+
+v1.101.0
+
+### Platform with the issue
+
+- [ ] Server
+- [ ] Web
+- [X] Mobile
+
+### Your docker-compose.yml content
+
+```YAML
+IMO not relevant, please let me know if required.
+```
+
+
+### Your .env content
+
+```Shell
+IMO not relevant, please let me know if required.
+```
+
+
+### Reproduction steps
+
+```bash
+1. upload photo without location.
+2. update location through iOS app.
+3. check whether location has indeed been set.
+```
+
+
+### Additional information
+
+_No response_
+
+------------------------------------------------------------------------------------------------
+COMMENT (kerhbal, 2024-04-10)
+------------------------------------------------------------------------------------------------
+> since no map is displayed if no location exists yet - merely a marker on black background
+
+for me it's a marker on blue background, which represent water, as default 0,0 gps is in the middle of ocean.
+and if I click the blue background, the map will show up, then I can put the marker to the desired location to geo tag it. works for me after tagging it, show both on web and iOS app
+
+------------------------------------------------------------------------------------------------
+COMMENT (raisinbear, 2024-04-10)
+------------------------------------------------------------------------------------------------
+> for me it's a marker on blue background, which represent water, as default 0,0 gps is in the middle of ocean. and if I click the blue background, the map will show up, then I can put the marker to the desired location to geo tag it. works for me after tagging it, show both on web and iOS app
+
+Thanks, must have clicked in the wrong location - had dark mode on where I couldn’t differentiate between background and ocean 🤦‍♂️
+With the picker it’s working. Entering the coordinates won’t.
+
+------------------------------------------------------------------------------------------------
+COMMENT (mmomjian, 2024-04-10)
+------------------------------------------------------------------------------------------------
+I can confirm that on iOS, the "pencil" on the Add a Location screen does not seem to apply the entered coordinates. In fact, using the text box on an image that already has coordinates leads to deletion of the existing data and no geo info attached anymore.
+
+The small map is pretty non-intuitive, having to click on it to see the full map is not immediately obvious.
+
+------------------------------------------------------------------------------------------------
+COMMENT (JobiJoba, 2025-06-01)
+------------------------------------------------------------------------------------------------
+This seems to work on a current version of the mobile app (from pubspec 1.134.0+200); maybe the issue could be closed
+
+------------------------------------------------------------------------------------------------
+COMMENT (jrasm91, 2025-09-15)
+------------------------------------------------------------------------------------------------
+Seems to have been resolved.
+
+------------------------------------------------------------------------------------------------
+COMMENT (malavolti, 2026-08-09)
+------------------------------------------------------------------------------------------------
+Hi!
+
+I've to re-open this issue because on my Android Immich App v3.1.0 (linked to my web app 3.1.0) configuring GPS position manually is not possible. I insert coordinates and press 'Update', but nothing changes.
+
+Thank you so much for this wonderful app! ❤️
+
+------------------------------------------------------------------------------------------------
+COMMENT (alextran1502, 2026-08-09)
+------------------------------------------------------------------------------------------------
+@malavolti I can’t reproduce this. Can you share the logs of the mobile app after changing the gps coordinates
+
+------------------------------------------------------------------------------------------------
+COMMENT (malavolti, 2026-08-09)
+------------------------------------------------------------------------------------------------
+Dear @alextran1502, 
+
+this is my mobile configuration, but Immich's logs are always empty. :(
+
+![Screenshot_20260809_163030.png](https://github.com/user-attachments/assets/098e7e7a-2368-48ed-a5f3-fe122318ab36)
+
+![Screenshot_20260809_163004.png](https://github.com/user-attachments/assets/9cea56a0-2d77-408b-b3e7-620c9d1a8846)
+
+
+
+Issue Video (3 days expiration):
+
+https://we.tl/t-AWbJymTOAXZrK8FK
+
+------------------------------------------------------------------------------------------------
+COMMENT (alextran1502, 2026-08-09)
+------------------------------------------------------------------------------------------------
+@malavolti ah I see it now. Thanks
+
+------------------------------------------------------------------------------------------------
+COMMENT (alexzeitgeist, 2026-10-12)
+------------------------------------------------------------------------------------------------
+Still reproducible on **server v3.3.1 (Docker)** and **Android app v3.3.1**, phone: Samsung S26 Ultra, Android 17, keyboard: FUTA.
+
+**Steps**
+1. Select one or more photos → Edit location.
+2. Type a latitude (I tried `42.3594` and `42`).
+3. Type a longitude (`-71.0952` and `-71`).
+4. Press ✓ to update.
+
+**Result**
+- The app reports the location as edited, but the photo ends up with **no location at all**.
+- The server writes `0/0` into the existing XMP sidecar:
+  ```xml
+  <exif:GPSLatitude>0,0.0N</exif:GPSLatitude>
+  <exif:GPSLongitude>0,0.0E</exif:GPSLongitude>
+  ```
+  Metadata extraction treats 0/0 as "no GPS", so `latitude`/`longitude` become NULL in `asset_exif`. Any reverse-geocoded city/state/country is cleared as well.
+- Same result for a single photo and for 12 batch-selected photos.
+
+**Workaround:** "Choose on map" works. Picking a location there saves correctly, sidecar included. Typing those same coordinates into another photo does not.

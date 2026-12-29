@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-talk-5420/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "space-after-a-mention"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. No conversation with another person is there yet: make one with Mira Holm (user 'mira') first."
+start_path = "/apps/spreed/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. No conversation with another person is there yet: make one with Mira Holm (user 'mira') first. Then start a message in it with a mention of Mira Holm, remove the space after the mention, type a space again and then 'please check the timetable', and send the message."
+probes = [
+  { probe = "messages" },
+]
+expect = [
+  { probe = "messages", path = "0.mentions", equals = "['mira']" },
+]

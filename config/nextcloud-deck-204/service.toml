@@ -1,0 +1,67 @@
+# Bug nextcloud-deck-204: Nextcloud Deck #204, moving a card to another list changes its due time (app 0.0.12, Nextcloud 17.0.10 with Deck 0.8.2)
+# Dataset record: dataset/nextcloud-deck-204/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 17.0.10 with the Deck app 0.8.2 in Docker (./servers.sh up nextcloud-deck-204).
+# Deck has no sign-in of its own: it takes the account of the Nextcloud app, which is set up before the clock starts.
+# NOT RUNNABLE by the tool yet: this version moves a card only by holding it and drawing it to the edge of the screen in one movement,
+# and the app's driver has no such action (dataset/nextcloud-deck-204/validation.md).
+
+name = "nextcloud-deck-204"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16340"
+api_url = "http://127.0.0.1:16840"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_NEXTCLOUD_DECK_204_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_NEXTCLOUD_DECK_204_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "it.niedermann.nextcloud.deck"
+host = "10.0.2.2:16340"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/it.niedermann.nextcloud.deck/it.niedermann.nextcloud.deck_12.apk"
+apk_url = "https://f-droid.org/archive/it.niedermann.nextcloud.deck_12.apk"
+version_code = 12
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+timezone = "UTC"  # as in the proof: the app works with the phone's own zone, and the server holds UTC
+
+# Before every app run (not counted as steps or time): the Nextcloud app is installed fresh and signed in to the test account.
+# Choosing that account in Deck is part of the run. 3.10.1 is the version of the proof; the server is too old for a new one.
+[android.nextcloud]
+url = "http://10.0.2.2:16340"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.client/nextcloud-30100190.apk"
+apk_url = "https://github.com/nextcloud/android/releases/download/stable-3.10.1/nextcloud-30100190.apk"
+version_code = 30100190
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.cards]
+# The adapter's list of the cards: the due time the server holds, in UTC, and the one it held just before the card's last move
+# (docker/nextcloud-deck-204/adapter.py).
+path = "/cards"
+keep = ["board", "list", "title", "due_day", "due_time", "moved", "time_before_move"]
+sort_by = "title"

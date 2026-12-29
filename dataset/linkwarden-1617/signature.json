@@ -1,0 +1,29 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "Nature"
+   },
+   {
+    "click": "Save"
+   }
+  ],
+  "when": [
+   {
+    "probe": "links",
+    "item": [
+     {
+      "field": "name",
+      "op": "contains",
+      "value": "Parity Linkwarden 1617"
+     },
+     {
+      "field": "tags.*.name",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "the tag 'Nature' was typed and the link was saved: the server holds the link under its new name and without a tag (the report: no option appears to create the tag)"
+ }
+}

@@ -1,0 +1,6 @@
+File:         site.leos.apps.lespas_46.apk
+URL:          https://f-droid.org/archive/site.leos.apps.lespas_46.apk
+Package:      site.leos.apps.lespas
+Version:      2.4.6, versionCode 46
+Size:         33026603 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix

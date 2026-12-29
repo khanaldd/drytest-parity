@@ -1,0 +1,25 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "expenses",
+    "item": [
+     {
+      "field": "payment_type_id",
+      "op": "not_empty"
+     },
+     {
+      "field": "payment_type_id",
+      "op": "!=",
+      "value": "0"
+     },
+     {
+      "field": "payment_date",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "an expense is stored with a payment type although it is not marked as paid (the report: switched on, a payment type chosen, switched off again, and the expense is still tagged as paid)"
+ }
+}

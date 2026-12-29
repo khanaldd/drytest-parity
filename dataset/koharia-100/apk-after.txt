@@ -1,0 +1,6 @@
+File:         Koharia-v0.6.0-x86_64-release.apk
+URL:          https://github.com/Mister-album/Koharia/releases/download/v0.6.0/Koharia-v0.6.0-x86_64-release.apk
+Package:      app.koharia
+Version:      0.6.0, versionCode 12
+Size:         35011919 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2026-09-24)

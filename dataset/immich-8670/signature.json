@@ -1,0 +1,30 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "",
+    "text": "^\\s*-?\\d{1,3}([.,]\\d+)?\\s*$"
+   },
+   {
+    "type_into": "",
+    "text": "^\\s*-?\\d{1,3}([.,]\\d+)?\\s*$"
+   },
+   {
+    "click": "update"
+   }
+  ],
+  "when": [
+   {
+    "probe": "photos",
+    "item": [
+     {
+      "field": "place",
+      "op": "matches",
+      "value": "^(none$|-?0\\.0000,|-?\\d+\\.\\d{4},-?0\\.0000$)"
+     }
+    ]
+   }
+  ],
+  "note": "two coordinates were typed and Update was pressed, and the photo has no location or 0 for a coordinate (the report: after confirming, the location is neither updated in the app nor on web)"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "start now"
+   }
+  ],
+  "when": [
+   {
+    "probe": "queue",
+    "item": [
+     {
+      "field": "second_status",
+      "op": "==",
+      "value": 3
+     }
+    ]
+   }
+  ],
+  "note": "after Start now the torrent waits in the download queue instead of being downloaded (the report: choosing start now will add it to the download queue)"
+ }
+}

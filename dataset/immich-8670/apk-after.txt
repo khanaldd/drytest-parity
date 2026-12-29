@@ -1,0 +1,6 @@
+File:         app-x86_64-release.apk
+URL:          https://github.com/immich-app/immich/releases/download/v3.4.0/app-x86_64-release.apk
+Package:      app.alextran.immich
+Version:      3.4.0
+Size:         74997435 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/k9-1250/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "answer-a-mail"
+# Fresh start like the other bugs: the website signed out, the app newly installed; setting up the account is part of the run.
+blank = true
+signin = "Sign in to the mailbox '{username}' with the password <<password>>. One letter is in the inbox already: use it."
+# What the app's runs are told instead.
+signin_app = "Set up the mailbox '{username}' with the password <<password>> by hand: IMAP server 10.0.2.2, port 16323, no security; SMTP server 10.0.2.2, port 16325, no security. One letter is in the inbox already: use it."
+start_path = "/"
+goal = "Sign in to the mailbox '{username}' with the password <<password>>. One letter is in the inbox already: use it. Then open the letter 'Opening hours' in the inbox, answer it with the text 'The page is harbour-museum.example' and send the answer."
+probes = [
+  { probe = "inbox" },
+]
+expect = [
+  { probe = "inbox", path = "0.answers_sent", equals = "1" },
+]

@@ -1,0 +1,20 @@
+# The goal is the bug record's neutral goal (dataset/docspell-31/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+# NOT RUNNABLE YET: the agent has no way to open the phone's Files app, from which the document is shared. What is missing stands in
+# dataset/docspell-31/validation.md.
+
+[[journey]]
+id = "share-a-pdf"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Docspell server {server} as the user '{username}' with the password <<password>>. The document for the upload, 2021-05-18-hotel-recipe.pdf, is on this device."
+# What the app's runs are told instead.
+signin_app = "Docspell Share has no sign-in: the address (URL) to upload to is {server}/api/v1/open/upload/item/phone-upload. The document for the upload, 2021-05-18-hotel-recipe.pdf, is in the folder Download of this phone; share it from the Files app to Docspell Share."
+start_path = "/"
+goal = "Sign in to the Docspell server {server} as the user '{username}' with the password <<password>>. The document for the upload, 2021-05-18-hotel-recipe.pdf, is on this device. Then upload that document and wait until it is in the list of items."
+probes = [
+  { probe = "items" },
+]
+expect = [
+  { probe = "items", path = "0.state", equals = "created" },
+]

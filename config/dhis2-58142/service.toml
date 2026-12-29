@@ -1,0 +1,55 @@
+# Bug dhis2-58142: DHIS2 community 58142, the attribute option combination of an event is not stored (Capture 2.9.1, DHIS2 2.40.3)
+# Dataset record: dataset/dhis2-58142/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: DHIS2 2.40.3 in Docker (./servers.sh up dhis2-58142).
+
+name = "dhis2-58142"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16140"
+api_url = "http://127.0.0.1:16640"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_DHIS2_58142_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_DHIS2_58142_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.dhis2"
+host = "10.0.2.2:16140"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.dhis2/dhis2-v2.9.1.apk"
+apk_url = "https://github.com/dhis2/dhis2-android-capture-app/releases/download/2.9.1/dhis2-v2.9.1.apk"
+version_code = 129
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.CAMERA", "android.permission.READ_PHONE_STATE"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 60  # report mode: the app sends a case some seconds after it was told to synchronise
+
+[probes.cases]
+# The registered persons with their visits (docker/dhis2-58142/adapter.py). sent_without_partner: visits that were sent without one of the
+# program's partners and are not on the server with one.
+path = "/cases"
+keep = ["first_name", "last_name", "visits", "partners", "status", "sent_without_partner"]
+sort_by = "first_name"

@@ -1,0 +1,32 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wger-project/flutter/issues/1084 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with the routine Strength: a day Full body with Bench Press and Squats, one set each, and one logged set of each (8 repetitions, 40 kg) three days ago at 07:31:17.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press "Use custom server", type the user name, the password and the address http://10.0.2.2:16020 and press Log in.
+2. Press "Go to detail page" of the routine Strength.
+3. Press the day Full body, then Start.
+4. Go on with the arrow at the bottom right (no label) to the set of the first exercise.
+5. Press the earlier set (8 x 40 kg with its date) in the list of past sets: it fills the new entry.
+6. Change the repetitions to 9 and the weight to 42.
+7. Press Save. This is where the bug acts.
+8. Go on to the second exercise and do the same.
+9. Go on to the end of the workout.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in and open the routine Strength.
+2. Press the button for a training log beside the day Full body.
+3. Type 9 repetitions and 42 kg for each of the two exercises (the page has no button that takes over an earlier set).
+4. Press Submit under them.

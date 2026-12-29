@@ -1,0 +1,10 @@
+File:         docspell-share-0.4.0.apk
+URL:          https://github.com/docspell/android-client/releases/download/v0.4.0/docspell-share-0.4.0.apk
+Package:      org.docspell.docspellshare
+Version:      0.4.0, versionCode 4
+Target SDK:   29
+Native code:  none
+Size:         3608230 bytes
+SHA-256:      35bb0e1710a4c8b8fca6f77f79272ceb3c4789f475cdd40007d6f1c0b44fa6f8
+Checked:      2026-12-28, read with aapt2; size and checksum are those of the proof
+Why this version: the last version before the fix that takes a plain http address; the report names none

@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/invoiceninja/admin-portal/issues/663 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin in
+    config/invoiceninja-663/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    An Invoice Ninja server with the account tester@example.com and its company. No expense is there. The payment type Cash is one of Invoice Ninja's own.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Expenses and choose to make a new one.
+2. Type the amount 75.
+3. Open the tab Settings and switch Mark paid on.
+4. Choose the payment type Cash.
+5. Switch Mark paid off again. This is where the bug acts: the payment type stays.
+6. Save.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Expenses and choose New Expense.
+2. Type the amount 75.
+3. Switch Mark paid on and choose the payment type Cash.
+4. Switch Mark paid off again and save.

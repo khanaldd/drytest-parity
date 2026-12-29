@@ -1,0 +1,50 @@
+# Bug avocook-129: Nextcloud 31.0.4, the server version the dataset repository proved the bug with, pinned by its digest. MariaDB holds the
+# data. The recipe adds the Cookbook app at a fixed version. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:17550.
+# The probes read Cookbook's own API; there is no adapter.
+services:
+  nextcloud:
+    image: nextcloud:31.0.4-apache@sha256:f610d9089039d664e9a09ef69f16775bd8ed9505af163dcdde69006b2e7e825f
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:17550:80"
+    environment:
+      NEXTCLOUD_ADMIN_USER: tester
+      NEXTCLOUD_ADMIN_PASSWORD: ${PARITY_AVOCOOK_129_PASSWORD:?run ./servers.sh up avocook-129}
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-local-test
+      NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 10.0.2.2 localhost"
+    volumes:
+      - nextcloud-data:/var/www/html
+  # Not SQLite: it takes one writer at a time, and a phone that sends two changes together got "database is locked" for one of
+  # them (Etar #2197, 2026-12-22).
+  db:
+    image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: nextcloud-local-test
+    command: ["--transaction-isolation=READ-COMMITTED"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - nextcloud-db:/var/lib/mysql
+volumes:
+  nextcloud-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  nextcloud-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

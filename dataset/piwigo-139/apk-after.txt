@@ -1,0 +1,6 @@
+File:         app-release.apk
+URL:          https://github.com/Piwigo/piwigo-flutter-app/releases/download/v2.0.1-beta/app-release.apk
+Package:      com.piwigo.piwigo_ng
+Version:      2.0.1-beta, versionCode 201
+Size:         25717018 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix; the reporter confirmed it

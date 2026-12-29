@@ -1,0 +1,6 @@
+File:         transdroid-2.5.25.apk
+URL:          https://github.com/erickok/transdroid/releases/download/v2.5.25/transdroid-2.5.25.apk
+Package:      org.transdroid.full
+Version:      2.5.25
+Size:         3712928 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

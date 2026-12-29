@@ -1,0 +1,6 @@
+File:         ws.xsoh.etar_47.apk
+URL:          https://f-droid.org/archive/ws.xsoh.etar_47.apk
+Package:      ws.xsoh.etar
+Version:      1.0.47, versionCode 47
+Size:         7512763 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first version with the fix

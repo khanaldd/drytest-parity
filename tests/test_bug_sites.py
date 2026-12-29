@@ -41,6 +41,7 @@ def _record(folder: Path, kind: str) -> dict[str, str]:
     return {
         "file": re.search(r"^File:\s*(\S+)", text, re.M).group(1),
         "url": re.search(r"^URL:\s*(\S+)", text, re.M).group(1),
+        "package": re.search(r"^Package:\s*(\S+)", text, re.M).group(1) if "Package:" in text else "",
         "code": (re.search(r"versionCode\s+(\d+)", text) or re.search(r"()$", text)).group(1),
     }
 
@@ -64,6 +65,11 @@ def test_a_bug_site_matches_its_dataset_record(slug):
     before, after = _record(folder, "before"), _record(folder, "after")
 
     android = service.android
+    helper = android.caldav if before["package"] == "at.bitfire.davdroid" != package else None
+    if helper:  # the bug is in the app that syncs for the tested one (davx5-3159: DAVx5, seen in Etar)
+        assert helper.version_code == int(before["code"])
+        assert helper.apk.endswith(before["file"]) and helper.apk_url == before["url"]
+        return
     assert android.version_code == int(before["code"])
     assert android.apk.endswith(before["file"]) and android.apk_url == before["url"]
     if android.version_code_fixed or android.apk_fixed:  # the tests run only the version with the bug; not every site names the other

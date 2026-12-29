@@ -1,0 +1,7 @@
+APP:          Seadroid (Seafile), package com.seafile.seadroid2, source https://github.com/haiwen/seadroid
+Server:       Seafile 9.0.10; images seafileltd/seafile-mc:9.0.10, mariadb:10.6, memcached:1.6.18, pinned in docker/seadroid-901/compose.yml
+Website:      Seafile's own web page (Seahub)
+API:          http://127.0.0.1:17910, the adapter (docker/seadroid-901/adapter.py): the working share links, and the files whose earlier link is gone
+Account:      tester@example.com, made by the image at its first start
+Domain:       files (client of Seafile)
+Site:         config/seadroid-901 (built 2026-12-28; journey share-a-file-twice), port 17410; the emulator reaches it at 10.0.2.2:17410

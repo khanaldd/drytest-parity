@@ -1,0 +1,24 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Alternative limits don't work properly"
+Link:      https://github.com/equeim/tremotesf-android/issues/53
+Opened:    2021-03-05 by Nomeji
+State:     closed (completed), closed 2021-03-10
+Fix:       https://github.com/equeim/tremotesf-android/commit/0a3906bf4f3fdc68de085b29b3584eaa20609810, in 2.4.0
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Nomeji, 2021-03-05)
+------------------------------------------------------------------------------------------------
+In server settings, alternative limits input don't work properly.
+
+![Screenshot_20210305-164205](https://user-images.githubusercontent.com/5839114/110138681-82714e80-7dd2-11eb-97f8-63ed46e00944.png)
+
+The download input control both download and upload speed while the upload input simply doesn't do anything.
+Probably just a variable name mismatch. I didn't investigate much for now.
+
+------------------------------------------------------------------------------------------------
+COMMENT (equeim, 2021-03-10)
+------------------------------------------------------------------------------------------------
+Thanks, fixed.

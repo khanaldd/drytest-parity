@@ -1,0 +1,7 @@
+APP:          ownCloud, package com.owncloud.android, source https://github.com/owncloud/android
+Server:       ownCloud 9.1.1 (owncloud/server, image pinned by digest, without a database server)
+Website:      ownCloud's own web page
+API:          http://127.0.0.1:18120 (docker/owncloud-1842/adapter.py)
+Account:      tester, made by docker/owncloud-1842/compose.yml
+Domain:       files
+Site:         config/owncloud-1842 (built 2026-12-28; journey link-with-a-password), port 17620; the emulator reaches it at 10.0.2.2:17620

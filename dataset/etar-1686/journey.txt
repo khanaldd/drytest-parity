@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Etar-Group/Etar-Calendar/issues/1686 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and the empty calendar Personal. On the phone DAVx5 is set up before the clock starts and syncs it.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the calendar settings and add an offline calendar.
+2. Press + and type a title.
+3. Choose the offline calendar.
+4. Switch on All day and set the event to repeat every year.
+5. Save.
+6. Open the event and press Edit.
+7. Choose Change all events in the series. The online calendar is shown.
+8. Save. This is where the bug acts; DAVx5 uploads the event a little later.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Make a second calendar named Offline.
+2. Make an all-day event in it that repeats every year, and save.
+3. Open the event for editing.
+4. Save it, for all events of the series.

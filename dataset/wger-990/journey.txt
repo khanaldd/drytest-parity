@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wger-project/flutter/issues/990 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and this: Sign in to the wger server {server} as the user '{username}' with the password <<password>>. The routine 'Strength' with the day 'Full body' is there already; its exercise, Bench Press, was trained yesterday with one set of 8 repetitions and 40 kg, for which no RiR was given.
+    Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with the routine Strength: a day Full body with Bench Press, one set, and one logged set (8 repetitions, 40 kg, no RiR) of yesterday.
+
+C. A PATH IN THE APP (from the proof's steps and the app's texts; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Press "Use custom server", type the user name, the password and the address http://10.0.2.2:17760 and press Log in.
+2. Press "Go to detail page" of the routine Strength.
+3. Press the day Full body, then Start.
+4. Go on with the arrow at the bottom right (no label) to the set of Bench Press.
+5. Press the earlier set (8 x 40 kg with its date) in the list of past sets: it fills the new entry.
+6. Press Save. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE (from the proof's script and the page's source; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Sign in and open the routine Strength.
+2. Press the button for a training log beside the day Full body.
+3. Leave the RiR empty; 8 repetitions and 40 kg (the page of wger 2.4 has no button that takes over an earlier set).
+4. Press Submit.

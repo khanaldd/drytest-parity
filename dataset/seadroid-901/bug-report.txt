@@ -1,0 +1,36 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Cannot see shared link, it creates everytime a new one"
+Link:      https://github.com/haiwen/seadroid/issues/901
+Opened:    2021-07-13 by Schroeffu
+State:     closed (completed), closed 2023-12-16
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Schroeffu, 2021-07-13)
+------------------------------------------------------------------------------------------------
+Hi Seadroid Team,
+
+when sharing a file with a link in the android app, then choose again "share" > share link (no password), the app is generating a new share link and the old one is not active anymore.
+
+I cannot see the old shared link to re-use it anywhere.
+
+In the WebUI everything works.
+
+Android App 2.2.39
+Server 7.1.15
+
+Thanks for watching this issue!
+
+------------------------------------------------------------------------------------------------
+COMMENT (maxiaoping, 2021-07-23)
+------------------------------------------------------------------------------------------------
+As soon as the shared link is regenerated for the same file, the old link will expire
+
+------------------------------------------------------------------------------------------------
+COMMENT (Schroeffu, 2021-07-23)
+------------------------------------------------------------------------------------------------
+> As soon as the shared link is regenerated for the same file, the old link will expire
+
+exactly this is the issue: if there is already a shared link, the old link will expire. but i want to copy & paste the old link again to share again. this seems not possible. android app is overwriting the shared link again and again.

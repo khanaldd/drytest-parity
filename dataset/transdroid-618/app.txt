@@ -1,0 +1,7 @@
+APP:          Transdroid, package org.transdroid.full, source https://github.com/erickok/transdroid
+Server:       qBittorrent 4.4.5; image linuxserver/qbittorrent:4.4.5@sha256:dc56b7a8cd0e2ac4eeb05eff5ef57702e432142a5422c03cc24865b843d03962
+Website:      qBittorrent's own web page
+API:          http://127.0.0.1:17740/api/v2; the probes read docker/transdroid-618/adapter.py on port 18240
+Account:      tester, made by docker/transdroid-618/recipe.py
+Domain:       torrent client
+Site:         config/transdroid-618 (built 2026-12-28; journey add-magnet-link), port 17740; the emulator reaches it at 10.0.2.2:17740

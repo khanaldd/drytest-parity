@@ -1,0 +1,48 @@
+# Bug waterfly-779 (Waterfly III #779, a new transaction gets the UTC time): Firefly III 6.6.2, the server version of the report, pinned
+# by its digest, with its data in SQLite as in the crawl repository's proof. The server is in the reporter's time zone, Europe/Oslo.
+# Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:16040. The adapter (adapter.py) shows the probes by how many
+# minutes a transaction's own time lies before the moment it was stored; it listens on 127.0.0.1:16540.
+services:
+  firefly:
+    image: fireflyiii/core:version-6.6.2@sha256:783676cad3a9aed58539ae270d6849f15abefc4300175f1526b3f46b74ad96ce
+    ports:
+      - "127.0.0.1:16040:8080"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      SITE_OWNER: tester@example.test
+      # A fixed application key of exactly 32 characters: this server only runs on this PC for tests.
+      APP_KEY: ParityTestKeyForFireflyIII000779
+      DEFAULT_LANGUAGE: en_US
+      TZ: Europe/Oslo
+      TRUSTED_PROXIES: "**"
+      APP_URL: http://127.0.0.1:16040
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/storage/database/database.sqlite
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      MAIL_MAILER: log
+    volumes:
+      - firefly-upload:/var/www/html/storage/upload
+      - firefly-database:/var/www/html/storage/database
+  adapter:
+    image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    command: ["python", "/adapter.py"]
+    environment:
+      FIREFLY: http://firefly:8080
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+    ports:
+      - "127.0.0.1:16540:8000"
+volumes:
+  firefly-upload:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  firefly-database:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

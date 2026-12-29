@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "replaced",
+    "count_at_least": 1
+   }
+  ],
+  "note": "a file was shared again: its first share link is gone from the server and another one is there (the report: the app is generating a new share link and the old one is not active anymore)"
+ }
+}

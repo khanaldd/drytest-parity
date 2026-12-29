@@ -1,0 +1,48 @@
+# Bug komelia-105: Komga 1.23.6, the server version the dataset repository proved the bug with, from Komga's own registry on GitHub, pinned
+# by its digest. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:17510. Komga writes one line for every request it
+# answered (method, path, status) to /config/access; the adapter (adapter.py) reads there which pages of a book were sent to the
+# reader, and asks Komga for the stored progress. It listens on 127.0.0.1:18010.
+services:
+  komga:
+    image: ghcr.io/gotson/komga:1.23.6@sha256:09129eae6eff50337f039bd6e99d995126cb03226950c80e9864cbc05f10a661
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+      PARITY_KOMELIA_105_PASSWORD: ${PARITY_KOMELIA_105_PASSWORD:?run ./servers.sh up komelia-105}
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+      SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /config/access
+      SERVER_TOMCAT_ACCESSLOG_PATTERN: "%m %U %s"
+      SERVER_TOMCAT_ACCESSLOG_BUFFERED: "false"
+    ports:
+      - "127.0.0.1:17510:25600"
+    volumes:
+      - komga-config:/config
+      - komga-library:/library
+      - komga-tmp:/tmp  # the image declares it: without a name here Docker makes one that the reset must refuse
+  adapter:
+    image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    command: ["python", "/adapter/adapter.py"]
+    restart: unless-stopped
+    environment:
+      KOMGA_URL: http://komga:25600
+      ACCESS_LOG: /komga/access
+    ports:
+      - "127.0.0.1:18010:8000"
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+      - komga-config:/komga:ro
+volumes:
+  komga-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  komga-library:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  komga-tmp:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

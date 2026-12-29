@@ -1,0 +1,29 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/equeim/tremotesf-android/issues/292 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and this: Connect to the Transmission server {server}. It asks for no user name and no password. Where the report gives no values, use 111 kB/s as the alternative download limit and 222 kB/s as the alternative upload limit.
+    Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    Transmission 4.0.5 with its alternative speed limits off and at 50 kB/s for each direction, the values of a new server. No torrent.
+
+C. A PATH IN THE APP (from the proof's steps and the app's texts; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Allow or deny the notifications if Android asks.
+2. Type a name, the address 10.0.2.2 and the port 17720, leave the authentication off, and save.
+3. Open the Transmission settings from the list of torrents, then Server settings, then Speed.
+4. Turn the alternative speed limits on.
+5. Type 111 as the alternative download limit.
+6. Type 222 as the alternative upload limit. This is where the bug acts: the download limit becomes 222.
+7. Go back; there is no Save button, every change is sent at once.
+
+D. THE SAME ON THE WEBSITE (from the proof's script and the page's source; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Open the menu at the top right, then Edit preferences, then the tab Speed.
+2. Tick the alternative speed limits and type 111 and 222 as the download and upload limits. Each is stored when its field is left.

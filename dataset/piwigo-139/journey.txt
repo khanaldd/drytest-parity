@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Piwigo/piwigo-flutter-app/issues/139 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin in
+    config/piwigo-139/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Piwigo server with the account tester, the public album Parity Album with one photo without tags (the app does not show an empty album), and the tags parity-tag-1, parity-tag-2, parity-tag-3 and parity-tag-4-unused. harbour-boats.jpg is in the phone's Download folder.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the album Parity Album and choose to upload a photo.
+2. Pick harbour-boats.jpg.
+3. Choose Select a Tag, pick the three tags and confirm.
+4. Let everybody see the photo.
+5. Upload. This is where the bug acts: only one tag arrives.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the administration and add a photo: album Parity Album, harbour-boats.jpg, seen by everybody.
+2. Start the upload.
+3. Open the uploaded photo's properties (or the batch manager) and give it the three tags.

@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "transactions",
+    "item": [
+     {
+      "field": "minutes_before_stored",
+      "op": ">=",
+      "value": 55
+     },
+     {
+      "field": "minutes_before_stored",
+      "op": "<=",
+      "value": 200
+     }
+    ]
+   }
+  ],
+  "note": "a transaction's own time lies about one hour (in summer two) before the moment it was stored, which is UTC taken as Oslo's time (the report: registered in UTC time and not phone local time). With the right time only the minutes of filling in the form lie between the two"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "torrents",
+    "item": [
+     {
+      "field": "name",
+      "op": "matches",
+      "value": "^(?:ParityMagnetName618|\\[SubsPlease\\]MadeinAbyss)"
+     }
+    ]
+   }
+  ],
+  "note": "the torrent has the name of the magnet link without its spaces (the report: any %20 in the filename are ignored). It covers the link both agents are given and the one in the report"
+ }
+}

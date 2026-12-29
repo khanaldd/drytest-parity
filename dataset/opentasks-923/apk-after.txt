@@ -1,0 +1,6 @@
+File:         org.dmfs.tasks_80100.apk
+URL:          https://f-droid.org/archive/org.dmfs.tasks_80100.apk
+Package:      org.dmfs.tasks
+Version:      1.3.0, versionCode 80100
+Size:         3180601 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first version with the fix

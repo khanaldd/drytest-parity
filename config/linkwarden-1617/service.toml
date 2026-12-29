@@ -1,0 +1,53 @@
+# Bug linkwarden-1617: Linkwarden #1617, a new tag cannot be given to a link (app 1.2.1, Linkwarden 2.14.1)
+# Dataset record: dataset/linkwarden-1617/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Linkwarden 2.14.1 in Docker (./servers.sh up linkwarden-1617).
+
+name = "linkwarden-1617"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16110"
+api_url = "http://127.0.0.1:16110/api/v1"
+health_path = "/collections"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_LINKWARDEN_1617_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_LINKWARDEN_1617_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "app.linkwarden"
+host = "10.0.2.2:16110"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/app.linkwarden/linkwarden-v1.2.1.apk"
+apk_url = "https://github.com/linkwarden/builds/releases/download/apk-v1.2.1/linkwarden-v1.2.1.apk"
+version_code = 61
+boot_timeout_s = 600
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.links]
+path = "/links?sort=0"
+items = "response"
+keep = ["name", "url", "description", "collection.name", "tags.*.name"]
+sort_by = "url"

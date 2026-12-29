@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/waterfly-779/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "add-a-transaction-now"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Firefly III server {server} with the email '{email}' and the password <<password>> (if the app asks for an access token instead, use <<token>>). The asset account 'Checking' and the expense account 'Grocery Store' are there already."
+start_path = "/"
+goal = "Sign in to the Firefly III server {server} with the email '{email}' and the password <<password>> (if the app asks for an access token instead, use <<token>>). The asset account 'Checking' and the expense account 'Grocery Store' are there already. Then record a withdrawal of 42.50 from 'Checking' to 'Grocery Store', described as 'Groceries {run_tag}', at the present date and time."
+probes = [
+  { probe = "transactions" },
+]
+expect = [
+  { probe = "transactions", path = "0.type", equals = "withdrawal" },
+  { probe = "transactions", path = "0.amount", equals = "42.50" },
+]

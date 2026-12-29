@@ -820,7 +820,7 @@ def test_a_blank_website_run_gets_no_saved_sign_in(tmp_path, monkeypatch):
     app.config = SimpleNamespace(directory=tmp_path)
     app.service = SimpleNamespace(server=SimpleNamespace(url="http://127.0.0.1:9213"),
                                   web=SimpleNamespace(headless=True, alert_selectors=(), viewport=(420, 900)),
-                                  android=SimpleNamespace(files=()))
+                                  android=SimpleNamespace(timezone="", files=()))
     app.web_state = tmp_path / "web-state.json"
     app.show_browser = False
     app.make_driver("web", "/", signed_out=True)

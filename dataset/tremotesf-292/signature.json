@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "limits",
+    "item": [
+     {
+      "field": "alt_down",
+      "op": "==",
+      "value": 222
+     }
+    ]
+   }
+  ],
+  "note": "the 222 kB/s that both agents are told to use for the upload are stored as the download limit (the report: the values seem to get reversed)"
+ }
+}

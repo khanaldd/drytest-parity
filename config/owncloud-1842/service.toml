@@ -1,0 +1,56 @@
+# Bug owncloud-1842: ownCloud #1842, the password of a public link is stored cut off or changed (app 2.1.2, ownCloud 9.1.1)
+# Dataset record: dataset/owncloud-1842/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: ownCloud 9.1.1 in Docker (./servers.sh up owncloud-1842).
+
+name = "owncloud-1842"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17620"
+api_url = "http://127.0.0.1:18120"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_OWNCLOUD_1842_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_OWNCLOUD_1842_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.owncloud.android"
+host = "10.0.2.2:17620"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.owncloud.android/com.owncloud.android_20100200.apk"
+apk_url = "https://f-droid.org/archive/com.owncloud.android_20100200.apk"
+version_code = 20100200
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.GET_ACCOUNTS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 20  # report mode: the app sends the password after its dialog is closed
+
+[probes.links]
+# The public links, each with the password the server lets in (docker/owncloud-1842/adapter.py): the server keeps only a hash, so the
+# adapter opens the link with the passwords of the report, whole and as the report says they arrive.
+path = "/links"
+keep = ["file", "protected", "password"]
+sort_by = "file"

@@ -1,0 +1,6 @@
+File:         vikunja-app-1.0.0-beta.3-x86_64.apk
+URL:          https://github.com/go-vikunja/app/releases/download/v1.0.0-beta.3/vikunja-app-1.0.0-beta.3-x86_64.apk
+Package:      io.vikunja.app
+Version:      1.0.0-beta.3
+Size:         48852395 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/wger-790/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "finish-a-workout"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the wger server {server} as the user '{username}' with the password <<password>>. The routine 'Strength' with the day 'Full body' is there already; the day has two sets of Bench Press and two sets of Squats."
+start_path = "/"
+goal = "Sign in to the wger server {server} as the user '{username}' with the password <<password>>. The routine 'Strength' with the day 'Full body' is there already; the day has two sets of Bench Press and two sets of Squats. Then do the workout of that day: log its sets, and at the end save the workout session with its start and end time."
+probes = [
+  { probe = "sessions" },
+  { probe = "logs" },
+]
+expect = [
+  { probe = "sessions", path = "0.date", equals = "{today}" },
+]

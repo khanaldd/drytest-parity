@@ -1,0 +1,7 @@
+APP:          FluffyChat, package chat.fluffy.fluffychat, source https://github.com/krille-chan/fluffychat
+Server:       Synapse 1.167.1; image matrixdotorg/synapse:v1.167.1@sha256:7349ce7195d8154b9aa1ba683cbae695d94b8eae172819bd3b372b94f2eb0550
+Website:      Element Web 1.12.38; image vectorim/element-web:v1.12.38@sha256:12705b22eedb9345ea42b882e6296730b4c335e4dc02b7831ca2abeb79a9b99f
+API:          the Matrix client API; the probes read docker/fluffychat-3997/adapter.py on port 16860
+Account:      tester, made by docker/fluffychat-3997/recipe.py, which also makes the user mira
+Domain:       chat
+Site:         config/fluffychat-3997 (built 2026-12-28; journey forward-out-of-a-thread), port 16360; the emulator reaches it at 10.0.2.2:16360

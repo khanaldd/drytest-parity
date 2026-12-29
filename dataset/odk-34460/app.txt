@@ -1,0 +1,7 @@
+APP:          ODK Collect, package org.odk.collect.android, source https://github.com/getodk/collect
+Server:       ODK Central 2024.2.0 (the proof used 1.5.4); image ghcr.io/getodk/central-service:v2024.2.0 with Enketo 7.4.0, pinned in docker/odk-34460/compose.yml
+Website:      ODK Central's own web page, whose web forms are Enketo's
+API:          http://127.0.0.1:16620 (docker/odk-34460/adapter.py lists what was sent)
+Account:      tester@example.test, made by docker/odk-34460/recipe.py with Central's own code
+Domain:       forms (client of ODK Central)
+Site:         config/odk-34460 (built 2026-12-28; journey a-default-in-another-group), port 16120; the emulator reaches it at 10.0.2.2:16120

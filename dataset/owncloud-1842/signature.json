@@ -1,0 +1,26 @@
+{
+ "live": {
+  "after": [
+   {
+    "type_into": "",
+    "text": "Hello(&|%20)World"
+   }
+  ],
+  "when": [
+   {
+    "probe": "links",
+    "item": [
+     {
+      "field": "password",
+      "op": "in",
+      "value": [
+       "Hello",
+       "Hello World"
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "after Hello&World or Hello%20World was typed as the password of a public link, the link opens with 'Hello' or with 'Hello World' instead (the report's two examples). A link without a password does not count"
+ }
+}

@@ -1,0 +1,23 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Alternate Up/Down Speeds Reversed"
+Link:      https://github.com/equeim/tremotesf-android/issues/292
+Opened:    2024-05-04 by mvastola
+State:     closed (completed), closed 2024-05-12
+Fix:       https://github.com/equeim/tremotesf-android/commit/172c1c1179dc2c544d3b184620ae6c29cdebb0b7, in 2.11.0
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (mvastola, 2024-05-04)
+------------------------------------------------------------------------------------------------
+Whenever I set alternate up/down speeds, I enter the values and they seem to get reversed. 
+
+I think they're transmitted in reverse order, because when I set them elsewhere, they show up correctly. Also, when I set them in the app, the reversed values seem to be what is applied.
+
+In any case, if I set the alternate min/max speeds for the server and go back to it later, the value I put for min shows up under max and vice versa.
+
+I've also experienced this with per-torrent min/max settings but haven't tried to reproduce.
+
+
+NB: I really like this app and have been using it for a few weeks. I have a few pretty simple UI bugs I've run into though, so I'm about to post all i can think of off the top of my head. Many apologies for the spam. I'm happy to troubleshoot them further with you, or help in any other way that would be beneficial. 😀

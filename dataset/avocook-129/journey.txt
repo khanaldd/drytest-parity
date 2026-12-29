@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Logarex/AvoCook/issues/129 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is there and which values to use (signin in
+    config/avocook-129/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (not made by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the Cookbook app and the account tester, without a recipe.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Add a new recipe 'Onion soup' with the ingredient '2 onions' and the step 'Cut the onions'.
+2. Save it.
+3. Open the recipe and choose Edit.
+4. Add the second ingredient '3 carrots'.
+5. Tap the step, insert a new line at its end and type 'Cook for ten minutes'. This is where the bug acts: the recipe is loaded anew and the changes are gone.
+6. Save the recipe.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Cookbook and create the recipe with one ingredient and one instruction; save it.
+2. Choose Edit.
+3. Add the second ingredient.
+4. Type a new line and the second text into the instruction.
+5. Save.

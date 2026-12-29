@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "messages",
+    "item": [
+     {
+      "field": "link_in_body",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "the plain text of a message holds a mention as a link to matrix.to in brackets (the report: the mention is transformed in the body, Riot Web just uses the display name)"
+ }
+}

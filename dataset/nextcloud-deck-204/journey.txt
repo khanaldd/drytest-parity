@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/stefan-niedermann/nextcloud-deck/issues/204 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud with the Deck app, the account tester and the board 'Parity' with the empty lists 'To do' and 'Doing'. No card. On the phone the Nextcloud app, signed in to the account; the phone's zone is UTC.
+
+C. A PATH IN THE APP (from the crawl's proof; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Open the board 'Parity'.
+2. Make a card in the list 'To do' and save it.
+3. Open the card again and set a due date and time.
+4. Save it.
+5. Hold the card, draw it to the edge of the screen and let it go in the list 'Doing'. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the board 'Parity'.
+2. Make a card in the list 'To do'.
+3. Open the card and set a due date and time.
+4. Draw the card to the list 'Doing'.

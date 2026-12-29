@@ -1,0 +1,20 @@
+# The goal is the bug record's neutral goal (dataset/tasks-1407/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "copy-and-move-a-task"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} (its CalDAV address is {server}/remote.php/dav/) as the user '{username}' with the password <<password>>. The two empty task lists 'List 1' and 'List 2' are there already."
+start_path = "/apps/tasks/"
+goal = "Sign in to the Nextcloud server {server} (its CalDAV address is {server}/remote.php/dav/) as the user '{username}' with the password <<password>>. The two empty task lists 'List 1' and 'List 2' are there already. Then create the task 'Test' with the two subtasks 'Test 1' and 'Test 2' in 'List 1', copy the task 'Test', and move the copy to 'List 2'."
+probes = [
+  { probe = "tasks" },
+  { probe = "loose" },
+]
+expect = [
+  { probe = "tasks", path = "2.parent", equals = "Test" },
+  { probe = "tasks", path = "3.parent", equals = "Test" },
+  { probe = "tasks", path = "4.parent", equals = "Test" },
+  { probe = "tasks", path = "5.parent", equals = "Test" },
+]

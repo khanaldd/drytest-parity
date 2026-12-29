@@ -1,0 +1,7 @@
+APP:          Nextcloud Talk, package com.nextcloud.talk2, source https://github.com/nextcloud/talk-android
+Server:       Nextcloud 32.0.0 with the Talk app 22.0.2; image nextcloud:32.0.0-apache@sha256:f9bec5c77a8d5603354b990550a4d24487deae6e589dd20ce870e43e28460e18
+Website:      the same Nextcloud, /apps/spreed/
+API:          Talk's OCS API; the probes read docker/nextcloud-talk-5420/adapter.py on port 16850
+Account:      tester, made by docker/nextcloud-talk-5420/recipe.py, which also makes the user mira
+Domain:       chat
+Site:         config/nextcloud-talk-5420 (built 2026-12-28; journey space-after-a-mention), port 16350; the emulator reaches it at 10.0.2.2:16350

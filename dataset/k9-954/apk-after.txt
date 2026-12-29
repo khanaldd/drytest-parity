@@ -1,0 +1,6 @@
+File:         k9mail-25.0.apk
+URL:          https://github.com/thunderbird/thunderbird-android/releases/download/K9MAIL_25_0/k9mail-25.0.apk
+Package:      com.fsck.k9
+Version:      25.0
+Size:         11252576 bytes (from the crawl's proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (pull request #11558)

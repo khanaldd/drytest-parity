@@ -83,6 +83,7 @@ def test_a_phone_that_is_not_the_tools_own_emulator_is_left_alone(monkeypatch: p
     phone = Phone()
     assert android_speed.keep_fast(print, tmp_path / "e.log", phone) is None and phone.calls == []
 
+
 def test_failed_restart_does_not_return_stale_reading(monkeypatch, tmp_path):
     (tmp_path / "emulator").mkdir()
     (tmp_path / "emulator" / "emulator").touch()

@@ -1,0 +1,26 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Mister-album/Koharia/issues/72 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is there and which values to use (signin in
+    config/koharia-72/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (not made by the agents)
+----------------------------------------------------------------------------------------------------
+    A Komga server with the account and a library with the series 'Seed series' and its one book 'Seed volume 1' of 6 pages, marked as read. The report starts from a book that has been read, so the server has it.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the series 'Seed series'.
+2. Press long on the book 'Seed volume 1'.
+3. Choose Mark as unread. This is where the bug acts: nothing is sent to the server.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the series and the book.
+2. Open the book's menu.
+3. Choose Mark as unread.

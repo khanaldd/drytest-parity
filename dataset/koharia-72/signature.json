@@ -1,0 +1,27 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "as unread"
+   }
+  ],
+  "when": [
+   {
+    "probe": "books",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Seed volume 1"
+     },
+     {
+      "field": "readProgress.completed",
+      "op": "==",
+      "value": "True"
+     }
+    ]
+   }
+  ],
+  "note": "Mark as unread was tapped and Komga still holds the book as read (the report: the read status of the book persists)"
+ }
+}

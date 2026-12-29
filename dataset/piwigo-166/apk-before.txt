@@ -1,0 +1,10 @@
+File:         piwigo-ng_2.2.0.apk (app-release.apk)
+URL:          https://github.com/Piwigo/piwigo-flutter-app/releases/download/v2.2.0/app-release.apk
+Package:      com.piwigo.piwigo_ng
+Version:      2.2.0, versionCode 220
+Target SDK:   33
+Native code:  arm64-v8a, armeabi-v7a, x86_64
+Size:         26899172 bytes
+SHA-256:      d456c8f8a1ce3ad559259d320ad665a3f8e3fe2f9cf392bec1e1fc3ba5796bbe
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured (proof/evidence/apk-sha256.txt)
+Why this version: the last release before the fix

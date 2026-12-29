@@ -1,0 +1,59 @@
+# Bug linkwarden-1617: Linkwarden 2.14.1 with PostgreSQL 16 and Meilisearch 1.12.8, the versions the crawl repository proved the bug
+# with, pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:16110. The probes read Linkwarden's
+# own API; there is no adapter. As in the proof, Linkwarden keeps a readable copy of the saved page: the app shows it when the link is opened.
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: linkwarden
+      POSTGRES_PASSWORD: linkwarden-1617-local-test
+      POSTGRES_DB: linkwarden
+    volumes:
+      - linkwarden-1617-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linkwarden -d linkwarden"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  meilisearch:
+    image: getmeili/meilisearch:v1.12.8@sha256:c9fac23131cca4db95173d41cc50fd5639121ee381795528fdd7522d7978a7b8
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: linkwarden-1617-local-test
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - linkwarden-1617-search:/meili_data
+  linkwarden:
+    image: ghcr.io/linkwarden/linkwarden:v2.14.1@sha256:31cf4bd2a2e111991fa5c9de03174c8698869c83722105c6ce529e4c911e6861
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      meilisearch:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://linkwarden:linkwarden-1617-local-test@postgres:5432/linkwarden
+      NEXTAUTH_SECRET: ${PARITY_LINKWARDEN_1617_PASSWORD:?run ./servers.sh up linkwarden-1617}
+      NEXTAUTH_URL: http://127.0.0.1:16110/api/v1/auth
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: linkwarden-1617-local-test
+    ports:
+      - "127.0.0.1:16110:3000"
+    volumes:
+      - linkwarden-1617-data:/data/data
+volumes:
+  linkwarden-1617-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  linkwarden-1617-search:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  linkwarden-1617-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

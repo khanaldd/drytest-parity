@@ -1,0 +1,33 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Problem with adding multiple tags on uploading photos"
+Link:      https://github.com/Piwigo/piwigo-flutter-app/issues/139
+Opened:    2023-02-06 by kav72
+State:     closed (completed), closed 2023-02-15
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (kav72, 2023-02-06)
+------------------------------------------------------------------------------------------------
+Hi! Trying to add multiple tags when uploading photos only adds one tag.
+Piwigo NG Stable and Beta.
+Piwigo Server v13.3.0
+Plugins: Colored Tags, Tag groups
+
+------------------------------------------------------------------------------------------------
+COMMENT (remi-martin, 2023-02-06)
+------------------------------------------------------------------------------------------------
+Hi, thanks for your feedback.
+
+I'll investigate asap.
+
+------------------------------------------------------------------------------------------------
+COMMENT (remi-martin, 2023-02-14)
+------------------------------------------------------------------------------------------------
+This will be fixed in 2.0.1, coming soon...
+
+------------------------------------------------------------------------------------------------
+COMMENT (kav72, 2023-02-15)
+------------------------------------------------------------------------------------------------
+Hello, I tested and it works! Thank you!

@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/paperless-mobile-596/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "change-the-date"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Paperless server {server} as the user '{username}' with the password <<password>>. One document is stored there, 'Harbour crane invoice'. Change its date to 26 March 2026 and save it."
+start_path = "/"
+goal = "Sign in to the Paperless server {server} as the user '{username}' with the password <<password>>. Then change the date of the document 'Harbour crane invoice' to 26 March 2026 and save it."
+probes = [
+  { probe = "documents" },
+]
+expect = [
+  { probe = "documents", path = "0.created", equals = "2026-03-26" },
+]

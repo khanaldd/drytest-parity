@@ -1,0 +1,16 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "photos",
+    "item": [
+     {
+      "field": "date_creation",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "the uploaded photo is stored without the date that is written in its file (the report: from the web version all metadata is there, from the app it is all missing)"
+ }
+}

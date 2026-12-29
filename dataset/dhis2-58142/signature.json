@@ -1,0 +1,21 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "cases",
+    "item": [
+     {
+      "field": "sent_without_partner",
+      "op": ">",
+      "value": 0
+     },
+     {
+      "field": "partners",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "the person is on the server, the visit was sent without an implementing partner, and the server has no visit with one (the report: the attribute option combination is not saved with the record and the sync fails)"
+ }
+}

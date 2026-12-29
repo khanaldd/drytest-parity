@@ -1,0 +1,6 @@
+File:         it.niedermann.nextcloud.deck_15.apk
+URL:          https://f-droid.org/archive/it.niedermann.nextcloud.deck_15.apk
+Package:      it.niedermann.nextcloud.deck
+Version:      0.0.15, versionCode 15
+Size:         4322643 bytes (from the crawl's proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the version the crawl's proof used as the fixed one

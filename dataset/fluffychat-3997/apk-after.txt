@@ -1,0 +1,6 @@
+File:         fluffychat.apk
+URL:          https://github.com/krille-chan/fluffychat/releases/download/v2.12.0/fluffychat.apk
+Package:      chat.fluffy.fluffychat
+Version:      2.12.0
+Size:         206156828 bytes (from the crawl's proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (commit 14c3619)

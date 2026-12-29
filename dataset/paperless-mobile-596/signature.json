@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "documents",
+    "item": [
+     {
+      "field": "title",
+      "op": "contains",
+      "value": "Harbour crane"
+     },
+     {
+      "field": "created",
+      "op": "matches",
+      "value": "^2026-03-25"
+     }
+    ]
+   }
+  ],
+  "note": "the document is stored with 25 March 2026, the day before the date that was set (the report: after saving, it shows as the day before, on the web UI too)"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "select all"
+   }
+  ],
+  "when": [
+   {
+    "probe": "tasks",
+    "item": [
+     {
+      "field": "description",
+      "op": "matches",
+      "value": "</li>\\s*</[uo]l>(\\s*<p>\\s*</p>){2,}\\s*$"
+     }
+    ]
+   }
+  ],
+  "note": "after everything in the description was selected, the stored description still has its list and now ends with one empty paragraph more than before (the report: the list is kept and a newline is appended)"
+ }
+}

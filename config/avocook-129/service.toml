@@ -1,0 +1,55 @@
+# Bug avocook-129: AvoCook #129, the recipe is loaded anew while it is edited and the changes are lost (app 5.0.0, Nextcloud 31.0.4 with Cookbook 0.11.12)
+# Dataset record: dataset/avocook-129/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: docker/avocook-129 (./servers.sh up avocook-129).
+
+name = "avocook-129"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17550"
+api_url = "http://127.0.0.1:17550"
+health_path = "/index.php/apps/cookbook/api/v1/recipes"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_AVOCOOK_129_TOKEN"
+headers = { "OCS-APIRequest" = "true", "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_AVOCOOK_129_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "app.avocook.mobile"
+host = "10.0.2.2:17550"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/app.avocook.mobile/AvoCook-5.0.0.apk"
+apk_url = "https://github.com/Logarex/AvoCook/releases/download/v5.0.0/AvoCook.apk"
+version_code = 40
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 20  # report mode: the app sends a saved recipe in the background
+
+[probes.recipes]
+path = "/index.php/apps/cookbook/api/v1/recipes"
+detail = "/index.php/apps/cookbook/api/v1/recipes/{id}"
+keep = ["name", "recipeIngredient", "recipeInstructions"]
+sort_by = "name"

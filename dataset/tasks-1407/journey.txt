@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/tasks/tasks/issues/1407 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester and the empty task lists List 1 and List 2. No task.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the settings and add a CalDAV account with the address http://10.0.2.2:16060/remote.php/dav/, the user name and the password.
+2. Open List 1 and make the task Test with the subtasks Test 1 and Test 2.
+3. Hold the task Test and choose Copy in the menu, then OK.
+4. Hold the copied task Test and choose Move, then List 2. This is where the bug acts.
+5. Wait until the app has synced, and open List 2.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in and open Tasks.
+2. In List 1 make the task Test with the subtasks Test 1 and Test 2.
+3. Open the task Test, open its menu and press Duplicate task.
+4. Open the copy and choose List 2 as its list.

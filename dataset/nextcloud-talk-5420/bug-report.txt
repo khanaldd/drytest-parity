@@ -1,0 +1,82 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Mention is not kept when removing space"
+Link:      https://github.com/nextcloud/talk-android/issues/5420
+Opened:    2025-09-30 by christianlupus
+State:     closed (completed), closed 2025-10-13
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (christianlupus, 2025-09-30)
+------------------------------------------------------------------------------------------------
+### Steps to reproduce
+
+1. Open a conversation and start typing
+2. Type `@` and click on some user name to mention them. There is a blue mention rendered
+3. Remove the space after the rendered blue mention box
+4. Add a space again and start typing your message
+
+### Expected behaviour
+
+The mention box is kept. Editing is working as normal.
+
+### Actual behaviour
+
+The mention box is dropped and if send the name of the user is sent to the room.
+
+### Device brand and model
+
+Doogee S96Pro
+
+### Android version
+
+10
+
+### Nextcloud Talk app version
+
+22.0.0
+
+### Nextcloud server version
+
+_No response_
+
+### Talk version
+
+_No response_
+
+### Custom Signaling server configured
+
+None
+
+### Custom TURN server configured
+
+None
+
+### Custom STUN server configured
+
+None
+
+### Android logs
+
+_No response_
+
+### Server log
+
+```bash
+
+```
+
+### Additional information
+
+_No response_
+
+------------------------------------------------------------------------------------------------
+COMMENT (christianlupus, 2025-09-30)
+------------------------------------------------------------------------------------------------
+Could be related to #4642
+
+------------------------------------------------------------------------------------------------
+COMMENT (mahibi, 2025-10-02)
+------------------------------------------------------------------------------------------------
+I can reproduce, thanks for reporting.

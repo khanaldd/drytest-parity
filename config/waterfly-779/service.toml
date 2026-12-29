@@ -1,0 +1,58 @@
+# Bug waterfly-779: Waterfly III #779, a new transaction gets the UTC time in place of the phone's (app 1.2.0-beta.4, Firefly III 6.6.2)
+# Dataset record: dataset/waterfly-779/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Firefly III 6.6.2 in Docker (./servers.sh up waterfly-779).
+# The probes read the adapter (docker/waterfly-779/adapter.py) at 16540.
+# The website's form starts with the time of the browser and sends it without a zone: the browser must run in Europe/Oslo too
+# (TZ=Europe/Oslo for the process that starts it), or the website stores a wrong time itself. The tool has no setting for that.
+
+name = "waterfly-779"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16040"
+api_url = "http://127.0.0.1:16540"
+health_path = "/user"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_WATERFLY_779_TOKEN"
+
+[account]
+username = "tester"
+email = "tester@example.test"
+password_env = "PARITY_WATERFLY_779_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.dreautall.waterflyiii"
+host = "10.0.2.2:16040"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.dreautall.waterflyiii/com.dreautall.waterflyiii_6001.apk"
+apk_url = "https://github.com/dreautall/waterfly-iii/releases/download/v1.2.0-beta.4/app-x86_64-release.apk"
+version_code = 6001
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+timezone = "Europe/Oslo"  # the reporter's zone, as on the server; the app does not know this zone and takes UTC
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.transactions]
+# The stored transactions, each with how many minutes its own time lies before the moment it was stored (docker/waterfly-779/adapter.py).
+path = "/transactions"
+keep = ["description", "type", "amount", "source", "destination", "date", "minutes_before_stored"]
+sort_by = "description"

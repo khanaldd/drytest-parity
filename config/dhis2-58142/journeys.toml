@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/dhis2-58142/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "a-visit-with-its-partner"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. In Capture, the program 'Parity Tracker 58142' of the organisation unit 'Parity Org Unit' is there and empty. Register a person in it (first name Amina, last name Case, age 34, village Kasese), add the event 'Parity Visit' with the implementing partner 'Parity Partner A' (visit reason Checkup, weight 70, temperature 37, visit notes None), and complete the event."
+signin_app = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. The program 'Parity Tracker 58142' of the organisation unit 'Parity Org Unit' is there and empty. Register a person in it (first name Amina, last name Case, age 34, village Kasese), add the event 'Parity Visit' with the implementing partner 'Parity Partner A' (visit reason Checkup, weight 70, temperature 37, visit notes None), complete the event, and then synchronise the person's data with the server."
+start_path = "/"
+goal = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. Then register a person in the program 'Parity Tracker 58142' of 'Parity Org Unit' (first name Amina, last name Case, age 34, village Kasese), add the event 'Parity Visit' with the implementing partner 'Parity Partner A' (visit reason Checkup, weight 70, temperature 37, visit notes None), complete the event, and in the app synchronise the data with the server."
+probes = [
+  { probe = "cases" },
+]
+expect = [
+  { probe = "cases", path = "0.partners.0", equals = "Parity Partner A" },
+]

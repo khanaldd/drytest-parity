@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "drafts",
+    "item": [
+     {
+      "field": "from_start",
+      "op": "==",
+      "value": true
+     },
+     {
+      "field": "attachments",
+      "op": "==",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "the draft that another mail program wrote with an attachment is stored without any attachment (the report: the attachment was lost outright)"
+ }
+}

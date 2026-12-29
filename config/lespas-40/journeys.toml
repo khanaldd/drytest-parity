@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/lespas-40/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "unhide-an-album"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Two different pictures, both named picture.jpg, are on this device: the one in the folder First is for the first album, the one in the folder Second for the second album. On the website an album is a folder, and its file chooser gives the picture of the folder First the first time and the picture of the folder Second the next time."
+signin_app = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Two different pictures, both named picture.jpg, are on this device: the one in the folder First is for the first album, the one in the folder Second for the second album. They lie in the phone's Download folder."
+start_path = "/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Two different pictures, both named picture.jpg, are on this device: the one in the folder First is for the first album, the one in the folder Second for the second album. On the website an album is a folder, and its file chooser gives the picture of the folder First the first time and the picture of the folder Second the next time. Then make an album with the first picture on the server and hide it (on the website: put a dot in front of the folder's name). After that make another album with the same original name and the second picture in it. Then unhide the first album (on the website: give the folder its original name back)."
+probes = [
+  { probe = "pictures" },
+  { probe = "overwritten" },
+]
+expect = [
+  { probe = "pictures", path = "1.name", equals = "picture.jpg" },
+]

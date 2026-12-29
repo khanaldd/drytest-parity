@@ -1,0 +1,15 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "green",
+    "count": 0
+   },
+   {
+    "probe": "red",
+    "count_at_least": 2
+   }
+  ],
+  "note": "the calendar Red holds two events and Green holds none: the event that was made in Green has moved to Red (the report: Event A was only opened and saved, and now has the Red event type)"
+ }
+}

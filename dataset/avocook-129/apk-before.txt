@@ -1,0 +1,10 @@
+File:         AvoCook-5.0.0.apk (AvoCook.apk at the address)
+URL:          https://github.com/Logarex/AvoCook/releases/download/v5.0.0/AvoCook.apk
+Package:      app.avocook.mobile
+Version:      5.0.0, versionCode 40
+Target SDK:   36
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         134457479 bytes
+SHA-256:      dee2058ec565a2ffa70d3239b26d0b7ea3b57bfcfadb8068d79305e71b5be3db
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured (proof/apk/README.md)
+Why this version: the reporter's version

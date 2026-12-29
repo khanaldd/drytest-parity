@@ -1,0 +1,64 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Select all and then delete keeps the description"
+Link:      https://github.com/go-vikunja/app/issues/29
+Opened:    2026-12-19 by nblock
+State:     closed (completed), closed 2026-12-21
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (nblock, 2026-12-19)
+------------------------------------------------------------------------------------------------
+### App version
+
+1.0.0-beta.2
+
+### Platform and OS version
+
+Android 17
+
+### Vikunja server version
+
+2.9.1
+
+### Steps to reproduce
+
+1. Create a new task and add a description with a list (unordered, task, …) and save it
+2. Open the task and open the description field.
+3. Long tap to "Select All", the description content is now selected
+4. Hit delete/back on the virtual keyboard and notice that the screen flashes a bit and the text is kept as is
+
+### What did you expect?
+
+All selected text is deleted, regardless of their markup.
+
+### What happened instead?
+
+The list is kept and a newline is appended
+
+------------------------------------------------------------------------------------------------
+COMMENT (leschbenedikt, 2026-12-19)
+------------------------------------------------------------------------------------------------
+Hey,
+
+thanks for the report.
+I tried to reproduce it but couldn't.
+
+Can you tell me the device you are using and maybe a screenshot of what you typed
+
+------------------------------------------------------------------------------------------------
+COMMENT (nblock, 2026-12-19)
+------------------------------------------------------------------------------------------------
+> Can you tell me the device you are using and maybe a screenshot of what you typed
+
+Sure, Pixel 8a with LineageOS 24.0.
+
+<details>
+<summary>Screenshots</summary>
+<img width="1080" height="2400" alt="1-overview" src="https://github.com/user-attachments/assets/a5fe1bc0-1a7f-46c2-9587-a42353cac53c" />
+
+<img width="1080" height="2400" alt="2-view" src="https://github.com/user-attachments/assets/fbee3c74-ce7b-464e-a6f8-d47219d71dbd" />
+
+<img width="1080" height="2400" alt="3-select-all" src="https://github.com/user-attachments/assets/0954c8e5-0856-4746-87e7-969b8baf6553" />
+</details>

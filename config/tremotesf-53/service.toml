@@ -1,0 +1,53 @@
+# Bug tremotesf-53: Tremotesf #53, the alternative download limit is stored for both directions (app 2.3.2, Transmission 3.00)
+# Dataset record: dataset/tremotesf-53/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Transmission 3.00 in Docker (./servers.sh up tremotesf-53).
+
+name = "tremotesf-53"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17710"
+api_url = "http://127.0.0.1:18210"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_TREMOTESF_53_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_TREMOTESF_53_PASSWORD"
+
+[web]
+headless = true
+start_path = "/transmission/web/"
+
+[android]
+package = "org.equeim.tremotesf"
+host = "10.0.2.2:17710"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/org.equeim.tremotesf/tremotesf-2.3.2-x86_64.apk"
+apk_url = "https://github.com/equeim/tremotesf-android/releases/download/2.3.2/app-fdroid-x86_64-release.apk"
+version_code = 4038
+boot_timeout_s = 600
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.limits]
+# The adapter's plain view of the alternative speed limits (docker/tremotesf-53/adapter.py), in kB/s.
+path = "/limits"
+keep = ["alt_enabled", "alt_down", "alt_up"]

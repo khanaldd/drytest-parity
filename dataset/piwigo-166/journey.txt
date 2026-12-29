@@ -1,0 +1,25 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Piwigo/piwigo-flutter-app/issues/166 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin in
+    config/piwigo-166/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Piwigo server with the account tester and the public album Parity Album with one photo (the app does not show an empty album) that has its own date and place. harbour-walk.jpg is in the phone's Download folder; its EXIF data hold the date 2023-05-17 12:34:56 and the place 51.5 N, 0.125 E.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the album Parity Album and choose to upload a photo.
+2. Pick harbour-walk.jpg.
+3. Upload. This is where the bug acts: the copy that is sent has lost its data.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the administration and add a photo: album Parity Album, harbour-walk.jpg.
+2. Start the upload.

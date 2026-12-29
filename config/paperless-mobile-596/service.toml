@@ -1,0 +1,55 @@
+# Bug paperless-mobile-596: Paperless Mobile #596, a changed document date is saved as the day before (app 4.0.1, Paperless-ngx 2.20.13)
+# Dataset record: dataset/paperless-mobile-596/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Paperless-ngx 2.20.13 in Docker (./servers.sh up paperless-mobile-596).
+
+name = "paperless-mobile-596"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17430"
+api_url = "http://127.0.0.1:17430"
+health_path = "/api/documents/"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Token {token}"
+token_env = "PARITY_PAPERLESS_MOBILE_596_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_PAPERLESS_MOBILE_596_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "de.astubenbord.paperless_mobile"
+host = "10.0.2.2:17430"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/de.astubenbord.paperless_mobile/paperless-mobile_4.0.1.apk"
+apk_url = "https://github.com/astubenbord/paperless-mobile/releases/download/v4.0.1/app-x86_64-release.apk"
+version_code = 5503
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+timezone = "Australia/Perth"  # the reporter's zone (GMT+8); with the zone of the server the date is stored right
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.documents]
+path = "/api/documents/?page_size=100"
+items = "results"
+keep = ["title", "created"]
+sort_by = "title"

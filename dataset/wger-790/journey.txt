@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wger-project/flutter/issues/790 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with the routine Strength: a day Full body with Bench Press and Squats, two sets of eight each. No session, no set logged.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press "Use custom server", type the user name, the password and the address http://10.0.2.2:16010 and press Log in.
+2. Press "Go to detail page" of the routine Strength.
+3. Press the day Full body, then Start.
+4. Go on with the arrow at the bottom right (no label) to the first set.
+5. Type the repetitions and the weight and press Save.
+6. Go on over the pause to the next set and log it; the same for the two sets of the second exercise.
+7. Go on to the page Workout session at the end.
+8. Press Save. This is where the bug acts: the page offers 00:00 as start and as end.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in and open the routine Strength.
+2. Press the button for a training log beside the day Full body.
+3. Fill in the sets and press Submit under them.
+4. In the form of the workout session above them set the start and the end time and press Submit.

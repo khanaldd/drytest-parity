@@ -1,0 +1,6 @@
+File:         com.invoiceninja.app_168.apk
+URL:          https://f-droid.org/archive/com.invoiceninja.app_168.apk
+Package:      com.invoiceninja.app
+Version:      5.0.168, versionCode 168
+Size:         50811823 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first build on F-Droid with the fix

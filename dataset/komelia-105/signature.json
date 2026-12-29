@@ -1,0 +1,42 @@
+{
+ "live": {
+  "after": [],
+  "when": [
+   {
+    "probe": "books",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Seed volume 1"
+     },
+     {
+      "field": "finished",
+      "op": "==",
+      "value": "True"
+     }
+    ]
+   },
+   {
+    "probe": "books",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Seed volume 2"
+     },
+     {
+      "field": "fetched_to",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "field": "page",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "volume one is stored as read, a page of volume two was sent to the reader, and volume two has no progress at all (the report: stopping at page 1 of volume two does not add it to Keep Reading)"
+ }
+}

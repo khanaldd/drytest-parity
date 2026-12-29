@@ -1,0 +1,20 @@
+# The goal is the bug record's neutral goal (dataset/etar-1686/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "edit-a-yearly-event"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendar 'Personal' is there already: it is the report's online calendar. Only a phone has offline calendars: on the website make a second calendar named 'Offline' and use it as the report's offline calendar."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "No sign-in is needed: the empty calendar 'Personal' of the test server is already synced to the phone: it is the report's online calendar. There is no offline calendar yet: make one named 'Offline' in the app."
+start_path = "/index.php/apps/calendar/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendar 'Personal' is there already: it is the report's online calendar. Only a phone has offline calendars: on the website make a second calendar named 'Offline' and use it as the report's offline calendar. Then create an all-day event named 'Birthday' that repeats every year in the calendar 'Offline'. After that open the event for editing, choose all events of the series, and save it."
+probes = [
+  { probe = "personal" },
+  { probe = "calendars" },
+]
+expect = [
+  { probe = "calendars", path = "0.events", equals = "1" },
+  { probe = "calendars", path = "1.events", equals = "0" },
+]

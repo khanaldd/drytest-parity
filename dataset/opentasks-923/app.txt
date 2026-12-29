@@ -1,0 +1,8 @@
+APP:          OpenTasks, package org.dmfs.tasks, source https://github.com/dmfs/opentasks
+Server:       Nextcloud 31.0.8 with Tasks 0.17.0; images pinned in docker/opentasks-923
+Second app:   DAVx5 4.4.3.2 (at.bitfire.davdroid, versionCode 404030200) joins the app's lists with the server
+Website:      Nextcloud Tasks
+API:          CalDAV; the probes read docker/opentasks-923/adapter.py on port 16750
+Account:      tester, made with the server (docker/opentasks-923/recipe.py)
+Domain:       tasks over CalDAV
+Site:         config/opentasks-923 (built 2026-12-28), port 16250; the emulator reaches it at 10.0.2.2:16250

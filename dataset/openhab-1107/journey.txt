@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/openhab/openhab-android/issues/1107 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The sitemap Parity with one line, Setpoint, at 70 °F.
+
+C. A PATH IN THE APP (from the proof's record; not tried here)
+----------------------------------------------------------------------------------------------------
+1. Press SKIP on the first pages, then GO TO SETTINGS.
+2. Press Local server, then the address; type http://10.0.2.2:17630 and press OK.
+3. Go back to the sitemap Parity.
+4. Press the arrow of Setpoint; a window with a number opens. It starts at 50, whatever the setpoint is.
+5. Set the number to 72.
+6. Press SET. This is where the bug acts: the app sends 72 without a unit, and the server takes it as Celsius.
+
+D. THE SAME ON THE WEBSITE (not tried here)
+----------------------------------------------------------------------------------------------------
+1. Open the sitemap Parity in the Basic UI.
+2. Press the up arrow of Setpoint twice, from 70 to 72 °F.

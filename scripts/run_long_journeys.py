@@ -31,6 +31,7 @@ import re
 import subprocess
 import sys
 import time
+import zlib
 import tomllib
 from datetime import datetime
 from pathlib import Path
@@ -366,6 +367,19 @@ def aggregate(rows: list[dict]) -> list[str]:
     return lines
 
 
+def account_headers(headers: str, accounts: list[str], slug: str, run: int) -> str:
+    """PARITY_LLM_HEADERS for one of a bug's three runs, each on another Muse account (PARITY_MUSE_ACCOUNTS, the ports of
+    muse-harness). Muse can now and then look into an account's other chats (2026-12-28: a word said in one new chat was
+    known in the next, 1 of 15 tries), so a run must not share its account with the bug's earlier runs. Which account
+    comes first turns with the bug, so no account always gets the same kind of run."""
+    if not accounts:
+        return headers
+    if len(accounts) < 3:
+        raise SystemExit(f"PARITY_MUSE_ACCOUNTS names {len(accounts)} account(s); a bug's three runs need three")
+    kept = [part for part in headers.split(";") if part.strip() and not part.lower().lstrip().startswith("x-muse-account")]
+    return ";".join([*kept, f"x-muse-account={accounts[(zlib.crc32(slug.encode()) + run) % len(accounts)]}"])
+
+
 class Batch:
     def __init__(self, root: Path, log_path: Path, fresh: bool = False, blank: bool = False,
                  output_dir: Path | None = None) -> None:
@@ -457,7 +471,7 @@ class Batch:
         folder = repeat_folder(self.output_dir or DATASET, slug, repeat, repeats)
         if skip_done and repeat_done(folder):
             return row_of(slug, json.loads((folder / "summary.json").read_text(encoding="utf-8")), repeat=repeat)
-        if not self.look_at_phone():
+        if self.look_at_phone() is False:
             return row_of(slug, None, "phone did not answer after restart", repeat)
         problem = self.server(slug, reset=self.fresh or self.blank)
         if problem:
@@ -491,9 +505,13 @@ class Batch:
                   ("memory", [*apk, "--memory", "full"])]
         runs = {}
         try:
-            for key, command in stages:
+            for number, (key, command) in enumerate(stages):
+                accounts = os.environ.get("PARITY_MUSE_ACCOUNTS", "").replace(",", " ").split()
+                if accounts:
+                    self.env["PARITY_LLM_HEADERS"] = account_headers(os.environ.get("PARITY_LLM_HEADERS", ""), accounts, slug, number)
+                    self.say(f"{label}: {key}: {self.env['PARITY_LLM_HEADERS'].rpartition(';')[2]}")
                 if key == "memory":
-                    if not self.look_at_phone():  # before "alone" one() has just looked
+                    if self.look_at_phone() is False:  # before "alone" one() has just looked
                         return row_of(slug, None, "phone did not answer after restart", repeat)
                 if self.blank and key != "alone":
                     problem = self.server(slug, reset=True)
@@ -519,7 +537,7 @@ class Batch:
                     # the emulator hung in the middle of kashcal-363's memory run).
                     self.say(f"{label}: {key}: the phone stopped answering in {run_folder(output) or 'this run'}, which says "
                              "nothing about the arm. Once more on a clean server")
-                    if not self.look_at_phone():
+                    if self.look_at_phone() is False:
                         return row_of(slug, None, "phone did not answer after restart", repeat)
                     if self.blank and (problem := self.server(slug, reset=True)):
                         return row_of(slug, None, problem, repeat)

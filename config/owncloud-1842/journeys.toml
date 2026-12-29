@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/owncloud-1842/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "link-with-a-password"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the ownCloud server {server} as the user '{username}' with the password <<password>>. The file 'parity-share-1842.txt' is there already: use it for the public link."
+start_path = "/"
+goal = "Sign in to the ownCloud server {server} as the user '{username}' with the password <<password>>. The file 'parity-share-1842.txt' is there already: use it for the public link. Then share that file by a public link that is protected with the password 'Hello&World'."
+probes = [
+  { probe = "links" },
+]
+expect = [
+  { probe = "links", path = "0.file", equals = "parity-share-1842.txt" },
+]

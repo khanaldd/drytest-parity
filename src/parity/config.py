@@ -312,7 +312,7 @@ class AndroidConfig:
     # The app gets them in the phone's Download folder before every journey; the website gets them when its page
     # opens the browser's file chooser.
     files: tuple[str, ...] = ()
-    timezone: str = ""  # the phone's time zone during an app run ("" = the phone's own)
+    timezone: str = ""  # the phone's time zone during an app run, and the browser's in a website run ("" = their own)
     # Folders the app makes for itself on the phone's shared storage. Android keeps them when the app is removed, so a fresh start
     # empties them as well: names such as "odk" for /sdcard/odk, never one of the phone's own folders.
     own_folders: tuple[str, ...] = ()

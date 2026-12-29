@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/piwigo-166/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "upload-a-photo"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Piwigo server {server} (http, not https) as the user '{username}' with the password <<password>>. The photo for the upload, harbour-walk.jpg, is on this device in the folder Download. Upload it into the album 'Parity Album'."
+start_path = "/"
+goal = "Sign in to the Piwigo server {server} (http, not https) as the user '{username}' with the password <<password>>. The photo for the upload, harbour-walk.jpg, is on this device in the folder Download. Then upload it into the album 'Parity Album'."
+probes = [
+  { probe = "photos" },
+]
+expect = [
+  { probe = "photos", path = "0.date_creation", equals = "2023-05-17 12:34:56" },
+]

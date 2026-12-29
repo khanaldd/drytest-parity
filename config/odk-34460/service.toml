@@ -1,0 +1,53 @@
+# Bug odk-34460: ODK forum 34460, a trigger does not reach the questions of another group (Collect 2022.2.3)
+# Dataset record: dataset/odk-34460/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: ODK Central 2024.2.0 with Enketo 7.4.0 in Docker (./servers.sh up odk-34460).
+
+name = "odk-34460"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16120"
+api_url = "http://127.0.0.1:16620"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_ODK_34460_TOKEN"
+
+[account]
+username = "tester@example.test"
+password_env = "PARITY_ODK_34460_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "org.odk.collect.android"
+host = "10.0.2.2:16120"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/org.odk.collect.android/ODK-Collect-v2022.2.3.apk"
+apk_url = "https://github.com/getodk/collect/releases/download/v2022.2.3/ODK-Collect-v2022.2.3.apk"
+version_code = 4444
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.READ_PHONE_STATE", "android.permission.ACCESS_FINE_LOCATION"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.submissions]
+# The forms that reached the server (docker/odk-34460/adapter.py): the answers of the first page, and the eight ratings of the second.
+path = "/submissions"
+keep = ["visit", "site", "staff", "beneficiaries", "waiting", "complaint", "ratings", "ratings_given"]
+sort_by = "ratings_given"

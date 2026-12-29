@@ -1,0 +1,7 @@
+APP:          Nextcloud Deck, package it.niedermann.nextcloud.deck, source https://github.com/stefan-niedermann/nextcloud-deck
+Server:       Nextcloud 17.0.10 with the Deck app 0.8.2; image nextcloud:17.0.10-apache@sha256:4ab8d8f7e7684ecfe7ad30af21a7a30e6bedccea9001d69b636ce25bc188ff78
+Website:      the same Nextcloud, /apps/deck/
+API:          Deck's REST API; the probes read docker/nextcloud-deck-204/adapter.py on port 16840
+Account:      tester, made by docker/nextcloud-deck-204/recipe.py
+Domain:       kanban board
+Site:         config/nextcloud-deck-204 (built 2026-12-28; journey move-a-card-with-a-due-time), port 16340; the emulator reaches it at 10.0.2.2:16340

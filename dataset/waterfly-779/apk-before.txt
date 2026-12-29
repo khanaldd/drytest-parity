@@ -1,0 +1,10 @@
+File:         com.dreautall.waterflyiii_6001.apk
+URL:          https://github.com/dreautall/waterfly-iii/releases/download/v1.2.0-beta.4/app-x86_64-release.apk
+Package:      com.dreautall.waterflyiii
+Version:      1.2.0-beta.4, versionCode 6001
+Target SDK:   36
+Native code:  x86_64
+Size:         36498558 bytes
+SHA-256:      1e01c6f3ffc931fbb913d6e1f87ff2de4e02bcb9d077272ee6db67fdbc06e1cf
+Checked:      2026-12-28, read with aapt2; the size is the one of the proof, and so is the checksum
+Why this version: the version of the report

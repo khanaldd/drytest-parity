@@ -1,0 +1,26 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/jarnedemeulemeester/findroid/issues/406 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin and signin_app in
+    config/findroid-406/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Jellyfin server with the account tester and the library Movies with one film of an hour, Parity Movie (a test picture that the recipe makes), not watched. The length matters: the server forgets a place in the first 5 % and the last 10 % of a film.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the film Parity Movie and download it.
+2. Turn on Offline Mode in the settings.
+3. Open the film under Downloads, play it and go to its end.
+4. Turn Offline Mode off again: the app syncs. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the film Parity Movie.
+2. Play it and go to its end, or mark it as played.

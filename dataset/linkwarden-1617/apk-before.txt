@@ -1,0 +1,10 @@
+File:         linkwarden-v1.2.1.apk
+URL:          https://github.com/linkwarden/builds/releases/download/apk-v1.2.1/linkwarden-v1.2.1.apk
+Package:      app.linkwarden
+Version:      1.2.1, versionCode 61
+Target SDK:   36
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         139220622 bytes
+SHA-256:      f14eff6e4a95fe55566e4cfe3bb0a8230bcdd9908f91adc258f26e3342330b00
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured (proof/evidence/apk-sha256.txt)
+Why this version: the last official release before the fix (2026-03-24); the reporter had 1.1.1
