@@ -147,6 +147,7 @@ jobs:
         run: bash scripts/actions_phone.sh
       - name: Check
         if: needs.plan.outputs.mode == 'check'
+        timeout-minutes: 40
         run: bash scripts/actions_check.sh "$BUG"
       - name: Connect Tailscale
         if: needs.plan.outputs.mode == 'full'
