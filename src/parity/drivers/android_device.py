@@ -53,6 +53,10 @@ Launcher = Callable[[list[str], Path], Any]
 Runner = Callable[..., Any]
 
 
+INSTALL_ATTEMPTS = 3
+INSTALL_PAUSE_S = 10.0
+
+
 @dataclass(frozen=True)
 class DeviceReport:
     serial: str
@@ -387,12 +391,21 @@ class DevicePreparer:
             for folder in self._android.own_folders:  # ODK Collect 1.23 keeps its forms there, also when it is removed (2026-12-24)
                 self._adb.shell(f"rm -rf /sdcard/{folder}", check=False)
         self._log(f"  installing {package} from {apk}")
-        output = self._adb.run("install", "-r", path_for(self._android.adb, apk), timeout=300, check=False)
-        if not self._installed():  # Android 14 and later refuse an app made for a much older Android unless told otherwise
-            output += self._adb.run("install", "-r", "--bypass-low-target-sdk-block", path_for(self._android.adb, apk), timeout=300,
-                                    check=False)
-        if not self._installed():
-            raise EnvError(f"installing {apk} failed: {output.strip()[-400:] or 'no output'}")
+        said = []
+        for attempt in range(INSTALL_ATTEMPTS):  # no agent has begun yet, so another try takes nothing from a run
+            # From the second try on: Android 14 and later refuse an app made for a much older Android unless told otherwise.
+            old = ["--bypass-low-target-sdk-block"] if attempt else []
+            try:
+                said.append(self._adb.run("install", "-r", *old, path_for(self._android.adb, apk), timeout=300).strip())
+            except EnvError as exc:  # holds what adb wrote to its error output
+                said.append(str(exc))
+            if self._installed():
+                break
+            if attempt + 1 < INSTALL_ATTEMPTS:
+                self._log(f"  not installed: {said[-1][-300:] or 'no output'}; once more")
+                self._sleep(INSTALL_PAUSE_S)  # a phone that has just started may not take apps yet
+        else:
+            raise EnvError(f"installing {apk} failed: {' | '.join(text[-250:] or 'no output' for text in said)}")
         if wanted and self._installed_version_code() != wanted:
             raise EnvError(f"{apk} is version code {self._installed_version_code()}, not the {wanted} that service.toml "
                            "names: the file is not the APK this bug needs")
