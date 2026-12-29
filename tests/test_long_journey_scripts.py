@@ -629,9 +629,11 @@ def test_an_account_is_reserved_and_waited_for(monkeypatch):
     monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_: (409, {}))
     with pytest.raises(RuntimeError, match="no Muse account became free"):
         held_account([one], [], "x", wait_s=-1, pause_s=0)
-    for status in (404, 0):  # an older harness; no gateway answers
-        monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_, status=status: (status, {}))
-        assert held_account([one], [], "x") is None
+    monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_: (404, {}))  # an older harness
+    assert held_account([one], [], "x") is None
+    gone = [(0, {}), (0, {}), (502, {}), (0, {}), (200, {"account": "8787"})]  # the PC slept, then the harness starts again
+    monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_: gone.pop(0))
+    assert held_account([one], [], "x", pause_s=0) == (one, "8787")
 
 
 def test_another_account_of_the_same_model_is_no_other_setting(monkeypatch):
@@ -672,14 +674,24 @@ def test_an_account_that_does_not_answer_is_left_for_another(monkeypatch):
     self, said, used = object.__new__(Batch), [], []
     self.env, self.say = {}, said.append
     self.take_account(gateways, used, "grocy-758", 1, "alone")
-    assert asked == ["8788", "8788", "8789"] and used == [(gateways[0], "8788"), (gateways[1], "8789")]
+    assert asked == ["8788", "8788", "8789"] and used == [(gateways[1], "8789")]
     assert self.env == {"PARITY_LLM_BASE_URL": gateways[1],
                         "PARITY_LLM_HEADERS": "x-muse-thread=new;x-muse-account=8789;x-muse-hold=grocy-758.1.7"}
     assert "8788 does not answer" in said[0]
     self.take_account(gateways, used, "grocy-758", 1, "website")
     assert used[-1] == (gateways[2], "8790")
-    monkeypatch.setattr(run_long_journeys, "accounts_left", lambda *_: False)
+    monkeypatch.setattr(run_long_journeys, "accounts_left", lambda gateways, used: len(set(used)) < 3)
     with pytest.raises(RuntimeError, match="no Muse account is left"):
-        held_account(gateways, used, "x", pause_s=0)
+        held_account(gateways, [*used, (gateways[0], "8788")], "x", pause_s=0)
+    waited, well = [], call  # the silent one is the only one left: it is asked again after a pause, and has recovered
+
+    def pause(seconds):
+        waited.append(seconds)
+        monkeypatch.setattr(run_long_journeys, "gateway_call", lambda gateway, *rest, **more: well(
+            gateway.replace("8781", "8782") if rest[0] == "/v1/chat/completions" else gateway, *rest, **more))
+
+    monkeypatch.setattr(run_long_journeys.time, "sleep", pause)
+    self.take_account(gateways, used, "grocy-758", 1, "memory")
+    assert used[-1] == (gateways[0], "8788") and waited == [run_long_journeys.SILENT_PAUSE_S]
     assert MODEL_LOST.search("journey ended: policy_error (no reply from http://muse:8781/v1: HTTP 502: The Muse chat box is blocked")
     assert MODEL_LOST.search("error: could not connect to http://muse:8781/v1; is the service running and the address right?")
