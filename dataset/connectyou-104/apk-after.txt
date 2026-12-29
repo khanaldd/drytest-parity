@@ -1,6 +1,0 @@
-File:         app-release.apk
-URL:          https://github.com/you-apps/ConnectYou/releases/download/v2.4/app-release.apk
-Package:      com.bnyro.contacts
-Version:      2.4, versionCode 15
-Size:         1935576 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
-Why this version: the first version with the fix

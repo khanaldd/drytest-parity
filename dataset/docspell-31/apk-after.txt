@@ -1,6 +1,0 @@
-File:         docspell-share-0.8.0.apk
-URL:          https://github.com/docspell/android-client/releases/download/v0.8.0/docspell-share-0.8.0.apk
-Package:      org.docspell.docspellshare
-Version:      0.8.0
-Size:         4270256 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
-Why this version: the version with the fix that the proof used

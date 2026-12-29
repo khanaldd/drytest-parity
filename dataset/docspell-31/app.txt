@@ -1,7 +1,0 @@
-APP:          Docspell Share, package org.docspell.docspellshare, source https://github.com/docspell/android-client
-Server:       Docspell 0.34.0 (restserver and joex) with PostgreSQL 14.2 and Solr 8.11.1, all images pinned by digest
-Website:      Docspell's own web page
-API:          http://127.0.0.1:18150 (docker/docspell-31/adapter.py)
-Account:      tester, made by docker/docspell-31/recipe.py
-Domain:       documents
-Site:         config/docspell-31 (built 2026-12-28; journey share-a-pdf), port 17650; the emulator reaches it at 10.0.2.2:17650

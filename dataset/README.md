@@ -10,6 +10,6 @@
 | `signature.json` | the rule that tells from the server's data that the bug showed; no agent sees it |
 | `proof/` | the separate proof, with screenshots and the stored data |
 
-`config/<bug>/` says how the tool runs it, and `docker/<bug>/` starts its server. `gitnex-long` is a long task without a bug.
+`config/<bug>/` says how the tool runs it, and `docker/<bug>/` starts its server.
 
 No test results are in this repository yet: all bugs are run from the start with one version of the tool.

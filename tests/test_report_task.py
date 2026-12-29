@@ -71,8 +71,8 @@ def test_every_report_of_the_dataset_can_be_read_and_has_no_trace_of_the_fix_or_
 
 
 def test_no_report_or_an_unreadable_one_is_an_error_not_an_empty_task(tmp_path):
-    with pytest.raises(ConfigError, match="no bug report for 'gitnex-long'"):
-        load_report(ROOT, "gitnex-long")
+    with pytest.raises(ConfigError, match="no bug report for 'no-such-bug'"):
+        load_report(ROOT, "no-such-bug")
     folder = tmp_path / "dataset" / "x"
     folder.mkdir(parents=True)
     (folder / "bug-report.txt").write_text("nothing in a known layout", encoding="utf-8")

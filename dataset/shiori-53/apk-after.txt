@@ -1,6 +1,0 @@
-File:         Shiori.v1.53.01.apk
-URL:          https://github.com/DesarrolloAntonio/Shiori-Android-Client/releases/download/v1.53.01/Shiori.v1.53.01.apk
-Package:      com.desarrollodroide.pagekeeper
-Version:      1.53.01
-Size:         4090404 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
-Why this version: the version with the fix that the proof used
