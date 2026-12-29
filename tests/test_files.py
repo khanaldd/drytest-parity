@@ -47,4 +47,4 @@ def test_no_nextcloud_server_keeps_its_data_in_sqlite():
     assert servers
     for path in servers:
         text = path.read_text(encoding="utf-8")
-        assert "SQLITE_DATABASE" not in text and "MYSQL_HOST: db" in text and "condition: service_healthy" in text, path.parent.name
+        assert "SQLITE_DATABASE" not in text and ("MYSQL_HOST: db" in text or "POSTGRES_HOST: db" in text) and "condition: service_healthy" in text, path.parent.name

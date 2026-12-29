@@ -91,7 +91,8 @@ def make_account(ctx: SiteContext) -> str:
         "id": "ParityUser5", "username": ctx.username, "firstName": "Test", "surname": "Tester", "password": "First-" + secrets.token_hex(6) + "A1",
         "userRoles": roles, "organisationUnits": unit, "dataViewOrganisationUnits": unit, "teiSearchOrganisationUnits": unit}]})
     ctx.run("db", "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "dhis", "-d", "dhis", "-c",
-            "CREATE EXTENSION IF NOT EXISTS pgcrypto; UPDATE userinfo SET password = crypt('" + ctx.password + "', gen_salt('bf', 10)) "
+            "CREATE SCHEMA IF NOT EXISTS parity_crypto; CREATE EXTENSION IF NOT EXISTS pgcrypto SCHEMA parity_crypto; "
+            "SET search_path = public, parity_crypto; UPDATE userinfo SET password = crypt('" + ctx.password + "', gen_salt('bf', 10)) "
             "WHERE username = '" + ctx.username + "'")
     ctx.http("POST", base + "/api/maintenance/cacheClear", ADMIN)
     ctx.wait_for(ADAPTER + "/health", 60)

@@ -19,7 +19,7 @@ The spaces in the name of a magnet link are taken out before the link is sent, s
 5. Type the magnet link and confirm. This is where the bug acts.
 
 ## Neutral goal (the task without the symptom)
-Sign in to the qBittorrent server {server} as the user '{username}' with the password <<password>>. There is no web page with a magnet link here: enter the link where a torrent is added by its address. In place of the report's link use this one, which belongs to no real torrent: magnet:?xt=urn:btih:fedcba9876543210fedcba9876543210fedcba98&dn=Parity%20Magnet%20Name%20618 - then add that magnet link to the server.
+Sign in to the qBittorrent server {server} as the user '{username}' with the password <<password>>. There is no web page with a magnet link here: enter the link where a torrent is added by its address. In place of the report's link use this one, which belongs to no real torrent: magnet:?xt=urn:btih:fedcba9876543210fedcba9876543210fedcba98&dn=Parity%20Magnet%20Name%20618 (the link ends there). Then add that magnet link to the server.
 
 ## Expected difference
 Website stores: a torrent named Parity Magnet Name 618

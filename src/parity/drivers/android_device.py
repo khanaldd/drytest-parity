@@ -388,6 +388,9 @@ class DevicePreparer:
                 self._adb.shell(f"rm -rf /sdcard/{folder}", check=False)
         self._log(f"  installing {package} from {apk}")
         output = self._adb.run("install", "-r", path_for(self._android.adb, apk), timeout=300, check=False)
+        if not self._installed():  # Android 14 and later refuse an app made for a much older Android unless told otherwise
+            output += self._adb.run("install", "-r", "--bypass-low-target-sdk-block", path_for(self._android.adb, apk), timeout=300,
+                                    check=False)
         if not self._installed():
             raise EnvError(f"installing {apk} failed: {output.strip()[-400:] or 'no output'}")
         if wanted and self._installed_version_code() != wanted:

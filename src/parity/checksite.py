@@ -39,6 +39,7 @@ def check_site(app: App, journey_ids: list[str] | None, out: Callable[[str], Non
         own: set[str] = set()
         out(f"journey '{journey.id}' (run tag {run_tag})")
         try:
+            at_start = _capture(app, journey, variables, run_tag)  # the server's own start data, which a reset brings back
             app.run_fixtures(journey, variables, run_tag, "prepare", "  ", own)
             before = _capture(app, journey, variables, run_tag)
             out("  after the seed:")
@@ -48,7 +49,7 @@ def check_site(app: App, journey_ids: list[str] | None, out: Callable[[str], Non
         except EnvError as exc:
             problems += 1
             out(f"  PROBLEM in prepare or probes: {exc}")
-            before = {}
+            before, at_start = {}, {}
         try:
             app.run_fixtures(journey, variables, run_tag, "cleanup", "  ", own)
         except EnvError as exc:
@@ -56,7 +57,8 @@ def check_site(app: App, journey_ids: list[str] | None, out: Callable[[str], Non
             out(f"  PROBLEM in cleanup: {exc}")
         try:
             after = _capture(app, journey, variables, run_tag)
-            left = [label for label, entry in after.items() if isinstance(entry["data"], list) and entry["data"]]
+            left = [label for label, entry in after.items() if isinstance(entry["data"], list)
+                    and any(item not in ((at_start.get(label) or {}).get("data") or []) for item in entry["data"])]
             out("  after the cleanup:")
             for line in _short(after):
                 out(line)

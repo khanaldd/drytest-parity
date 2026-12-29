@@ -605,3 +605,26 @@ def test_each_run_of_a_bug_uses_another_free_muse_account(monkeypatch):
     assert len(first) > 1
     with pytest.raises(RuntimeError, match="no Muse account is left"):
         free_account([dead], [], "x", looks=1)
+
+
+def test_an_account_is_reserved_and_waited_for(monkeypatch):
+    import run_long_journeys
+    from run_long_journeys import held_account
+
+    one, two, asked = "http://muse:8780/v1", "http://muse:8781/v1", []
+    answers = {one: [(409, {}), (409, {})], two: [(409, {}), (200, {"account": "8788"})]}
+
+    def call(gateway, route, body):
+        asked.append((gateway, route, body))
+        return (200, {}) if route == "/release" else answers[gateway].pop(0)
+
+    monkeypatch.setattr(run_long_journeys, "gateway_call", call)
+    assert held_account([one, two], [(one, "8787")], "grocy-758.1.7", pause_s=0) == (two, "8788")
+    assert [route for _, route, _ in asked] == ["/release", "/release", "/hold", "/hold", "/hold", "/hold"]  # gives its own back, then waits
+    assert asked[2][2] == {"name": "grocy-758.1.7", "not": ["8787"]}
+    monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_: (409, {}))
+    with pytest.raises(RuntimeError, match="no Muse account became free"):
+        held_account([one], [], "x", wait_s=-1, pause_s=0)
+    for status in (404, 0):  # an older harness; no gateway answers
+        monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_, status=status: (status, {}))
+        assert held_account([one], [], "x") is None

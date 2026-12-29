@@ -32,6 +32,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import tomllib
 from datetime import datetime
@@ -397,6 +398,40 @@ def free_account(gateways: list[str], used: list[tuple[str, str]], order: str, l
     return min(able, key=lambda key: (busy[key], hashlib.sha256(f"{order} {key}".encode()).digest()))
 
 
+def gateway_call(gateway: str, route: str, body: dict) -> tuple[int, dict]:
+    request = urllib.request.Request(gateway.removesuffix("/v1") + route, data=json.dumps(body).encode(), method="POST", headers={  # noqa: S310
+        "content-type": "application/json", "authorization": f"Bearer {os.environ.get('PARITY_LLM_API_KEY', '')}"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as reply:  # noqa: S310
+            return reply.status, json.load(reply)
+    except urllib.error.HTTPError as exc:
+        return exc.code, {}
+    except (OSError, ValueError):
+        return 0, {}
+
+
+def held_account(gateways: list[str], used: list[tuple[str, str]], name: str, wait_s: float = 3 * 3600, pause_s: float = 10.0
+                 ) -> tuple[str, str] | None:
+    """(gateway, account) reserved under `name` for a bug's next run: one this bug has not used and no other test holds. The
+    accounts this bug held before are given back first; then it waits until another test has ended, which is no run's time.
+    None when a gateway cannot reserve (an older Muse harness): then free_account chooses."""
+    for gateway in gateways:
+        gateway_call(gateway, "/release", {"name": name})
+    end = time.monotonic() + wait_s
+    while True:
+        said = []
+        for gateway in gateways:
+            status, reply = gateway_call(gateway, "/hold", {"name": name, "not": [account for at, account in used if at == gateway]})
+            if status == 200 and reply.get("account"):
+                return gateway, str(reply["account"])
+            said.append(status)
+        if any(status not in (0, 409) for status in said) or not any(said):
+            return None
+        if time.monotonic() > end:
+            raise RuntimeError(f"no Muse account became free in {wait_s / 60:.0f} min")
+        time.sleep(pause_s)
+
+
 class Batch:
     def __init__(self, root: Path, log_path: Path, fresh: bool = False, blank: bool = False,
                  output_dir: Path | None = None) -> None:
@@ -501,6 +536,8 @@ class Batch:
         try:
             return self.repeat(slug, repeat, repeats, folder)
         finally:
+            for gateway in os.environ.get("PARITY_MUSE_GATEWAYS", "").split():
+                gateway_call(gateway, "/release", {"name": f"{slug}.{repeat}.{os.environ.get('GITHUB_RUN_ID', os.getpid())}"})
             if (self.root / "docker" / slug / "compose.yml").is_file():
                 self.command(["./servers.sh", "down", slug], 600)
 
@@ -525,11 +562,14 @@ class Batch:
             gateways, used = os.environ.get("PARITY_MUSE_GATEWAYS", "").split(), []
             for key, command in stages:
                 if gateways:
-                    used.append(free_account(gateways, used, f"{slug} {repeat} {key}"))
+                    name = f"{slug}.{repeat}.{os.environ.get('GITHUB_RUN_ID', os.getpid())}"
+                    held = held_account(gateways, used, name)
+                    used.append(held or free_account(gateways, used, f"{slug} {repeat} {key}"))
                     kept = [part for part in os.environ.get("PARITY_LLM_HEADERS", "").split(";") if part.strip()]
                     self.env["PARITY_LLM_BASE_URL"] = used[-1][0]
-                    self.env["PARITY_LLM_HEADERS"] = ";".join([*kept, f"x-muse-account={used[-1][1]}"])
-                    self.say(f"{label}: {key}: Muse account {used[-1][1]}")
+                    self.env["PARITY_LLM_HEADERS"] = ";".join([*kept, f"x-muse-account={used[-1][1]}",
+                                                                *([f"x-muse-hold={name}"] if held else [])])
+                    self.say(f"{label}: {key}: Muse account {used[-1][1]}" + ("" if held else ", not reserved: another test may use it too"))
                 if key == "memory":
                     if self.look_at_phone() is False:  # before "alone" one() has just looked
                         return row_of(slug, None, "phone did not answer after restart", repeat)
