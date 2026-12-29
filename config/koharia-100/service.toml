@@ -34,6 +34,7 @@ apk_url = "https://github.com/Mister-album/Koharia/releases/download/v0.5.0/Koha
 version_code = 11
 boot_timeout_s = 600
 grant = ["android.permission.POST_NOTIFICATIONS"]
+file_window = true  # the app asks for a storage folder at its first start
 show_touches = true
 
 [llm]

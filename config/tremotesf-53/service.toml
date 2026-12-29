@@ -33,6 +33,7 @@ apk = "%LOCALAPPDATA%/parity/apk/bugs/org.equeim.tremotesf/tremotesf-2.3.2-x86_6
 apk_url = "https://github.com/equeim/tremotesf-android/releases/download/2.3.2/app-fdroid-x86_64-release.apk"
 version_code = 4038
 boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
 show_touches = true
 
 [llm]

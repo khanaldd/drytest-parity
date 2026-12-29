@@ -530,6 +530,7 @@ class App:
                 snapshot_name=android.snapshot_name,
                 reverse_ports=android.reverse_ports,
                 grant=android.grant,
+                file_window=android.file_window,
                 files=tuple(self.config.directory / "files" / name for name in android.files),
                 old_files=tuple(sorted({path.name for path in self.config.directory.parent.glob("*/files/*")})),
                 account_app=NEXTCLOUD if android.nextcloud else "",

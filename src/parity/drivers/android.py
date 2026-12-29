@@ -450,6 +450,7 @@ class AndroidDriver:
         files: tuple[Path, ...] = (),
         old_files: tuple[str, ...] = (),
         account_app: str = "",
+        file_window: bool = False,
     ) -> None:
         self._adb = adb
         self._account_windows = ACCOUNT_WINDOWS.get(account_app, ())
@@ -477,6 +478,7 @@ class AndroidDriver:
         self._snapshot_name = snapshot_name
         self._reverse_ports = reverse_ports
         self._grant = grant
+        self._file_window = file_window
         self._files = files  # pushed to /sdcard/Download/ before the app starts
         self._old_files = old_files  # names under /sdcard/Download/ that this tool's sites use: cleared before that
         # Opened as a link the app handles itself (its own website's address), instead of the
@@ -660,7 +662,8 @@ class AndroidDriver:
         location = ""
         for attempt in range(attempts):
             location = self._location()
-            if location.startswith(self._package + "/"):
+            # Nextcloud Notes opens Android's list of accounts at once at its first start (2026-12-29).
+            if location.startswith(self._package + "/") or self._is_account_window(location):
                 return
             if attempt < attempts - 1:
                 self._sleep(1.0)
@@ -872,15 +875,21 @@ class AndroidDriver:
         allowed = {self._package}
         if self._allow_permissions and permission_click:
             allowed.update(("com.android.permissioncontroller", "com.google.android.permissioncontroller"))
-        if self._files:  # the site gives the phone files to choose from: Android's file picker is part of the task
+        # The site gives the phone files to choose from, or the app asks for a folder at its first start (Koharia, 2026-12-29):
+        # Android's file picker is part of the task.
+        if self._files or self._file_window:
             allowed.update(FILE_PICKERS)
-        if owner + "/" + (owner + activity if activity.startswith(".") else activity) in self._account_windows:
+        if self._is_account_window(location):
             allowed.add(owner)
         overlays = set(title.removeprefix("also on screen: ").split(", ")) if title.startswith("also on screen: ") else set()
         if self._isolation_failed or not sep or not activity or owner not in allowed or overlays - allowed:
             self._isolation_failed = True
             foreign = ", ".join(sorted(overlays - allowed)) or location or "nothing"
             raise EnvError(f"APK isolation failed: unknown or external foreground ({foreign})")
+
+    def _is_account_window(self, location: str) -> bool:
+        owner, _, activity = location.partition("/")
+        return owner + "/" + (owner + activity if activity.startswith(".") else activity) in self._account_windows
 
     def _reopen_after_back(self, location: str, title: str) -> bool:
         """The agent's own Back on the app's first screen led to the phone's home screen: open the app again.

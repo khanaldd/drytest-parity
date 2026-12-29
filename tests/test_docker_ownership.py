@@ -163,3 +163,14 @@ def test_local_env_override_does_not_mask_remote_context(tmp_path,monkeypatch):
     with pytest.raises(EnvError,match="verified local socket"):
         server.reset(SITE)
     assert not docker.mutations and state.read_bytes()==before
+
+
+def test_the_first_question_to_a_new_app_is_asked_again(monkeypatch):
+    from parity import dockersites
+
+    monkeypatch.setattr(dockersites.time, "sleep", lambda _: None)
+    answers = [(404, None), (429, None), (200, [])]
+    site = dockersites.SiteContext("x-1", "http://127.0.0.1:1", "u", "e", "p", print, str, http=lambda *_: answers.pop(0))
+    assert site.first_answer("http://127.0.0.1:1/boards", {}) == (200, []) and not answers
+    answers[:] = [(401, None)]
+    assert site.first_answer("http://127.0.0.1:1/boards", {})[0] == 401

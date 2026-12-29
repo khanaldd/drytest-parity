@@ -39,7 +39,7 @@ def _account(ctx: SiteContext) -> str:
     basic = base64.b64encode(f"{ctx.username}:{ctx.password}".encode()).decode()
     base = ctx.base_url.rstrip("/") + "/ocs/v2.php"
     headers = {"Authorization": f"Basic {basic}", "OCS-APIRequest": "true", "Accept": "application/json"}
-    status, answer = ctx.http("GET", f"{base}/cloud/users", headers)
+    status, answer = ctx.first_answer(f"{base}/cloud/users", headers)
     if status != 200:
         raise EnvError(f"Nextcloud did not list its users (HTTP {status})")
     if MIRA not in answer["ocs"]["data"]["users"]:

@@ -311,3 +311,18 @@ def test_the_phones_file_picker_belongs_only_to_a_site_that_gives_files(tmp_path
         else:
             with pytest.raises(EnvError, match="isolation failed"):
                 driver._check_owner(picker)
+    # Koharia asks for a folder at its first start, with no files given (2026-12-29).
+    driver = driver_with(FakeAdb(dumps=[APP_XML]))
+    driver._file_window = True
+    driver.isolate(setup=False)
+    driver._check_owner(picker)
+
+
+def test_an_app_that_opens_the_list_of_accounts_at_its_start_has_started():
+    """nextcloud-notes-1104 (2026-12-29); only for a site that names the other app."""
+    driver = driver_with(FakeAdb(dumps=[APP_XML]))
+    driver._location = lambda: "android/.accounts.ChooseTypeAndAccountActivity"
+    with pytest.raises(EnvError, match="is not in front"):
+        driver._ensure_app_in_front()
+    driver._account_windows = ACCOUNT_WINDOWS[NEXTCLOUD]
+    driver._ensure_app_in_front()
