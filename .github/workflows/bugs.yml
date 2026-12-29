@@ -22,7 +22,7 @@ on:
         description: "How many at the same time (at most 20 on a free account)"
         default: "10"
       after:
-        description: "Start when this run (its number) has ended; empty: now"
+        description: "Start when this run (its number) has ended; queue: when no other run is left (one such run at a time); empty: now"
         default: ""
   push:
     branches: ["try-*", "run-*", "muse-check"]
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      actions: read
+      actions: write # a run that waits for the whole queue starts itself again before GitHub's six hours are over
     outputs:
       bugs: ${{ steps.pick.outputs.bugs }}
       mode: ${{ steps.pick.outputs.mode }}
@@ -47,7 +47,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           AFTER: ${{ inputs.after }}
-        run: until [ "$(gh run view "$AFTER" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" = completed ]; do sleep 30; done
+          ASKED: ${{ inputs.bugs }}
+          MODE: ${{ inputs.mode }}
+          AT_ONCE: ${{ inputs.at_once }}
+        run: |
+          if [ "$AFTER" != queue ]; then
+            until [ "$(gh run view "$AFTER" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" = completed ]; do sleep 30; done
+            exit 0
+          fi
+          free=0 # a group starts the next one before it ends, so three looks in a row without another run mean the end
+          while [ "$free" -lt 3 ]; do
+            if [ "$SECONDS" -gt 18000 ]; then
+              gh workflow run bugs.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f bugs="$ASKED" -f mode="$MODE" -f at_once="$AT_ONCE" -f after=queue
+              gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"; sleep 300; exit 1
+            fi
+            others=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow bugs.yml --limit 30 --json databaseId,status \
+              --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length") || others=unknown
+            if [ "$others" = 0 ]; then free=$((free + 1)); else free=0; fi
+            sleep 60
+          done
       - id: pick
         env:
           ASKED: ${{ inputs.bugs }}
