@@ -24,6 +24,7 @@ A bug whose stage fails is recorded with the reason and the batch goes on with t
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -32,7 +33,6 @@ import subprocess
 import sys
 import time
 import urllib.request
-import zlib
 import tomllib
 from datetime import datetime
 from pathlib import Path
@@ -390,7 +390,7 @@ def free_gateway(gateways: list[str], used: list[str], order: str, looks: int = 
     able = [gateway for gateway in left if busy[gateway] < 1000]
     if not able:
         raise RuntimeError(f"no Muse account is left for the next run: {len(gateways)} given, {len(used)} used by this bug")
-    return min(able, key=lambda gateway: (busy[gateway], zlib.crc32(f"{order} {gateway}".encode())))
+    return min(able, key=lambda gateway: (busy[gateway], hashlib.sha256(f"{order} {gateway}".encode()).digest()))
 
 
 class Batch:
