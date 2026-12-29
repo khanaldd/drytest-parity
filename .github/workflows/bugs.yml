@@ -21,6 +21,9 @@ on:
       at_once:
         description: "How many at the same time (at most 20 on a free account)"
         default: "10"
+      after:
+        description: "Start when this run (its number) has ended; empty: now"
+        default: ""
   push:
     branches: ["try-*", "run-*", "muse-check"]
 permissions:
@@ -29,6 +32,9 @@ jobs:
   plan:
     if: inputs.mode != 'muse' && github.ref_name != 'muse-check' && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'muse'))
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       bugs: ${{ steps.pick.outputs.bugs }}
       mode: ${{ steps.pick.outputs.mode }}
@@ -37,6 +43,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { sparse-checkout: dataset/all-bugs.json, sparse-checkout-cone-mode: false }
+      - if: inputs.after != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTER: ${{ inputs.after }}
+        run: until [ "$(gh run view "$AFTER" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" = completed ]; do sleep 30; done
       - id: pick
         env:
           ASKED: ${{ inputs.bugs }}
