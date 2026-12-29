@@ -11,6 +11,7 @@ A phone that gives no reading is started anew as well."""
 from __future__ import annotations
 
 import os
+import re
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -92,3 +93,11 @@ def keep_fast(say: Callable[[str], None], log: Path, adb: Any = None) -> int | N
     say("PROBLEM: the phone does not answer after the new start either" if after is None
         else f"the phone reads a screen in {after} ms after the new start")
     return after
+
+
+def stop_apps(adb: Any = None) -> None:
+    """Stop every app that was installed on the phone; Android's own go on."""
+    sdk = Path(os.environ.get("ANDROID_HOME") or Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk")
+    adb = adb or Adb(serial=SERIAL, adb_path=str(sdk / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb")))
+    for package in re.findall(r"^package:([\w.]+)\s*$", adb.shell("pm list packages -3", check=False) or "", re.M):
+        adb.shell(f"am force-stop {package}", check=False)

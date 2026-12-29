@@ -541,6 +541,7 @@ class Batch:
             # Data left by an earlier run (2026-12-07: Firefly accounts made by a prepare call whose run was stopped
             # before its cleanup) would make the next run start from something other than a blank server.
             self.say(f"{slug}: resetting its server")
+            self.quiet_phone()
             code, output = self.command(["./servers.sh", "reset", slug], 900)
             if code != 0:
                 return f"server could not be reset (exit {code}): {output.strip().splitlines()[-1:]}"
@@ -549,6 +550,18 @@ class Batch:
         if code != 0:
             return f"server did not start (exit {code}): {output.strip().splitlines()[-1:]}"
         return ""
+
+    def quiet_phone(self) -> None:
+        """Stop the apps of the run before. One that is still signed in goes on asking with its old account, and a new
+        Nextcloud that gets many wrong sign-ins refuses everyone, its own set-up too (nextcloud-talk-5420, 2026-12-29)."""
+        if not os.environ.get("PARITY_AVD"):
+            return
+        from parity.drivers.android_speed import stop_apps
+
+        try:
+            stop_apps()
+        except Exception as exc:  # noqa: BLE001 - the phone is looked at before its next run
+            self.say(f"the phone's apps could not be stopped: {exc}")
 
     def one(self, slug: str, repeat: int = 1, repeats: int = 1, skip_done: bool = False) -> dict:
         """One repeat of one bug: the APK alone, the website, the APK with that website run's memory, each on a reset

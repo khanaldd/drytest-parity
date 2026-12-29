@@ -468,6 +468,7 @@ class AndroidDriver:
         self.not_responding = 0  # times Android's "isn't responding" dialog of the tested app was answered with Wait
         self._went_back = False  # the last action was the agent's own Back
         self._home: str | None = None  # the package of the phone's home screen
+        self._browser: str | None = None  # the package that opens web addresses, asked once
         self.left_app = ""  # what to tell the agent when that Back left the app
         self.reopened = 0  # times the app was opened again after such a Back
         self._seen_elements = False  # an observation of this driver has listed elements
@@ -922,13 +923,45 @@ class AndroidDriver:
         if not component:
             return False
         self._went_back = False
+        self._open_again(component)
+        self.left_app = "Back left the app: that was its first screen. The app is open again"
+        return True
+
+    def _return_from_browser(self, location: str, title: str) -> bool:
+        """A tap opened a web address in the phone's browser: close the browser and go back to the app.
+
+        Linkwarden's arrow beside a link opens the page itself, and both app runs of linkwarden-1617 ended there after
+        eight good steps (2026-12-29). A person would come back. Nothing is read or tapped in the browser, the agent
+        never sees it, and it is told what happened. Only the phone's own browser, and at most REOPENS times together
+        with the Back above; any other window still ends the run."""
+        if not self._isolated or self._isolation_failed or self.reopened >= REOPENS:
+            return False
+        shown = {location.partition("/")[0]}
+        if title.startswith("also on screen: "):
+            shown.update(title.removeprefix("also on screen: ").split(", "))
+        foreign = shown - {self._package, ""}
+        if len(foreign) != 1:
+            return False
+        if self._browser is None:
+            found = self._adb.shell("cmd package resolve-activity --brief -a android.intent.action.VIEW "
+                                    "-c android.intent.category.BROWSABLE -d http://example.com", check=False)
+            self._browser = next((line.strip().partition("/")[0] for line in reversed(found.splitlines())
+                                  if "/" in line and " " not in line.strip()), "")
+        component = self._launcher_component() if self._browser and foreign == {self._browser} else None
+        if not component:
+            return False
+        self._adb.shell(f"am force-stop {self._browser}", check=False)
+        self._open_again(component)
+        self.left_app = ("That opened a web page in the phone's browser, outside the app, where nothing of this task is done. The "
+                         "browser is closed and the app is in front again: use another control")
+        return True
+
+    def _open_again(self, component: str) -> None:
         self.reopened += 1
         if "does not exist" in self._adb.shell(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {component}",
                                                timeout=18, check=False):
             self._start_by_package()
         self._ensure_app_in_front()
-        self.left_app = "Back left the app: that was its first screen. The app is open again"
-        return True
 
     def _answer_not_responding(self, xml: str) -> bool:
         """Android's own dialog that the tested app isn't responding: tap Wait, as a person would, and read again.
@@ -1058,7 +1091,8 @@ class AndroidDriver:
             owner, _, words = reading.said.partition("\t")
             if owner == self._package and words.strip():
                 self.said = " ".join(words.split())[:200]
-            if self._reopen_after_back(observation.location, observation.title):
+            if (self._reopen_after_back(observation.location, observation.title)
+                    or self._return_from_browser(observation.location, observation.title)):
                 start, previous = time.monotonic(), None
                 continue
             self._check_owner(observation.location, observation.title, permission_click=True)
@@ -1134,7 +1168,8 @@ class AndroidDriver:
                 deadline = time.monotonic() + self._settle_timeout_s
                 continue
             observation = parse_hierarchy(xml, self._package, self._location())
-            if self._reopen_after_back(observation.location, observation.title):
+            if (self._reopen_after_back(observation.location, observation.title)
+                    or self._return_from_browser(observation.location, observation.title)):
                 previous = None
                 deadline = time.monotonic() + self._settle_timeout_s
                 continue
