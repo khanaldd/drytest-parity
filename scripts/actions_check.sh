@@ -17,6 +17,7 @@ stage() {  # name, command ...
     exit 1
   fi
 }
+adb() { timeout 90 "$(type -P adb)" "$@"; }  # no command to the phone may wait for ever
 quiet() {  # waits until the phone has settled after its first start: less than two of its processors busy, twice in a row
   local calm=0 try load
   for try in $(seq 1 36); do
@@ -41,11 +42,16 @@ opens() {  # the app is installed anew, opened, and its first screen is read as 
   quiet
   activity=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$package" | tail -1 | tr -d '\r')
   local before; before=$(adb shell pidof system_server)
-  adb shell am start -W -n "'$activity'" || { why "$before"; return 1; }
+  # `am start -W` never ends when the app goes on to another screen at once (2026-12-28: Etar, DAVx5, Nextcloud, ownCloud), and
+  # some apps name a start screen that cannot be opened by name (K-9): what counts is that the app runs, below.
+  timeout 40 "$(type -P adb)" shell am start -W -n "'$activity'"
+  if [ $? != 124 ] && ! adb shell pidof "$package" >/dev/null; then
+    adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$package"
+  fi
   sleep 15
   adb exec-out screencap -p > "$out/first-screen.png"
   adb shell uiautomator dump /sdcard/first.xml >/dev/null && adb shell cat /sdcard/first.xml > "$out/first-screen.xml"
-  adb shell pidof "$package" || { echo "$package does not run after its start"; return 1; }
+  adb shell pidof "$package" || { echo "$package does not run after its start"; why "$before"; return 1; }
   grep -oE '(text|content-desc)="[^"]{1,60}"' "$out/first-screen.xml" | head -12 || true  # some apps give no readable text
   return 0
 }

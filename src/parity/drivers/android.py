@@ -639,8 +639,17 @@ class AndroidDriver:
             output = self._adb.shell("am start " + intent, timeout=15, check=False)
             if "Error" not in output:
                 self._ensure_app_in_front(attempts=12)
+        if "Error" in output and "does not exist" in output:
+            # Android 17 names K-9's and Thunderbird's start screen but does not open it by that name (2026-12-28).
+            output = self._start_by_package()
+            if "Error" not in output:
+                self._ensure_app_in_front(attempts=12)
         if "Error" in output:
             raise EnvError(f"could not start {component}: {output.strip()[-300:]}")
+
+    def _start_by_package(self) -> str:
+        return self._adb.shell("am start --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
+                               f"-p {self._package}", timeout=15, check=False)
 
     def _ensure_app_in_front(self, attempts: int = 5) -> None:
         """A journey must start in the app under test, never in another app left on screen."""
@@ -900,8 +909,9 @@ class AndroidDriver:
             return False
         self._went_back = False
         self.reopened += 1
-        self._adb.shell(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {component}",
-                        timeout=18, check=False)
+        if "does not exist" in self._adb.shell(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {component}",
+                                               timeout=18, check=False):
+            self._start_by_package()
         self._ensure_app_in_front()
         self.left_app = "Back left the app: that was its first screen. The app is open again"
         return True

@@ -597,6 +597,13 @@ def test_open_refuses_to_start_a_journey_in_another_app():
     assert sum("dumpsys activity" in " ".join(call) for call in fake.calls) == 5  # it waited before giving up
 
 
+def test_a_start_screen_that_cannot_be_opened_by_name_is_opened_by_its_package():
+    fake = FakeAdb(replies={"getprop sys.boot_completed": "1", "resolve-activity": RESOLVED, f"LAUNCHER -p {PKG}": "Starting: Intent",
+                            f"LAUNCHER -n {PKG}": "Error type 3\nError: Activity class {x} does not exist."})
+    driver_with(fake, reset="none").open()
+    assert any(f"-p {PKG}" in " ".join(call) and "am start" in " ".join(call) for call in fake.calls)
+
+
 def test_open_reports_a_failed_start():
     fake = FakeAdb(replies={"getprop sys.boot_completed": "1", "resolve-activity": RESOLVED,
                             "am start": "Error: Activity class does not exist."})
