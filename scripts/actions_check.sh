@@ -46,7 +46,8 @@ opens() {  # the app is installed anew, opened, and its first screen is read as 
   adb exec-out screencap -p > "$out/first-screen.png"
   adb shell uiautomator dump /sdcard/first.xml >/dev/null && adb shell cat /sdcard/first.xml > "$out/first-screen.xml"
   adb shell pidof "$package" || { echo "$package does not run after its start"; return 1; }
-  grep -o 'text="[^"]\{1,60\}"' "$out/first-screen.xml" | head -12
+  grep -oE '(text|content-desc)="[^"]{1,60}"' "$out/first-screen.xml" | head -12 || true  # some apps give no readable text
+  return 0
 }
 if [ -f "docker/$bug/compose.yml" ]; then stage server bash servers.sh up "$bug"; fi
 stage probes bash run.sh check-site "$bug"

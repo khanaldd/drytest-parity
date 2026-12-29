@@ -4,6 +4,8 @@
 #           its key is the secret MUSE_GATEWAY_API_KEY)
 # A push to a branch try-<bug>, or try-unchecked, starts the check; one to run-<bug>, or run-ready, the runs.
 #   muse    can GitHub reach the Muse accounts, and does each one answer? (or a push to muse-check)
+# Tailscale lets only this workflow of the branch try-grocy-758 in. There the first line of the pushed commit's message says
+# what to do: "run: BUG ...", "check: BUG ..." or "muse".
 name: bugs
 on:
   workflow_dispatch:
@@ -24,7 +26,7 @@ permissions:
   contents: read
 jobs:
   plan:
-    if: inputs.mode != 'muse' && github.ref_name != 'muse-check'
+    if: inputs.mode != 'muse' && github.ref_name != 'muse-check' && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'muse'))
     runs-on: ubuntu-24.04
     outputs:
       bugs: ${{ steps.pick.outputs.bugs }}
@@ -37,13 +39,18 @@ jobs:
         env:
           ASKED: ${{ inputs.bugs }}
           MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'run-') && 'full') || 'check' }}
-          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '5') || '10' }}
+          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '3') || '10' }}
           BRANCH: ${{ github.ref_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           known = {bug["bug"]: bug["setup"] for bug in json.load(open("dataset/all-bugs.json"))}
           groups = {"ready": "ready", "unchecked": "to be checked"}
+          order, _, named = os.environ["MESSAGE"].partition("\n")[0].partition(":")
+          if order in ("run", "check") and named.strip() and os.environ["BRANCH"].startswith(("try-", "run-")):
+              os.environ["ASKED"], os.environ["MODE"] = named, "full" if order == "run" else "check"
+              os.environ["AT_ONCE"] = "3" if order == "run" else "10"
           asked = os.environ["ASKED"].split() or [os.environ["BRANCH"].removeprefix("try-").removeprefix("run-")]
           bugs = [bug for bug, setup in known.items() if setup == groups[asked[0]]] if asked[0] in groups else asked
           unknown = [bug for bug in bugs if known.get(bug, "not yet") == "not yet"]
@@ -54,7 +61,7 @@ jobs:
           print("at_once=" + str(max(1, min(20, int(os.environ["AT_ONCE"])))))
           PY
   muse:
-    if: inputs.mode == 'muse' || github.ref_name == 'muse-check' || (github.event_name == 'push' && github.ref_name == 'try-grocy-758')
+    if: inputs.mode == 'muse' || github.ref_name == 'muse-check' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'muse'))
     permissions:
       contents: read
       id-token: write

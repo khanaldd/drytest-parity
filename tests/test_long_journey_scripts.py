@@ -583,22 +583,25 @@ def test_each_run_of_a_bug_uses_another_free_muse_account(monkeypatch):
     import json
 
     import run_long_journeys
-    from run_long_journeys import free_gateway
+    from run_long_journeys import free_account
 
-    gateways = [f"http://muse:{port}/v1" for port in (8780, 8781, 8782, 8783, 8784)]
-    accounts = {8780: (True, 1), 8781: (True, 0), 8782: (True, 0), 8783: (False, 0), 8784: (True, 0)}  # ready, requests in progress
+    one, many, dead = "http://muse:8780/v1", "http://muse:8781/v1", "http://muse:8782/v1"
+    accounts = {one: [(8787, True, 1)], many: [(8788, True, 0), (8789, True, 0), (8790, False, 0), (8791, True, 0)]}  # port, ready, busy
 
     def health(address, timeout):
-        ready, busy = accounts[int(address.split(":")[2].split("/")[0])]
-        return io.StringIO(json.dumps({"accounts": [{"ready": ready, "duplicate": False, "busy": busy}]}))
+        gateway = address.removesuffix("/health") + "/v1"
+        if gateway == dead:
+            raise OSError("refused")
+        return io.StringIO(json.dumps({"accounts": [{"port": port, "ready": ready, "duplicate": False, "busy": busy}
+                                                    for port, ready, busy in accounts[gateway]]}))
 
     monkeypatch.setattr(run_long_journeys.urllib.request, "urlopen", health)
     used = []
     for run in ("alone", "website", "memory"):
-        used.append(free_gateway(gateways, used, f"grocy-758 1 {run}", looks=2, pause_s=0))
-    assert sorted(used) == [gateways[1], gateways[2], gateways[4]]  # not the busy one, not the one that is signed out
-    assert free_gateway(gateways, used, "x", looks=1) == gateways[0]  # only a busy one is left
-    first = {free_gateway(gateways, [], f"{slug} 1 alone", looks=1) for slug in ("grocy-758", "etar-1686", "k9-954", "wger-790")}
+        used.append(free_account([one, dead, many], used, f"grocy-758 1 {run}", looks=2, pause_s=0))
+    assert sorted(used) == [(many, "8788"), (many, "8789"), (many, "8791")]  # not the busy one, not the one that is signed out
+    assert free_account([one, dead, many], used, "x", looks=1) == (one, "8787")  # only a busy one is left
+    first = {free_account([many], [], f"{slug} 1 alone", looks=1) for slug in ("grocy-758", "etar-1686", "k9-954", "wger-790", "capy-983")}
     assert len(first) > 1
     with pytest.raises(RuntimeError, match="no Muse account is left"):
-        free_gateway(gateways[3:4], [], "x", looks=1)
+        free_account([dead], [], "x", looks=1)
