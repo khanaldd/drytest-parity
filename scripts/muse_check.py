@@ -11,6 +11,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import sys
 import time
 import urllib.error
@@ -54,7 +55,12 @@ def look(host: str, port: str, key: str) -> list[tuple[str, bool, str]]:
     try:
         _, health, _ = call(root + "/health", timeout=20)
     except Exception as exc:  # noqa: BLE001 - every port gets its line
-        return [(port, False, re.sub(re.escape(host), "(server)", f"no connection: {exc}")[:120])]
+        said = re.sub(re.escape(host), "(server)", str(exc))[:120]
+        if "refused" in said:
+            said = "the computer answers, but nothing listens on this port of its Tailscale address"
+        elif "timed out" in said:
+            said = "no reply at all: an access rule of Tailscale or a firewall drops it"
+        return [(port, False, said)]
     accounts = health.get("accounts", [])
     good = [str(a["port"]) for a in accounts if a.get("ready") and not a.get("duplicate")]
     rows = [(f"{port} account {a['port']}", False, "signed in twice" if a.get("duplicate") else "not signed in or not ready")
@@ -70,6 +76,12 @@ def main() -> int:
         rows = [row for part in pool.map(lambda port: look(host, port, key), ports) for row in part]
     text = [f"{name}: {'OK' if good else 'NOT OK'}, {said}" for name, good, said in rows]
     print("\n".join(text))
+    for port in ("8787", "9999"):  # an account's own port, which must stay closed, and one nobody uses: what does "no" look like here?
+        try:
+            socket.create_connection((host, int(port)), 8).close()
+            text.append(f"for comparison, port {port}: OPEN" + (", but it checks no key and should be closed" if port == "8787" else ""))
+        except OSError as exc:
+            text.append(f"for comparison, port {port}: {'refused' if isinstance(exc, ConnectionRefusedError) else 'no reply'}")
     good = sum(ok for _, ok, _ in rows)
     print(f"::{'notice' if good >= 3 else 'error'} title=Muse::{good} accounts can be used%0A" + "%0A".join(text))
     return 0 if good >= 3 else 1
