@@ -368,29 +368,33 @@ def aggregate(rows: list[dict]) -> list[str]:
     return lines
 
 
-def free_gateway(gateways: list[str], used: list[str], order: str, looks: int = 8, pause_s: float = 1.0) -> str:
-    """The Muse gateway (one account each) for a bug's next run: one this bug has not used, with no request in progress.
+def free_account(gateways: list[str], used: list[tuple[str, str]], order: str, looks: int = 8, pause_s: float = 1.0) -> tuple[str, str]:
+    """(gateway, account) for a bug's next run: a Muse account this bug has not used, with no request in progress. One
+    gateway may have one account or many.
 
     Another one for each of the three runs, because Muse can now and then look into an account's other chats (2026-12-28:
     a word said in one new chat was known in the next, 1 of 15 tries). A free one, because an account answers one request
     at a time and waiting for another bug's test would count as this run's time. `order` varies which of the free ones is
     taken, so no account always gets the same kind of run. A gateway that does not answer is left out."""
-    left = [gateway for gateway in gateways if gateway not in used]
-    busy = dict.fromkeys(left, 0)
+    busy: dict[tuple[str, str], int] = {}
     for look in range(looks):
-        for gateway in left:
+        for gateway in gateways:
             try:
                 with urllib.request.urlopen(gateway.removesuffix("/v1") + "/health", timeout=20) as reply:  # noqa: S310
-                    accounts = [a for a in json.load(reply)["accounts"] if a["ready"] and not a["duplicate"]]
-                busy[gateway] += sum(a["busy"] for a in accounts) if accounts else 1000
+                    accounts = json.load(reply)["accounts"]
             except (OSError, ValueError, KeyError):
-                busy[gateway] += 1000
+                gateways = [other for other in gateways if other != gateway]
+                continue
+            for account in accounts:
+                if account["ready"] and not account["duplicate"]:
+                    key = (gateway, str(account["port"]))
+                    busy[key] = busy.get(key, 0) + account["busy"]
         if look + 1 < looks:
             time.sleep(pause_s)
-    able = [gateway for gateway in left if busy[gateway] < 1000]
+    able = [key for key in busy if key[0] in gateways and key not in used]
     if not able:
-        raise RuntimeError(f"no Muse account is left for the next run: {len(gateways)} given, {len(used)} used by this bug")
-    return min(able, key=lambda gateway: (busy[gateway], hashlib.sha256(f"{order} {gateway}".encode()).digest()))
+        raise RuntimeError(f"no Muse account is left for the next run: {len(busy)} ready, {len(used)} used by this bug")
+    return min(able, key=lambda key: (busy[key], hashlib.sha256(f"{order} {key}".encode()).digest()))
 
 
 class Batch:
@@ -521,9 +525,11 @@ class Batch:
             gateways, used = os.environ.get("PARITY_MUSE_GATEWAYS", "").split(), []
             for key, command in stages:
                 if gateways:
-                    used.append(free_gateway(gateways, used, f"{slug} {repeat} {key}"))
-                    self.env["PARITY_LLM_BASE_URL"] = used[-1]
-                    self.say(f"{label}: {key}: Muse account {gateways.index(used[-1]) + 1} of {len(gateways)}")
+                    used.append(free_account(gateways, used, f"{slug} {repeat} {key}"))
+                    kept = [part for part in os.environ.get("PARITY_LLM_HEADERS", "").split(";") if part.strip()]
+                    self.env["PARITY_LLM_BASE_URL"] = used[-1][0]
+                    self.env["PARITY_LLM_HEADERS"] = ";".join([*kept, f"x-muse-account={used[-1][1]}"])
+                    self.say(f"{label}: {key}: Muse account {used[-1][1]}")
                 if key == "memory":
                     if self.look_at_phone() is False:  # before "alone" one() has just looked
                         return row_of(slug, None, "phone did not answer after restart", repeat)
