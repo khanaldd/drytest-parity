@@ -99,15 +99,16 @@ def test_the_task_mode_comes_from_the_environment(monkeypatch):
         task_mode()
 
 
-def test_the_report_prompt_differs_from_the_normal_one_in_four_lines_two_rules_and_drops_the_notes_rule(monkeypatch):
+def test_the_report_prompt_differs_from_the_normal_one_in_four_lines_four_rules_and_drops_the_notes_rule(monkeypatch):
     normal, reported = SYSTEM_PROMPT.splitlines(), SYSTEM_PROMPT_REPORT.splitlines()
     # Report mode gives no notes beside the elements and no RUN MEMORY block, so that rule is left out (2026-12-10).
     notes = [index for index, line in enumerate(normal) if line.startswith("- Some elements end with a note")]
-    # Two rules of its own, for both app runs and the website: a mode is looked for on its own screen first (2026-12-23), and
-    # nothing is made or set that the report does not need.
+    # Four rules of its own, for both app runs and the website: a mode is looked for on its own screen first (2026-12-23),
+    # nothing is made or set that the report does not need, a sign-in is finished first, and the report's pause is kept (2026-12-29).
     own = [index for index, line in enumerate(reported) if line.startswith((
-        "- Look for a mode or an option on the very screen", "- Make a record, fill a field or change a setting only if"))]
-    assert len(notes) == 1 and len(own) == 2 and len(normal) + 1 == len(reported)
+        "- Look for a mode or an option on the very screen", "- Make a record, fill a field or change a setting only if",
+        "- After signing in, read the next screens", "- When the report says that something happens by itself"))]
+    assert len(notes) == 1 and len(own) == 4 and len(normal) + 3 == len(reported)
     del normal[notes[0]]
     for index in reversed(own):
         del reported[index]
