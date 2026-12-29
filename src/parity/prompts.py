@@ -144,7 +144,8 @@ _REPORT_BULLETS = (
      "nothing on the screen says so, take the sign-in as done and open nothing to check it.\n"
      # The run with memory saved at once and the bug could not come up; the run without it waited (avocook-129, 2026-12-29).
      "- When the report says that something happens by itself a moment after an action (\"after a few seconds\", \"while I was "
-     "typing\"), choose \"wait\" once right after that action, before you save, leave the screen or do anything else.\n"),
+     "typing\"), choose \"wait\" once right after that action, before you save, leave the screen or do anything else. If it is something this "
+     "screen would show and it does not show it yet, choose \"wait\" one more time.\n"),
     (re.compile(r"- Some elements end with a note after \"<-\"\..*?already seen more than once\.\n", re.S), ""),
 )
 

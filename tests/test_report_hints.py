@@ -103,7 +103,23 @@ def test_a_run_whose_save_shows_only_later_still_gives_hints():
         "Paste the tracks", "Create the sync"]
     # A run that got stuck has still shown what it met until then.
     assert len(report_hints.website_steps(record(steps=steps, status="stalled"))) == 2
-    assert report_hints.website_steps(record(steps=steps[2:], status="stalled")) == []
+    # One that entered nothing leaves at least where it went; one that says it is done must have entered something.
+    assert [row["intent"] for row in report_hints.website_steps(record(steps=steps[2:], status="stalled"))] == ["Look at the resulting order"]
+    assert report_hints.website_steps(record(steps=steps[2:], status="completed")) == []
+
+
+def test_a_website_run_that_leaves_nothing_says_so_to_the_app_run(monkeypatch):
+    from parity.orchestrator import usable_guide
+
+    monkeypatch.setenv("PARITY_TASK", "report")
+    empty = record(steps=[step(1, "Scroll down", "scroll")], status="stuck")
+    client = Client(lists([PRODUCT]))
+    assert report_hints.prepare(client, empty)["reason"] == "no_steps"
+    assert usable_guide(empty) and report_hints.website_memory(empty) == "none"
+    assert any(report_hints.NOTHING in line for line in report_hints.sheet(empty, {}))
+    part = record(steps=[step(1, "Open the list", name="Lists")], status="stuck")
+    report_hints.prepare(Client(lists([PRODUCT])), part)
+    assert report_hints.website_memory(part) == "partial"
 
 
 def test_a_typed_address_or_a_text_of_several_lines_does_not_hide_its_step():
@@ -171,10 +187,10 @@ def test_the_sheet_survives_saving_and_its_lines_are_numbered_through():
     assert report_hints.line_count([]) == 0
 
 
-def test_a_failed_call_leaves_the_memory_as_it_was():
+def test_a_failed_call_leaves_no_sheet():
     run = record()
     audit = report_hints.prepare(Client(PolicyError("lost"), PolicyError("lost")), run)
-    assert audit["reason"] == "PolicyError" and report_hints.sheet(run, {"run_tag": "x"}) == []
+    assert audit["reason"] == "PolicyError" and report_hints.website_memory(run) == "none"
     assert report_hints.sheet(None, {}) == []
 
 

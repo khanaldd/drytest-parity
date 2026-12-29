@@ -95,12 +95,13 @@ def failed_launch(results: Path, slug: str, run: str) -> bool:
         return False
 
 
-def verified_handoff(results: Path, slug: str, run: str, output: str, partial: bool = False) -> bool:
+def verified_handoff(results: Path, slug: str, run: str, output: str, partial: bool = False,
+                     nothing: bool = False) -> bool:
     """Inspect the numbered website run before resetting the server for the APK. `partial`: the hints of a run that got
-    stuck will do."""
+    stuck will do. `nothing`: also a run that left only the note that there is nothing."""
     from parity.errors import ConfigError
     from parity.memory import MemoryStore
-    from parity.report_hints import has_sheet
+    from parity.report_hints import has_sheet, website_memory
     from parity.report_memory import usable_report
 
     task = case_mode(ROOT, slug)
@@ -113,7 +114,8 @@ def verified_handoff(results: Path, slug: str, run: str, output: str, partial: b
             record = store.load_reference(journey)
             if not record or record.journey_id != journey or not (
                     usable_report(record, task=task)
-                    or task == "report" and has_sheet(record) and (partial or record.status == "completed")):
+                    or task == "report" and has_sheet(record) and (nothing or website_memory(record) != "none")
+                    and (partial or nothing or record.status == "completed")):
                 return False
     except (OSError, ConfigError, ValueError, KeyError, TypeError):
         return False
@@ -164,6 +166,8 @@ def row_of(slug: str, summary: dict | None, problem: str = "", repeat: int = 1) 
         row["protocol"] = summary.get("protocol", "legacy")
         row["journey_cost"] = summary.get("journey_cost", {})
         row["first_signature"] = summary.get("first_signature", {})
+        if summary.get("website_memory", "full") != "full":
+            row["website_memory"] = summary["website_memory"]
         if "guide_delivery" in summary:
             row["guide_delivery"] = summary["guide_delivery"]
         runs = summary.get("runs", {})
@@ -667,7 +671,7 @@ class Batch:
                 results = self.output_dir or self.root / "results"
                 if key == "website" and (code != 0 or not verified_handoff(results, slug, run, output)):
                     # Its saved record decides, not the exit code: an error after the record was saved costs nothing.
-                    usable = verified_handoff(results, slug, run, output, partial=True)
+                    usable, first_said = verified_handoff(results, slug, run, output, partial=True), output
                     # The website run only prepares the memory: a second try costs a minute or two, a bug without its
                     # memory run is lost for the comparison (three of the first eleven, 2026-12-22). What a stuck run
                     # found out is used only if the second one leaves nothing.
@@ -677,14 +681,16 @@ class Batch:
                     code, output = self.stage(f"{label}: website again", command, 3600, lambda _: True, attempts=1)
                     if REPORT_MUSE_ISOLATION_FAILED in output:
                         return row_of(slug, None, f"{key}: {REPORT_MUSE_ISOLATION_FAILED}", repeat)
-                    if MODEL_LOST.search(output) and not usable:
-                        return row_of(slug, None, f"{key}: the model went away in the second try", repeat)
-                    second = run_folder(output)
+                    second, said = run_folder(output), {run: first_said, run_folder(output): output}
                     if code == 0 and second and verified_handoff(results, slug, second, output, partial=True):
                         run = second
                     elif not usable:
-                        return row_of(slug, None, "guided APK skipped: two website runs gave no usable guide "
-                                                  f"({run}, {second or 'no run folder'})", repeat)
+                        # The app run is never left out for this: it gets the note that the website left nothing.
+                        left = [one for one in (second, run) if one and verified_handoff(results, slug, one, said[one], nothing=True)]
+                        if not left:
+                            return row_of(slug, None, f"no website run was recorded ({run}, {second or 'no run folder'})", repeat)
+                        run = left[0]
+                        self.say(f"{label}: neither website run left anything for the app; it runs without")
                     self.say(f"{label}: the memory comes from website {run}")
                 if key != "website" and failed_launch(results, slug, run):
                     self.say(f"{label}: {key} Android launch failed before the task. Retrying once on a clean server")
@@ -708,7 +714,9 @@ class Batch:
         first = row.get("first_signature") or {}
         self.say(f"{label}: alone {row['alone']['verdict']} ({row['alone']['steps']} steps, bug "
                  f"{(first.get('alone') or {}).get('step', '-')}), with memory {row['memory']['verdict']} "
-                 f"({row['memory']['steps']} steps, bug {(first.get('memory') or {}).get('step', '-')})")
+                 f"({row['memory']['steps']} steps, bug {(first.get('memory') or {}).get('step', '-')})"
+                 + {"partial": "; the website run did not finish, the app had what it left",
+                    "none": "; the website run left nothing, the app had no memory"}.get(row.get("website_memory"), ""))
         return row
 
 

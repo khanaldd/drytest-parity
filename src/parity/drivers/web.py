@@ -45,7 +45,9 @@ _OVERLAY_DRAW_JS = r"""
     'box-shadow:0 2px 8px rgba(0,0,0,.3);';
   root.appendChild(label);
   if (element !== null) {
-    const el = document.querySelector('[' + attr + '="' + element + '"]');
+    const find = (at) => at.querySelector('[' + attr + '="' + element + '"]')
+      || Array.from(at.querySelectorAll('*')).reduce((hit, e) => hit || (e.shadowRoot ? find(e.shadowRoot) : null), null);
+    const el = find(document);
     if (el) {
       el.scrollIntoView({block: 'nearest', inline: 'nearest'});
       const r = el.getBoundingClientRect();
@@ -84,7 +86,28 @@ _DRAWN_BOXES = '[contenteditable="true"] li > input[type=checkbox], [contentedit
 
 _COLLECT_JS = r"""
 ([attr, maxElements, alertSelectors, firstId = 0]) => {
-  for (const el of document.querySelectorAll('[' + attr + ']')) el.removeAttribute(attr);
+  // A page can hold a part of itself in an open shadow root, which querySelectorAll and innerText leave out: all of wger's
+  // content (routines, plans) is in one, and its website runs saw the menu and nothing else (2026-12-29). `all` looks in
+  // there too, in the order of the page; `up` is closest() across the border. A page without one is read as before.
+  const inside = (root) => Array.prototype.filter.call(root.querySelectorAll('*'), (el) => el.shadowRoot);
+  const shadowed = inside(document).length > 0;
+  const deep = (root, sel) => {
+    const found = [];
+    for (const el of root.querySelectorAll('*')) {
+      if (el.matches(sel)) found.push(el);
+      if (el.shadowRoot) for (const inner of deep(el.shadowRoot, sel)) found.push(inner);
+    }
+    return found;
+  };
+  const all = (sel) => shadowed ? deep(document, sel) : document.querySelectorAll(sel);
+  const up = (el, sel) => {
+    for (let at = el; at; at = at.getRootNode().host) {
+      const hit = at.closest(sel);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  for (const el of all('[' + attr + ']')) el.removeAttribute(attr);
 
   const drawnBoxes = '[contenteditable="true"] li > input[type=checkbox], [contenteditable=""] li > input[type=checkbox]';
   const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
@@ -94,7 +117,7 @@ _COLLECT_JS = r"""
     if (r.width < 1 || r.height < 1) return false;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none') return false;
-    if (el.closest('[aria-hidden="true"], [inert]')) return false;
+    if (up(el, '[aria-hidden="true"], [inert]')) return false;
     return true;
   };
 
@@ -193,7 +216,7 @@ _COLLECT_JS = r"""
     const by = el.getAttribute('aria-labelledby');
     if (by) {
       const text = norm(by.split(/\s+/).map((id) => {
-        const ref = document.getElementById(id);
+        const ref = (el.getRootNode().getElementById ? el.getRootNode() : document).getElementById(id);
         return ref ? ref.innerText : '';
       }).join(' '));
       if (text) return text;
@@ -246,7 +269,7 @@ _COLLECT_JS = r"""
 
   const elements = [];
   let truncated = false;
-  const candidates = document.querySelectorAll(
+  const candidates = all(
     'a, button, input, textarea, select, summary, [role], [tabindex], [contenteditable=""], [contenteditable="true"]');
   for (const el of candidates) {
     const role = roleOf(el);
@@ -283,7 +306,7 @@ _COLLECT_JS = r"""
     const id = firstId + elements.length;
     el.setAttribute(attr, String(id));
     elements.push({ id, band: bandOf(el), role, name: cut(nameOf(el, role), 100), value, checked, options, actions,
-      enabled: !disabled, focused: el === document.activeElement,
+      enabled: !disabled, focused: el === (el.getRootNode().activeElement || null),
       required: !!el.required || el.getAttribute("aria-required") === "true",
       invalid: el.matches(".is-invalid, [aria-invalid=true]"),
       selected: el.getAttribute("aria-selected") === "true",
@@ -294,7 +317,7 @@ _COLLECT_JS = r"""
   // on that square ticks it, not one on the text. Nextcloud's editor listed none of them, and the website run of a report about
   // ticking them tried 57 steps in vain (Deck #1720, 2026-12-23). The rows get no mark of ours: an editor that watches its own
   // text draws them anew, without it. They are found by their place among the boxes instead (`drawn`).
-  Array.from(document.querySelectorAll(drawnBoxes)).forEach((box, nth) => {
+  Array.from(all(drawnBoxes)).forEach((box, nth) => {
     const row = box.parentElement;
     if (visible(box) || !visible(row)) return;
     if (elements.length >= maxElements) { truncated = true; return; }
@@ -311,7 +334,7 @@ _COLLECT_JS = r"""
   // The outermost such element is listed as 'clickable', unless a link or button already contains it.
   if (elements.length < maxElements) {
     // p, label and i too: Piwigo's album picker is a <p> with a pointer and a script handler (2026-12-07).
-    for (const el of document.querySelectorAll('div, li, tr, article, section, span, img, p, label, i')) {
+    for (const el of all('div, li, tr, article, section, span, img, p, label, i')) {
       if (el.hasAttribute(attr) || !visible(el)) continue;
       // A handler alone counts only for a small control: short text and nothing to use inside it. An app's whole
       // page often has one (to close its menus), and listing it would hide everything in it.
@@ -320,7 +343,7 @@ _COLLECT_JS = r"""
       if (getComputedStyle(el).cursor !== 'pointer' && !(handled(el) && small())) continue;
       const parent = el.parentElement;
       if (parent && getComputedStyle(parent).cursor === 'pointer') continue;
-      if (el.closest('[' + attr + ']')) continue;
+      if (up(el, '[' + attr + ']')) continue;
       // A photo in a grid: a box without a word that holds one picture goes by the picture's name. Immich 1.83 shows its
       // photos so, with the pointer only while the mouse is over one: none was listed, and two website runs of 41 and 52
       // steps could not open a photo (immich-4691, 2026-12-24).
@@ -340,19 +363,22 @@ _COLLECT_JS = r"""
     '[aria-live="assertive"]'].concat(alertSelectors).join(', ');
   // Spread, not Array.from(new Set(...)): some sites replace Array.from (qBittorrent's MooTools wraps a Set in an
   // array instead of converting it), which turned this list into [Set].
-  const alerts = [...new Set(Array.prototype.slice.call(document.querySelectorAll(alertQuery))
+  const alerts = [...new Set(Array.prototype.slice.call(all(alertQuery))
     .filter(visible).map((e) => cut(norm(e.innerText), 300)).filter(Boolean))];
-  const headings = Array.from(document.querySelectorAll('h1, h2, h3'))
+  const headings = Array.from(all('h1, h2, h3'))
     .filter(visible).map((e) => cut(norm(e.innerText), 120)).filter(Boolean).slice(0, 12);
   const main = document.querySelector('main, [role="main"]') || document.body;
-  const text = main ? cut(norm(main.innerText), 1500) : '';
+  const inShadow = (root) => inside(root).filter(visible).map((host) => Array.from(host.shadowRoot.children)
+    .filter((e) => !/^(STYLE|SCRIPT|LINK|TEMPLATE)$/.test(e.tagName) && visible(e)).map((e) => e.innerText).join(' ')
+    + ' ' + inShadow(host.shadowRoot)).join(' ');
+  const text = main ? cut(norm(main.innerText + (shadowed ? ' ' + inShadow(main) : '')), 1500) : '';
 
-  const groups = Array.from(document.querySelectorAll(
+  const groups = Array.from(all(
     "tr, [role=row], .list-group-item, .card-body, .form-group, [role=listitem], [role=status], .product-info"))
     .filter(visible).map(e => norm(e.innerText)).filter(t => t && t.length < 240);
   // Project only cells from one visible row using the visible column headers.
   // Exclude extra columns such as a product group, row number or expiry date.
-  for (const table of document.querySelectorAll("table")) {
+  for (const table of all("table")) {
     const head = table.tHead?.rows[0];
     if (!head || !visible(head)) continue;
     const headers = [...head.cells].map(c => visible(c) ? norm(c.innerText).toLowerCase() : "");
@@ -367,7 +393,7 @@ _COLLECT_JS = r"""
   }
   // A detail card can be long. Keep its own heading plus each visible labelled value,
   // never concatenating unrelated rows or looking outside the nearest card.
-  for (const card of document.querySelectorAll(".card-body, [role=region], [role=article]")) {
+  for (const card of all(".card-body, [role=region], [role=article]")) {
     const names = [...card.querySelectorAll("h2,h3,[role=heading]")].filter(visible);
     if (names.length !== 1) continue;
     for (const label of card.querySelectorAll(":scope > strong, :scope > dt")) {
@@ -377,14 +403,21 @@ _COLLECT_JS = r"""
       }
     }
   }
-  for (const e of document.querySelectorAll(".invalid-feedback, .field-validation-error, [aria-live=assertive]")) {
+  for (const e of all(".invalid-feedback, .field-validation-error, [aria-live=assertive]")) {
     if (visible(e) && norm(e.innerText)) alerts.push(cut(norm(e.innerText), 180));
   }
   return { url: location.href, title: document.title, elements, alerts, headings, text, truncated, groups };
 }
 """
 
-_QUIET_JS = "() => document.body ? document.body.innerText.length + ':' + document.getElementsByTagName('*').length : '0'"
+_QUIET_JS = """() => {
+  if (!document.body) return '0';
+  let nodes = 0, letters = document.body.innerText.length;
+  const count = (root) => { for (const el of root.querySelectorAll('*')) { nodes++;
+    if (el.shadowRoot) { letters += el.shadowRoot.textContent.length; count(el.shadowRoot); } } };
+  count(document);
+  return letters + ':' + nodes;
+}"""
 
 
 # How far the page, or else its biggest scrolling area, is scrolled: 'page at the top', 'page at 45%',
@@ -399,7 +432,8 @@ _SCROLL_POSITION_JS = """
   const root = document.scrollingElement || document.documentElement;
   if (root.scrollHeight > root.clientHeight + 4) return say('page', root);
   let target = null, best = 0;
-  for (const el of document.querySelectorAll('*')) {
+  const every = (root) => Array.from(root.querySelectorAll('*')).flatMap((el) => el.shadowRoot ? [el, ...every(el.shadowRoot)] : [el]);
+  for (const el of every(document)) {
     const style = getComputedStyle(el);
     if (!/(auto|scroll)/.test(style.overflowY) || el.scrollHeight <= el.clientHeight + 4) continue;
     const r = el.getBoundingClientRect();
@@ -420,7 +454,8 @@ _SCROLL_SCRIPT = """
     if (root.scrollTop !== before) return 'page';
   }
   let target = null, best = 0;
-  for (const el of document.querySelectorAll('*')) {
+  const every = (root) => Array.from(root.querySelectorAll('*')).flatMap((el) => el.shadowRoot ? [el, ...every(el.shadowRoot)] : [el]);
+  for (const el of every(document)) {
     const style = getComputedStyle(el);
     if (!/(auto|scroll)/.test(style.overflowY) || el.scrollHeight <= el.clientHeight + 4) continue;
     const r = el.getBoundingClientRect();
@@ -440,7 +475,8 @@ _SCROLL_SCRIPT = """
 # on that spot reaches (elementFromPoint gives the topmost element there; null outside the window).
 _OWN_SPOT_JS = """(el) => {
   const r = el.getBoundingClientRect();
-  const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  const root = el.getRootNode();
+  const top = (root.elementFromPoint ? root : document).elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   if (!top) return false;
   if (top === el || el.contains(top)) return true;
   const labels = el.labels || [];

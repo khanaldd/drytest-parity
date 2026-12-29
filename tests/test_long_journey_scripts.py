@@ -271,26 +271,29 @@ def test_blank_resets_the_server_before_every_run(tmp_path):
             web.state_after = web.state_before
         store.save_reference(web)
         calls.clear()
-        assert "guided APK skipped" in runner.one("x-1")["problem"]
-        # The website run is tried once more, on a clean server, before the bug's memory run is given up.
+        assert "no website run was recorded" in runner.one("x-1")["problem"]
+        # The website run is tried once more, on a clean server. These records hold no word for the app, as a real run's do.
         assert [call[0] for call in calls if call[0] != "./servers.sh"] == ["./app.sh", "./web.sh", "./web.sh"]
         assert sum(call[1] == "reset" for call in calls) == 3
 
 
 def test_a_stuck_website_run_is_repeated_and_its_hints_are_used_only_if_the_second_has_none(tmp_path):
     from parity.memory import MemoryStore
-    from parity.report_hints import KEY
+    from parity.report_hints import KEY, NOTHING
 
     def saved(run, hints, status):
         web = saved_website()
         web.state_after, web.status = web.state_before, status
         if hints:
             web.versions[KEY] = "do\tA soup"
+        elif hints is None:
+            web.versions[KEY] = f"course\t{NOTHING}"
         MemoryStore(tmp_path / f"results/x-1/runs/{run}/memory").save_reference(web)
 
-    for first, second, used in ((True, "completed", "run2"), (True, "", "run1"), (False, "stalled", "run2"), (False, "", "")):
+    for first, second, used in ((True, "completed", "run2"), (True, "", "run1"), (False, "stalled", "run2"), (False, "", ""),
+                                (None, "", "run1"), (None, None, "run2"), (True, None, "run1"), (None, "completed", "run2")):
         saved("run1", first, "stalled")
-        saved("run2", bool(second), second or "stalled")
+        saved("run2", None if second is None else bool(second), second or "stalled")
         calls, website = [], iter(("run1", "run2"))
 
         def command(args, timeout_s):
@@ -303,7 +306,7 @@ def test_a_stuck_website_run_is_repeated_and_its_hints_are_used_only_if_the_seco
         runner.command = command
         problem = runner.one("x-1")["problem"]
         given = [call[-1] for call in calls if "--reference-run" in call]
-        assert given == ([used] if used else []) and ("guided APK skipped" in problem) == (not used)
+        assert given == ([used] if used else []) and ("no website run was recorded" in problem) == (not used)
 
 
 def test_a_run_whose_model_went_away_is_repeated_once_in_every_arm(tmp_path):

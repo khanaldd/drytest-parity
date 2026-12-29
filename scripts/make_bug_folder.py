@@ -495,6 +495,12 @@ def make(slug: str, website_run: str, alone_run: str, memory_run: str, journey: 
         metrics[key] = {"steps": len(record.steps), "seconds": round(seconds, 2),
                         "tokens": usage[1] + usage[2] if usage and (usage[1] or usage[2]) else None}
     summary["journey_cost"] = metrics
+    if live is not None:
+        from parity.report_hints import website_memory
+        summary["website_memory"] = website_memory(ref)
+        if summary["website_memory"] != "full":
+            text += ("\nThe website run did not finish the report. " + (
+                "The app had what it left.\n" if summary["website_memory"] == "partial" else "It left nothing, so the app had no memory.\n"))
     delivery = records["memory"].versions
     if "guide_decisions" in delivery:
         summary["guide_delivery"] = dict(decisions=int(delivery["guide_decisions"]), chars=int(delivery["guide_chars"]))

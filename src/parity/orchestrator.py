@@ -1538,7 +1538,7 @@ def learn(
                 if confirm > 1:
                     app.log(f"{tag}  website run {number} of {confirm} completed")
             run = _agreed_reference(attempts)
-            if task_mode() == "report" and policy_kind == "llm" and run.steps:
+            if task_mode() == "report" and policy_kind == "llm":
                 _prepare_report_hints(app, run, tag, evidence)
             guide = derive_guide(run) if usable_guide(run) else None
             if app.run is not None:
