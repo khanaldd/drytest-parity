@@ -1,0 +1,25 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "parity-tag"
+   },
+   {
+    "chose": "parity-tag"
+   }
+  ],
+  "when": [
+   {
+    "probe": "photos",
+    "item": [
+     {
+      "field": "number_of_tags",
+      "op": "==",
+      "value": 1
+     }
+    ]
+   }
+  ],
+  "note": "more than one tag was picked, and the uploaded photo is stored with one tag only (the report: adding multiple tags when uploading photos only adds one tag)"
+ }
+}

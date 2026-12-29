@@ -1,0 +1,70 @@
+# Bug paperless-mobile-596: Paperless-ngx 2.20.13 with PostgreSQL 16.13 and Redis 7.4.8, the versions the crawl repository proved the bug
+# with, pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:17430. The probes read Paperless's own
+# API; there is no adapter. The server runs in UTC, Paperless's default: in the proof a server in the phone's zone (Perth) hid the bug.
+services:
+  broker:
+    image: redis:7.4.8@sha256:3e0669e42d4fe421c9dea0ba5fbc04d336b80b4f32a6c7d25bee3a1d089288a1
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+  db:
+    image: postgres:16.13@sha256:5d143123fdf80462d1778cd4f24b9f7ca13c87174bca19141fb194c5a1ebca59
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: paperless-mobile-596-local-test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperless -d paperless"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    volumes:
+      - paperless-mobile-596-db:/var/lib/postgresql/data
+  paperless:
+    image: paperlessngx/paperless-ngx:2.20.13@sha256:4b05bcd28e6923768000b5d247cbf2c66fd49bdc3f3b05955bd4f6790a638b01
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_started
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBPASS: paperless-mobile-596-local-test
+      PAPERLESS_SECRET_KEY: ${PARITY_PAPERLESS_MOBILE_596_PASSWORD:?run ./servers.sh up paperless-mobile-596}
+      PAPERLESS_ADMIN_USER: tester
+      PAPERLESS_ADMIN_PASSWORD: ${PARITY_PAPERLESS_MOBILE_596_PASSWORD:?run ./servers.sh up paperless-mobile-596}
+      PAPERLESS_TIME_ZONE: UTC
+    ports:
+      - "127.0.0.1:17430:8000"
+    volumes:
+      - paperless-mobile-596-data:/usr/src/paperless/data
+      - paperless-mobile-596-media:/usr/src/paperless/media
+      - paperless-mobile-596-consume:/usr/src/paperless/consume
+      - paperless-mobile-596-export:/usr/src/paperless/export
+volumes:
+  paperless-mobile-596-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-596-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-596-media:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-596-consume:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  paperless-mobile-596-export:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

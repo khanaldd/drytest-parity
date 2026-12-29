@@ -1,0 +1,54 @@
+# Bug vikunja-app-29: Vikunja app #29, select all and delete keeps a description that has a list (app 1.0.0-beta.2, Vikunja 2.9.1)
+# Dataset record: dataset/vikunja-app-29/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Vikunja 2.9.1 in Docker (./servers.sh up vikunja-app-29).
+
+name = "vikunja-app-29"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16050"
+api_url = "http://127.0.0.1:16050/api/v1"
+health_path = "/info"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_VIKUNJA_APP_29_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_VIKUNJA_APP_29_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "io.vikunja.app"
+host = "10.0.2.2:16050"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/io.vikunja.app/vikunja-app-1.0.0-beta.2-x86_64.apk"
+apk_url = "https://github.com/go-vikunja/app/releases/download/v1.0.0-beta.2/vikunja-app-1.0.0-beta.2-x86_64.apk"
+version_code = 1000002
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 20  # report mode: the app stores a change in the background
+
+[probes.tasks]
+path = "/tasks"
+keep = ["title", "description", "done"]
+sort_by = "title"

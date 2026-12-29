@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/bitfireAT/davx5-ose/issues/3159 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and the empty calendar Personal. On the phone DAVx5 4.5.22 is set up before the clock starts and syncs it.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. In Etar press + and type a title.
+2. Open the start date and choose 2026-12-19.
+3. Open the start time and set 18:00.
+4. Set the end time to 19:00, if it is not there yet.
+5. Save. DAVx5 uploads the event a little later; this is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Make a new event and give it a title.
+2. Set the start to 2026-12-19, 18:00 and the end to 19:00.
+3. Save.

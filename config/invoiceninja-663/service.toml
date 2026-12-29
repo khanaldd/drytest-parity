@@ -1,0 +1,56 @@
+# Bug invoiceninja-663: Invoice Ninja's older app #663, an expense counts as paid although the switch is off (app 5.0.160, Invoice Ninja 5.10.4)
+# Dataset record: dataset/invoiceninja-663/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Invoice Ninja 5.10.4 in Docker (./servers.sh up invoiceninja-663).
+
+name = "invoiceninja-663"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17420"
+api_url = "http://127.0.0.1:17420/api/v1"
+health_path = "/expenses?per_page=100"
+
+[api]
+auth_header = "X-API-TOKEN"
+auth_value = "{token}"
+token_env = "PARITY_INVOICENINJA_663_TOKEN"
+headers = { "X-Requested-With" = "XMLHttpRequest" }
+
+[account]
+username = "tester"
+email = "tester@example.com"
+password_env = "PARITY_INVOICENINJA_663_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.invoiceninja.app"
+host = "10.0.2.2:17420"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.invoiceninja.app/com.invoiceninja.app_160.apk"
+apk_url = "https://f-droid.org/archive/com.invoiceninja.app_160.apk"
+version_code = 160
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.expenses]
+# payment_date is set while an expense is marked as paid; payment_type_id is the chosen way of paying, or an empty text.
+path = "/expenses?per_page=100"
+items = "data"
+keep = ["amount", "payment_type_id", "payment_date"]
+sort_by = "amount"

@@ -1,0 +1,6 @@
+File:         AvoCook.apk
+URL:          https://github.com/Logarex/AvoCook/releases/download/v5.0.1/AvoCook.apk
+Package:      app.avocook.mobile
+Version:      5.0.1 (the proof names no versionCode)
+Size:         134792572 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix

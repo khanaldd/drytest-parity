@@ -1,0 +1,54 @@
+# Bug element-1506: Element #1506, a mention stands as a link in the plain text of a message (app 1.0.9, Synapse 1.21.2)
+# Dataset record: dataset/element-1506/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Synapse 1.21.2 with Element Web 1.7.13 in Docker (./servers.sh up element-1506).
+
+name = "element-1506"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16330"
+api_url = "http://127.0.0.1:16830"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_ELEMENT_1506_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_ELEMENT_1506_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "im.vector.app"
+host = "10.0.2.2:16330"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/im.vector.app/im.vector.app_40100090.apk"
+apk_url = "https://f-droid.org/archive/im.vector.app_40100090.apk"
+version_code = 40100090
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CONTACTS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.messages]
+# Every message with its plain text, and whether a mention stands in it as a link (docker/element-1506/adapter.py).
+path = "/messages"
+keep = ["room", "sender", "body", "mention", "link_in_body"]
+sort_by = "body"

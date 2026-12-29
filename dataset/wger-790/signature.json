@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "sessions",
+    "item": [
+     {
+      "field": "time_start",
+      "op": "matches",
+      "value": "^00:00"
+     },
+     {
+      "field": "time_end",
+      "op": "matches",
+      "value": "^00:00"
+     }
+    ]
+   }
+  ],
+  "note": "the workout session is stored from 00:00 to 00:00, whatever the time of the workout was (the report: the time just defaults to 00:00 and 00:00). A session that wger made itself has no times and does not count"
+ }
+}

@@ -87,7 +87,7 @@ def keep_fast(say: Callable[[str], None], log: Path, adb: Any = None) -> int | N
     say(f"the emulator {'hangs' if before is None else 'has become slow'}: it is started anew")
     if not restart_emulator(adb, str(emulator), avd, log):
         say("PROBLEM: the emulator did not come back within three minutes")
-        return before
+        return None
     after = reading_ms(adb)
     say("PROBLEM: the phone does not answer after the new start either" if after is None
         else f"the phone reads a screen in {after} ms after the new start")

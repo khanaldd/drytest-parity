@@ -1,0 +1,10 @@
+File:         seafile-2.2.45.apk
+URL:          https://github.com/haiwen/seadroid/releases/download/2.2.45/seafile-2.2.45.apk
+Package:      com.seafile.seadroid2
+Version:      2.2.45, versionCode 120
+Target SDK:   30
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         18168144 bytes
+SHA-256:      7d8f366964749f7df8380a7a97e71a2922f5c460df2faf0962e5f232f84315f5
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured (proof/evidence/apk-sha256.txt)
+Why this version: the last release before the fix; the reporter had 2.2.39

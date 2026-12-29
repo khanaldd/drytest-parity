@@ -1,0 +1,55 @@
+# Bug k9-954: K-9 Mail #954, a draft from another mail program loses its attachment when it is saved again (app 24.0)
+# Dataset record: dataset/k9-954/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: one mailbox in Dovecot, with Roundcube as its website, in Docker (./servers.sh up k9-954).
+
+name = "k9-954"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16310"
+api_url = "http://127.0.0.1:16810"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "{token}"
+token_env = "PARITY_K9_954_TOKEN"
+
+[account]
+username = "tester@example.test"
+password_env = "PARITY_K9_954_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.fsck.k9"
+host = "10.0.2.2:16310"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.fsck.k9/k9mail-24.0.apk"
+apk_url = "https://github.com/thunderbird/thunderbird-android/releases/download/K9MAIL_24_0/k9mail-24.0.apk"
+version_code = 39046
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CONTACTS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 60  # report mode: the app uploads a change some seconds after it was made
+
+[probes.drafts]
+# The messages in the folder Drafts with the number of their attachments (docker/k9-954/desk.py). from_start: the draft of the start
+# data, as it was or edited.
+path = "/drafts"
+keep = ["subject", "text", "attachments", "files", "from_start"]
+sort_by = "subject"

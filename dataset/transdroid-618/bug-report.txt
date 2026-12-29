@@ -1,0 +1,78 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"magnet link space handling"
+Link:      https://github.com/erickok/transdroid/issues/618
+Opened:    2022-08-05 by Bijiont
+State:     closed (completed), closed 2024-10-10
+Fix:       https://github.com/erickok/transdroid/pull/632, in 2.5.25
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (Bijiont, 2022-08-05)
+------------------------------------------------------------------------------------------------
+Clicking magnet links from websites any %20 in the filename are ignored resulting in torrent filename with no spaces in Qbittorrent. Behavior only happens from web, clicking the item from Transdroid search doesn't produce the issue.
+
+Example:
+magnet:?xt=urn:btih:XWONC453ILPKFUTYPR7JRQYH3IGK5YAB&dn=%5BSubsPlease%5D%20Made%20in%20Abyss%20-%20Retsujitsu%20no%20Ougonkyou%20-%2001%20%28720p%29%20%5BD21BAA11%5D.mkv&xl=209942958&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Ftracker.coppersurfer.tk%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2F9.rarbg.to%3A2710%2Fannounce&tr=udp%3A%2F%2F9.rarbg.me%3A2710%2Fannounce&tr=udp%3A%2F%2Ftracker.leechers-paradise.org%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.internetwarriors.net%3A1337%2Fannounce&tr=udp%3A%2F%2Ftracker.cyberia.is%3A6969%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker3.itzmx.com%3A6961%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce&tr=udp%3A%2F%2Ftracker.tiny-vps.com%3A6969%2Fannounce&tr=udp%3A%2F%2Fretracker.lanta-net.ru%3A2710%2Fannounce&tr=http%3A%2F%2Fopen.acgnxtracker.com%3A80%2Fannounce&tr=wss%3A%2F%2Ftracker.openwebtorrent.com
+
+Qbittorrent 4.4.3.1 on Windows 10.
+Transdroid configured with Windows OS in optional.
+
+------------------------------------------------------------------------------------------------
+COMMENT (bwitt, 2022-11-06)
+------------------------------------------------------------------------------------------------
+In my experience it's just the title that doesn't have spaces; the actual file inside which is being written to has spaces.   Is that how it is for you?  or does the actual file on disk not have spaces?
+
+qBittorrent 4.3.9 on Linux
+
+------------------------------------------------------------------------------------------------
+COMMENT (bwitt, 2022-11-06)
+------------------------------------------------------------------------------------------------
+It appears to be stripping the whitespace here:
+https://github.com/erickok/transdroid/blob/aadddd0d3ac926bb376e956e2d2451f7d91ff638/app/src/main/java/org/transdroid/daemon/task/AddByMagnetUrlTask.java#L35
+
+------------------------------------------------------------------------------------------------
+COMMENT (bwitt, 2022-11-06)
+------------------------------------------------------------------------------------------------
+Was added here https://github.com/erickok/transdroid/pull/551
+
+------------------------------------------------------------------------------------------------
+COMMENT (bwitt, 2022-11-06)
+------------------------------------------------------------------------------------------------
+~maybe we could replace only ` ` (actual space) instead of `\\s` (any whitespace chars including `%20`)~ no that doesn't work
+
+------------------------------------------------------------------------------------------------
+COMMENT (Bijiont, 2022-11-06)
+------------------------------------------------------------------------------------------------
+> In my experience it's just the title that doesn't have spaces; the actual file inside which is being written to has spaces. Is that how it is for you? or does the actual file on disk not have spaces?
+> 
+> qBittorrent 4.3.9 on Linux
+
+That is correct, the spaces only appear in QB under the "Name" section. I am not sure if this is the same as Title as mentioned.
+
+I understand this may fall into "can't please everyone", I didn't see it was something added.
+
+------------------------------------------------------------------------------------------------
+COMMENT (bwitt, 2022-11-07)
+------------------------------------------------------------------------------------------------
+Do magnet links always need `%20` for space or is it somehow possible for them to have literal spaces in them?
+
+------------------------------------------------------------------------------------------------
+COMMENT (Bijiont, 2022-11-07)
+------------------------------------------------------------------------------------------------
+> Do magnet links always need `%20` for space or is it somehow possible for them to have literal spaces in them?
+
+Unsure, all magnet links I have used all contain %20 for spaces.
+
+------------------------------------------------------------------------------------------------
+COMMENT (MyGitHub5, 2022-11-09)
+------------------------------------------------------------------------------------------------
+%20 Should be Space and it's remove
+
+Please Fix This...
+
+------------------------------------------------------------------------------------------------
+COMMENT (MyGitHub5, 2023-12-08)
+------------------------------------------------------------------------------------------------
+Up

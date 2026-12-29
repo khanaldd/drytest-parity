@@ -1,0 +1,54 @@
+# Bug nextcloud-talk-5420: Nextcloud Talk #5420, a mention is lost when the space after it is removed (app 22.0.2, Nextcloud 32.0.0 with Talk 22.0.2)
+# Dataset record: dataset/nextcloud-talk-5420/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Nextcloud 32.0.0 with the Talk app 22.0.2 in Docker (./servers.sh up nextcloud-talk-5420).
+
+name = "nextcloud-talk-5420"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16350"
+api_url = "http://127.0.0.1:16850"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_NEXTCLOUD_TALK_5420_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_NEXTCLOUD_TALK_5420_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.nextcloud.talk2"
+host = "10.0.2.2:16350"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.nextcloud.talk2/nextcloud-talk-22.0.2.apk"
+apk_url = "https://github.com/nextcloud/talk-android/releases/download/v22.0.2/nextcloud-talk-22.0.2.apk"
+version_code = 220000290
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.messages]
+# What the user wrote, whom it mentions, and whether Mira's name stands in it as plain text (docker/nextcloud-talk-5420/adapter.py).
+path = "/messages"
+keep = ["room", "message", "mentions", "name_without_mention"]
+sort_by = "message"

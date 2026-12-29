@@ -1,0 +1,59 @@
+# Bug findroid-406: Findroid #406, a film watched to the end offline stays in progress on the server (app 0.12.0, Jellyfin 10.8.10)
+# Dataset record: dataset/findroid-406/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Jellyfin 10.8.10 in Docker (./servers.sh up findroid-406).
+
+name = "findroid-406"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:16130"
+api_url = "http://127.0.0.1:16130"
+health_path = "/Users/Me"
+account_field = "Name"
+
+[api]
+auth_header = "X-Emby-Token"
+auth_value = "{token}"
+token_env = "PARITY_FINDROID_406_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_FINDROID_406_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "dev.jdtech.jellyfin"
+host = "10.0.2.2:16130"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/dev.jdtech.jellyfin/findroid-v0.12.0-libre-x86_64.apk"
+apk_url = "https://github.com/jarnedemeulemeester/findroid/releases/download/v0.12.0/findroid-v0.12.0-libre-x86_64.apk"
+version_code = 20
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 600  # report mode: the server ends the playback that the app left open, and stores its place, some minutes after the sync
+
+[probes.films]
+# The one user, and with him what the server keeps about the one film: watched or not, and the place to go on from (in units of
+# 100 nanoseconds: 600000000 are a minute).
+path = "/Users"
+detail = "/Users/{Id}/Items?Recursive=true&IncludeItemTypes=Movie"
+detail_at = "Items.0"
+keep = ["Name", "UserData.Played", "UserData.PlaybackPositionTicks"]
+sort_by = "Name"

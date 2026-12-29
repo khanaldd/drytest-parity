@@ -1,0 +1,10 @@
+File:         Komelia-0.18.1-android-universal.apk
+URL:          https://github.com/Snd-R/Komelia/releases/download/0.18.1/Komelia-0.18.1-android-universal.apk
+Package:      io.github.snd_r.komelia
+Version:      0.18.1, versionCode 15
+Target SDK:   36
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         92120100 bytes
+SHA-256:      b749fe941298130933486a76a22e5adf76f635f8196ef6a7cb811b331b275798
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof names for GitHub's release file (proof/apk-before.txt)
+Why this version: the reporter's version ("1.17.0 and 0.18.1"), the last one before the fix

@@ -1,0 +1,56 @@
+# Bug koharia-72: Koharia #72, a book marked as unread stays read in Komga (app 0.3.0, Komga 1.27.1)
+# Dataset record: dataset/koharia-72/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: docker/koharia-72 (./servers.sh up koharia-72).
+
+name = "koharia-72"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17530"
+api_url = "http://127.0.0.1:17530"
+health_path = "/api/v1/libraries"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_KOHARIA_72_TOKEN"
+
+[account]
+username = "tester"
+email = "tester@example.test"  # Komga signs in with an e-mail address
+password_env = "PARITY_KOHARIA_72_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".v-snack__content"]
+
+[android]
+package = "app.koharia"
+host = "10.0.2.2:17530"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/app.koharia/Koharia-v0.3.0-x86_64-release.apk"
+apk_url = "https://github.com/Mister-album/Koharia/releases/download/v0.3.0/Koharia-v0.3.0-x86_64-release.apk"
+version_code = 6
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 10  # report mode: the app stores a change in the background
+
+[probes.books]
+path = "/api/v1/books?size=100"
+items = "content"
+keep = ["name", "readProgress.completed", "readProgress.page"]
+sort_by = "name"

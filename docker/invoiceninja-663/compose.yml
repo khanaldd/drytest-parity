@@ -1,0 +1,71 @@
+# Bug invoiceninja-663: Invoice Ninja 5.10.4, the reporter's server version, with MariaDB 11.4 and nginx, the versions the crawl repository
+# proved the bug with, pinned by their digests. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:17420. The probes read
+# Invoice Ninja's own API; there is no adapter. The image has no web server: nginx serves its public folder and hands PHP to port 9000.
+# As in the proof, "init" makes the shared folder writable for the application's user before it starts, and then ends.
+services:
+  init:
+    image: busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    restart: "no"
+    command: ["sh", "-c", "chown -R 82:82 /vol; chmod -R a+rwX /vol"]
+    volumes:
+      - invoiceninja-663-public:/vol
+  db:
+    image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: invoiceninja-663-local-test
+      MARIADB_DATABASE: ninja
+      MARIADB_USER: ninja
+      MARIADB_PASSWORD: invoiceninja-663-local-test
+    volumes:
+      - invoiceninja-663-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+  app:
+    image: invoiceninja/invoiceninja:5.10.4@sha256:cb1182d7309587918f542a58dd0ee0e215fca3f4c9a6b2cb7e9f27e825be47f4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    environment:
+      APP_URL: "http://127.0.0.1:17420"
+      APP_KEY: "base64:K5kIxzx8rnTa3Qz9lO1qEwJ2m7dGZb0yQvB4sNcFhUo="
+      APP_ENV: production
+      APP_DEBUG: "false"
+      REQUIRE_HTTPS: "false"
+      DB_HOST: db
+      DB_DATABASE: ninja
+      DB_USERNAME: ninja
+      DB_PASSWORD: invoiceninja-663-local-test
+      IN_USER_EMAIL: tester@example.com
+      IN_PASSWORD: ${PARITY_INVOICENINJA_663_PASSWORD:?run ./servers.sh up invoiceninja-663}
+    volumes:
+      - invoiceninja-663-public:/var/www/app/public
+  web:
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "127.0.0.1:17420:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - invoiceninja-663-public:/var/www/app/public:ro
+volumes:
+  invoiceninja-663-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  invoiceninja-663-public:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

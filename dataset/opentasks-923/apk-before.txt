@@ -1,0 +1,9 @@
+File:         org.dmfs.tasks_78500.apk
+URL:          https://f-droid.org/archive/org.dmfs.tasks_78500.apk
+Package:      org.dmfs.tasks
+Version:      1.2.4, versionCode 78500
+Target SDK:   29
+Size:         2820335 bytes
+SHA-256:      1ab224a4d11813e28b740982740d4642dfd7edcf712393bdaa096efb287fcd63
+Checked:      2026-12-28, read with aapt2
+Why this version: the version of the report

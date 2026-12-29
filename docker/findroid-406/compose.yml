@@ -1,0 +1,31 @@
+# Bug findroid-406: Jellyfin 10.8.10, the reporter's server version and the one the crawl repository proved the bug with, pinned by its
+# digest. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:16130. The film is made by recipe.py with the image's own
+# ffmpeg and lies in a volume. The probes read Jellyfin's own API; there is no adapter.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10.8.10@sha256:c156cb791fa8e123a3e58cb8c3b38f0d1738942a7e77e5d3e04058dd053e1863
+    restart: unless-stopped
+    environment:
+      JELLYFIN_PublishedServerUrl: http://127.0.0.1:16130
+      PARITY_PASSWORD_IS_SET: ${PARITY_FINDROID_406_PASSWORD:+yes}
+    ports:
+      - "127.0.0.1:16130:8096"
+    volumes:
+      - findroid-406-config:/config
+      - findroid-406-cache:/cache
+      - findroid-406-media:/media
+volumes:
+  findroid-406-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  findroid-406-cache:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  findroid-406-media:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

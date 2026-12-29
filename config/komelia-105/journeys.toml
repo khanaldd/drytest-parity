@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/komelia-105/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "stop-at-the-next-volume"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Komga server {server} with the e-mail address '{email}' and the password <<password>>. The series 'Seed series' is there with two short books, both unread: 'Seed volume 1' is the report's volume one and 'Seed volume 2' its volume two."
+start_path = "/"
+goal = "Sign in to the Komga server {server} with the e-mail address '{email}' and the password <<password>>. The series 'Seed series' is there with two short books, both unread: 'Seed volume 1' is the report's volume one and 'Seed volume 2' its volume two. Then read 'Seed volume 1' to its last page, continue to 'Seed volume 2', stop at its first page and leave the reader."
+probes = [
+  { probe = "books" },
+]
+expect = [
+  { probe = "books", path = "0.finished", equals = "True" },
+  { probe = "books", path = "1.page", equals = "1" },
+]

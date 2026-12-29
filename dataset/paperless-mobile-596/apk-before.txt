@@ -1,0 +1,10 @@
+File:         paperless-mobile_4.0.1.apk (app-x86_64-release.apk)
+URL:          https://github.com/astubenbord/paperless-mobile/releases/download/v4.0.1/app-x86_64-release.apk
+Package:      de.astubenbord.paperless_mobile
+Version:      4.0.1, versionCode 5503
+Target SDK:   36
+Native code:  x86_64
+Size:         105402215 bytes
+SHA-256:      eb5b09d862af411f0d9580108dc16f1a6c277b65750bc6787fc822eb07c6f9b8
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured
+Why this version: the reporter's version

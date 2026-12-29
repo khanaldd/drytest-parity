@@ -1,0 +1,6 @@
+File:         linkwarden-v1.4.6.apk
+URL:          https://github.com/linkwarden/builds/releases/download/apk-v1.4.6/linkwarden-v1.4.6.apk
+Package:      app.linkwarden
+Version:      1.4.6, versionCode 90
+Size:         133537820 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2026-11-13)

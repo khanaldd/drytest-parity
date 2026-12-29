@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "events",
+    "item": [
+     {
+      "field": "days_from_asked",
+      "op": "==",
+      "value": -1
+     }
+    ]
+   }
+  ],
+  "note": "an event is stored exactly one day before the day that was to be selected (the report: if I select July 23, July 22 is the event date)"
+ }
+}

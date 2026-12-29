@@ -1,0 +1,7 @@
+APP:          Piwigo NG, package com.piwigo.piwigo_ng, source https://github.com/Piwigo/piwigo-flutter-app
+Server:       Piwigo 13.3.0; images linuxserver/piwigo:13.3.0, mariadb:10.6.12, pinned in docker/piwigo-166/compose.yml
+Website:      Piwigo's own web page
+API:          http://127.0.0.1:17950, the adapter (docker/piwigo-166/adapter.py): the photos with their dates and places
+Account:      tester, made by Piwigo's installer, which docker/piwigo-166/recipe.py fills in
+Domain:       photos (client of Piwigo)
+Site:         config/piwigo-166 (built 2026-12-28; journey upload-a-photo), port 17450; the emulator reaches it at 10.0.2.2:17450

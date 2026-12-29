@@ -1,0 +1,6 @@
+File:         ws.xsoh.etar_50.apk
+URL:          https://f-droid.org/archive/ws.xsoh.etar_50.apk
+Package:      ws.xsoh.etar
+Version:      1.0.50, versionCode 50
+Size:         7694329 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first version with the fix

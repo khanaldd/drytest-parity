@@ -1,0 +1,26 @@
+# Bug koharia-72: Komga 1.27.1, the server version the dataset repository proved the bug with, from Komga's own registry on GitHub, pinned
+# by its digest. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:17530. The probes read Komga's own API.
+services:
+  komga:
+    image: ghcr.io/gotson/komga:1.27.1@sha256:9cf102f5fb78e2e020700c53eca757e4f4d4e347121b0a16380822760337cca9
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+      PARITY_KOHARIA_72_PASSWORD: ${PARITY_KOHARIA_72_PASSWORD:?run ./servers.sh up koharia-72}
+    ports:
+      - "127.0.0.1:17530:25600"
+    volumes:
+      - komga-config:/config
+      - komga-library:/library
+volumes:
+  komga-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  komga-library:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

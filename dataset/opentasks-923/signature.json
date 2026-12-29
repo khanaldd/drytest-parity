@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "tasks",
+    "item": [
+     {
+      "field": "minutes_after_start",
+      "op": ">=",
+      "value": 60
+     },
+     {
+      "field": "minutes_after_start",
+      "op": "<=",
+      "value": 150
+     }
+    ]
+   }
+  ],
+  "note": "a task that began some minutes before it was completed is stored as completed one hour later, or two in summer, than it was (the report: start 13:25 is right, the end is 14:30 instead of 13:30). It counts only when the two entered times are less than an hour apart, as in the report"
+ }
+}

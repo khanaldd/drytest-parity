@@ -1,0 +1,9 @@
+File:         ws.xsoh.etar_49.apk
+URL:          https://f-droid.org/archive/ws.xsoh.etar_49.apk
+Package:      ws.xsoh.etar
+Version:      1.0.49, versionCode 49
+Target SDK:   34
+Size:         7694329 bytes
+SHA-256:      fed4c31051185dc19390ccfe56d3e4b9eb3713382923ba7ed5e205cba851560f
+Checked:      2026-12-28, read with aapt2
+Why this version: the version of the report

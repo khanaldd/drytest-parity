@@ -1,0 +1,10 @@
+File:         tremotesf-2.3.2-x86_64.apk
+URL:          https://github.com/equeim/tremotesf-android/releases/download/2.3.2/app-fdroid-x86_64-release.apk
+Package:      org.equeim.tremotesf
+Version:      2.3.2, versionCode 4038
+Target SDK:   30
+Native code:  x86_64
+Size:         12450652 bytes
+SHA-256:      c56e40df24d552527d366f491d4bb1459174e09bc7085dfe5cdc10269b5e5b07
+Checked:      2026-12-28, read with aapt2; the size is the one of the proof
+Why this version: the last version before the fix; the report names none

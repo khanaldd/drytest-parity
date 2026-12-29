@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "messages",
+    "item": [
+     {
+      "field": "copy",
+      "op": "==",
+      "value": true
+     },
+     {
+      "field": "in_thread",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "a message of a thread was sent once more by the test's user, which is what forwarding does, and the copy is part of a thread (the report: the sent event has rel_type m.thread, though the room was chosen)"
+ }
+}

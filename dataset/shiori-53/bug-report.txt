@@ -1,0 +1,83 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"[BUG] sharing urls of articles to the app makes the Title of the article the URL"
+Link:      https://github.com/DesarrolloAntonio/Shiori-Android-Client/issues/53
+Opened:    2024-12-28 by noticons
+State:     closed (completed), closed 2026-11-20
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (noticons, 2024-12-28)
+------------------------------------------------------------------------------------------------
+**Bug Description**
+When sharing either from a website or an RSS feed reader to the app to backup the article generates an archive perfectly, but the actual title of the article isn't saved. Instead, the URL of the article is used as the title.
+If you copy the URL, then go to the App, then press the plus button to add an article, it works appropriately, but it is very time-consuming, comparatively.
+
+**Steps to Reproduce**
+Steps to reproduce the behavior:
+1. Go find any news article.
+2. Tell the app to share to the Shiori app.
+3. The app saves the article, but misappropriates the URL as the Title of the article.
+
+**Expected Behavior**
+That sharing to the app would save an article (which it does) and the title of the article as the title in the app (which it doesn't do).
+
+**Screenshots**
+If applicable, add screenshots to help explain your problem.
+
+**Device Information**
+- Brand and Model: Pixel 8
+- Android Version: Android 15
+- App Version: 1.50.20
+
+------------------------------------------------------------------------------------------------
+COMMENT (edsu, 2025-01-28)
+------------------------------------------------------------------------------------------------
+I've noticed this too, and came here to create the same issue. Has this Android app always worked this way, or is it a regression that was introduced?
+
+------------------------------------------------------------------------------------------------
+COMMENT (noticons, 2025-01-28)
+------------------------------------------------------------------------------------------------
+That's a good question. I'm not sure. Ultimately, I gave up on shiori and moved to a different service, linkwarden, to handle my archiving of articles.
+
+------------------------------------------------------------------------------------------------
+COMMENT (DesarrolloAntonio, 2025-03-10)
+------------------------------------------------------------------------------------------------
+Thank you for reporting this issue.
+
+When a URL is shared from the browser to our application, we rely on the EXTRA_TITLE field of the intent to get the article title. However, this field is not always available because it depends on how the original website has implemented its metadata.
+If the website does not have properly configured metadata tags, the browser cannot extract this information when sharing, so only the URL is sent to us.
+
+This issue is more noticeable since we implemented offline-first functionality. Now, when a URL is shared without proper title metadata, the app stores the URL as the title locally. The correct title will only be retrieved after syncing with the server. Until then, users will see the URL displayed as the title.
+
+------------------------------------------------------------------------------------------------
+COMMENT (edsu, 2025-04-15)
+------------------------------------------------------------------------------------------------
+It appears to me (from Firefox) that the URL is always used as the title, and syncing with the server doesn't change anything.
+
+------------------------------------------------------------------------------------------------
+COMMENT (DesarrolloAntonio, 2025-04-16)
+------------------------------------------------------------------------------------------------
+Thanks again for reporting this.
+
+I’ve just run a few tests on my side and in all cases, the app correctly retrieved and displayed the article title — as long as the device had an active connection to the server. I’m attaching two screenshots from my test to illustrate this behavior.
+
+It’s possible that in some cases (e.g., depending on the browser, or a temporary network issue) the title might not be fetched immediately. But with connectivity, the app does eventually resolve and update the title correctly.
+
+Let me know if you’re seeing this issue even with a stable connection — we’d be happy to investigate further!
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/d069752e-94be-49a8-b79b-6a4f40c85ce1" width="45%">
+  <img src="https://github.com/user-attachments/assets/d4f16c24-9088-41d2-936f-08cb27259621" width="45%">
+</p>
+
+------------------------------------------------------------------------------------------------
+COMMENT (edsu, 2025-04-17)
+------------------------------------------------------------------------------------------------
+@DesarrolloAntonio thanks for checking. Is this Chrome on Mobile you were testing with? I see that it works consistently in Chrome but not in Firefox.
+
+------------------------------------------------------------------------------------------------
+COMMENT (DesarrolloAntonio, 2026-11-20)
+------------------------------------------------------------------------------------------------
+Fixed in 1.53.01: links shared from Firefox keep the page title. Release: https://github.com/DesarrolloAntonio/Shiori-Android-Client/releases/tag/v1.53.01

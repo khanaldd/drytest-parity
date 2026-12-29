@@ -31,7 +31,7 @@
   "title": "[Bug] Insertion of newlines breaks editing flow",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "15"
  },
@@ -94,7 +94,7 @@
   "title": "America/Costa_Rica events shifted by +1 hour (UTC-5 instead of UTC-6)",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "31"
  },
@@ -103,7 +103,7 @@
   "title": "Capture App (v2.9.1) not storing attribute option combination after event completion",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "28"
  },
@@ -121,7 +121,7 @@
   "title": "Badly formatted mentions in body",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -157,7 +157,7 @@
   "title": "Offline calendar changed to online calendar when editing yearly recurring all-day event",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "27"
  },
@@ -166,7 +166,7 @@
   "title": "Selecting a date for an event is one day off",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "19 floor (23 incl. month nav)"
  },
@@ -193,7 +193,7 @@
   "title": "Finish watching something offline doesn't remove the progress of the item.",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "20"
  },
@@ -202,7 +202,7 @@
   "title": "Source: https://github.com/krille-chan/fluffychat/issues/3997 opened 2026-11-16 by skillz-xx, closed 2026-12-02, 278 words verbatim captured via GitHub API 2026-12-23 (screening only).",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "15"
  },
@@ -319,7 +319,7 @@
   "title": "Unable to set asset location in iOS app",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": ""
  },
@@ -382,7 +382,7 @@
   "title": "BUG: Expense shown as paid although paid-switch is off/deactivated",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "18"
  },
@@ -454,7 +454,7 @@
   "title": "Attachments not rendered, lost upon saving draft",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "31"
  },
@@ -481,7 +481,7 @@
   "title": "Pasting multiple lines into a list puts all data on a single list.",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": ""
  },
@@ -526,7 +526,7 @@
   "title": "In \"Long Strip\" reading mode the progress is not sent to the server if you scroll to a new volume",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "10"
  },
@@ -535,7 +535,7 @@
   "title": "Marking a book as unread in Koharia doesn't mark it unread in Komga",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -544,7 +544,7 @@
   "title": "Exiting reader on page 1 of a book results in book not being added to \"Keep Reading\"",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": ""
  },
@@ -580,7 +580,7 @@
   "title": "Unhiding Albums Deletes Any Pictures Stored in Any Albums with the Same Name",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "12"
  },
@@ -598,7 +598,7 @@
   "title": "Can't add/create a new tag to a link from android app",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "24"
  },
@@ -724,7 +724,7 @@
   "title": "When creating a note named \"2021-03-24 - Example title\", the separator dash is removed",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "12"
  },
@@ -760,7 +760,7 @@
   "title": "Mention is not kept when removing space",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "21"
  },
@@ -769,7 +769,7 @@
   "title": "Triggers not working on Groups on ODK Collect",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "25"
  },
@@ -778,7 +778,7 @@
   "title": "Temperature setpoint sends update in incorrect unit",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "14"
  },
@@ -796,7 +796,7 @@
   "title": "Completed task time displayed differently in overview vs edit mode",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "21-26"
  },
@@ -805,7 +805,7 @@
   "title": "Share password not encoded",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "11"
  },
@@ -841,7 +841,7 @@
   "title": "[Bug]: Document editing form does not respect device / server date format, timezone",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "18 floor"
  },
@@ -859,7 +859,7 @@
   "title": "Problem with adding multiple tags on uploading photos",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "19"
  },
@@ -868,7 +868,7 @@
   "title": "Photos uploaded from Piwigo NG aren't importing with metadata",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "19"
  },
@@ -904,7 +904,7 @@
   "title": "Cannot see shared link, it creates everytime a new one",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "16"
  },
@@ -931,7 +931,7 @@
   "title": "Event type incorrectly changed when editing",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "36"
  },
@@ -949,7 +949,7 @@
   "title": "Loosing parent relation after copying and moving task",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -1021,7 +1021,7 @@
   "title": "magnet link space handling",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "26"
  },
@@ -1030,7 +1030,7 @@
   "title": "Alternate Up/Down Speeds Reversed",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "10"
  },
@@ -1048,7 +1048,7 @@
   "title": "Alternative limits don't work properly",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "10"
  },
@@ -1102,7 +1102,7 @@
   "title": "Transactions registered in wrong timezone.",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "22"
  },
@@ -1111,7 +1111,7 @@
   "title": "Workout log not logging on correct date",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "25"
  },
@@ -1138,7 +1138,7 @@
   "title": "incorrect timezone handling for ingredient logs, causes consumed items to show up for yesterday instead of today",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "20 floor (21 incl. OK dialog)"
  },
@@ -1147,7 +1147,7 @@
   "title": "Workout Session - start/end time are invalid",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "27"
  },
@@ -1156,7 +1156,7 @@
   "title": "Copying previous set with no RiR saves RiR=0 instead of null",
   "set": "test",
   "ready": false,
-  "setup": "not yet",
+  "setup": "to be checked",
   "proof": "PROVEN",
   "proof_steps": "11"
  },

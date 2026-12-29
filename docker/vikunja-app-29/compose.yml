@@ -1,0 +1,38 @@
+# Bug vikunja-app-29 (Vikunja's own app #29, select all and delete keeps a description that has a list): Vikunja 2.9.1, the server
+# version of the report, pinned by its digest. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:16050.
+services:
+  vikunja:
+    image: vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
+    user: "0:0"  # the image's own user may not write to a new volume
+    restart: unless-stopped
+    environment:
+      # The app signs in through the server's own sign-in page in the phone's browser and takes that page's address from here, so it
+      # is the address that the emulator can reach. nginx.conf takes it out of the page itself.
+      VIKUNJA_SERVICE_PUBLICURL: http://10.0.2.2:16050/
+      VIKUNJA_SERVICE_SECRET: ${PARITY_VIKUNJA_APP_29_PASSWORD:?run ./servers.sh up vikunja-app-29}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "true"
+      VIKUNJA_DATABASE_TYPE: sqlite
+      VIKUNJA_DATABASE_PATH: /db/vikunja.db
+    volumes:
+      - vikunja-app-29-db:/db
+      - vikunja-app-29-files:/app/vikunja/files
+  nginx:
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    depends_on:
+      - vikunja
+    ports:
+      - "127.0.0.1:16050:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  vikunja-app-29-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  vikunja-app-29-files:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

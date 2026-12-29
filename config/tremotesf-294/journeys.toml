@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/tremotesf-294/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "start-the-second-torrent-now"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+# The website's command for this is in the right-click menu only, which the web driver cannot open (dataset/tremotesf-294/validation.md).
+signin = "Connect to the Transmission server {server}. It asks for no user name and no password. It downloads one torrent at a time: parity-active is being downloaded, and parity-second is stopped."
+start_path = "/transmission/web/"
+goal = "Connect to the Transmission server {server}. It asks for no user name and no password. It downloads one torrent at a time: parity-active is being downloaded, and parity-second is stopped. Then start the torrent parity-second at once, past the download queue, while parity-active goes on."
+probes = [
+  { probe = "queue" },
+]
+expect = [
+  { probe = "queue", path = "second_status", equals = "4" },
+]

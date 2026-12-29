@@ -1,0 +1,6 @@
+File:         dhis2-v2.9.1.1.apk
+URL:          https://github.com/dhis2/dhis2-android-capture-app/releases/download/2.9.1.1/dhis2-v2.9.1.1.apk
+Package:      com.dhis2
+Version:      2.9.1.1, versionCode 131
+Size:         78217055 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix

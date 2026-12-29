@@ -1,0 +1,159 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Badly formatted mentions in body"
+Link:      https://github.com/element-hq/element-android/issues/1506
+Opened:    2020-06-19 by f0x52
+State:     closed (completed), closed 2020-11-04
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (f0x52, 2020-06-19)
+------------------------------------------------------------------------------------------------
+RiotX transforms mentions to `\"Displayname\" (https://matrix.to/#/@mxid)` in the `body` key, which makes for some very messy IRC bridging, as opposed to Riot Web's `body` key that just uses `Displayname`
+
+------------------------------------------------------------------------------------------------
+COMMENT (f0x52, 2020-06-19)
+------------------------------------------------------------------------------------------------
+This is an issue with the markdown conversion, disabling that in settings puts plain `Displayname` in the `body`
+
+------------------------------------------------------------------------------------------------
+COMMENT (bmarty, 2020-06-22)
+------------------------------------------------------------------------------------------------
+Yes, this is due to https://github.com/vector-im/riotX-android/commit/b29c2b2de4a40ead378ee597164d824d4ae8b3a1
+
+The body cannot contains link, so they are added between parenthesis. Haven't though of the side effect for mentions, but I do not really understand the problem about IRC bridging?
+
+------------------------------------------------------------------------------------------------
+COMMENT (auscompgeek, 2020-06-22)
+------------------------------------------------------------------------------------------------
+> I do not really understand the problem about IRC bridging?
+
+The IRC bridge uses the `body` for messages sent from Matrix to IRC. So this is resulting in messages that would look like `"auscompgeek" (https://matrix.to/#/@freenode_auscompgeek:matrix.org): blah`.
+
+------------------------------------------------------------------------------------------------
+COMMENT (turt2live, 2020-06-23)
+------------------------------------------------------------------------------------------------
+fwiw the spec on this is https://matrix.org/docs/spec/client_server/r0.6.1#user-room-and-group-mentions
+
+------------------------------------------------------------------------------------------------
+COMMENT (auscompgeek, 2020-07-01)
+------------------------------------------------------------------------------------------------
+FWIW it looks like this indeed also affects room pills.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Cadair, 2020-07-01)
+------------------------------------------------------------------------------------------------
+It's not just the IRC bridge it's also various bots which parse the plain text, please follow the spec and Riot web :smile:
+
+------------------------------------------------------------------------------------------------
+COMMENT (progserega, 2020-07-21)
+------------------------------------------------------------------------------------------------
+This is bad for bots. Today I try fix bug, when bot was not answer to me (when I call it from element-android). And I got this:
+
+event source from Riot web :
+```
+"body": "bot_name: help",
+"formatted_body": "<a href=\"https://matrix.to/#/@bot_name:server.com\">bot_name</a>: help"
+```
+
+event source from Element-android:
+```
+"body": "\"bot_name\" (https://matrix.to/#/@bot_name:server.com): help",
+"formatted_body": "<a href=\"https://matrix.to/#/@bot_name:server.com\">bot_name</a>: help"
+```
+Situation, when bot must add ugly hacks to workaround clients specific - is bad!
+
+------------------------------------------------------------------------------------------------
+COMMENT (erdnaxeli, 2020-07-29)
+------------------------------------------------------------------------------------------------
+I should mention it does not only affect bridges or bot, it also affects clients wich are not using the formatted body like the weechat script.
+
+------------------------------------------------------------------------------------------------
+COMMENT (bmarty, 2020-09-10)
+------------------------------------------------------------------------------------------------
+It is not the case anymore in Element 1.0.6
+
+------------------------------------------------------------------------------------------------
+COMMENT (ilmari, 2020-09-10)
+------------------------------------------------------------------------------------------------
+@bmarty I'm still seeing this in 1.0.6:
+
+```json
+{
+  "type": "m.room.message",
+  "sender": "@ilmari:ilmari.org",
+  "content": {
+    "msgtype": "m.text",
+    "body": "[ilmari](https://matrix.to/#/@_ircnet_ilmari:irc.snt.utwente.nl): yo",
+    "format": "org.matrix.custom.html",
+    "formatted_body": "<a href=\"https://matrix.to/#/@_ircnet_ilmari:irc.snt.utwente.nl\">ilmari</a>: yo"
+  },
+  "origin_server_ts": 1599747099796,
+  "unsigned": {
+    "age": 96
+  },
+  "event_id": "$8n1q-Imu7vdtSN6NWhZTERnqQa2PlqUUV66PH_5U2VQ",
+  "room_id": "!fcJxhrfpmnNjJqlvnb:irc.snt.utwente.nl"
+}
+```
+![Screenshot from 2020-09-10 15-14-10](https://user-images.githubusercontent.com/72175/92743484-7c953600-f378-11ea-8955-9467f1b48e97.png)
+![Screenshot_20200910-151250](https://user-images.githubusercontent.com/72175/92743488-7d2dcc80-f378-11ea-8ff1-8c5969064fe7.png)
+
+------------------------------------------------------------------------------------------------
+COMMENT (turt2live, 2020-09-10)
+------------------------------------------------------------------------------------------------
+yea, it's still incorrect.
+
+------------------------------------------------------------------------------------------------
+COMMENT (bmarty, 2020-09-14)
+------------------------------------------------------------------------------------------------
+Just tested it on 1.0.6 production and I confirm the bug is there. I do not understand, the code to fix that is in 1.0.6...
+
+Not reproduced on 1.0.7-dev though.
+
+Please confirm that it's well fixed on 1.0.7...
+
+------------------------------------------------------------------------------------------------
+COMMENT (turt2live, 2020-09-14)
+------------------------------------------------------------------------------------------------
+seems fixed on whatever the current develop build is
+
+------------------------------------------------------------------------------------------------
+COMMENT (emorrp1, 2020-09-24)
+------------------------------------------------------------------------------------------------
+@bmarty F-Droid today updated to 1.0.7, but I'm sorry to say with `/markdown on` (and a full stop and start) I still have the same  mention formatting issue as @ilmari updated above. Please re-open this issue.
+
+------------------------------------------------------------------------------------------------
+COMMENT (auscompgeek, 2020-09-24)
+------------------------------------------------------------------------------------------------
+With 1.0.7 from Play Store, I no longer have the pills plaintext as mentioned in the OP, but I get a _different_ plaintext that is still wrong (specifically what looks like Markdown).
+
+------------------------------------------------------------------------------------------------
+COMMENT (bmarty, 2020-09-25)
+------------------------------------------------------------------------------------------------
+> @bmarty F-Droid today updated to 1.0.7, but I'm sorry to say with `/markdown on` (and a full stop and start) I still have the same mention formatting issue as @ilmari updated above. Please re-open this issue.
+
+I will only be fixed on new sent messages. The bug will not be fixed for already sent messages with a previous version of the app
+
+------------------------------------------------------------------------------------------------
+COMMENT (emorrp1, 2020-09-25)
+------------------------------------------------------------------------------------------------
+@bmarty yes, these are new messages written after upgrading and it sounds like this is reproducible from Play Store too, so there's something included in @turt2live's "current develop build" that is missing from the final tagged release.
+
+`"body": "[pixel](https://matrix.to/#/@pixel8383:matrix.org): mention test"` -- [source](https://matrix.to/#/!jrrfdpcKPllUsyVuBf:matrix.org/$160094886616gDZsJ:freedombox.emorrp1.name?via=synapse.sds-ip.de&via=matrix.org&via=freedombox.emorrp1.name)
+
+------------------------------------------------------------------------------------------------
+COMMENT (emorrp1, 2020-09-30)
+------------------------------------------------------------------------------------------------
+@bmarty this is still an issue in 1.0.8
+
+------------------------------------------------------------------------------------------------
+COMMENT (bmarty, 2020-10-02)
+------------------------------------------------------------------------------------------------
+argh
+
+------------------------------------------------------------------------------------------------
+COMMENT (emorrp1, 2020-11-13)
+------------------------------------------------------------------------------------------------
+Happy to confirm for posterity that v1.0.10 now renders correctly, so IRC users can enable /markdown again. Thanks @onurays !

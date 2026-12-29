@@ -1,0 +1,10 @@
+File:         transdroid-2.5.24.apk
+URL:          https://github.com/erickok/transdroid/releases/download/v2.5.24/transdroid-2.5.24.apk
+Package:      org.transdroid.full
+Version:      2.5.24, versionCode 244
+Target SDK:   34
+Native code:  none
+Size:         3775947 bytes
+SHA-256:      e17a287d54a81e54031b7edd979fb23fbf242694ed2a445e225bff4755b997d2
+Checked:      2026-12-28, read with aapt2; the size is the one of the proof
+Why this version: the last version before the fix; the report names none

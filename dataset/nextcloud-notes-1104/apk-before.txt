@@ -1,0 +1,10 @@
+File:         it.niedermann.owncloud.notes_3002002.apk
+URL:          https://f-droid.org/archive/it.niedermann.owncloud.notes_3002002.apk
+Package:      it.niedermann.owncloud.notes
+Version:      3.2.2, versionCode 3002002
+Target SDK:   29
+Native code:  none
+Size:         7148488 bytes
+SHA-256:      d7fd877e8ee062a112b05a87bc775b77b33c0635c08e364694c4ee3749ffca5d
+Checked:      2026-12-28, read with aapt2; size and checksum are those of the proof
+Why this version: the version of the report

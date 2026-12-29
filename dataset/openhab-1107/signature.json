@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "item",
+    "item": [
+     {
+      "field": "state",
+      "op": "matches",
+      "value": "^[5-9]\\d(\\.\\d+)?\\s*°C$"
+     }
+    ]
+   }
+  ],
+  "note": "the setpoint is stored as 50 to 99 degrees Celsius: the number that was meant in Fahrenheit was taken as Celsius (the report: 72 is sent as 72 Celsius, 161.6 Fahrenheit). The sitemap allows 50 to 90 °F, which is 10 to 32 °C"
+ }
+}

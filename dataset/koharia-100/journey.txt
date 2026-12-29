@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Mister-album/Koharia/issues/100 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is there and which values to use (signin in
+    config/koharia-100/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (not made by the agents)
+----------------------------------------------------------------------------------------------------
+    A Komga server with the account and a library with the series 'Seed series': 'Seed volume 1' and 'Seed volume 2' of 6 pages each, both unread, as in the proof.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the series 'Seed series' and its book 'Seed volume 1'; the reader opens.
+2. Tap the middle of the page, open the reader's settings and choose Long strip, then Apply.
+3. Scroll through the six pages of 'Seed volume 1'.
+4. Scroll on into 'Seed volume 2'. This is where the bug acts: the check that allows the app to send progress does not run for this volume.
+5. Scroll to page 4 of 'Seed volume 2'.
+6. Leave the reader.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the series and its first book.
+2. Read it to its last page (the website's reader has a continuous mode of its own).
+3. Go on to the next book.
+4. Read it to page 4 and close the reader.

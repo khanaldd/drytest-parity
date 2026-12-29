@@ -1,0 +1,10 @@
+File:         keepit-v1.0.0-beta.1-universal.apk
+URL:          https://github.com/Richy1989/keepIT/releases/download/v1.0.0-beta.1/keepit-v1.0.0-beta.1-universal.apk
+Package:      org.hyperstarit.keepitapp
+Version:      1.0.0-beta.1, versionCode 1000001
+Target SDK:   36
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         6545105 bytes
+SHA-256:      4d9820f15efde38c6eb8b65df3faaef0dd04764a4970625c06fe86ecd6496ab1
+Checked:      2026-12-28, read with aapt2; the size is the one the proof names, which has no checksum
+Why this version: the last build before the fix (2026-10-11); the reporter had 0.9.1

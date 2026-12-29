@@ -1,0 +1,59 @@
+# Bug tasks-1407 (Tasks.org #1407, a copied task that is moved to another list loses its subtasks): Nextcloud 31.0.9, the server of the
+# crawl repository's proof, with the Tasks app 0.18.1 (the recipe installs it); images pinned by their digests. PostgreSQL holds the
+# data. Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:16060. The adapter (adapter.py) turns the server's CalDAV
+# (XML) into the JSON the tool's probes read; it listens on 127.0.0.1:16560.
+services:
+  nextcloud:
+    image: nextcloud:31.0.9-apache@sha256:fdab7bfc1b35255e442ed207bca277a45495fb115f297a97711e0880167f833b
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:16060:80"
+    environment:
+      NEXTCLOUD_ADMIN_USER: tester
+      NEXTCLOUD_ADMIN_PASSWORD: ${PARITY_TASKS_1407_PASSWORD:?run ./servers.sh up tasks-1407}
+      POSTGRES_HOST: db
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: nextcloud-local-test
+      NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 10.0.2.2 localhost nextcloud"
+    volumes:
+      - nextcloud-data:/var/www/html
+  adapter:
+    image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    command: ["python", "/adapter/adapter.py"]
+    ports:
+      - "127.0.0.1:16560:8000"
+    environment:
+      NEXTCLOUD_URL: http://nextcloud:80
+      NEXTCLOUD_USER: tester
+      NEXTCLOUD_PASSWORD: ${PARITY_TASKS_1407_PASSWORD:?run ./servers.sh up tasks-1407}
+      ADAPTER_PORT: "8000"
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+  db:
+    image: postgres:16.4-alpine@sha256:5660c2cbfea50c7a9127d17dc4e48543eedd3d7a41a595a2dfa572471e37e64c
+    environment:
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: nextcloud-local-test
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "nextcloud", "-d", "nextcloud"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - nextcloud-db:/var/lib/postgresql/data
+volumes:
+  nextcloud-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  nextcloud-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

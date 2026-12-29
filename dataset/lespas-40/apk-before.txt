@@ -1,0 +1,10 @@
+File:         site.leos.apps.lespas_45.apk
+URL:          https://f-droid.org/archive/site.leos.apps.lespas_45.apk
+Package:      site.leos.apps.lespas
+Version:      2.4.5, versionCode 45
+Target SDK:   31
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         33014315 bytes
+SHA-256:      35d4cea1dd8eca8306b7f31f735c219034c56b80a3eca88fdfb92ccdfe4f14a2
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured (proof/evidence/apk-sha256.txt)
+Why this version: the reporter's version, the last one before the fix

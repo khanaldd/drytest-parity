@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/dreautall/waterfly-iii/issues/779 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester@example.test with the asset account Checking and the expense account Grocery Store. No transaction.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Choose HTTP, type the address http://10.0.2.2:16040 and the access token and press Login.
+2. Press Add Transaction.
+3. Type a title and the amount.
+4. Choose the source account Checking and the destination account Grocery Store.
+5. Leave the date and the time as the form shows them.
+6. Press Save. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in and close the tour.
+2. Open the form for a new withdrawal.
+3. Type the description, the source account, the destination account and the amount.
+4. Leave the date and the time as the form shows them.
+5. Press Submit.

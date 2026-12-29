@@ -1,0 +1,16 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"▶️/"Start Now" Reversed"
+Link:      https://github.com/equeim/tremotesf-android/issues/294
+Opened:    2024-05-04 by mvastola
+State:     closed (completed), closed 2024-05-12
+Fix:       https://github.com/equeim/tremotesf-android/commit/a114194428c1ba104407f546c5bd47b6fb633a3c, in 2.11.0
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (mvastola, 2024-05-04)
+------------------------------------------------------------------------------------------------
+The play button for a torrent seems to do a "Start Now", while choosing "start now" on a torrent will add it to the download queue, if there are too many downloads in progress.
+
+As a vaguely related (but I think super simple) issue, is impossible to choose "Start Now" (or ▶️, which currently performs that operation when a torrent is in the 'queued' state, though it's probably most common to want to "Start Now" after realizing something got queued instead of started immediately.

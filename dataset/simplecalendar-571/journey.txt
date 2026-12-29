@@ -1,0 +1,30 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/SimpleMobileTools/Simple-Calendar/issues/571 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and the empty calendars Green and Red. On the phone DAVx5 is set up before the clock starts and syncs both.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the settings, switch on CalDAV sync and choose the calendars Green and Red.
+2. Press + and type the title Event A.
+3. Open the calendar field and choose Green, then save.
+4. Press + and type the title Event B.
+5. Open the calendar field and choose Red, then save.
+6. Open Event A. Its calendar shows Green.
+7. Save it without a change. This is where the bug acts; DAVx5 uploads the change a little later.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Make a new event, give it the title Event A, choose the calendar Green and save.
+2. Make a new event, give it the title Event B, choose the calendar Red and save.
+3. Open Event A for editing.
+4. Save it without a change.

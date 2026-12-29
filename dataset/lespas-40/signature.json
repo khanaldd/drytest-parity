@@ -1,0 +1,16 @@
+{
+ "live": {
+  "after": [
+   {
+    "click": "unhide"
+   }
+  ],
+  "when": [
+   {
+    "probe": "overwritten",
+    "count_at_least": 1
+   }
+  ],
+  "note": "Unhide was tapped, and a picture that was stored in an album is nowhere in the account any more, while that album's folder holds a picture of the hidden album of the same name (the report: the pictures from the 2nd album are gone)"
+ }
+}

@@ -1,0 +1,7 @@
+APP:          Immich, package app.alextran.immich, source https://github.com/immich-app/immich
+Server:       Immich 3.3.6; image ghcr.io/immich-app/immich-server:v3.3.6@sha256:e1981983b1c13f6024b57d72e7ecae3342eed1581201ab09fb248932d86c593a
+Website:      Immich's own web page
+API:          http://127.0.0.1:17750/api; the probes read docker/immich-8670/adapter.py on port 18250
+Account:      tester@example.com, made by docker/immich-8670/recipe.py
+Domain:       photos
+Site:         config/immich-8670 (built 2026-12-28; journey type-coordinates), port 17750; the emulator reaches it at 10.0.2.2:17750

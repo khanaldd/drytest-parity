@@ -1,0 +1,26 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/docspell/android-client/issues/31 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with one upload address, without a document. The file 2021-05-18-hotel-recipe.pdf is in the phone's folder Download.
+
+C. A PATH IN THE APP (from the proof's record; not tried here)
+----------------------------------------------------------------------------------------------------
+1. Add the upload address http://10.0.2.2:17650/api/v1/open/upload/item/phone-upload under a name.
+2. Open the Files app and find 2021-05-18-hotel-recipe.pdf in Download.
+3. Share it to Docspell Share.
+4. Upload it. This is where the bug acts: the app sends the last part of the file's internal address as its name.
+
+D. THE SAME ON THE WEBSITE (not tried here)
+----------------------------------------------------------------------------------------------------
+1. Sign in and open the page for uploads.
+2. Press Select... and choose 2021-05-18-hotel-recipe.pdf.
+3. Press Submit and wait until the document is in the list.

@@ -1,0 +1,90 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Transactions registered in wrong timezone."
+Link:      https://github.com/dreautall/waterfly-iii/issues/779
+Opened:    2026-05-02 by MartinBelko
+State:     closed (completed), closed 2026-05-14
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (MartinBelko, 2026-05-02)
+------------------------------------------------------------------------------------------------
+All transactions are being registered in UTC time and not phone local time (UTC+2 Oslo). 
+
+I do not have beta enabled, however i am on version 1.2.0-beta.4+607
+
+Going back to FFIII the newest transaction that is correct was april 27th I believe, and looking into Play Store, WFIII updated 6 days ago (ie April 26th), so that in my head corresponds.
+
+Maybe related to https://github.com/dreautall/waterfly-iii/issues/771
+
+Tried to generate and send logs, however no attachment got put in the mail.
+
+<img width="2076" height="2152" alt="Image" src="https://github.com/user-attachments/assets/d632f44f-5f95-43a0-a5d8-ed361dbfd24b" />
+<img width="1080" height="2364" alt="Image" src="https://github.com/user-attachments/assets/e838941e-d0c2-47ec-9429-ae07fa59d69b" />
+<img width="1080" height="2364" alt="Image" src="https://github.com/user-attachments/assets/2c3b043d-3bd1-43e0-89a5-484904be1443" />
+
+------------------------------------------------------------------------------------------------
+COMMENT (MartinBelko, 2026-05-02)
+------------------------------------------------------------------------------------------------
+Picture taken on May 2nd, defaults time and date 2 hours back.
+
+<img width="1080" height="999" alt="Image" src="https://github.com/user-attachments/assets/e48a3d7b-1194-49e7-9352-99661858c47f" />
+
+------------------------------------------------------------------------------------------------
+COMMENT (dreautall, 2026-05-02)
+------------------------------------------------------------------------------------------------
+Hi, what is your device timezone? If possible, the complete string found in the Android Settings.
+
+The timezone is also tracked in the logs, so they would be really helpful. The logs are only generated if the switch is active, i.e. please active the switch, restart the app, and then send the logs - they should contain some startup information then. Please either mail or attach here - don't forget to censor the server name, all other stuff should be hidden anyways.
+
+------------------------------------------------------------------------------------------------
+COMMENT (MartinBelko, 2026-05-02)
+------------------------------------------------------------------------------------------------
+Unsuccessful with the logs. Even with a app restart the logs are not being attached to the email.
+
+Time zone in settings is: GMT+02:00 Central European Summer Time
+
+------------------------------------------------------------------------------------------------
+COMMENT (dreautall, 2026-05-02)
+------------------------------------------------------------------------------------------------
+Strange about the debug logs - no idea what causes this :( Works fine on my end and I also sometimes get logs from other users, a file should be attached to the created mail. Whats your mail client?
+
+What is your servers timezone? Add `/debug` to the path of your instance in a browser, either past the complete bit or just the one around `<tr><td>Timezone</td><td>xyz + xyz</td></tr>`. Thank you!
+
+------------------------------------------------------------------------------------------------
+COMMENT (MartinBelko, 2026-05-02)
+------------------------------------------------------------------------------------------------
+Neither Proton mail and Thunderbird worked, however Gmail worked just fine.
+
+Edit: Maybe should have sanitized the logs, but i don't deem the info in there sensitive, but might aswell be sure. 
+
+[debuglog-sanitized_Version2.txt](https://github.com/user-attachments/files/27304156/debuglog-sanitized_Version2.txt)
+
+------------------------------------------------------------------------------------------------
+COMMENT (MartinBelko, 2026-05-02)
+------------------------------------------------------------------------------------------------
+And the debug info
+
+Debug information generated at 2026-05-02 13:36:34 for Firefly III version **v6.6.2**.
+
+<table><thead><tr><th colspan="2">System information</th></tr><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Firefly III</td><td>v6.6.2</td></tr><tr><td>Build time</td><td>2026-04-27 18:55:33 Europe/Amsterdam (1777308933)</td></tr><tr><td>PHP version</td><td>8.5.5 (64bits) / fpm-fcgi / Linux x86_64</td></tr><tr><td>BCscale</td><td>12</td></tr><tr><td>Error reporting</td><td>Display: Off, reporting: ALL errors</td></tr><tr><td>Max upload</td><td>104857600 (100 MB)</td></tr><tr><td>Database drivers</td><td><strong>*mysql*</strong>, pgsql, sqlite, </td></tr></tbody></table><table><thead><tr><th colspan="2">Firefly III information</th></tr><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Timezone</td><td>Europe/Oslo + Europe/Oslo</td></tr><tr><td>App environment</td><td>production, debug: false</td></tr><tr><td>Layout</td><td>v1</td></tr><tr><td>Logging</td><td>notice, stack / audit_daily, audit_stdout</td></tr><tr><td>Cache driver, session driver</td><td>file, file</td></tr><tr><td>Default language and locale</td><td>en_US + equal</td></tr><tr><td>Trusted proxies</td><td><code>**</code></td></tr><tr><td>Login provider & user guard</td><td>eloquent / web</td></tr><tr><td>Login headers</td><td>N/A + N/A</td></tr><tr><td>Stateful domains</td><td></td></tr><tr><td>Last cron job</td><td>2026-05-01 22:00:00 (13 hours ago)</td></tr><tr><td>Mailer</td><td>smtp</td></tr><tr><td>Exchange rates</td><td>Disabled, downloads disabled</td></tr><tr><td>RB-column</td><td>Disabled</td></tr></tbody></table><table><thead><tr><th colspan="2">User-specific information</th></tr><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>User</td><td><span>#</span>1 of 1</td></tr><tr><td>User flags</td><td><span title="Has recurring transactions">:clock130:</span></td></tr><tr><td>Primary currency</td><td>NOK</td></tr><tr><td>Convert to primary currency?</td><td>Disabled</td></tr><tr><td>Session start</td><td>2026-05-01 00:00:00</td></tr><tr><td>Session end</td><td>2026-05-31 00:00:00</td></tr><tr><td>View range</td><td>1M</td></tr><tr><td>User language</td><td>en_US</td></tr><tr><td>User locale</td><td>en_US</td></tr><tr><td>Locale(s) supported</td><td>en_US.utf8: :white_check_mark:<br>en_US.UTF-8: :white_check_mark:<br></td></tr><tr><td>User agent</td><td>Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:150.0) Gecko/20100101 Firefox/150.0</td></tr></tbody></table>
+
+------------------------------------------------------------------------------------------------
+COMMENT (MartinBelko, 2026-05-03)
+------------------------------------------------------------------------------------------------
+I did a quick test on a android VM, connected to the firefly-iii's demo site. 
+
+When i turned off automatic time zone and set Region to Germany, it showed correct time in the transactions after a app restart. While region norway has the issue.
+
+------------------------------------------------------------------------------------------------
+COMMENT (dreautall, 2026-05-05)
+------------------------------------------------------------------------------------------------
+Thanks for the feedback, I'll have a look what's up with the Norway timezone!
+
+There recently was an update to the timezone database, maybe something changed in there :(
+
+------------------------------------------------------------------------------------------------
+COMMENT (dreautall, 2026-05-05)
+------------------------------------------------------------------------------------------------
+Looks like Europe/Oslo was removed from the TZ database in recent updates - I'm now using a version with full historic data to have it work properly. Thank you for the report and debugging with the different time zone!

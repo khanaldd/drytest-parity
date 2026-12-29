@@ -1,0 +1,40 @@
+{
+ "live": {
+  "after_any": [
+   [
+    {
+     "click": "Offline Mode"
+    },
+    {
+     "click": "Go online"
+    }
+   ],
+   [
+    {
+     "click": "Offline Mode"
+    },
+    {
+     "click": "Offline Mode"
+    }
+   ]
+  ],
+  "when": [
+   {
+    "probe": "films",
+    "item": [
+     {
+      "field": "UserData.Played",
+      "op": "==",
+      "value": true
+     },
+     {
+      "field": "UserData.PlaybackPositionTicks",
+      "op": ">",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "after the app was offline and went online again, the server has the film as watched and still keeps a place to go on from (the report: it is marked as watched but keeps the progress)"
+ }
+}

@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from make_motivation_folder import build_folder, evidence_folder, step_times  # noqa: E402
 
+from parity.drivers.android_device import expand_path
 from parity.bugsign import LiveSignature, first_match, load_live
 from parity.compare import compare
 from parity.models import RunRecord
@@ -435,7 +436,7 @@ def make(slug: str, website_run: str, alone_run: str, memory_run: str, journey: 
     journeys = tomllib.loads((config_dir / "journeys.toml").read_text(encoding="utf-8")).get("journey", [])
     journey = journey or journeys[0]["id"]
     android = service["android"]
-    apk = Path(os.path.expandvars(android["apk"]))
+    apk = expand_path(android["apk"])
     evidence = {"website": evidence_folder(slug, website_run, journey, results),
                 "alone": evidence_folder(slug, alone_run, journey, results),
                 "memory": evidence_folder(slug, memory_run, journey, results)}

@@ -1,0 +1,26 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/Richy1989/keepIT/issues/22 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin in
+    config/keepit-22/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A keepIT server with the account tester@example.com and no note. The three lines are the report's own; the agents get them as text.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Choose New note, switch it to a checklist and type the title.
+2. Paste the three lines into the first list item. This is where the bug acts.
+3. Choose Save and close; the app sends the note to the server some seconds later.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Choose a new checklist and type the title.
+2. Paste the three lines into the first list item.
+3. Close the note.

@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/wger-1084/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "log-with-copied-sets"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the wger server {server} as the user '{username}' with the password <<password>>. The routine 'Strength' with the day 'Full body' is there already; its two exercises, Bench Press and Squats, were trained three days ago with one set of 8 repetitions and 40 kg each."
+start_path = "/"
+goal = "Sign in to the wger server {server} as the user '{username}' with the password <<password>>. The routine 'Strength' with the day 'Full body' is there already; its two exercises, Bench Press and Squats, were trained three days ago with one set of 8 repetitions and 40 kg each. Then log today's workout of that day: for each of the two exercises take over the earlier set, change it to 9 repetitions and 42 kg and save it, and finish the workout."
+probes = [
+  { probe = "logs" },
+]
+expect = [
+  { probe = "logs", path = "3.repetitions_unit", equals = "1" },
+]

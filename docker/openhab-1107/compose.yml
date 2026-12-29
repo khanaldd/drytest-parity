@@ -1,0 +1,44 @@
+# Bug openhab-1107: openHAB 2.4.0, the server version the crawl repository proved the bug with, pinned by its digest. Published only on
+# 127.0.0.1:17630; the emulator reaches it at 10.0.2.2:17630. This version has no accounts.
+# The site openHAB 2.4 loads its add-ons from is gone. So the container 'seed' first fetches the official add-ons file of 2.4.0 (182 MB)
+# from Maven Central and puts it, with the item, the thermostat and the sitemap (seed/), into the server's volumes; then it ends.
+services:
+  seed:
+    image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    restart: "no"
+    command: ["python", "/seed.py"]
+    volumes:
+      - ./seed.py:/seed.py:ro
+      - ./seed:/seed:ro
+      - openhab-1107-conf:/conf
+      - openhab-1107-addons:/addons
+  openhab:
+    image: openhab/openhab:2.4.0@sha256:8135031d19722acb51e6a1f0647e6b717cc1cce88cfa8db2eca3cea43ac6d6ef
+    restart: unless-stopped
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    environment:
+      TZ: Etc/UTC
+      CRYPTO_POLICY: unlimited
+    ports:
+      - "127.0.0.1:17630:8080"
+    volumes:
+      - openhab-1107-conf:/openhab/conf
+      - openhab-1107-userdata:/openhab/userdata
+      - openhab-1107-addons:/openhab/addons
+volumes:
+  openhab-1107-conf:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  openhab-1107-userdata:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  openhab-1107-addons:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

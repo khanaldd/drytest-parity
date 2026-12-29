@@ -1,0 +1,6 @@
+File:         im.vector.app_40100100.apk
+URL:          https://f-droid.org/archive/im.vector.app_40100100.apk
+Package:      im.vector.app
+Version:      1.0.10, versionCode 40100100
+Size:         49877919 bytes (from the crawl's proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2020-11-04)

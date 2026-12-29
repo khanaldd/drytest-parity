@@ -1,0 +1,216 @@
+BUG REPORT, WORD FOR WORD
+================================================================================================
+
+"Selecting a date for an event is one day off"
+Link:      https://github.com/Etar-Group/Etar-Calendar/issues/1904
+Opened:    2025-07-18 by CaviaPorcellus
+State:     closed (completed), closed 2025-07-23
+Copied:    from the tracker's API (the issue text and all comments), not retyped.
+
+------------------------------------------------------------------------------------------------
+THE REPORT (CaviaPorcellus, 2025-07-18)
+------------------------------------------------------------------------------------------------
+In the event creation/editing screen, if I select a day for an event, either a new event or editing an older one, the day before is selected.
+
+To reproduce:
+1.) Go to the event edit screen.
+2.) Press the start date button.
+3.) Select a day for the even to start.
+
+Result:
+The event day is one day before that which was selected. E.g., if I select July 23, July 22 is the event date, so in order to actually schedule an event on July 23, I need to select July 24.
+
+I'm using Etar 1.0.49 from F-Droid on Android 16 (Google Pixel 8a). This did not happen in version 1.0.48.
+
+July 22 is selected from the date picker:
+
+<img width="1080" height="2400" alt="Image" src="https://github.com/user-attachments/assets/aa1407bf-6c92-412e-bcc8-860a9c93ac24" />
+
+July 21 is instead set as the date:
+
+<img width="1080" height="2400" alt="Image" src="https://github.com/user-attachments/assets/2d53281c-8fcf-4198-b4ef-389d06d44a40" />
+
+Thanks.
+
+------------------------------------------------------------------------------------------------
+COMMENT (landry314, 2025-07-18)
+------------------------------------------------------------------------------------------------
+omg this is so horrible i need to downgrade immediately but there is no backup system so now i am struggling. please please please fix this immediately.
+
+and please release the apk on github because i cant wait 3 days for f-droid to release it. please.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Gitsaibot, 2025-07-18)
+------------------------------------------------------------------------------------------------
+Interesting can't reproduce this on my phone 🤔 
+
+@jspricke, @theimpulson Can you reproduce?
+
+------------------------------------------------------------------------------------------------
+COMMENT (landry314, 2025-07-18)
+------------------------------------------------------------------------------------------------
+Maybe it is a time zone issue where it thinks it is a different day but for me i am just choosing the day after for every event I make or edit.
+
+Graphene OS (Android 16) on Pixel 8
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-18)
+------------------------------------------------------------------------------------------------
+Ditto, was just planning on reporting this. F-Droid version, GrapheneOS (Android 16) Pixel 7. I think there were a couple cases where it didn't happen. I couldn't quite figure out those conditions. I wonder if those unable to reproduce hit on one of those. Maybe try a few times, creating new events on different dates, editing existing events, etc?
+
+Another thing I noticed that might be related, might be a separate bug, or might be expected behavior that I just forgot about:
+
+If you edit an event that's on a different date than *today*, and then tap to edit the start date, the date in the picker will be set to *today*. So if you at this point just hit "Save", the date will be set to *yesterday* (because of the original bug reported here).
+
+If this is legitimate and a separate bug, I can file it separately, if you prefer.
+
+------------------------------------------------------------------------------------------------
+COMMENT (Gitsaibot, 2025-07-19)
+------------------------------------------------------------------------------------------------
+@theimpulson Can you have a look? I think we have to set TimeZone.getTimeZone("UTC") in the DatePicker or what do you think?
+
+Can someone test this debug apk please:
+[app-debug.zip](https://github.com/user-attachments/files/21324119/app-debug.zip)
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-19)
+------------------------------------------------------------------------------------------------
+Ah interesting. So referring to my second bug: Instead of defaulting to *today*, it defaults to *tomorrow*. It's currently around 2:00 UTC. So perhaps it defaults to the current UTC day.
+
+However the OP bug seems unchanged.
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-19)
+------------------------------------------------------------------------------------------------
+(And I'm in the USA, so for me it's still the 18th)
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-19)
+------------------------------------------------------------------------------------------------
+Woah, my "Home time zone" in Etar is set to "American Samoa Standard Time GMT-11" (not editable). My OS Time zone is Eastern Daylight Time GMT-04:00.
+
+------------------------------------------------------------------------------------------------
+COMMENT (landry314, 2025-07-19)
+------------------------------------------------------------------------------------------------
+My time zone is correct and it is still a massive problem. I do have the feeling it is a time zone problem though, like the relative date isn't working somehow but more testing is necessary...
+
+ADD: I just tried after midnight (EDT) and the problem is the same. If I edit an event then hit done and don't do anything it stays on the same day and it is fine. If i change the time and only the time, it stays on the same day and it is fine. If I edit the DAY, it shows the right day on the visual calendar, but then when I hit OK (without changing anything) it saves it as a day before. This is really weird.
+
+It seems the the code which edits the date is doing something wrong. I thought maybe it is the visual calendar aspect like maybe it is the start of the day of the week because I am in the USA and the start of the week is SUNDAY but I tried changing those settings to make the week start on Monday and the bug remained. It isn't that.
+
+------------------------------------------------------------------------------------------------
+COMMENT (CaviaPorcellus, 2025-07-19)
+------------------------------------------------------------------------------------------------
+If it matters my time zone is correctly set as well. For now the work around is to always set the date a day ahead, which is not so great!
+
+@Gitsaibot I tired installing that apk but I just get an error that it "appears to be invalid."
+
+------------------------------------------------------------------------------------------------
+COMMENT (jspricke, 2025-07-19)
+------------------------------------------------------------------------------------------------
+> Woah, my "Home time zone" in Etar is set to "American Samoa Standard Time GMT-11" (not editable). My OS Time zone is Eastern Daylight Time GMT-04:00.
+
+You can change it by enabling "Use home time zone" above. Does it make a difference for you?
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-19)
+------------------------------------------------------------------------------------------------
+To be clear, by default my calendar is at GMT-4 which is what I want. If I check "Use home time zone", my calendar changes to GMT-11. As I understand, Etar thinks I live in GMT-11 and that I'm traveling to GMT-4.
+
+But now that I think of it, maybe my OS also thinks I live in GMT-11, and Etar is just getting its info from there. My OS is just telling me my location is GMT-4, it could also be assuming I'm traveling.
+
+And if I check the "Use home time zone" box, the reported bug does not go away (nor does the bug(?) I described).
+
+Sounds like a red herring. Sorry!
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-19)
+------------------------------------------------------------------------------------------------
+Sorry, I just figured out what you actually meant: That my home time zone is editable once I check "Use home time zone". I changed it to GMT-4 on Etar. This does not fix the bugs.
+
+------------------------------------------------------------------------------------------------
+COMMENT (landry314, 2025-07-19)
+------------------------------------------------------------------------------------------------
+it isnt time zone. also creating a new event works fine. it is editing the day which causes error.
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-19)
+------------------------------------------------------------------------------------------------
+To clarify: if you touch the date picker, whether it's while creating a new event or editing an existing one, the bug happens (at least for me)
+
+------------------------------------------------------------------------------------------------
+COMMENT (Gitsaibot, 2025-07-19)
+------------------------------------------------------------------------------------------------
+Maybe this fix it but need someone testing it...
+
+[app-debug.zip](https://github.com/user-attachments/files/21329144/app-debug.zip)
+
+I did a PR so the apk is also available here:
+
+https://github.com/Etar-Group/Etar-Calendar/actions/runs/16391482064
+
+------------------------------------------------------------------------------------------------
+COMMENT (jspricke, 2025-07-21)
+------------------------------------------------------------------------------------------------
+@landry314 @orblivion can you please verify the proposed fix so we can get this released?
+
+------------------------------------------------------------------------------------------------
+COMMENT (CaviaPorcellus, 2025-07-22)
+------------------------------------------------------------------------------------------------
+I just tested Gitsaibot's apk. It fixed the issue for me, the date is now whatever you actually select on the picker. Thanks for figuring that out so quickly.
+
+------------------------------------------------------------------------------------------------
+COMMENT (landry314, 2025-07-23)
+------------------------------------------------------------------------------------------------
+I got an error tying to install the apk saying it couldnt be verified.
+
+since i have the f-droid version, i bet the apk couldnt even be installed on top of my current installation anyway.
+
+in order to test it i would probably have to extract the calendars and reinstall them using https://f-droid.org/en/packages/org.sufficientlysecure.ical/ but i dont want to do that. im not sure how clean that would be.
+
+so is there a new version coming out soon?
+
+do we have to wait for f-droid to process it?
+
+------------------------------------------------------------------------------------------------
+COMMENT (Gitsaibot, 2025-07-23)
+------------------------------------------------------------------------------------------------
+> since i have the f-droid version, i bet the apk couldnt even be installed on top of my current installation anyway.
+
+You would have lost that bet for sure. You can install the debug version in parallel to the f-droid version. I've been testing the new changes this way for years. You also don't have to install a calendar etc. The debug version shows exactly the same calendars as the f-droid version.
+
+But anyway, if I had gotten an answer to my question three days ago, a new version would probably be out by now, so it will just take a while.
+
+------------------------------------------------------------------------------------------------
+COMMENT (smichel17, 2025-07-23)
+------------------------------------------------------------------------------------------------
+I can confirm that this apk fixes the bug for me.
+
+I needed `adb` to install the debug apk, though; the package installer on my phone gave the error "App not installed as package appears to be invalid." `adb install` gave the more helpful error `Failure [INSTALL_FAILED_TEST_ONLY: installPackageLI]` which let me figure out that I needed `adb install -t` to allow a test apk or something like that.
+
+------------------------------------------------------------------------------------------------
+COMMENT (landry314, 2025-07-23)
+------------------------------------------------------------------------------------------------
+this is the error i got too
+
+> I can confirm that this apk fixes the bug for me.
+> 
+> I needed `adb` to install the debug apk, though; the zip on my phone did not work the apk installer gave the error "App not installed as package appears to be invalid." `adb install` gave the more helpful error `Failure [INSTALL_FAILED_TEST_ONLY: installPackageLI]` which let me figure out that I needed `adb install -t` to allow a test apk or something like that.
+
+------------------------------------------------------------------------------------------------
+COMMENT (CaviaPorcellus, 2025-07-24)
+------------------------------------------------------------------------------------------------
+I just realized that while this fixed the bug it may have introduced another, if not so bad. I'm kind of confused why I didn't notice it before. When I click the date picker it defaults to the next day instead of the one it currently shows. If selected it does select that day properly, but it shouldn't always move a day ahead. Maybe I'll have to file a new bug when this fix is formally released, since it's only appearing in the test version?
+
+------------------------------------------------------------------------------------------------
+COMMENT (orblivion, 2025-07-25)
+------------------------------------------------------------------------------------------------
+@CaviaPorcellus Sounds like you're talking about the same thing I'm talking about here:
+
+https://github.com/Etar-Group/Etar-Calendar/issues/1904#issuecomment-3091254085
+
+"Another thing I noticed..."
+
+jsprickle moved it here: #1906 and it was fixed along with this issue.
+
+You said it defaults to "tomorrow" instead of "today". I suspect that it's because it's actually defaulting to "UTC today". I.e. if you tried at another part of the day, it would default to "today".

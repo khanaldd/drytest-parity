@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/immich-app/immich/issues/8670 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and this: Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. A photo without a location, harbour-dusk.jpg, is in the Download folder of this device. Its coordinates are latitude 45.4642 and longitude 9.1900.
+    Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    Immich 3.3.6 with the account tester@example.com and no photo. The photo harbour-dusk.jpg, which has no location, is on the device.
+
+C. A PATH IN THE APP (from the proof's steps and the app's texts; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Type the server address http://10.0.2.2:17750, go on, and sign in with the e-mail address and the password.
+2. Upload harbour-dusk.jpg.
+3. Open the photo and its details, and press Add a location.
+4. Type 45.4642 as the latitude and 9.1900 as the longitude, without the Done key of the keyboard.
+5. Press Update. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE (from the proof's script and the page's source; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Sign in and upload harbour-dusk.jpg.
+2. Open the photo, open its info, and press Add a location.
+3. Type the latitude and the longitude and confirm.

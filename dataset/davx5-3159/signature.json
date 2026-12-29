@@ -1,0 +1,27 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "events",
+    "item": [
+     {
+      "field": "zone",
+      "op": "==",
+      "value": "America/Costa_Rica"
+     },
+     {
+      "field": "start_time",
+      "op": "==",
+      "value": "19:00"
+     },
+     {
+      "field": "end_time",
+      "op": "==",
+      "value": "20:00"
+     }
+    ]
+   }
+  ],
+  "note": "an event in the zone America/Costa_Rica is stored from 19:00 to 20:00 (the report: it was made from 18:00 to 19:00, and DTSTART and DTEND are one hour later). It counts only for the report's own hours"
+ }
+}

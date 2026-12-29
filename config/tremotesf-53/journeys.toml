@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/tremotesf-53/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "set-alternative-limits"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Connect to the Transmission server {server}. It asks for no user name and no password. Where the report gives no values, use 111 kB/s as the alternative download limit and 222 kB/s as the alternative upload limit."
+start_path = "/transmission/web/"
+goal = "Connect to the Transmission server {server}. It asks for no user name and no password. Where the report gives no values, use 111 kB/s as the alternative download limit and 222 kB/s as the alternative upload limit. Then turn the server's alternative speed limits on and set them to 111 kB/s for the download and 222 kB/s for the upload."
+probes = [
+  { probe = "limits" },
+]
+expect = [
+  { probe = "limits", path = "alt_up", equals = "222" },
+]

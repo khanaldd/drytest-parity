@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/element-1506/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "mention-somebody"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>. The room 'Harbour crew' is there already, with Mira Holm in it: use it."
+# What the app's runs are told instead: this version has Markdown formatting behind a switch, which the reporter had on
+# (his first comment under the report).
+signin_app = "Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>. The room 'Harbour crew' is there already, with Mira Holm in it: use it. The report was written with Markdown formatting switched on. It is off in a new installation of this version: the switch is in the settings, under Preferences."
+start_path = "/"
+goal = "Sign in to the Matrix server {server} as the user '{username}' with the password <<password>>. The room 'Harbour crew' is there already, with Mira Holm in it: use it. Then write a message in this room that mentions Mira Holm and says 'the boat is ready' after the mention, and send it."
+probes = [
+  { probe = "messages" },
+]
+expect = [
+  { probe = "messages", path = "0.mention", equals = "True" },
+]

@@ -496,6 +496,7 @@ class WebDriver:
         record_dir: Path | None = None,
         upload_files: tuple[Path, ...] = (),
         viewport: tuple[int, int] = (1280, 900),
+        timezone: str = "",
     ) -> None:
         # Files given to the page when it opens the browser's file chooser (an upload form); none: the chooser is
         # left unanswered and the upload does not happen.
@@ -506,6 +507,7 @@ class WebDriver:
         self.recordings: list[Path] = []
         self.recording_problems: list[str] = []
         self._viewport = {"width": viewport[0], "height": viewport[1]}
+        self._timezone = timezone  # "": this computer's own
         self._base_url = base_url.rstrip("/")
         self._start_path = start_path
         self._storage_state = storage_state
@@ -540,6 +542,7 @@ class WebDriver:
             self._context = self._browser.new_context(
                 viewport=self._viewport,
                 locale="en-US",
+                timezone_id=self._timezone or None,
                 storage_state=str(state) if state is not None and state.is_file() else None,
                 **video,
             )

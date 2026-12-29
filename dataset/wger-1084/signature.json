@@ -1,0 +1,16 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "logs",
+    "values": "date",
+    "test": {
+     "op": "matches",
+     "value": "T\\d\\d:31:17"
+    },
+    "more_than_at_gate": true
+   }
+  ],
+  "note": "there are more sets with the exact time of the earlier workout than at the start: a new set was stored under the date and time of the set it was copied from (the report: it saved on a different date's log). A set logged now has the time of now"
+ }
+}

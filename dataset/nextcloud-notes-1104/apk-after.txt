@@ -1,0 +1,6 @@
+File:         it.niedermann.owncloud.notes_3004001.apk
+URL:          https://f-droid.org/archive/it.niedermann.owncloud.notes_3004001.apk
+Package:      it.niedermann.owncloud.notes
+Version:      3.4.1
+Size:         7034112 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the version with the fix that the proof used

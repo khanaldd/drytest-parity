@@ -1,7 +1,7 @@
 # Tests bugs of the dataset, each on a machine of its own: its server in Docker, the phone, the browser.
 #   check   no language model: does the server start with its data, does the app install and open?
-#   full    the three runs: APK alone, website, APK + memory (needs the secret PARITY_LLM_API_KEY: a key for
-#           Meta's Model API, or, with the secret PARITY_LLM_BASE_URL, the key of a muse-harness gateway run with --fresh)
+#   full    the three runs: APK alone, website, APK + memory (a muse-harness gateway in our Tailscale network;
+#           its key is the secret MUSE_GATEWAY_API_KEY)
 # A push to a branch try-<bug>, or try-unchecked, starts the check; one to run-<bug>, or run-ready, the runs.
 name: bugs
 on:
@@ -35,7 +35,7 @@ jobs:
         env:
           ASKED: ${{ inputs.bugs }}
           MODE: ${{ inputs.mode || (startsWith(github.ref_name, 'run-') && 'full') || 'check' }}
-          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '3') || '10' }}
+          AT_ONCE: ${{ inputs.at_once || (startsWith(github.ref_name, 'run-') && '5') || '10' }}
           BRANCH: ${{ github.ref_name }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
@@ -52,6 +52,9 @@ jobs:
           print("at_once=" + str(max(1, min(20, int(os.environ["AT_ONCE"])))))
           PY
   bug:
+    permissions:
+      contents: read
+      id-token: write
     needs: plan
     name: ${{ matrix.bug }} (${{ needs.plan.outputs.mode }})
     runs-on: ubuntu-24.04
@@ -64,7 +67,7 @@ jobs:
     env:
       BUG: ${{ matrix.bug }}
       PARITY_AVD: parity
-      PARITY_EMULATOR_ARGS: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
+      PARITY_EMULATOR_ARGS: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back virtualscene -camera-front emulated
       PARITY_SLOW_MS: "1500"
       PARITY_FRESH_APP: "1"
       TZ: America/New_York
@@ -102,47 +105,49 @@ jobs:
       - name: Check
         if: needs.plan.outputs.mode == 'check'
         run: bash scripts/actions_check.sh "$BUG"
+      - name: Connect Tailscale
+        if: needs.plan.outputs.mode == 'full'
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:github-muse
       - name: Three runs
         if: needs.plan.outputs.mode == 'full'
         env:
           PARITY_LLM_PROVIDER: compatible
           PARITY_LLM_MODEL: muse-spark-1.3
-          PARITY_LLM_BASE_URL: ${{ secrets.PARITY_LLM_BASE_URL || 'https://api.meta.ai/v1' }}
+          MUSE_HOST: 100.122.219.79 # the user's Muse server: one account on each port, one key for all
+          MUSE_PORTS: 8780 8781 8782 8783 8784 8785 8786 8797 8798 8799
+          PARITY_LLM_BASE_URL: http://100.122.219.79:8780/v1
+          PARITY_LLM_HEADERS: x-muse-thread=new # each request in a new Muse chat: it carries all that Muse needs
           PARITY_LLM_SIDECHAT: "off"
-          PARITY_LLM_API_KEY: ${{ secrets.PARITY_LLM_API_KEY }}
+          PARITY_LLM_API_KEY: ${{ secrets.MUSE_GATEWAY_API_KEY }}
         run: |
-          [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret PARITY_LLM_API_KEY is not set"; exit 1; }
-          case "$PARITY_LLM_BASE_URL" in
-            https://api.meta.ai/*) ;;
-            *) # muse-harness on a server of its own: every request in a new chat, each of a bug's runs on another account
-              accounts=$(curl -sS -m 60 "${PARITY_LLM_BASE_URL%/v1}/health" | python3 -c '
-          import json, sys
-          health = json.load(sys.stdin)
-          assert health.get("fresh"), "start the gateway with --fresh"
-          ready = [str(a["port"]) for a in health["accounts"] if a["ready"] and not a["duplicate"]]
-          assert len(ready) >= 3, f"{len(ready)} Muse accounts are ready, three are needed"
-          print(",".join(ready))') || { echo "::error::the Muse server is not ready for runs"; exit 1; }
-              echo "::notice title=Muse::accounts $accounts"
-              export PARITY_MUSE_ACCOUNTS="$accounts" PARITY_LLM_HEADERS="x-muse-thread=new" ;;
-          esac
-          .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions
+          mkdir -p results; setsid bash -c 'while :; do adb -s emulator-5554 wait-for-device; adb -s emulator-5554 logcat -b all -v threadtime; sleep 2; done' >> results/android-logcat.txt 2>&1 &
+          LOGCAT_PID=$!
+          trap 'kill -- -"$LOGCAT_PID" 2>/dev/null || true; wait "$LOGCAT_PID" 2>/dev/null || true; timeout 20 adb -s emulator-5554 logcat -b crash -d -v threadtime > results/android-crash.txt 2>&1 || true; timeout 20 adb -s emulator-5554 shell dumpsys dropbox --print > results/android-dropbox.txt 2>&1 || true' EXIT
+          PARITY_MUSE_GATEWAYS=""; for port in $MUSE_PORTS; do PARITY_MUSE_GATEWAYS+="http://$MUSE_HOST:$port/v1 "; done
+          export PARITY_MUSE_GATEWAYS
+          [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret MUSE_GATEWAY_API_KEY is not set"; exit 1; }
+          code=0; .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions > >(tee results/said.txt) 2>&1 || code=$?
+          sleep 1; line=$(grep -E "alone .* steps.*with memory" results/said.txt | tail -1 || true)
+          if [ -n "$line" ]; then echo "::notice title=result::$line"
+          else echo "::error title=no result::$(tail -n 6 results/said.txt | cut -c1-300 | awk '{printf "%s%%0A", $0}')"; [ "$code" != 0 ] || code=1; fi
+          exit "$code"
       - name: Take the model's key out of what is kept
         if: always() && needs.plan.outputs.mode == 'full'
         env:
-          KEY: ${{ secrets.PARITY_LLM_API_KEY }}
-          ADDRESS: ${{ secrets.PARITY_LLM_BASE_URL }}
+          KEY: ${{ secrets.MUSE_GATEWAY_API_KEY }}
         run: |
           .venv/bin/python - <<'PY'
           import os, pathlib
-          address = os.environ["ADDRESS"].removesuffix("/v1")
-          secrets = [text.encode() for text in (os.environ["KEY"], address, address.partition("://")[2]) if text]
+          secret = os.environ["KEY"].encode()
           for path in pathlib.Path("results").rglob("*"):
               if path.is_file():
                   data = path.read_bytes()
-                  if any(secret in data for secret in secrets):
-                      for secret in secrets:
-                          data = data.replace(secret, b"[taken out]")
-                      path.write_bytes(data)
+                  if secret and secret in data:
+                      path.write_bytes(data.replace(secret, b"[taken out]"))
           PY
       - uses: actions/upload-artifact@v4
         if: always()

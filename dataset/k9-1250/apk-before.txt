@@ -1,0 +1,10 @@
+File:         k9-5.108-release.apk
+URL:          https://github.com/thunderbird/thunderbird-android/releases/download/5.108/k9-5.108-release.apk
+Package:      com.fsck.k9
+Version:      5.108, versionCode 23080
+Target SDK:   22 (Android 5.1). Android 14 and later refuse such an app unless adb gets --bypass-low-target-sdk-block
+Native code:  none
+Size:         4030110 bytes
+SHA-256:      9a29fe7713e0f308cbf027733db51d14cf401158bffdf2a93e7bd9f0172a7e93
+Checked:      2026-12-28, read with aapt2 (package, version, target SDK, native code)
+Why this version: the version the report names; the same checksum as the file of the crawl's proof

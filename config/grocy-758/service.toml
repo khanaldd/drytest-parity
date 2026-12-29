@@ -73,7 +73,7 @@ apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/xyz.zedler.patrick.grocy/xyz.zedler.
 apk_fixed_url = "https://f-droid.org/archive/xyz.zedler.patrick.grocy_49.apk"
 version_code_fixed = 49
 boot_timeout_s = 600
-grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS", "android.permission.CAMERA"]
 show_touches = true
 
 [llm]

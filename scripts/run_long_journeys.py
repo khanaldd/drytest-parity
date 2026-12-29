@@ -31,6 +31,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 import zlib
 import tomllib
 from datetime import datetime
@@ -367,17 +368,29 @@ def aggregate(rows: list[dict]) -> list[str]:
     return lines
 
 
-def account_headers(headers: str, accounts: list[str], slug: str, run: int) -> str:
-    """PARITY_LLM_HEADERS for one of a bug's three runs, each on another Muse account (PARITY_MUSE_ACCOUNTS, the ports of
-    muse-harness). Muse can now and then look into an account's other chats (2026-12-28: a word said in one new chat was
-    known in the next, 1 of 15 tries), so a run must not share its account with the bug's earlier runs. Which account
-    comes first turns with the bug, so no account always gets the same kind of run."""
-    if not accounts:
-        return headers
-    if len(accounts) < 3:
-        raise SystemExit(f"PARITY_MUSE_ACCOUNTS names {len(accounts)} account(s); a bug's three runs need three")
-    kept = [part for part in headers.split(";") if part.strip() and not part.lower().lstrip().startswith("x-muse-account")]
-    return ";".join([*kept, f"x-muse-account={accounts[(zlib.crc32(slug.encode()) + run) % len(accounts)]}"])
+def free_gateway(gateways: list[str], used: list[str], order: str, looks: int = 8, pause_s: float = 1.0) -> str:
+    """The Muse gateway (one account each) for a bug's next run: one this bug has not used, with no request in progress.
+
+    Another one for each of the three runs, because Muse can now and then look into an account's other chats (2026-12-28:
+    a word said in one new chat was known in the next, 1 of 15 tries). A free one, because an account answers one request
+    at a time and waiting for another bug's test would count as this run's time. `order` varies which of the free ones is
+    taken, so no account always gets the same kind of run. A gateway that does not answer is left out."""
+    left = [gateway for gateway in gateways if gateway not in used]
+    busy = dict.fromkeys(left, 0)
+    for look in range(looks):
+        for gateway in left:
+            try:
+                with urllib.request.urlopen(gateway.removesuffix("/v1") + "/health", timeout=20) as reply:  # noqa: S310
+                    accounts = [a for a in json.load(reply)["accounts"] if a["ready"] and not a["duplicate"]]
+                busy[gateway] += sum(a["busy"] for a in accounts) if accounts else 1000
+            except (OSError, ValueError, KeyError):
+                busy[gateway] += 1000
+        if look + 1 < looks:
+            time.sleep(pause_s)
+    able = [gateway for gateway in left if busy[gateway] < 1000]
+    if not able:
+        raise RuntimeError(f"no Muse account is left for the next run: {len(gateways)} given, {len(used)} used by this bug")
+    return min(able, key=lambda gateway: (busy[gateway], zlib.crc32(f"{order} {gateway}".encode())))
 
 
 class Batch:
@@ -471,7 +484,8 @@ class Batch:
         folder = repeat_folder(self.output_dir or DATASET, slug, repeat, repeats)
         if skip_done and repeat_done(folder):
             return row_of(slug, json.loads((folder / "summary.json").read_text(encoding="utf-8")), repeat=repeat)
-        self.look_at_phone()
+        if self.look_at_phone() is False:
+            return row_of(slug, None, "phone did not answer after restart", repeat)
         problem = self.server(slug, reset=self.fresh or self.blank)
         if problem:
             return row_of(slug, None, problem, repeat)
@@ -486,11 +500,11 @@ class Batch:
             if (self.root / "docker" / slug / "compose.yml").is_file():
                 self.command(["./servers.sh", "down", slug], 600)
 
-    def look_at_phone(self) -> None:
+    def look_at_phone(self) -> bool:
         """An emulator that became slow or hangs is started anew: before each app run, so that both runs of a pair have a quick one."""
         from parity.drivers.android_speed import keep_fast
 
-        keep_fast(self.say, self.log_path.with_suffix(".emulator.txt"))
+        return not os.environ.get("PARITY_AVD") or keep_fast(self.say, self.log_path.with_suffix(".emulator.txt")) is not None
 
     def repeat(self, slug: str, repeat: int, repeats: int, folder: Path) -> dict:
         from make_bug_folder import make
@@ -504,13 +518,15 @@ class Batch:
                   ("memory", [*apk, "--memory", "full"])]
         runs = {}
         try:
-            for number, (key, command) in enumerate(stages):
-                accounts = os.environ.get("PARITY_MUSE_ACCOUNTS", "").replace(",", " ").split()
-                if accounts:
-                    self.env["PARITY_LLM_HEADERS"] = account_headers(os.environ.get("PARITY_LLM_HEADERS", ""), accounts, slug, number)
-                    self.say(f"{label}: {key}: {self.env['PARITY_LLM_HEADERS'].rpartition(';')[2]}")
+            gateways, used = os.environ.get("PARITY_MUSE_GATEWAYS", "").split(), []
+            for key, command in stages:
+                if gateways:
+                    used.append(free_gateway(gateways, used, f"{slug} {repeat} {key}"))
+                    self.env["PARITY_LLM_BASE_URL"] = used[-1]
+                    self.say(f"{label}: {key}: Muse account {gateways.index(used[-1]) + 1} of {len(gateways)}")
                 if key == "memory":
-                    self.look_at_phone()  # before "alone" one() has just looked
+                    if self.look_at_phone() is False:  # before "alone" one() has just looked
+                        return row_of(slug, None, "phone did not answer after restart", repeat)
                 if self.blank and key != "alone":
                     problem = self.server(slug, reset=True)
                     if problem:
@@ -535,7 +551,8 @@ class Batch:
                     # the emulator hung in the middle of kashcal-363's memory run).
                     self.say(f"{label}: {key}: the phone stopped answering in {run_folder(output) or 'this run'}, which says "
                              "nothing about the arm. Once more on a clean server")
-                    self.look_at_phone()
+                    if self.look_at_phone() is False:
+                        return row_of(slug, None, "phone did not answer after restart", repeat)
                     if self.blank and (problem := self.server(slug, reset=True)):
                         return row_of(slug, None, problem, repeat)
                     code, output = self.stage(f"{label}: {key} again", command, 5400, lambda _: True, attempts=1)

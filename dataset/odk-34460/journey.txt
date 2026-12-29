@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://forum.getodk.org/t/triggers-not-working-on-groups-on-odk-collect/34460 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin and signin_app in
+    config/odk-34460/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    ODK Central with the account tester@example.test, the project 'Parity', the form of docker/odk-34460/form.xml and an access for the app. No form has been sent. The form is the proof's own form, which it modelled on the reporter's; it was an Excel sheet there and is written out here as the XForm that such a sheet becomes, because these servers have no converter.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the form Distribution Monitoring 34460.
+2. Fill in the first page, with 0 beneficiaries observed.
+3. Go to the page Ratings. The ratings are empty. This is where the bug acts.
+4. Go on to the end, save the form and send it.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the form in the project 'Parity' and fill it in in the browser.
+2. Fill in the first part, with 0 beneficiaries observed.
+3. Leave the ratings as they are and send the form.

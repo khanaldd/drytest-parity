@@ -1,0 +1,6 @@
+File:         ODK-Collect-v2022.3.0.apk
+URL:          https://github.com/getodk/collect/releases/download/v2022.3.0/ODK-Collect-v2022.3.0.apk
+Package:      org.odk.collect.android
+Version:      v2022.3.0, versionCode 4477
+Size:         17005219 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2022-08-01)

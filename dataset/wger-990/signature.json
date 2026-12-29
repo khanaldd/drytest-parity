@@ -1,0 +1,15 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "logs",
+    "values": "results.*.rir",
+    "test": {
+     "op": "==",
+     "value": 0
+    }
+   }
+  ],
+  "note": "a set is stored with RiR 0, although the only earlier set has none and nobody asked for 0 (the report: 0 RiR is taken as no reps in reserve)"
+ }
+}

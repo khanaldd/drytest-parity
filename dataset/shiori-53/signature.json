@@ -1,0 +1,26 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "bookmarks",
+    "item": [
+     {
+      "field": "url",
+      "op": "not_empty"
+     },
+     {
+      "field": "title",
+      "op": "==",
+      "value_of": "url"
+     },
+     {
+      "field": "sent_title",
+      "op": "==",
+      "value_of": "url"
+     }
+    ]
+   }
+  ],
+  "note": "a bookmark's title is its address, and the address was sent as title when it was saved (the report: the URL of the article is used as the title). An address that the server put there itself, because it had not read the page yet, does not count"
+ }
+}

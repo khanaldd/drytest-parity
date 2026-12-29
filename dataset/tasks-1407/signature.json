@@ -1,0 +1,11 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "loose",
+    "count_at_least": 2
+   }
+  ],
+  "note": "two tasks in List 2 have the titles of subtasks but no parent themselves: the copied subtasks no longer belong to the copied task (the report: each subtask is then its own task)"
+ }
+}

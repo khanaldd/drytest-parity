@@ -1,0 +1,6 @@
+File:         seafile-2.2.46.apk
+URL:          https://github.com/haiwen/seadroid/releases/download/2.2.46/seafile-2.2.46.apk
+Package:      com.seafile.seadroid2
+Version:      2.2.46, versionCode 121
+Size:         18168143 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix

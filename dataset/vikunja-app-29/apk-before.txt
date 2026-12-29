@@ -1,0 +1,10 @@
+File:         vikunja-app-1.0.0-beta.2-x86_64.apk
+URL:          https://github.com/go-vikunja/app/releases/download/v1.0.0-beta.2/vikunja-app-1.0.0-beta.2-x86_64.apk
+Package:      io.vikunja.app
+Version:      1.0.0-beta.2, versionCode 1000002
+Target SDK:   36
+Native code:  x86_64
+Size:         48258475 bytes
+SHA-256:      62a3ffcf0dd234b4bcfde279433ad71cd840a7b92c26be4c0c445ebd2e4a51d6
+Checked:      2026-12-28, read with aapt2; the size is the one of the proof
+Why this version: the version of the report

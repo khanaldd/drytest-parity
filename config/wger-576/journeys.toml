@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/wger-576/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "log-an-ingredient"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the wger server {server} as the user '{username}' with the password <<password>>. The account has no nutrition plan yet; the only ingredient of this server is 'Rolled Oats'."
+start_path = "/"
+goal = "Sign in to the wger server {server} as the user '{username}' with the password <<password>>. The account has no nutrition plan yet; the only ingredient of this server is 'Rolled Oats'. Then make a nutrition plan and log 100 g of 'Rolled Oats' to its diary for today at the present time."
+probes = [
+  { probe = "plans" },
+  { probe = "diary" },
+]
+expect = [
+  { probe = "diary", path = "0.hours_off", equals = "0.0" },
+  { probe = "diary", path = "0.amount", equals = "100.00" },
+]

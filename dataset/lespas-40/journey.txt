@@ -1,0 +1,32 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/scubajeff/lespas/issues/40 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is there and which values to use (signin and signin_app in
+    config/lespas-40/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (not made by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud server with the account tester and no picture; two different pictures, First/picture.jpg and Second/picture.jpg, in the phone's Download folder and in the website's file chooser.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press the plus button and pick the picture in Download/First.
+2. Create a new album with a name of your own; the app sends it to the server.
+3. Press long on the album and choose Hide.
+4. Press the plus button and pick the picture in Download/Second.
+5. Create a new album with the same name.
+6. Open the menu, choose Unhide and tick the hidden album.
+7. Press Unhide. This is where the bug acts: the folder of the second album is replaced.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Make a folder and upload the first picture into it.
+2. Rename the folder: a dot in front of its name.
+3. Make another folder with the original name and upload the second picture into it.
+4. Show hidden files in the settings of Files.
+5. Rename the hidden folder to its original name; Nextcloud says that the name is taken.

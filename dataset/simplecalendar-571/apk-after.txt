@@ -1,0 +1,6 @@
+File:         calendar-release.apk
+URL:          https://github.com/SimpleMobileTools/Simple-Calendar/releases/download/4.2.0/calendar-release.apk
+Package:      com.simplemobiletools.calendar
+Version:      4.2.0, versionCode 128
+Size:         5929033 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first version with the fix

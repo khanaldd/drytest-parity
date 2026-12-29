@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/element-hq/element-android/issues/1506 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Matrix server with the accounts tester and mira (Mira Holm) and the room 'Harbour crew', in which both are and which is not encrypted. No message. In the app Markdown formatting has to be switched on (the reporter's first comment); the app's runs are told where the switch is, because a new installation has it off.
+
+C. A PATH IN THE APP (from the crawl's proof; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Switch Markdown formatting on: Settings, Preferences.
+2. Open the room.
+3. Type @ and the beginning of the name, and take the person from the list.
+4. Type the rest of the message.
+5. Send. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the room.
+2. Type @ and the beginning of the name, and take the person from the list.
+3. Type the rest of the message.
+4. Send.

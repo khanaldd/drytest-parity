@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/nextcloud/talk-android/issues/5420 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Nextcloud with the Talk app and the accounts tester and mira (Mira Holm). They have no conversation; making one is part of the task.
+
+C. A PATH IN THE APP (from the crawl's proof; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Make a conversation with Mira Holm and open it.
+2. Type @ and the beginning of the name, and take the person from the list.
+3. Remove the space after the mention.
+4. Type a space again and the rest of the message.
+5. Send. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Make a conversation with Mira Holm.
+2. Type @ and the beginning of the name, and take the person from the list.
+3. Remove the space after the mention and type it again, then the rest of the message.
+4. Send.

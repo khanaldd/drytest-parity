@@ -1,0 +1,29 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/linkwarden/linkwarden/issues/1617 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin and signin_app in
+    config/linkwarden-1617/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Linkwarden server with the account tester, the collection Reading Parity and one saved link, Example Domain (https://example.com/parity-linkwarden-1617), without tags. No tag exists. The link is there because this version of the app has no button for a new one, and the report begins with an existing link.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open the list of links and the saved link Example Domain.
+2. Open its menu and choose Edit Link.
+3. Change the name, and pick the collection Reading Parity.
+4. Open the tags and type Nature. The app shows "No tags match" and nothing to add it with. This is where the bug acts.
+5. Go back, type the description and save.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open the menu of the saved link and choose to edit it.
+2. Change the name, the collection and the description.
+3. Type Nature into the tags and choose to create it.
+4. Save.

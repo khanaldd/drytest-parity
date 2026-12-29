@@ -1,0 +1,17 @@
+# The goal is the bug record's neutral goal (dataset/seadroid-901/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "share-a-file-twice"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Seafile server {server} with the email '{email}' and the password <<password>>. The library 'Parity901' holds the folder 'ParityFolder901' with the file 'report-parity901.txt'; the file has no share link yet. Share this file with a share link (no password) and copy the link. After that choose to share the same file with a share link once more, and copy the link again."
+start_path = "/"
+goal = "Sign in to the Seafile server {server} with the email '{email}' and the password <<password>>. Then open the library 'Parity901' and its folder 'ParityFolder901', share the file 'report-parity901.txt' with a share link (no password) and copy the link. After that choose to share the same file with a share link once more, and copy the link again."
+probes = [
+  { probe = "links" },
+  { probe = "replaced" },
+]
+expect = [
+  { probe = "links", path = "0.links", equals = "1" },
+]

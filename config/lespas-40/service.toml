@@ -1,0 +1,63 @@
+# Bug lespas-40: Les Pas #40, unhiding an album deletes the pictures of an album with the same name (app 2.4.5, Nextcloud 23.0.0)
+# Dataset record: dataset/lespas-40/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: docker/lespas-40 (./servers.sh up lespas-40).
+
+name = "lespas-40"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17540"
+api_url = "http://127.0.0.1:18040"
+health_path = "/pictures"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_LESPAS_40_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_LESPAS_40_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "site.leos.apps.lespas"
+host = "10.0.2.2:17540"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/site.leos.apps.lespas/site.leos.apps.lespas_45.apk"
+apk_url = "https://f-droid.org/archive/site.leos.apps.lespas_45.apk"
+version_code = 45
+boot_timeout_s = 600
+grant = ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_MEDIA_LOCATION", "android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+# In the phone's Download folder, and in the website's file chooser. Two pictures of one name in two folders: the chooser then gives them
+# one after the other, not both at once.
+files = ["First/picture.jpg", "Second/picture.jpg"]
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 60  # report mode: the app sends its changes to the server in the background
+
+# Every stored picture: its folder and its file name (docker/lespas-40/adapter.py).
+[probes.pictures]
+path = "/pictures"
+keep = ["folder", "name", "size"]
+sort_by = "folder"
+
+# Every picture that is gone from a folder which now holds the pictures of the hidden folder of the same name.
+[probes.overwritten]
+path = "/overwritten"
+keep = ["folder", "name", "size", "replaced_from"]
+sort_by = "folder"

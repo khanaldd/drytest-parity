@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/astubenbord/paperless-mobile/issues/596 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, how to connect, what is on the server and the values to use (signin in
+    config/paperless-mobile-596/journeys.toml). Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A Paperless-ngx server in UTC with the account tester, which shows dates in ISO 8601, and one document, Harbour crane invoice, dated 20 March 2026. The phone's time zone is Australia/Perth, the reporter's.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Open Documents and the document Harbour crane invoice.
+2. Choose to edit it.
+3. Set the date to 26 March 2026, with the calendar or by typing.
+4. Save. This is where the bug acts: the date is sent in another time zone.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Open Documents and the document Harbour crane invoice.
+2. Set the date to 26 March 2026 (2026-03-26).
+3. Save.

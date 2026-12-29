@@ -1,0 +1,7 @@
+APP:          Waterfly III, package com.dreautall.waterflyiii, source https://github.com/dreautall/waterfly-iii
+Server:       Firefly III 6.6.2; image fireflyiii/core:version-6.6.2@sha256:783676cad3a9aed58539ae270d6849f15abefc4300175f1526b3f46b74ad96ce with SQLite, time zone Europe/Oslo
+Website:      Firefly III's own web page
+API:          http://127.0.0.1:16040/api/v1; the probes read http://127.0.0.1:16540 (docker/waterfly-779/adapter.py)
+Account:      tester, made by docker/waterfly-779/recipe.py
+Domain:       personal finance
+Site:         config/waterfly-779 (built 2026-12-28; journey add-a-transaction-now), port 16040; the emulator reaches it at 10.0.2.2:16040

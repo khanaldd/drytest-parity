@@ -1,0 +1,7 @@
+APP:          Element, package im.vector.app, source https://github.com/element-hq/element-android
+Server:       Synapse 1.21.2; image matrixdotorg/synapse:v1.21.2@sha256:510ed7ee694407217d91ecc7cf1f8599418dfa99ecd44f3222c8c3b65d99e4e7
+Website:      Element Web 1.7.13; image vectorim/element-web:v1.7.13@sha256:96ac5cf2abb2595193d22108ff6e8d864abaf657b28462c73f088be3247f4873
+API:          the Matrix client API; the probes read docker/element-1506/adapter.py on port 16830
+Account:      tester, made by docker/element-1506/recipe.py, which also makes the user mira
+Domain:       chat
+Site:         config/element-1506 (built 2026-12-28; journey mention-somebody), port 16330; the emulator reaches it at 10.0.2.2:16330

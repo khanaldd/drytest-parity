@@ -1,0 +1,38 @@
+# Bug tremotesf-53 (Tremotesf #53, the alternative limits): Transmission 3.00, the server of the crawl repository's proof, pinned
+# by its digest, without a user name and password as in the proof. Published on 127.0.0.1 only; the emulator reaches it at
+# 10.0.2.2:17710. DNS leads nowhere: no torrent of a test ever loads anything from the internet.
+# The probes read adapter.py on port 18210: the server's alternative speed limits.
+services:
+  transmission:
+    image: linuxserver/transmission:3.00-r5-ls132@sha256:ceab1152b780c5c4652896eec311d9cee905422720916b8cdf081a8b16a098d1
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+      PUID: "1000"
+      PGID: "1000"
+    dns: ["127.0.0.1"]
+    ports:
+      - "127.0.0.1:17710:9091"
+    volumes:
+      - tremotesf-53-config:/config
+      - tremotesf-53-downloads:/downloads
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    ports:
+      - "127.0.0.1:18210:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+volumes:
+  tremotesf-53-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  tremotesf-53-downloads:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/erickok/transdroid/issues/618 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and this: Sign in to the qBittorrent server {server} as the user '{username}' with the password <<password>>. There is no web page with a magnet link here: enter the link where a torrent is added by its address. In place of the report's link use this one, which belongs to no real torrent: magnet:?xt=urn:btih:fedcba9876543210fedcba9876543210fedcba98&dn=Parity%20Magnet%20Name%20618
+    Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    qBittorrent 4.4.5 with the account tester and no torrent.
+
+C. A PATH IN THE APP (from the proof's steps and the app's texts; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Allow or deny the notifications if Android asks.
+2. Open the settings, press Add new server, then Add normal, custom server.
+3. Choose the type qBittorrent, type the host 10.0.2.2, the user name and the password, and the port 17740 under Advanced settings. Go back to the list.
+4. Press Add, then From URL.
+5. Type the magnet link and confirm. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE (from the proof's script and the page's source; not walked here)
+----------------------------------------------------------------------------------------------------
+1. Sign in and press Add Torrent Link.
+2. Paste the magnet link and press Download.

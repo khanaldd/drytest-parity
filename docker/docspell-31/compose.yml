@@ -1,0 +1,86 @@
+# Bug docspell-31: Docspell 0.34.0 (the web server and joex, which works on the files) with PostgreSQL and Solr, the versions the crawl
+# repository proved the bug with, pinned by their digests. Published only on 127.0.0.1:17650; the emulator reaches it at 10.0.2.2:17650.
+# The probes read adapter.py on port 18150.
+services:
+  db:
+    image: postgres:14.2@sha256:d6809f4833ca6caf11a4969a7f41420d3e5fcf26b8c9ca4253c34d5a5fa377cc
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docspell
+      POSTGRES_PASSWORD: docspell-31-local-test
+      POSTGRES_DB: docspell
+    volumes:
+      - docspell-31-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docspell -d docspell"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  solr:
+    image: solr:8.11.1@sha256:9da258c26ec3cd05bdfd790ee6567bd5db2a161a8a7fdf1694a6a3dce97cdd4e
+    restart: unless-stopped
+    command: ["solr-precreate", "docspell"]
+    volumes:
+      - docspell-31-solr:/var/solr
+  restserver:
+    image: docspell/restserver:v0.34.0@sha256:4b33c0d8520dc0b93f26c0d6f25763b08b3271e2a03fdf0089802092c8e819e5
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      solr:
+        condition: service_started
+    environment:
+      TZ: Etc/UTC
+      DOCSPELL_SERVER_INTERNAL__URL: http://restserver:7880
+      DOCSPELL_SERVER_ADMIN__ENDPOINT_SECRET: docspell-31-local-test
+      DOCSPELL_SERVER_AUTH_SERVER__SECRET: ${PARITY_DOCSPELL_31_PASSWORD:?run ./servers.sh up docspell-31}
+      DOCSPELL_SERVER_BACKEND_JDBC_URL: jdbc:postgresql://db:5432/docspell
+      DOCSPELL_SERVER_BACKEND_JDBC_USER: docspell
+      DOCSPELL_SERVER_BACKEND_JDBC_PASSWORD: docspell-31-local-test
+      DOCSPELL_SERVER_BIND_ADDRESS: 0.0.0.0
+      DOCSPELL_SERVER_BACKEND_SIGNUP__MODE: open
+      DOCSPELL_SERVER_FULL__TEXT__SEARCH_ENABLED: "true"
+      DOCSPELL_SERVER_FULL__TEXT__SEARCH_SOLR_URL: http://solr:8983/solr/docspell
+    ports:
+      - "127.0.0.1:17650:7880"
+  joex:
+    image: docspell/joex:v0.34.0@sha256:ee6dd1edae07154e90c08db32340813b34cb00e988b7ca0824ce89a34e6eb4d7
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      solr:
+        condition: service_started
+    environment:
+      TZ: Etc/UTC
+      DOCSPELL_JOEX_BASE__URL: http://joex:7878
+      DOCSPELL_JOEX_BIND_ADDRESS: 0.0.0.0
+      DOCSPELL_JOEX_FULL__TEXT__SEARCH_ENABLED: "true"
+      DOCSPELL_JOEX_FULL__TEXT__SEARCH_SOLR_URL: http://solr:8983/solr/docspell
+      DOCSPELL_JOEX_JDBC_URL: jdbc:postgresql://db:5432/docspell
+      DOCSPELL_JOEX_JDBC_USER: docspell
+      DOCSPELL_JOEX_JDBC_PASSWORD: docspell-31-local-test
+  adapter:
+    image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    environment:
+      DOCSPELL_USER: tester
+      DOCSPELL_PASSWORD: ${PARITY_DOCSPELL_31_PASSWORD:?run ./servers.sh up docspell-31}
+    ports:
+      - "127.0.0.1:18150:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+volumes:
+  docspell-31-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  docspell-31-solr:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

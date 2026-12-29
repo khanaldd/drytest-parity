@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:odk="http://www.opendatakit.org/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Distribution Monitoring 34460</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="odk34460" version="1">
+          <group1>
+            <visit/>
+            <site/>
+            <staff/>
+            <beneficiaries/>
+            <waiting/>
+            <complaint/>
+          </group1>
+          <group2>
+            <distribution/>
+            <entitlements/>
+            <quality/>
+            <quantity/>
+            <timeliness/>
+            <staff_conduct/>
+            <safety/>
+            <overall/>
+          </group2>
+          <meta><instanceID/></meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/group1/visit" type="string" required="true()"/>
+      <bind nodeset="/data/group1/site" type="string" required="true()"/>
+      <bind nodeset="/data/group1/staff" type="int" required="true()"/>
+      <bind nodeset="/data/group1/beneficiaries" type="int" required="true()"/>
+      <bind nodeset="/data/group1/waiting" type="string" required="true()"/>
+      <bind nodeset="/data/group1/complaint" type="string" required="true()"/>
+      <bind nodeset="/data/group2/distribution" type="string"/>
+      <bind nodeset="/data/group2/entitlements" type="string"/>
+      <bind nodeset="/data/group2/quality" type="string"/>
+      <bind nodeset="/data/group2/quantity" type="string"/>
+      <bind nodeset="/data/group2/timeliness" type="string"/>
+      <bind nodeset="/data/group2/staff_conduct" type="string"/>
+      <bind nodeset="/data/group2/safety" type="string"/>
+      <bind nodeset="/data/group2/overall" type="string"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/group1" appearance="field-list">
+      <label>General information</label>
+      <select1 ref="/data/group1/visit">
+        <label>Visit type</label>
+        <item><label>Monitoring</label><value>monitoring</value></item>
+      </select1>
+      <select1 ref="/data/group1/site">
+        <label>Distribution site type</label>
+        <item><label>Distribution point</label><value>distribution_point</value></item>
+      </select1>
+      <input ref="/data/group1/staff"><label>Staff present</label></input>
+      <input ref="/data/group1/beneficiaries">
+        <label>Beneficiaries observed</label>
+        <setvalue event="xforms-value-changed" ref="/data/group2/distribution" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+        <setvalue event="xforms-value-changed" ref="/data/group2/entitlements" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+        <setvalue event="xforms-value-changed" ref="/data/group2/quality" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+        <setvalue event="xforms-value-changed" ref="/data/group2/quantity" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+        <setvalue event="xforms-value-changed" ref="/data/group2/timeliness" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+        <setvalue event="xforms-value-changed" ref="/data/group2/staff_conduct" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+        <setvalue event="xforms-value-changed" ref="/data/group2/safety" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+        <setvalue event="xforms-value-changed" ref="/data/group2/overall" value="if(once( /data/group1/beneficiaries =0),'no_info',null)"/>
+      </input>
+      <select1 ref="/data/group1/waiting">
+        <label>Waiting duration</label>
+        <item><label>Under 30 minutes</label><value>under_30</value></item>
+      </select1>
+      <select1 ref="/data/group1/complaint">
+        <label>Complaint mechanism available</label>
+        <item><label>Yes</label><value>yes</value></item>
+      </select1>
+    </group>
+    <group ref="/data/group2" appearance="field-list">
+      <label>Ratings</label>
+      <select1 ref="/data/group2/distribution">
+        <label>Rating 1 distribution</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+      <select1 ref="/data/group2/entitlements">
+        <label>Rating 2 entitlements</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+      <select1 ref="/data/group2/quality">
+        <label>Rating 3 quality</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+      <select1 ref="/data/group2/quantity">
+        <label>Rating 4 quantity</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+      <select1 ref="/data/group2/timeliness">
+        <label>Rating 5 timeliness</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+      <select1 ref="/data/group2/staff_conduct">
+        <label>Rating 6 staff conduct</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+      <select1 ref="/data/group2/safety">
+        <label>Rating 7 safety</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+      <select1 ref="/data/group2/overall">
+        <label>Rating 8 overall</label>
+        <item><label>No information</label><value>no_info</value></item>
+        <item><label>Good</label><value>good</value></item>
+      </select1>
+    </group>
+  </h:body>
+</h:html>

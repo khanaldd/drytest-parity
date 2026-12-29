@@ -1,0 +1,10 @@
+File:         davx5-405220004-4.5.22-ose-release.apk
+URL:          https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.22-ose/davx5-405220004-4.5.22-ose-release.apk
+Package:      at.bitfire.davdroid
+Version:      4.5.22-ose, versionCode 405220004
+Target SDK:   37
+Native code:  arm64-v8a, armeabi-v7a, x86, x86_64
+Size:         17946162 bytes
+SHA-256:      2537706a794da52932e5a75a3911fa870b8764e19f7fff3a45fb6062cc38f0ae
+Checked:      2026-12-28, read with aapt2
+Why this version: the version of the report

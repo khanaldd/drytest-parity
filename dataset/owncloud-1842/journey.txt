@@ -1,0 +1,29 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/owncloud/android/issues/1842 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with the file parity-share-1842.txt, without a public link.
+
+C. A PATH IN THE APP (from the proof's record; not tried here)
+----------------------------------------------------------------------------------------------------
+1. Type the address http://10.0.2.2:17620, the user name and the password and press Connect.
+2. Press long on parity-share-1842.txt and press Share.
+3. Turn Share link on, and close the window 'Send link to' that comes up.
+4. Turn Password protect on.
+5. Type the password Hello&World.
+6. Press OK. This is where the bug acts: the password is sent unencoded, and the server reads it only up to the &.
+
+D. THE SAME ON THE WEBSITE (not tried here)
+----------------------------------------------------------------------------------------------------
+1. Sign in and close the welcome window if it shows.
+2. Press the share button of parity-share-1842.txt.
+3. Turn Share link on, then Password protect.
+4. Type the password Hello&World and press Enter.

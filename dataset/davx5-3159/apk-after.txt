@@ -1,0 +1,6 @@
+File:         davx5-405230001-4.5.23-ose-release.apk
+URL:          https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.23-ose/davx5-405230001-4.5.23-ose-release.apk
+Package:      at.bitfire.davdroid
+Version:      4.5.23-ose, versionCode 405230001
+Size:         18248610 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first version with the fix

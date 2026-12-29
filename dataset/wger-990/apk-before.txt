@@ -1,0 +1,10 @@
+File:         wger-1.9.1.apk
+URL:          https://github.com/wger-project/flutter/releases/download/1.9.1/app-release.apk
+Package:      de.wger.flutter
+Version:      1.9.1, versionCode 110
+Target SDK:   36
+Native code:  arm64-v8a, armeabi-v7a, x86_64
+Size:         98427701 bytes
+SHA-256:      d973034605d4aff31edd428d9deaff330fdabf8ae9e659d2ed225042c13eb205
+Checked:      2026-12-28, read with aapt2; the size is the one of the proof
+Why this version: the version of the report

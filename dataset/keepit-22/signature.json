@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "notes",
+    "item": [
+     {
+      "field": "longest_item",
+      "op": "matches",
+      "value": "yellow onion[ \\t]*\\r?\\n\\s*2 cloves garlic[ \\t]*\\r?\\n\\s*1 15oz"
+     }
+    ]
+   }
+  ],
+  "note": "one item of the checklist holds all the pasted lines, with their line breaks (the report: the paste is only a single line instead of multiple items)"
+ }
+}

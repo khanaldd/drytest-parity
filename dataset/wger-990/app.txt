@@ -1,0 +1,7 @@
+APP:          wger, package de.wger.flutter, source https://github.com/wger-project/flutter
+Server:       wger 2.4.0-alpha2 (commit f5f145037a02d1bb765355b072496d7d82eada02); image built from that commit on wger/base:2026-12-01, and nginx 1.27, pinned in docker/wger-990
+Website:      wger's own web page
+API:          http://127.0.0.1:17760/api/v2
+Account:      tester, made by docker/wger-990/recipe.py
+Domain:       fitness
+Site:         config/wger-990 (built 2026-12-28; journey log-with-copied-set), port 17760; the emulator reaches it at 10.0.2.2:17760

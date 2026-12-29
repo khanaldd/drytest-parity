@@ -578,15 +578,27 @@ def test_direct_muse_checks_login_and_keeps_the_gateway_key_local(tmp_path, monk
     assert calls == ["/health", "/health", "/v1/models"]
 
 
-def test_each_run_of_a_bug_uses_another_muse_account():
-    from run_long_journeys import account_headers
+def test_each_run_of_a_bug_uses_another_free_muse_account(monkeypatch):
+    import io
+    import json
 
-    ports = ["8787", "8788", "8789"]
-    given = [account_headers("x-muse-thread=new; x-muse-account=1", ports, "grocy-758", run) for run in range(3)]
-    assert all(value.startswith("x-muse-thread=new;x-muse-account=") for value in given)
-    assert {value.rpartition("=")[2] for value in given} == set(ports)
-    first = {account_headers("", ports, slug, 0) for slug in ("grocy-758", "etar-1686", "k9-954", "wger-790", "readyou-398")}
-    assert len(first) > 1  # the account that comes first turns with the bug
-    assert account_headers("X-Trace=1", [], "grocy-758", 0) == "X-Trace=1"
-    with pytest.raises(SystemExit, match="need three"):
-        account_headers("", ports[:2], "grocy-758", 0)
+    import run_long_journeys
+    from run_long_journeys import free_gateway
+
+    gateways = [f"http://muse:{port}/v1" for port in (8780, 8781, 8782, 8783, 8784)]
+    accounts = {8780: (True, 1), 8781: (True, 0), 8782: (True, 0), 8783: (False, 0), 8784: (True, 0)}  # ready, requests in progress
+
+    def health(address, timeout):
+        ready, busy = accounts[int(address.split(":")[2].split("/")[0])]
+        return io.StringIO(json.dumps({"accounts": [{"ready": ready, "duplicate": False, "busy": busy}]}))
+
+    monkeypatch.setattr(run_long_journeys.urllib.request, "urlopen", health)
+    used = []
+    for run in ("alone", "website", "memory"):
+        used.append(free_gateway(gateways, used, f"grocy-758 1 {run}", looks=2, pause_s=0))
+    assert sorted(used) == [gateways[1], gateways[2], gateways[4]]  # not the busy one, not the one that is signed out
+    assert free_gateway(gateways, used, "x", looks=1) == gateways[0]  # only a busy one is left
+    first = {free_gateway(gateways, [], f"{slug} 1 alone", looks=1) for slug in ("grocy-758", "etar-1686", "k9-954", "wger-790")}
+    assert len(first) > 1
+    with pytest.raises(RuntimeError, match="no Muse account is left"):
+        free_gateway(gateways[3:4], [], "x", looks=1)

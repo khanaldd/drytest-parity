@@ -1,0 +1,7 @@
+APP:          keepIT, package org.hyperstarit.keepitapp, source https://github.com/Richy1989/keepIT
+Server:       keepIT 1.0.0; images richy1989/keepit:1.0.0, pinned in docker/keepit-22/compose.yml
+Website:      keepIT's own web page
+API:          http://127.0.0.1:17960, the adapter (docker/keepit-22/adapter.py): the notes with their list items
+Account:      tester@example.com, registered by docker/keepit-22/recipe.py
+Domain:       notes and lists (client of keepIT)
+Site:         config/keepit-22 (built 2026-12-28; journey paste-a-list), port 17460; the emulator reaches it at 10.0.2.2:17460

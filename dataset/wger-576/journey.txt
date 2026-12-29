@@ -1,0 +1,31 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/wger-project/flutter/issues/576 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester without a nutrition plan, and the ingredient Rolled Oats.
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Press "Use custom server", type the user name, the password and the address http://10.0.2.2:16030 and press Log in.
+2. Press the tab Nutrition.
+3. Press the plus (no label) at the bottom right and type a description.
+4. Press Save: the new plan opens.
+5. Press the button Log ingredient to nutrition diary.
+6. Type a part of the name into the search field and choose Rolled Oats.
+7. Type 100 into the weight; leave date and time as they are.
+8. Press Save. This is where the bug acts.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in and open the nutrition plans.
+2. Make a new plan and save it.
+3. In the plan press the plus and choose Rolled Oats.
+4. Type the amount 100 and press Submit.

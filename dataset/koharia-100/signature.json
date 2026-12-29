@@ -1,0 +1,45 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "long strip"
+   }
+  ],
+  "when": [
+   {
+    "probe": "books",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Seed volume 1"
+     },
+     {
+      "field": "page",
+      "op": "not_empty"
+     }
+    ]
+   },
+   {
+    "probe": "books",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Seed volume 2"
+     },
+     {
+      "field": "fetched_to",
+      "op": ">=",
+      "value": 4
+     },
+     {
+      "field": "page",
+      "op": "empty"
+     }
+    ]
+   }
+  ],
+  "note": "Long Strip was chosen, the first volume has progress, the second volume was sent to the reader up to page 4 or further, and it has no progress at all (the report: only the book you started with has the progress sent)"
+ }
+}

@@ -1,0 +1,53 @@
+# Bug wger-990: wger #990, a set copied from one without RiR is stored with RiR 0 (app 1.9.1, wger 2.4.0-alpha2)
+# Dataset record: dataset/wger-990/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: wger 2.4.0-alpha2 in Docker (./servers.sh up wger-990).
+
+name = "wger-990"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17760"
+api_url = "http://127.0.0.1:17760"
+health_path = "/api/v2/userprofile/"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Token {token}"
+token_env = "PARITY_WGER_990_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_WGER_990_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "de.wger.flutter"
+host = "10.0.2.2:17760"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/de.wger.flutter/wger-1.9.1.apk"
+apk_url = "https://github.com/wger-project/flutter/releases/download/1.9.1/app-release.apk"
+version_code = 110
+boot_timeout_s = 600
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.logs]
+# The sets that are stored, all in one entry, as the earlier one is there from the start (docker/wger-990/recipe.py).
+# rir is null when no RiR was given.
+path = "/api/v2/workoutlog/?limit=200"
+keep = ["count", "results.*.repetitions", "results.*.weight", "results.*.rir"]

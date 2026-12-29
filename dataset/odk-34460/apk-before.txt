@@ -1,0 +1,10 @@
+File:         ODK-Collect-v2022.2.3.apk
+URL:          https://github.com/getodk/collect/releases/download/v2022.2.3/ODK-Collect-v2022.2.3.apk
+Package:      org.odk.collect.android
+Version:      v2022.2.3, versionCode 4444
+Target SDK:   30
+Native code:  arm64-v8a, armeabi, armeabi-v7a, x86, x86_64
+Size:         13497201 bytes
+SHA-256:      fff9a07d1ae75110f9ecc0717b12fa0286fb2faf5349d6b788e7222d20999af3
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured (proof/evidence/apk-sha256.txt)
+Why this version: the last release before the fix; the reporter had 1.30.1

@@ -1,0 +1,8 @@
+APP:          DAVx5, package at.bitfire.davdroid; the run is done in Etar, package ws.xsoh.etar, source https://github.com/bitfireAT/davx5-ose
+Server:       Nextcloud 31.0.8 with Calendar 5.5.24; images pinned in docker/davx5-3159
+Second app:   Etar 1.0.50 (ws.xsoh.etar, versionCode 50) is the calendar app of the run, as in the report
+Website:      Nextcloud Calendar
+API:          CalDAV; the probes read docker/davx5-3159/adapter.py on port 16720
+Account:      tester, made with the server (docker/davx5-3159/recipe.py)
+Domain:       calendar over CalDAV
+Site:         config/davx5-3159 (built 2026-12-28), port 16220; the emulator reaches it at 10.0.2.2:16220

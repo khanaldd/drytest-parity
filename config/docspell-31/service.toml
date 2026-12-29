@@ -1,0 +1,57 @@
+# Bug docspell-31: Docspell Share #31, a shared file loses its name (app 0.4.0, Docspell 0.34.0)
+# Dataset record: dataset/docspell-31/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Docspell 0.34.0 in Docker (./servers.sh up docspell-31).
+# NOT RUNNABLE by the tool yet: the task starts in the phone's Files app, which the agent cannot open (dataset/docspell-31/validation.md).
+
+name = "docspell-31"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17650"
+api_url = "http://127.0.0.1:18150"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_DOCSPELL_31_TOKEN"
+headers = { "Accept" = "application/json" }
+
+[account]
+username = "tester"
+password_env = "PARITY_DOCSPELL_31_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "org.docspell.docspellshare"
+host = "10.0.2.2:17650"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/org.docspell.docspellshare/docspell-share-0.4.0.apk"
+apk_url = "https://github.com/docspell/android-client/releases/download/v0.4.0/docspell-share-0.4.0.apk"
+version_code = 4
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+files = ["2021-05-18-hotel-recipe.pdf"]  # in the phone's Download folder, and in the website's file chooser
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 420  # report mode: Docspell works on a file for minutes before it is in the list
+
+[probes.items]
+# The items as Docspell lists them (docker/docspell-31/adapter.py signs in for it).
+path = "/items"
+keep = ["name", "state"]
+sort_by = "name"

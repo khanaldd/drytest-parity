@@ -1,0 +1,6 @@
+File:         findroid-v0.13.0-libre-x86_64.apk
+URL:          https://github.com/jarnedemeulemeester/findroid/releases/download/v0.13.0/findroid-v0.13.0-libre-x86_64.apk
+Package:      dev.jdtech.jellyfin
+Version:      0.13.0, versionCode 21
+Size:         39937984 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2023-08-27)

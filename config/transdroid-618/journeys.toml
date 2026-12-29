@@ -1,0 +1,16 @@
+# The goal is the bug record's neutral goal (dataset/transdroid-618/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "add-magnet-link"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the qBittorrent server {server} as the user '{username}' with the password <<password>>. There is no web page with a magnet link here: enter the link where a torrent is added by its address. In place of the report's link use this one, which belongs to no real torrent: magnet:?xt=urn:btih:fedcba9876543210fedcba9876543210fedcba98&dn=Parity%20Magnet%20Name%20618"
+start_path = "/"
+goal = "Sign in to the qBittorrent server {server} as the user '{username}' with the password <<password>>. There is no web page with a magnet link here: enter the link where a torrent is added by its address. In place of the report's link use this one, which belongs to no real torrent: magnet:?xt=urn:btih:fedcba9876543210fedcba9876543210fedcba98&dn=Parity%20Magnet%20Name%20618 - then add that magnet link to the server."
+probes = [
+  { probe = "torrents" },
+]
+expect = [
+  { probe = "torrents", path = "0.name", equals = "Parity Magnet Name 618" },
+]

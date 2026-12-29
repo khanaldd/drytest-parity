@@ -1,0 +1,6 @@
+File:         keepit-v1.0.0-universal.apk
+URL:          https://github.com/Richy1989/keepIT/releases/download/v1.0.0/keepit-v1.0.0-universal.apk
+Package:      org.hyperstarit.keepitapp
+Version:      1.0.0
+Size:         6545101 bytes (from the proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (2026-10-13)

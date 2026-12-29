@@ -1,0 +1,17 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "messages",
+    "item": [
+     {
+      "field": "name_without_mention",
+      "op": "==",
+      "value": true
+     }
+    ]
+   }
+  ],
+  "note": "a message of the user holds Mira's name as plain text and does not mention her (the report: the mention is no mention any more after the space was removed)"
+ }
+}

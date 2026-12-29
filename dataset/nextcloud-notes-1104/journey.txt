@@ -1,0 +1,27 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/nextcloud/notes-android/issues/1104 (word for word in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report as the reporter wrote it, and how to sign in with what is there already. Not the steps below, not the expected values.
+
+B. WHAT IS THERE BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    The account tester with the Notes app, without a note. On the phone the Nextcloud app 3.10.1 is signed in to it.
+
+C. A PATH IN THE APP (from the proof's record; not tried here)
+----------------------------------------------------------------------------------------------------
+1. Open Notes and choose the account of the Nextcloud app that is on the phone; let Notes use it.
+2. Press the button for a new note.
+3. Type '2021-03-24 - Example note title' as the first line and a short text below it.
+4. Go back to the list of notes. This is where the bug acts: the note is saved without the dash in its name.
+
+D. THE SAME ON THE WEBSITE (not tried here)
+----------------------------------------------------------------------------------------------------
+1. Sign in; the page of the Notes app opens.
+2. Press New note.
+3. Type '2021-03-24 - Example note title' as the first line and a short text below it.
+4. Wait until the note is saved.

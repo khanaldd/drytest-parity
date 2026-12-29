@@ -1,0 +1,7 @@
+APP:          AvoCook, package app.avocook.mobile, source https://github.com/Logarex/AvoCook
+Server:       Nextcloud 31.0.4 with Cookbook 0.11.12; image nextcloud:31.0.4-apache@sha256:f610d9089039d664e9a09ef69f16775bd8ed9505af163dcdde69006b2e7e825f
+Website:      the Cookbook app on Nextcloud's own web page
+API:          http://127.0.0.1:17550/index.php/apps/cookbook/api/v1, read by the probes with the account itself
+Account:      tester, made by the image; docker/avocook-129/recipe.py adds the Cookbook app
+Domain:       recipes (client of Nextcloud Cookbook)
+Site:         config/avocook-129 (built 2026-12-28; journey edit-a-recipe), port 17550; the emulator reaches it at 10.0.2.2:17550

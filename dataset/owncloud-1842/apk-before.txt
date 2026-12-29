@@ -1,0 +1,10 @@
+File:         com.owncloud.android_20100200.apk
+URL:          https://f-droid.org/archive/com.owncloud.android_20100200.apk
+Package:      com.owncloud.android
+Version:      2.1.2, versionCode 20100200
+Target SDK:   24
+Native code:  none
+Size:         3989377 bytes
+SHA-256:      01124af79ceb738ddbc98697d0351583aa97a6f8565767efd7b7a1487e24ee54
+Checked:      2026-12-28, read with aapt2; size and checksum are those of the proof
+Why this version: the version of the report

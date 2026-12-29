@@ -1,0 +1,60 @@
+# Bug seadroid-901: Seadroid #901, sharing a file again makes a new link and the old one stops working (app 2.2.45, Seafile 9.0.10)
+# Dataset record: dataset/seadroid-901/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Seafile 9.0.10 in Docker (./servers.sh up seadroid-901).
+
+name = "seadroid-901"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17410"
+api_url = "http://127.0.0.1:17910"
+health_path = "/links"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Token {token}"
+token_env = "PARITY_SEADROID_901_TOKEN"
+
+[account]
+username = "tester"
+email = "tester@example.com"
+password_env = "PARITY_SEADROID_901_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.seafile.seadroid2"
+host = "10.0.2.2:17410"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.seafile.seadroid2/seafile-2.2.45.apk"
+apk_url = "https://github.com/haiwen/seadroid/releases/download/2.2.45/seafile-2.2.45.apk"
+version_code = 120
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.WRITE_EXTERNAL_STORAGE"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.links]
+# The share links that work now (docker/seadroid-901/adapter.py); a link itself is never shown.
+path = "/links"
+keep = ["path", "links", "password"]
+sort_by = "path"
+
+[probes.replaced]
+# The files and folders whose earlier share link is gone while another one works.
+path = "/replaced"
+keep = ["path", "links", "gone"]
+sort_by = "path"

@@ -1,0 +1,8 @@
+APP:          Etar, package ws.xsoh.etar, source https://github.com/Etar-Group/Etar-Calendar
+Server:       Nextcloud 31.0.8 with Calendar 5.5.24; images pinned in docker/etar-1686
+Second app:   DAVx5 4.5.9 (at.bitfire.davdroid, versionCode 405090005) joins the phone's calendars with the server
+Website:      Nextcloud Calendar
+API:          CalDAV; the probes read docker/etar-1686/adapter.py on port 16730
+Account:      tester, made with the server (docker/etar-1686/recipe.py)
+Domain:       calendar over CalDAV
+Site:         config/etar-1686 (built 2026-12-28), port 16230; the emulator reaches it at 10.0.2.2:16230

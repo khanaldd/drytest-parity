@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "limits",
+    "item": [
+     {
+      "field": "alt_up",
+      "op": "==",
+      "value_of": "alt_down"
+     },
+     {
+      "field": "alt_down",
+      "op": "!=",
+      "value": 50
+     }
+    ]
+   }
+  ],
+  "note": "both alternative limits are the same number and no longer the 50 kB/s of the start: the value typed for the download was stored for the upload too (the report: the download input controls both download and upload speed). The agents are told two different numbers"
+ }
+}

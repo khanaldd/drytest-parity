@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/findroid-406/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "watch-offline"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Jellyfin server {server} as the user '{username}' with the password <<password>>. The library Movies has one film, 'Parity Movie', which is an hour long and has not been watched. This website cannot download it: watch it to its end here."
+signin_app = "Sign in to the Jellyfin server {server} as the user '{username}' with the password <<password>>. The library Movies has one film, 'Parity Movie', which is an hour long and has not been watched. The app's own offline mode is the way to be offline."
+start_path = "/"
+goal = "Sign in to the Jellyfin server {server} as the user '{username}' with the password <<password>>. Then watch the film 'Parity Movie' to its end; in the app, download it first, watch it in the app's offline mode, and go back online afterwards."
+probes = [
+  { probe = "films" },
+]
+expect = [
+  { probe = "films", path = "0.UserData.Played", equals = "True" },
+  { probe = "films", path = "0.UserData.PlaybackPositionTicks", equals = "0" },
+]

@@ -1,0 +1,8 @@
+APP:          Connect You, package com.bnyro.contacts, source https://github.com/you-apps/ConnectYou
+Server:       Nextcloud 26.0.2 with Contacts 5.3.2; images pinned in docker/connectyou-104
+Second app:   DAVx5 4.5.9 (at.bitfire.davdroid, versionCode 405090005) joins the phone's contacts with the server
+Website:      Nextcloud Contacts
+API:          CardDAV; the probes read docker/connectyou-104/adapter.py on port 16740
+Account:      tester, made with the server (docker/connectyou-104/recipe.py)
+Domain:       contacts over CardDAV
+Site:         config/connectyou-104 (built 2026-12-28), port 16240; the emulator reaches it at 10.0.2.2:16240

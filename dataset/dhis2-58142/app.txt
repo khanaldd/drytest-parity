@@ -1,0 +1,7 @@
+APP:          DHIS2 Capture, package com.dhis2, source https://github.com/dhis2/dhis2-android-capture-app
+Server:       DHIS2 2.40.3; image dhis2/core:2.40.3 and postgis/postgis:15-3.4, pinned in docker/dhis2-58142/compose.yml
+Website:      DHIS2's own web page, its app Capture
+API:          http://127.0.0.1:16640 (docker/dhis2-58142/adapter.py lists the persons with their visits)
+Account:      tester, made by docker/dhis2-58142/recipe.py
+Domain:       health records (client of DHIS2)
+Site:         config/dhis2-58142 (built 2026-12-28; journey a-visit-with-its-partner), port 16140; the emulator reaches it at 10.0.2.2:16140

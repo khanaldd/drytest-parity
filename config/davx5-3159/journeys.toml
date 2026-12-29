@@ -1,0 +1,19 @@
+# The goal is the bug record's neutral goal (dataset/davx5-3159/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "event-in-costa-rica"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendar 'Personal' is there already, and its time zone is America/Costa_Rica: use it, and never make one of your own."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "No sign-in is needed: DAVx5 is set up on this phone and syncs the empty calendar 'Personal' of the test server, and the phone's time zone is America/Costa_Rica. This app is Etar: make the event here, in the calendar 'Personal'. DAVx5 uploads it by itself a little after it is saved."
+start_path = "/index.php/apps/calendar/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendar 'Personal' is there already, and its time zone is America/Costa_Rica: use it, and never make one of your own. Then create an event named 'Etar to Davx5' on 2026-12-19 from 18:00 to 19:00 in the time zone America/Costa_Rica, in the calendar 'Personal'."
+probes = [
+  { probe = "events" },
+]
+expect = [
+  { probe = "events", path = "0.start_time", equals = "18:00" },
+  { probe = "events", path = "0.end_time", equals = "19:00" },
+]

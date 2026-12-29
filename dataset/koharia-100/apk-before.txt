@@ -1,0 +1,10 @@
+File:         Koharia-v0.5.0-x86_64-release.apk
+URL:          https://github.com/Mister-album/Koharia/releases/download/v0.5.0/Koharia-v0.5.0-x86_64-release.apk
+Package:      app.koharia
+Version:      0.5.0, versionCode 11
+Target SDK:   36
+Native code:  x86_64
+Size:         34278312 bytes
+SHA-256:      c3180050c099fbfa82d6dd8b2cd063b4a3ace347df7500a97aeab066c7fb3345
+Checked:      2026-12-28, read with aapt2; the checksum is the one the proof measured (proof/evidence/apk-sha256.txt)
+Why this version: the reporter's version

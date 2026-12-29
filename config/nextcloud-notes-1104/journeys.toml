@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/nextcloud-notes-1104/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "note-with-a-date"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>."
+# What the app's runs are told instead.
+signin_app = "The Nextcloud app on this phone is signed in to the test server: when Notes asks for an account, choose that one."
+start_path = "/apps/notes/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then make a new note in Notes with the title '2021-03-24 - Example note title' as its first line and a short text below it, and save it."
+probes = [
+  { probe = "notes" },
+]
+expect = [
+  { probe = "notes", path = "0.favorite", equals = "False" },
+]

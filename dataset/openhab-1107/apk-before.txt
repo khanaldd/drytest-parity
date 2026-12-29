@@ -1,0 +1,10 @@
+File:         org.openhab.habdroid_91.apk
+URL:          https://f-droid.org/archive/org.openhab.habdroid_91.apk
+Package:      org.openhab.habdroid
+Version:      2.4.0, versionCode 91
+Target SDK:   27
+Native code:  none
+Size:         4893469 bytes
+SHA-256:      96a258df2eedea63c3fd0192811916cd6e588401a4e54bb16a9213a38dfbeeeb
+Checked:      2026-12-28, read with aapt2; size and checksum are those of the proof
+Why this version: the newest version when the report was written; the report names none

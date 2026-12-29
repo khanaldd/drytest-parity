@@ -1,0 +1,21 @@
+# The goal is the bug record's neutral goal (dataset/simplecalendar-571/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "edit-an-event-unchanged"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendars 'Green' and 'Red' are there already: they are the two event types of the report. Use them, and never make one of your own."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "No sign-in is needed: the empty calendars 'Green' and 'Red' of the test server are already synced to the phone, but the app's own CalDAV sync is off in a new installation: first switch on CalDAV sync in the app's settings and choose both calendars there. They are the two event types of the report. Use them, and never make an event type of your own."
+start_path = "/index.php/apps/calendar/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendars 'Green' and 'Red' are there already: they are the two event types of the report. Use them, and never make one of your own. Then create the event 'Event A' in the calendar 'Green' and the event 'Event B' in the calendar 'Red'. After that open 'Event A' for editing, look at its calendar, and save it without a change."
+probes = [
+  { probe = "events" },
+  { probe = "green" },
+  { probe = "red" },
+]
+expect = [
+  { probe = "events", path = "0.calendar", equals = "Green" },
+  { probe = "events", path = "1.calendar", equals = "Red" },
+]

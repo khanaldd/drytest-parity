@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/k9-954/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "edit-a-foreign-draft"
+# Fresh start like the other bugs: the website signed out, the app newly installed; setting up the account is part of the run.
+blank = true
+signin = "Sign in to the mailbox '{username}' with the password <<password>>. A draft with an attachment, 'Troubleshooting data for the help desk', was written in another mail program and is in the folder Drafts already: use it."
+# What the app's runs are told instead.
+signin_app = "Set up the mailbox '{username}' with the password <<password>> by hand: IMAP server 10.0.2.2, port 16313, no security; SMTP server 10.0.2.2, port 16315, no security. A draft with an attachment, 'Troubleshooting data for the help desk', was written in another mail program and is in the folder Drafts already: use it."
+start_path = "/"
+goal = "Sign in to the mailbox '{username}' with the password <<password>>. A draft with an attachment, 'Troubleshooting data for the help desk', was written in another mail program and is in the folder Drafts already: use it. Then open this draft, add the sentence 'Please answer by Friday' to its text and save it as a draft again."
+probes = [
+  { probe = "drafts" },
+]
+expect = [
+  { probe = "drafts", path = "0.from_start", equals = "True" },
+]

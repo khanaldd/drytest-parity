@@ -1,0 +1,6 @@
+File:         app-x86_64-release.apk
+URL:          https://github.com/dreautall/waterfly-iii/releases/download/v1.2.0/app-x86_64-release.apk
+Package:      com.dreautall.waterflyiii
+Version:      1.2.0, versionCode 6271
+Size:         37058690 bytes (from the proof; not downloaded, the tests use only the APK with the bug)
+Why this version: the first release with the fix

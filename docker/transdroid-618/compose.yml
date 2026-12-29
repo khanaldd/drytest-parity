@@ -1,0 +1,42 @@
+# Bug transdroid-618 (Transdroid #618, the spaces in a magnet link's name): qBittorrent 4.4.5, the server of the crawl repository's
+# proof (the report has 4.4.3.1), pinned by its digest. The web service is published only on 127.0.0.1:17740; the emulator reaches
+# it at 10.0.2.2:17740. qBittorrent wants its own port to be the published one. DNS leads nowhere and the recipe turns peer search
+# off: no torrent of a test ever loads anything from the internet. The probes read adapter.py on port 18240.
+services:
+  qbittorrent:
+    image: linuxserver/qbittorrent:4.4.5@sha256:dc56b7a8cd0e2ac4eeb05eff5ef57702e432142a5422c03cc24865b843d03962
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+      PUID: "1000"
+      PGID: "1000"
+      WEBUI_PORT: "17740"
+    dns: ["127.0.0.1"]
+    ports:
+      - "127.0.0.1:17740:17740"
+    volumes:
+      - transdroid-618-config:/config
+      - transdroid-618-downloads:/downloads
+  adapter:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "/adapter.py"]
+    environment:
+      QB_USER: tester
+      QB_PASSWORD: ${PARITY_TRANSDROID_618_PASSWORD:?run ./servers.sh up transdroid-618}
+    ports:
+      - "127.0.0.1:18240:8000"
+    volumes:
+      - ./adapter.py:/adapter.py:ro
+volumes:
+  transdroid-618-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  transdroid-618-downloads:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

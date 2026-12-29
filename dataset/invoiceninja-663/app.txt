@@ -1,0 +1,7 @@
+APP:          Invoice Ninja (the older Flutter app), package com.invoiceninja.app, source https://github.com/invoiceninja/admin-portal
+Server:       Invoice Ninja 5.10.4; images invoiceninja/invoiceninja:5.10.4, mariadb:11.4, nginx:1.27-alpine, busybox:1.36, pinned in docker/invoiceninja-663/compose.yml
+Website:      Invoice Ninja's own web page
+API:          http://127.0.0.1:17420/api/v1; the probes read it with the company's token
+Account:      tester@example.com, made by the image at its first start
+Domain:       invoices (client of Invoice Ninja)
+Site:         config/invoiceninja-663 (built 2026-12-28; journey expense-not-paid), port 17420; the emulator reaches it at 10.0.2.2:17420

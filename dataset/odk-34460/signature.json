@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "submissions",
+    "item": [
+     {
+      "field": "beneficiaries",
+      "op": "==",
+      "value": 0
+     },
+     {
+      "field": "ratings_given",
+      "op": "==",
+      "value": 0
+     }
+    ]
+   }
+  ],
+  "note": "a form with 0 beneficiaries observed reached the server and none of the eight ratings on its second page has the default that the number calls for (the report: the trigger does not work for the questions in the group that follows)"
+ }
+}

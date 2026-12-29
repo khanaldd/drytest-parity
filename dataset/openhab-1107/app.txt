@@ -1,0 +1,7 @@
+APP:          openHAB, package org.openhab.habdroid, source https://github.com/openhab/openhab-android
+Server:       openHAB 2.4.0 (image pinned by digest) with the official add-ons file 2.4.0 from Maven Central (182 MB, fetched at the first start)
+Website:      openHAB's Basic UI
+API:          http://127.0.0.1:17630/rest
+Account:      none: this version of openHAB has no accounts
+Domain:       smart home
+Site:         config/openhab-1107 (built 2026-12-28; journey setpoint-in-fahrenheit), port 17630; the emulator reaches it at 10.0.2.2:17630

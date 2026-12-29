@@ -1,0 +1,9 @@
+File:         ws.xsoh.etar_46.apk
+URL:          https://f-droid.org/archive/ws.xsoh.etar_46.apk
+Package:      ws.xsoh.etar
+Version:      1.0.46, versionCode 46
+Target SDK:   34
+Size:         7463268 bytes
+SHA-256:      19791dde777a293b34740773b8bc16ed43d104470b2e3130b4ca39f73ed34357
+Checked:      2026-12-28, read with aapt2
+Why this version: the version of the report

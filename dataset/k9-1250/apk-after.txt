@@ -1,0 +1,6 @@
+File:         k9-5.109-release.apk
+URL:          https://github.com/thunderbird/thunderbird-android/releases/download/5.109/k9-5.109-release.apk
+Package:      com.fsck.k9
+Version:      5.109, versionCode 23090
+Size:         4389063 bytes (from the crawl's proof; not downloaded here, the tests use only the APK with the bug)
+Why this version: the first release with the fix (commit 51b310c6e7)

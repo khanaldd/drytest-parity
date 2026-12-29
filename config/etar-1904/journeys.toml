@@ -1,0 +1,18 @@
+# The goal is the bug record's neutral goal (dataset/etar-1904/bug.md): the task, without the symptom.
+# Neither the website agent nor the app agent is told about it: in report mode both get the bug report (bug-report.txt).
+
+[[journey]]
+id = "event-on-a-selected-day"
+# Fresh start like the other bugs: the website signed out, the app newly installed.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendar 'Personal' is there already: use it, and never make one of your own. The day to select for the event is {in_5_days}."
+# What the app's runs are told instead: the account is set up on the phone before the clock starts.
+signin_app = "No sign-in is needed: the empty calendar 'Personal' of the test server is already synced to the phone: use it. The day to select for the event is {in_5_days}."
+start_path = "/index.php/apps/calendar/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty calendar 'Personal' is there already: use it, and never make one of your own. The day to select for the event is {in_5_days}. Then create an event named 'Dentist' in the calendar 'Personal' on {in_5_days} from 10:00 to 11:00, and save it."
+probes = [
+  { probe = "events", args = { asked = "{in_5_days}" } },
+]
+expect = [
+  { probe = "events", path = "0.days_from_asked", equals = "0" },
+]

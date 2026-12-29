@@ -1,0 +1,56 @@
+# Bug piwigo-166: Piwigo NG #166, a photo uploaded from the app has lost its metadata (app 2.2.0, Piwigo 13.3.0)
+# Dataset record: dataset/piwigo-166/ (bug.md, app.txt, apk-before.txt, apk-after.txt).
+# Server: Piwigo 13.3.0 in Docker (./servers.sh up piwigo-166).
+
+name = "piwigo-166"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:17450"
+api_url = "http://127.0.0.1:17950"
+health_path = "/photos"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Bearer {token}"
+token_env = "PARITY_PIWIGO_166_TOKEN"
+
+[account]
+username = "tester"
+email = "tester@example.com"
+password_env = "PARITY_PIWIGO_166_PASSWORD"
+
+[web]
+headless = true
+
+[android]
+package = "com.piwigo.piwigo_ng"
+host = "10.0.2.2:17450"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/com.piwigo.piwigo_ng/piwigo-ng_2.2.0.apk"
+apk_url = "https://github.com/Piwigo/piwigo-flutter-app/releases/download/v2.2.0/app-release.apk"
+version_code = 220
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO"]
+show_touches = true
+files = ["harbour-walk.jpg"]  # in the phone's Download folder, and in the website's file chooser
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+bug_wait_s = 60  # report mode: the photo is sent after the last tap
+
+[probes.photos]
+# The photos of all albums (docker/piwigo-166/adapter.py); date_creation is the date that Piwigo read from the photo's own data.
+path = "/photos"
+keep = ["file", "albums.*", "date_creation", "latitude", "longitude"]
+sort_by = "file"

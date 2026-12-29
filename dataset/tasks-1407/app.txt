@@ -1,0 +1,7 @@
+APP:          Tasks.org, package org.tasks, source https://github.com/tasks/tasks
+Server:       Nextcloud 31.0.9 with the Tasks app 0.18.1; image nextcloud:31.0.9-apache@sha256:fdab7bfc1b35255e442ed207bca277a45495fb115f297a97711e0880167f833b with PostgreSQL 16.4
+Website:      the Tasks app of Nextcloud, version 0.18.1
+API:          CalDAV at http://127.0.0.1:16060/remote.php/dav/; the probes read http://127.0.0.1:16560 (docker/tasks-1407/adapter.py)
+Account:      tester, made by docker/tasks-1407/recipe.py
+Domain:       tasks
+Site:         config/tasks-1407 (built 2026-12-28; journey copy-and-move-a-task), port 16060; the emulator reaches it at 10.0.2.2:16060

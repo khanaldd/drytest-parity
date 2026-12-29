@@ -1,0 +1,22 @@
+{
+ "live": {
+  "when": [
+   {
+    "probe": "notes",
+    "item": [
+     {
+      "field": "content",
+      "op": "matches",
+      "value": "^\\s*\\d{4}-\\d{2}-\\d{2} - \\S"
+     },
+     {
+      "field": "title",
+      "op": "matches",
+      "value": "^\\d{4}-\\d{2}-\\d{2} [^\\s-]"
+     }
+    ]
+   }
+  ],
+  "note": "a note whose first line is a date, a dash and a title is stored under a name without the dash (the report: '2021-03-24 - Example note title' is saved as '2021-03-24 Example note title'). A name that is not yet made from the first line does not count"
+ }
+}
