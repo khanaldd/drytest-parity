@@ -774,3 +774,28 @@ def test_no_second_click_when_the_tap_was_answered_or_the_label_is_that_of_one_r
     refusing.refuses = True
     names, sent = _tap_card(monkeypatch, refusing)
     assert sent == ["tap", "press"] and names[0].startswith("Cloud Service")  # tried once, then it is no visible effect
+
+
+def test_a_helper_that_stopped_is_started_again_after_one_reading_without_it(monkeypatch):
+    from parity.drivers import android
+
+    link, second = FakeLink(), FakeLink()
+    driver, _ = linked(link)
+    driver.observe()
+    started = []
+
+    def start(self):
+        started.append(1)
+        self._link, self.agent_note = second, ""
+        return True
+
+    monkeypatch.setattr(android.AndroidDriver, "use_agent", start)
+    link.dead = True
+    assert any(e.name == "Save" for e in driver.observe().elements) and link.stopped and not started  # read with adb
+    driver.observe()
+    assert driver._link is second and started == [1] and "started again 1 times; stopped: closed" in driver.agent_note
+    driver.renewed = android.RENEWALS
+    second.dead = True
+    driver.observe()
+    driver.observe()
+    assert driver._link is None and started == [1]  # not for ever

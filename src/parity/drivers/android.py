@@ -389,6 +389,7 @@ def slider_point(box: tuple[int, int, int, int], place: float, screen_width: int
     return ((x1 + x2) // 2, at) if upright else (at, (y1 + y2) // 2)
 
 
+RENEWALS = 10  # so often a phone helper that stopped is started again in one run
 TYPE_CHUNK = 48  # characters per `input text` call
 _SEARCH_FIELD = re.compile(r"\b(?:search|find|look up)", re.I)
 SUGGESTIONS_WAIT_S = 1.5  # for the list under a search field, which asks the server first
@@ -489,6 +490,8 @@ class AndroidDriver:
         self._tooltips_work = True  # cleared when this device cannot list tooltips
         self._link: AgentLink | None = None  # the helper that stays on the device (use_agent)
         self.agent_note = ""  # why the helper is not in use
+        self.renewed = 0  # times a helper that had stopped was started again
+        self._renew = False
         self.said = ""  # the short message (toast) the app showed after the last step
         self._words = ScreenWords()  # reads the words drawn on controls that have no label
         self.brought = 0  # controls out of view that were scrolled to before the step
@@ -559,6 +562,7 @@ class AndroidDriver:
         # Only one program may use Android's UI automation: the helper has to be gone before `uiautomator dump` runs.
         link, self._link = self._link, None
         self.agent_note = f"stopped: {reason}"[:200]
+        self._renew = self.renewed < RENEWALS
         if link is not None:
             link.stop()
 
@@ -1100,6 +1104,13 @@ class AndroidDriver:
 
     def _observe_screen(self) -> Observation:
         """Use a fresh idle dump for settled app screens. Recheck unstable or incomplete screens."""
+        if self._link is None and self._renew:
+            # The adb commands are the way out for one reading, not for the rest of the run: they read a screen that never
+            # rests in 25 s, and type into it so late that the keyboard takes the next tap (grocy-758, 2026-12-28).
+            self._renew, stopped = False, self.agent_note
+            self.renewed += 1
+            if self.use_agent():
+                self.agent_note = f"started again {self.renewed} times; {stopped}"[:200]
         if self._link and (observation := self._observe_agent()) is not None:
             return self._with_words(observation)
         deadline = time.monotonic() + self._settle_timeout_s

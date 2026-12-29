@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # The phone of a GitHub Actions machine: the same virtual device as in the local tests (Android 37 with Google Play,
 # 1080 x 2400 at 420 dpi, 2 GB), without a window. The tool starts it itself (PARITY_AVD).
+# The machine has 4 processors and no graphics card, so the phone gets 4 and draws at most 20 pictures a second: at 60 an app
+# that draws all the time (Grocy's purchase form) had no time left to answer, and one step took 25 s.
 set -Eeuo pipefail
 log=/tmp/phone.log
 exec > >(tee "$log") 2>&1
@@ -30,7 +32,8 @@ hw.lcd.width=1080
 hw.lcd.height=2400
 hw.lcd.density=420
 hw.ramSize=2048
-hw.cpu.ncore=8
+hw.cpu.ncore=4
+hw.lcd.vsync=20
 hw.keyboard=yes
 hw.initialOrientation=portrait
 vm.heapSize=336

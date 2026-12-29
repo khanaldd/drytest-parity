@@ -21,7 +21,8 @@ from typing import Any
 from ..errors import EnvError
 
 START_S = 12.0
-REPLY_S = 12.0
+REPLY_S = 12.0  # while it starts
+READING_S = 40.0  # later: an app that draws all the time answers slowly (12 s for Grocy's purchase form on GitHub's phone)
 
 
 class LinkError(Exception):
@@ -76,6 +77,7 @@ class AgentLink:
                 self._main = self._connect()
                 self._ask(self._main, "where")
                 self._shots = self._connect()
+                self._main.settimeout(READING_S)
                 return
             except (OSError, LinkError, Refused) as exc:
                 self._close(self._main)
