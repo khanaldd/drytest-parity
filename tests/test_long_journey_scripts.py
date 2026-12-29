@@ -619,6 +619,7 @@ def test_an_account_is_reserved_and_waited_for(monkeypatch):
         return (200, {}) if route == "/release" else answers[gateway].pop(0)
 
     monkeypatch.setattr(run_long_journeys, "gateway_call", call)
+    monkeypatch.setattr(run_long_journeys, "accounts_left", lambda *_: True)
     assert held_account([one, two], [(one, "8787")], "grocy-758.1.7", pause_s=0) == (two, "8788")
     assert [route for _, route, _ in asked] == ["/release", "/release", "/hold", "/hold", "/hold", "/hold"]  # gives its own back, then waits
     assert asked[2][2] == {"name": "grocy-758.1.7", "not": ["8787"]}
@@ -644,3 +645,38 @@ def test_another_account_of_the_same_model_is_no_other_setting(monkeypatch):
     assert same(said(one)) != same(said(two, model="another"))
     assert same(said(one)) != same(said(two, "x-muse-account, x-muse-hold"))  # not each request in a new chat
     assert same(None) is None
+
+
+def test_an_account_that_does_not_answer_is_left_for_another(monkeypatch):
+    import run_long_journeys
+    from run_long_journeys import MODEL_LOST, Batch, held_account
+
+    gateways = [f"http://muse:{port}/v1" for port in (8781, 8782, 8783)]
+    asked = []
+
+    def call(gateway, route, body, headers=None, timeout=20):
+        if route == "/hold":
+            account = str(int(gateway.split(":")[2][:4]) + 7)
+            return (409, {}) if account in body["not"] else (200, {"account": account})
+        if route == "/v1/chat/completions":
+            asked.append(headers["x-muse-account"])
+            return (502, {}) if "8781" in gateway else (200, {"choices": [{"message": {"content": "READY"}}]})
+        return 200, {}
+
+    monkeypatch.setattr(run_long_journeys, "gateway_call", call)
+    monkeypatch.setenv("PARITY_LLM_HEADERS", "x-muse-thread=new")
+    monkeypatch.setenv("GITHUB_RUN_ID", "7")
+    self, said, used = object.__new__(Batch), [], []
+    self.env, self.say = {}, said.append
+    self.take_account(gateways, used, "grocy-758", 1, "alone")
+    assert asked == ["8788", "8788", "8789"] and used == [(gateways[0], "8788"), (gateways[1], "8789")]
+    assert self.env == {"PARITY_LLM_BASE_URL": gateways[1],
+                        "PARITY_LLM_HEADERS": "x-muse-thread=new;x-muse-account=8789;x-muse-hold=grocy-758.1.7"}
+    assert "8788 does not answer" in said[0]
+    self.take_account(gateways, used, "grocy-758", 1, "website")
+    assert used[-1] == (gateways[2], "8790")
+    monkeypatch.setattr(run_long_journeys, "accounts_left", lambda *_: False)
+    with pytest.raises(RuntimeError, match="no Muse account is left"):
+        held_account(gateways, used, "x", pause_s=0)
+    assert MODEL_LOST.search("journey ended: policy_error (no reply from http://muse:8781/v1: HTTP 502: The Muse chat box is blocked")
+    assert MODEL_LOST.search("error: could not connect to http://muse:8781/v1; is the service running and the address right?")
