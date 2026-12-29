@@ -34,6 +34,7 @@ apk = "%LOCALAPPDATA%/parity/apk/bugs/org.tasks/org.tasks_120701.apk"
 apk_url = "https://ftp.agdsn.de/fdroid/archive/org.tasks_120701.apk"
 version_code = 120701
 boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS"]
 show_touches = true
 
 [llm]

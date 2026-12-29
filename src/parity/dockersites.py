@@ -64,6 +64,16 @@ class SiteContext:
     compose: Callable[..., str]
     http: Callable[..., tuple[int, Any]] = http_json
 
+    def first_answer(self, url: str, headers: dict[str, str], limit_s: float = 120.0) -> tuple[int, Any]:
+        """The answer to a set-up's first question to an app that was added a moment ago: asked again while the server does not know
+        the app yet (404) or refuses for a while (429, 503). Two Nextcloud servers failed there on GitHub (2026-12-29)."""
+        deadline = time.monotonic() + limit_s
+        while True:
+            status, answer = self.http("GET", url, headers)
+            if status not in (404, 429, 503) or time.monotonic() > deadline:
+                return status, answer
+            time.sleep(3)
+
     def wait_for(self, url: str, limit_s: float = 180.0) -> None:
         """Until `url` answers with 200. A helper container that still starts refuses or drops the connection, which is no
         failure yet (collect-3033 ended its set-up there, 2026-12-24)."""

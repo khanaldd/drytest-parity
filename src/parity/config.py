@@ -296,6 +296,7 @@ class AndroidConfig:
     version_code_fixed: int = 0
     boot_timeout_s: int = 600
     grant: tuple[str, ...] = ()  # runtime permissions granted before every run
+    file_window: bool = False  # the app cannot be set up without Android's window for files and folders, and no `files` are given
     show_touches: bool = True  # Android draws a dot where each tap lands, so people can follow the run
     # Start each journey by opening <web url><start_path> as a link the app handles itself
     # (for apps that open their website's links, such as GitHub's). "/" still uses the launcher.
@@ -693,7 +694,7 @@ def _parse_service(data: dict[str, Any], where: str) -> ServiceConfig:
     t = _table(data, "android", where)
     w = f"{where} [android]"
     _no_extra(t, {"package", "host", "reset", "snapshot_name", "serial", "adb", "reverse_ports",
-                  "avd", "emulator", "apk", "apk_url", "boot_timeout_s", "grant", "show_touches", "open_links", "start_link",
+                  "avd", "emulator", "apk", "apk_url", "boot_timeout_s", "grant", "file_window", "show_touches", "open_links", "start_link",
                   "version_code", "apk_fixed", "apk_fixed_url", "version_code_fixed", "sign_in_per_journey",
                   "files", "timezone", "own_folders", "caldav", "nextcloud"}, w)
     ports = _take(t, "reverse_ports", list, w, [])
@@ -734,6 +735,7 @@ def _parse_service(data: dict[str, Any], where: str) -> ServiceConfig:
         version_code_fixed=_take(t, "version_code_fixed", int, w, 0),
         boot_timeout_s=_take(t, "boot_timeout_s", int, w, 600),
         grant=tuple(_take(t, "grant", list, w, [])),
+        file_window=_take(t, "file_window", bool, w, False),
         show_touches=_take(t, "show_touches", bool, w, True),
         open_links=_take(t, "open_links", bool, w, False),
         start_link=_take(t, "start_link", str, w, ""),

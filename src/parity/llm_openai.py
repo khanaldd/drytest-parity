@@ -121,7 +121,7 @@ class MuseChat:
             self._file.write_bytes((url + "\n").encode("utf-8"))
 
 
-REPLY_SECONDS = 60.0  # how long a report run waits for one reply (the slowest of 1,007 took 9 seconds)
+REPLY_SECONDS = 120.0  # how long a run waits for one reply of Muse: 9 s at most alone, up to 70 s with ten accounts on one Mac
 REPLY_TRIES = 3
 REPLY_PAUSE_S = 2.0
 NOT_READY = "isn't ready"  # the Muse harness, for up to 40 s after one failed reply: it looks at the account again
@@ -141,6 +141,9 @@ class OpenAIStyleClient:
         self._api_key = api_key
         self._chat = chat if chat is not None else MuseChat()
         self._report_isolated = self._chat.report_sessions is not None
+        # The runs on GitHub name their account in a header and keep no list of chats. They need the same patience: without it
+        # a run was lost after 2 s each time the harness looked at its account (2026-12-29).
+        self._patient = not self.v2 and (self._report_isolated or any(k.lower() == "x-muse-account" for k in settings.headers))
         if self.v2 and (not settings.sidechat or settings.compact_repeat or not self._chat.require_fresh):
             raise ConfigError("v2 requires a new isolated side chat and compact repeat off")
         headers = dict(settings.headers)
@@ -151,7 +154,7 @@ class OpenAIStyleClient:
             api_key=api_key or "not-needed",
             base_url=settings.base_url or None,
             timeout=180.0,
-            max_retries=0 if self.v2 or self._report_isolated else 2,
+            max_retries=0 if self.v2 or self._patient or self._report_isolated else 2,
             default_headers=headers or None,
         )
         self.name = f"{settings.provider}:{settings.model}"
@@ -162,7 +165,7 @@ class OpenAIStyleClient:
         """One reply to one request. In a report run a lost reply is asked for again: replies take 2 to 9 seconds, and
         one that never came ended KitchenOwl's website run after 180 (2026-12-22). So is one the server answered with
         an error of its own (HTTP 5xx: "Muse didn't receive the message ... Try again")."""
-        tries = REPLY_TRIES if self._report_isolated and not self.v2 else 1
+        tries = REPLY_TRIES if self._patient else 1
         if tries > 1:
             request = dict(request, timeout=REPLY_SECONDS)
         for number in range(1, tries + 1):

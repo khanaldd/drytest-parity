@@ -853,6 +853,14 @@ def test_an_account_the_harness_looks_at_again_is_waited_for(tmp_path, monkeypat
     monkeypatch.setattr(client._client.chat.completions, "create", create)
     assert client._reply({"model": "m"}) == "reply"
     assert client._usage["lost_replies"] == 1 and client._usage["waited_for_account_s"] == 24
+    # The way the runs on GitHub talk to Muse: the account in a header, no list of chats.
+    settings = resolve_llm(FILE_DEFAULT, _muse_environment("http://127.0.0.1:9", PARITY_LLM_SIDECHAT="off",
+                                                           PARITY_LLM_HEADERS="x-muse-thread=new;x-muse-account=8790;x-muse-hold=a"))
+    client = OpenAIStyleClient(settings, "k", MuseChat())
+    assert client._client.max_retries == 0
+    monkeypatch.setattr(client._client.chat.completions, "create", create)
+    answers[:] = [502, *[503] * 12]
+    assert client._reply({"model": "m"}) == "reply" and client._usage["waited_for_account_s"] == 24
     monkeypatch.setattr(llm_openai, "READY_WAIT_S", 0)
     answers[:] = [503] * 9
     with pytest.raises(PolicyError, match="no reply from .*HTTP 503"):

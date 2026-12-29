@@ -46,7 +46,7 @@ def _account(ctx: SiteContext) -> str:
             raise EnvError(f"Deck answered {method} {path} with HTTP {status}: {str(answer)[:200]}")
         return answer
 
-    status, boards = ctx.http("GET", api + "/boards", headers)
+    status, boards = ctx.first_answer(api + "/boards", headers)
     if status != 200 or not isinstance(boards, list):
         raise EnvError(f"Deck did not list its boards (HTTP {status})")
     if not any(board.get("title") == "Parity" for board in boards):
