@@ -530,3 +530,17 @@ def test_the_first_sheet_stands_when_the_second_question_fails():
             return super().decide(system, user, schema)
     audit = report_hints.prepare(Failing(lists([PRODUCT, "Choose the location Pantry."])), record())
     assert audit["hints"] == ["do: " + PRODUCT] and audit["reason"] == "ready" and audit["dropped"] == 1
+
+
+def test_the_reports_own_pause_and_free_choices_are_kept():
+    """avocook-129 (saved before the reload the report speaks of) and nextcloud-deck-1887 (the website's pick of a field), 2026-12-29."""
+    from parity.prompts import SYSTEM_PROMPT_REPORT
+
+    assert "keeps that pause" in report_hints.PROMPT and "one field of the card changed" in report_hints.PROMPT
+    assert "is only an example" in report_hints.REPORTED and "waiting it speaks of included" in report_hints.REPORTED
+    # Both app runs read these two, with and without memory.
+    assert 'choose "wait" once right after that action' in SYSTEM_PROMPT_REPORT
+    assert "the sign-in is not finished, also when it said that the settings were saved" in SYSTEM_PROMPT_REPORT
+    for line in ("after the new line is typed, the form stays open for some seconds before it is saved",
+                 "Complete when one field of the card was changed and the card was saved"):
+        assert not report_hints.RESULT.search(report_hints._SAVE_DONE.sub("", line))

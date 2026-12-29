@@ -135,7 +135,16 @@ _REPORT_BULLETS = (
      "there, unless the report says that it is in the settings.\n"
      "- Make a record, fill a field or change a setting only if the report needs it or the application asks for it. If the "
      "SIGN-IN block says that something has to be switched on or chosen in the application, do that before you open the "
-     "first form.\n"),
+     "first form.\n"
+     # BeeCount saved the server's address and stayed offline until its entry was tapped; both runs went on and nothing they
+     # did reached the server (beecount-574, 2026-12-29).
+     "- After signing in, read the next screens before you go on: while the application still says that it is offline, signed "
+     "out, not connected or not configured, the sign-in is not finished, also when it said that the settings were saved. "
+     "Something there still has to be chosen, switched on or confirmed, often the entry you just made. Finish that first. If "
+     "nothing on the screen says so, take the sign-in as done and open nothing to check it.\n"
+     # The run with memory saved at once and the bug could not come up; the run without it waited (avocook-129, 2026-12-29).
+     "- When the report says that something happens by itself a moment after an action (\"after a few seconds\", \"while I was "
+     "typing\"), choose \"wait\" once right after that action, before you save, leave the screen or do anything else.\n"),
     (re.compile(r"- Some elements end with a note after \"<-\"\..*?already seen more than once\.\n", re.S), ""),
 )
 
