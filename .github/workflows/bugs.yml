@@ -5,7 +5,8 @@
 # A push to a branch try-<bug>, or try-unchecked, starts the check; one to run-<bug>, or run-ready, the runs.
 #   muse    can GitHub reach the Muse accounts, and does each one answer? (or a push to muse-check)
 # Tailscale lets only this workflow of the branch try-grocy-758 in. There the first line of the pushed commit's message says
-# what to do: "run: BUG ...", "check: BUG ..." or "muse".
+# what to do: "run: BUG ...", "check: BUG ..." or "muse". The runs go in groups: the next ten bugs start when the ten before have
+# all ended (job next). Cancelling a group also stops those after it.
 name: bugs
 on:
   workflow_dispatch:
@@ -32,6 +33,7 @@ jobs:
       bugs: ${{ steps.pick.outputs.bugs }}
       mode: ${{ steps.pick.outputs.mode }}
       at_once: ${{ steps.pick.outputs.at_once }}
+      rest: ${{ steps.pick.outputs.rest }}
     steps:
       - uses: actions/checkout@v5
         with: { sparse-checkout: dataset/all-bugs.json, sparse-checkout-cone-mode: false }
@@ -56,9 +58,12 @@ jobs:
           unknown = [bug for bug in bugs if known.get(bug, "not yet") == "not yet"]
           if unknown or not bugs:
               raise SystemExit(f"::error::no such bug with its setup files: {' '.join(unknown) or asked[0]}")
-          print("bugs=" + json.dumps(bugs))
+          at_once = max(1, min(20, int(os.environ["AT_ONCE"])))
+          group = at_once if os.environ["MODE"] == "full" else len(bugs)
+          print("rest=" + " ".join(bugs[group:]))
+          print("bugs=" + json.dumps(bugs[:group]))
           print("mode=" + os.environ["MODE"])
-          print("at_once=" + str(max(1, min(20, int(os.environ["AT_ONCE"])))))
+          print("at_once=" + str(at_once))
           PY
   muse:
     if: inputs.mode == 'muse' || github.ref_name == 'muse-check' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'muse'))
@@ -163,8 +168,6 @@ jobs:
           PARITY_LLM_MODEL: muse-spark-1.3
           MUSE_HOST: 100.122.219.79 # the user's Muse server: one account on each port, one key for all
           MUSE_PORTS: 8781 8782 8783 8784 8785 8786 8797 8798 8799 8780
-          JOB: ${{ strategy.job-index }}
-          JOBS: ${{ strategy.job-total }}
           PARITY_LLM_BASE_URL: http://100.122.219.79:8780/v1
           PARITY_LLM_HEADERS: x-muse-thread=new # each request in a new Muse chat: it carries all that Muse needs
           PARITY_LLM_SIDECHAT: "off"
@@ -173,8 +176,8 @@ jobs:
           mkdir -p results; setsid bash -c 'while :; do adb -s emulator-5554 wait-for-device; adb -s emulator-5554 logcat -b all -v threadtime; sleep 2; done' >> results/android-logcat.txt 2>&1 &
           LOGCAT_PID=$!
           trap 'kill -- -"$LOGCAT_PID" 2>/dev/null || true; wait "$LOGCAT_PID" 2>/dev/null || true; timeout 20 adb -s emulator-5554 logcat -b crash -d -v threadtime > results/android-crash.txt 2>&1 || true; timeout 20 adb -s emulator-5554 shell dumpsys dropbox --print > results/android-dropbox.txt 2>&1 || true' EXIT
-          # Few bugs: each has three accounts of its own. More: they share all, and each run reserves one (/hold of the harness).
-          read -ra ports <<< "$MUSE_PORTS"; if [ $((JOBS * 3)) -le ${#ports[@]} ]; then ports=("${ports[@]:JOB*3:3}"); fi
+          # The bugs share all accounts, and each run reserves one (/hold of the harness).
+          read -ra ports <<< "$MUSE_PORTS"
           PARITY_MUSE_GATEWAYS=""; for port in "${ports[@]}"; do PARITY_MUSE_GATEWAYS+="http://$MUSE_HOST:$port/v1 "; done
           export PARITY_MUSE_GATEWAYS
           [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret MUSE_GATEWAY_API_KEY is not set"; exit 1; }
@@ -204,3 +207,17 @@ jobs:
           path: results
           if-no-files-found: ignore
           retention-days: 90
+  next:
+    needs: [plan, bug]
+    if: ${{ !cancelled() && needs.plan.outputs.rest != '' }}
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REST: ${{ needs.plan.outputs.rest }}
+          AT_ONCE: ${{ needs.plan.outputs.at_once }}
+        run: |
+          gh workflow run bugs.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f bugs="$REST" -f mode=full -f at_once="$AT_ONCE"
+          echo "::notice title=next::$(wc -w <<< "$REST") bugs are left; the next group has been started"

@@ -45,7 +45,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 _RUN_FOLDER = re.compile(r"Run folder: .*[\\/](run\d+)\s*$", re.M)
 JOURNEY_RESULT = re.compile(r"\[(?:web|android)\] \S+  RESULT  (?!SETUP)\S")
 # A run that ended because the model went away (its gateway stopped answering, the PC slept), whatever the agent had done.
-MODEL_LOST = re.compile(r"journey ended: policy_error \(no reply from |Muse report isolation failure")
+MODEL_LOST = re.compile(r"journey ended: policy_error \(no reply from |Muse report isolation failure|could not connect to http\S+; is the service")
+REROUTES = 3  # so many other Muse accounts are tried for one run whose account failed
 # A run that ended, also after its own second try, because the phone did not answer the tool. An app that hangs or crashes is not meant.
 PHONE_LOST = re.compile(r"why: the target run failed: (?:adb (?:timed out|\S.* failed)|no Android device|could not (?:dump|read) the Android UI"
                         r"|the Android device did not finish booting)")
@@ -398,16 +399,28 @@ def free_account(gateways: list[str], used: list[tuple[str, str]], order: str, l
     return min(able, key=lambda key: (busy[key], hashlib.sha256(f"{order} {key}".encode()).digest()))
 
 
-def gateway_call(gateway: str, route: str, body: dict) -> tuple[int, dict]:
+def gateway_call(gateway: str, route: str, body: dict, headers: dict | None = None, timeout: float = 20) -> tuple[int, dict]:
     request = urllib.request.Request(gateway.removesuffix("/v1") + route, data=json.dumps(body).encode(), method="POST", headers={  # noqa: S310
-        "content-type": "application/json", "authorization": f"Bearer {os.environ.get('PARITY_LLM_API_KEY', '')}"})
+        "content-type": "application/json", "authorization": f"Bearer {os.environ.get('PARITY_LLM_API_KEY', '')}", **(headers or {})})
     try:
-        with urllib.request.urlopen(request, timeout=20) as reply:  # noqa: S310
+        with urllib.request.urlopen(request, timeout=timeout) as reply:  # noqa: S310
             return reply.status, json.load(reply)
     except urllib.error.HTTPError as exc:
         return exc.code, {}
     except (OSError, ValueError):
         return 0, {}
+
+
+def accounts_left(gateways: list[str], used: list[tuple[str, str]]) -> bool:
+    """Whether there is an account this bug has not used, busy or not. A gateway that does not answer now may have one."""
+    for gateway in gateways:
+        try:
+            with urllib.request.urlopen(gateway.removesuffix("/v1") + "/health", timeout=20) as reply:  # noqa: S310
+                if any((gateway, str(a["port"])) not in used for a in json.load(reply)["accounts"] if not a["duplicate"]):
+                    return True
+        except (OSError, ValueError, KeyError):
+            return True
+    return False
 
 
 def held_account(gateways: list[str], used: list[tuple[str, str]], name: str, wait_s: float = 3 * 3600, pause_s: float = 10.0
@@ -427,9 +440,22 @@ def held_account(gateways: list[str], used: list[tuple[str, str]], name: str, wa
             said.append(status)
         if any(status not in (0, 409) for status in said) or not any(said):
             return None
+        if not accounts_left(gateways, used):
+            raise RuntimeError(f"no Muse account is left: this bug has tried or used {len(used)}")
         if time.monotonic() > end:
             raise RuntimeError(f"no Muse account became free in {wait_s / 60:.0f} min")
         time.sleep(pause_s)
+
+
+def account_answers(gateway: str, account: str, name: str) -> bool:
+    """Whether the account answers a question now: a signed-in account can still be blocked (a pop-up over its chat box)."""
+    for _ in range(2):
+        status, reply = gateway_call(gateway, "/v1/chat/completions", {
+            "model": os.environ.get("PARITY_LLM_MODEL", ""), "messages": [{"role": "user", "content": "Reply with only the word READY."}]},
+            {"x-muse-thread": "new", "x-muse-account": account, "x-muse-hold": name}, timeout=90)
+        if status == 200 and "READY" in str(reply).upper():
+            return True
+    return False
 
 
 class Batch:
@@ -547,6 +573,20 @@ class Batch:
 
         return not os.environ.get("PARITY_AVD") or keep_fast(self.say, self.log_path.with_suffix(".emulator.txt")) is not None
 
+    def take_account(self, gateways: list[str], used: list[tuple[str, str]], slug: str, repeat: int, label: str) -> None:
+        """Another Muse account for the bug's next run, one that answers. `used` also keeps those that did not answer."""
+        name = f"{slug}.{repeat}.{os.environ.get('GITHUB_RUN_ID', os.getpid())}"
+        while True:
+            held = held_account(gateways, used, name)
+            used.append(held or free_account(gateways, used, f"{slug} {repeat} {label}"))
+            if account_answers(*used[-1], name):
+                break
+            self.say(f"{label}: Muse account {used[-1][1]} does not answer; another one")
+        kept = [part for part in os.environ.get("PARITY_LLM_HEADERS", "").split(";") if part.strip()]
+        self.env["PARITY_LLM_BASE_URL"] = used[-1][0]
+        self.env["PARITY_LLM_HEADERS"] = ";".join([*kept, f"x-muse-account={used[-1][1]}", *([f"x-muse-hold={name}"] if held else [])])
+        self.say(f"{label}: Muse account {used[-1][1]}" + ("" if held else ", not reserved: another test may use it too"))
+
     def repeat(self, slug: str, repeat: int, repeats: int, folder: Path) -> dict:
         from make_bug_folder import make
         from parity.llm_openai import REPORT_MUSE_ISOLATION_FAILED
@@ -562,14 +602,7 @@ class Batch:
             gateways, used = os.environ.get("PARITY_MUSE_GATEWAYS", "").split(), []
             for key, command in stages:
                 if gateways:
-                    name = f"{slug}.{repeat}.{os.environ.get('GITHUB_RUN_ID', os.getpid())}"
-                    held = held_account(gateways, used, name)
-                    used.append(held or free_account(gateways, used, f"{slug} {repeat} {key}"))
-                    kept = [part for part in os.environ.get("PARITY_LLM_HEADERS", "").split(";") if part.strip()]
-                    self.env["PARITY_LLM_BASE_URL"] = used[-1][0]
-                    self.env["PARITY_LLM_HEADERS"] = ";".join([*kept, f"x-muse-account={used[-1][1]}",
-                                                                *([f"x-muse-hold={name}"] if held else [])])
-                    self.say(f"{label}: {key}: Muse account {used[-1][1]}" + ("" if held else ", not reserved: another test may use it too"))
+                    self.take_account(gateways, used, slug, repeat, f"{label}: {key}")
                 if key == "memory":
                     if self.look_at_phone() is False:  # before "alone" one() has just looked
                         return row_of(slug, None, "phone did not answer after restart", repeat)
@@ -582,12 +615,16 @@ class Batch:
                 code, output = self.stage(f"{label}: {key}", command, 3600 if key == "website" else 5400,
                                           lambda out: REPORT_MUSE_ISOLATION_FAILED in out
                                           or (run_folder(out) and JOURNEY_RESULT.search(out)))
-                if MODEL_LOST.search(output):
+                for _ in range(REROUTES if gateways else 1):
+                    if not MODEL_LOST.search(output):
+                        break
                     # Not a result of the arm: the same rule for all three, once, and the lost run is kept (2026-12-22:
                     # a gateway that stopped answering and a flat battery each cost a bug its memory run).
                     self.say(f"{label}: {key}: the model went away in {run_folder(output) or 'this run'}, which says "
                              "nothing about the arm. Once more on a clean server")
                     self.model_lost()
+                    if gateways:  # with another account than the one that failed
+                        self.take_account(gateways, used, slug, repeat, f"{label}: {key}")
                     if self.blank and (problem := self.server(slug, reset=True)):
                         return row_of(slug, None, problem, repeat)
                     code, output = self.stage(f"{label}: {key} again", command, 3600 if key == "website" else 5400,

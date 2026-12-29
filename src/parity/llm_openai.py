@@ -169,6 +169,9 @@ class OpenAIStyleClient:
             except (PolicyError, self._openai.InternalServerError) as exc:
                 failed = isinstance(exc, self._openai.InternalServerError)
                 if number == tries or not (failed or isinstance(exc.__cause__, self._openai.APITimeoutError)):
+                    if failed:  # the model's server gave up: the run is lost, not wrong (run_long_journeys.py takes another account)
+                        raise PolicyError(f"no reply from {self._settings.base_url or 'the OpenAI API'}: HTTP {exc.status_code}: "
+                                          f"{str(exc.message)[:200]}") from exc
                     raise
                 self._usage["lost_replies"] = self._usage.get("lost_replies", 0) + 1
                 if failed:

@@ -798,7 +798,7 @@ def test_a_lost_reply_is_asked_for_again_in_a_report_run(tmp_path, monkeypatch, 
     if lost < calls:
         assert client._reply({"model": "m"}) == "reply" and client._usage["lost_replies"] == lost
     else:
-        with pytest.raises(openai.InternalServerError if server_error else PolicyError,
+        with pytest.raises(PolicyError,
                            match="Try again" if server_error else "time limit"):
             client._reply({"model": "m"})
     assert limits == [REPLY_SECONDS if isolated else None] * calls
