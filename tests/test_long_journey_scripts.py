@@ -483,6 +483,11 @@ def test_pair_checks_source_model_and_baseline_isolation(tmp_path):
     (evidence["memory"] / "memory-given.txt").write_text(SHEET + "\n1. Save meal\n")
     bug_folder.check_report_pair(records, evidence)
     records["website"] = saved_website()
+    # A guided run that ended before its first decision still had the memory given: the folder stands.
+    records["memory"].versions["guide_decisions"] = "0"
+    (evidence["memory"] / "memory-given.txt").write_text(SHEET + "\n1. Save meal\n")
+    bug_folder.check_report_pair(records, evidence)
+    del records["memory"].versions["guide_decisions"]
     for heading in (HEADING, SHEET):
         (evidence["memory"] / "memory-given.txt").write_text(heading + "\n1. Save meal\n")
         bug_folder.check_report_pair(records, evidence)
@@ -637,6 +642,23 @@ def test_an_account_is_reserved_and_waited_for(monkeypatch):
         held_account([one], [], "x", wait_s=-1, pause_s=0)
     monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_: (404, {}))  # an older harness
     assert held_account([one], [], "x") is None
+    import json
+
+    monkeypatch.undo()  # the real accounts_left, not the always-yes one above
+    from run_long_journeys import accounts_left
+
+    class Health:
+        def __init__(self, accounts): self.accounts = accounts
+        def __enter__(self): return self
+        def __exit__(self, *_): return False
+        def read(self): return json.dumps({"accounts": self.accounts}).encode()
+
+    listed = [{"port": 8797, "ready": True, "duplicate": False}, {"port": 8780, "ready": False, "duplicate": False}]
+    monkeypatch.setattr(run_long_journeys.urllib.request, "urlopen", lambda *a, **k: Health(listed))
+    assert accounts_left([one], [])  # a ready one is left
+    assert not accounts_left([one], [(one, "8797")])  # only the signed-out one is left: no three-hour wait for it
+    monkeypatch.setattr(run_long_journeys.urllib.request, "urlopen", lambda *a, **k: Health([]))
+    assert accounts_left([one], [(one, "8797")])  # none listed yet: its browser is still starting
     gone = [(0, {}), (0, {}), (502, {}), (0, {}), (200, {"account": "8787"})]  # the PC slept, then the harness starts again
     monkeypatch.setattr(run_long_journeys, "gateway_call", lambda *_: gone.pop(0))
     assert held_account([one], [], "x", pause_s=0) == (one, "8787")

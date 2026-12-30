@@ -65,8 +65,9 @@ REPORTED = ("Then do what the report describes, the way the report describes it:
             "already shows is used right there: do not look for the place the line gives. The app sends what is saved to the server "
             "by itself: open no menu to look for a way to synchronise, unless the report says that it was started by hand. A field that no line names, and whose "
             "value the report shows only in a sample of code or stored data, can stay as the app offers it. When the report's steps are complete, any "
-            "waiting it speaks of included, say done at once. The test reads the server itself: open nothing to see what came out, unless a step of the report is "
-            "to look there, and do not do the steps again with something else.")
+            "waiting it speaks of included, reopen the record from its list and look at its exact values and container, then say done: a save that "
+            "never happened is fixed there, a value already as named is left alone. The test reads the server itself, and do not do the steps again "
+            "with something else.")
 # What the app run gets when its website run left nothing: it still runs, and is told so (2026-12-29: a bug whose two website
 # runs were stuck had no memory run at all).
 NOTHING = "The website run left nothing to go by: do what the report says, the way it says it."

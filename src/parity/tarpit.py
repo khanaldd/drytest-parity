@@ -93,6 +93,7 @@ class LoopGuard:
         self.warned_at: int | None = None
         self.refusals = 0
         self.restarts = 0
+        self._dead_scrolls: Counter[str] = Counter()  # scrolls in one direction that changed nothing, since progress
 
     @staticmethod
     def _key(observation: Observation, action: Action) -> tuple[Any, ...]:
@@ -105,6 +106,13 @@ class LoopGuard:
         a slow keyboard) is typed into again (2026-12-10: Element's username box refused its needed retype)."""
         if action.type in ("wait", "done", "fail"):
             return None
+        if action.type == "scroll" and self._dead_scrolls[action.direction or ""] >= 2:
+            # Scrolling this way has twice changed nothing since the last new screen. A third one is not a way
+            # on: wger-1149's memory run scrolled down dead four times and ran out of steps (2026-12-29).
+            self.refusals += 1
+            return (f"REFUSED, not performed: scroll {action.direction or ''} has twice changed nothing since "
+                    "the last new screen. Choose a different kind of step: tap the row or control itself, use "
+                    "search or a filter, open the app's menu, or go back and come in another way.")
         earlier = self._no_effect.get(self._key(observation, action))
         if earlier is None:
             return None
@@ -135,6 +143,9 @@ class LoopGuard:
             # "add bill" button, tapped before any member existed, stayed refused after the members were added
             # (the bills screen looked the same), and the run gave up.
             self._no_effect.clear()
+            self._dead_scrolls.clear()
+        if action.type == "scroll" and not changed:
+            self._dead_scrolls[action.direction or ""] += 1
         self._recent_new.append(new)
         if not changed and action.type not in ("wait", "done", "fail"):
             self._no_effect.setdefault(self._key(before, action), step)
@@ -147,12 +158,14 @@ class LoopGuard:
     def state_changed(self) -> None:
         """The server's data changed (the step stored something): steps that did nothing may work now."""
         self._no_effect.clear()
+        self._dead_scrolls.clear()
 
     def after_restart(self, step: int) -> None:
         """The app was restarted to leave a loop: start counting again. The screens already seen and the steps that
         did nothing on a screen stay known (the same screen is still the same screen), but the repeats counted so
         far, the warning and the window of recent steps are cleared, so that the way out gets its own chance."""
         self._recent_new.clear()
+        self._dead_scrolls.clear()
         self._futile.clear()
         self._futile_at_warning.clear()
         self._first_futile.clear()
