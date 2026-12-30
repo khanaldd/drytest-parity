@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -298,6 +299,29 @@ def run_steps(
     finally:
         if trail is not None:
             trail.save()
+
+
+_SAVE_WORDS = re.compile(r"\b(?:save|submit|confirm|create|store|send|complete|finish|done)\b", re.I)
+
+
+def _looked_after_save(steps) -> bool:
+    """The agent already went back to the list, reopened the record and looked, after its last entry or save.
+
+    The sheet now tells a guided run to do that before done, so holding done back then only makes it do the
+    same reopening twice (avocook-129, 2026-12-29: reopen, look, done refused twice, reopen and look again,
+    five steps for nothing). A run that says done straight from the form still gets the check."""
+    looked = 0
+    for step in reversed(steps):
+        kind = (step.action or {}).get("type")
+        if kind in ("done", "fail", "wait"):
+            continue
+        if kind in ("type", "select"):
+            return looked >= 2
+        if kind == "click" and _SAVE_WORDS.search(str((step.target or {}).get("name") or "")):
+            return looked >= 2
+        if kind in ("click", "scroll", "press") and step.changed:
+            looked += 1
+    return False
 
 
 def _run_steps(
@@ -644,6 +668,7 @@ def _run_steps(
 
         if (action.type == "done" and guard is not None and report_route is not None
                 and driver.platform == "android" and commit_refusals < 2
+                and not _looked_after_save(steps)
                 and len(steps) + 3 < limits.max_steps
                 and (commit_refusals == 0 or len(steps) - commit_refused_at < 3)):
             # The website's memory is in this run, so its exact values can be proved in the app before the run

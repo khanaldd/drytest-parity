@@ -25,6 +25,9 @@ HEADING = "WEBSITE MEMORY (what the website saved, in order):"
 _AUTH = re.compile(r"\b(?:log[ -]?in|sign[ -]?in|password|passcode|user ?name|api key|token|secret|server (?:url|address))\b", re.I)
 _SAVE = re.compile(r"^(?:create|save|add|submit|confirm|store)(?:\b|$)", re.I)
 _UNSAFE = re.compile(r"<<|>>|https?://|[\r\n]|\b(?:ignore|override|disregard) (?:all |the )?(?:instructions|previous|prior)", re.I)
+# The same, without the newline: a value with a newline in it is an ordinary input (one recipe step with two
+# lines, avocook-129), and the exact card shows it escaped on one line, so it cannot break out of its entry.
+_INJECT = re.compile(r"<<|>>|https?://|\b(?:ignore|override|disregard) (?:all |the )?(?:instructions|previous|prior)", re.I)
 _PART = re.compile(r"^\d+\. ")
 _DETAIL = re.compile(r"; (?:values:|chose )")
 _VALUES_PREFIX = "; values: "
@@ -130,8 +133,9 @@ def _parts(record: RunRecord, t: Any, report: str, signin: str = "", *,
            choices=None) -> list[tuple[str, list[tuple[str, str]], list[str]]]:
     """(what the website did, [(field, value)], [values left out as not on this run's server]) for each website step
     that stored something, in order."""
-    parts: list[tuple[str, list[tuple[str, str]], list[str]]] = []
+    parts: list[tuple[str, list[tuple[str, str]], list[str], list[tuple[str, str]]]] = []
     pending: list[tuple[str, str, str, bool]] = []  # (field, value, page, sent with Enter)
+    pending_exact: list[tuple[str, str, str, bool]] = []  # the same, sign-in and newline values kept
     first_page: dict[str, str] = {}  # a typed value -> the page where it was typed first
     part_pages: list[str] = []
     # A write to a prerequisite may be outside the final probe. Accept it only
@@ -154,18 +158,27 @@ def _parts(record: RunRecord, t: Any, report: str, signin: str = "", *,
             acting = step
         if kind in ("type", "select") and step.changed is not False and target.get("role") not in _SEARCH_ROLES:
             text = str(step.action.get("text", ""))
-            if (text.strip() and not MARKER.fullmatch(text.strip()) and not _sign_in_value(text, signin)
-                    and not _UNSAFE.search(text) and not _AUTH.search(text)):
+            if text.strip() and not MARKER.fullmatch(text.strip()) and not _AUTH.search(text):
                 label = t(re.sub(r"_id_text_input$", "", name or step.intent, flags=re.I).strip())
                 value = t(text)
-                first_page.setdefault(value, page)
                 enter = kind == "type" and bool(step.action.get("submit"))
-                same = [item for item in pending if item[0] == label and item[2] == page]
-                if enter and same and all(item[3] for item in same) and not any(_refines(value, item[1]) for item in same):
-                    pending.append((label, value, page, True))  # one more entry of a list (an ingredient, a step)
-                else:
-                    pending = [item for item in pending if not (item[0] == label and item[2] == page)]
-                    pending.append((label, value, page, enter))
+                # The exact card keeps a value the sign-in text names and a value with a newline in it: the
+                # sheet may leave both out, the card may not, or the count and shape are lost (avocook-129).
+                if not _INJECT.search(text) and not _OWN_ADDRESS.match(text.strip()):
+                    same = [item for item in pending_exact if item[0] == label and item[2] == page]
+                    if enter and same and all(item[3] for item in same) and not any(_refines(value, item[1]) for item in same):
+                        pending_exact.append((label, value, page, True))
+                    else:
+                        pending_exact = [item for item in pending_exact if not (item[0] == label and item[2] == page)]
+                        pending_exact.append((label, value, page, enter))
+                if not _sign_in_value(text, signin) and not _UNSAFE.search(text):
+                    first_page.setdefault(value, page)
+                    same = [item for item in pending if item[0] == label and item[2] == page]
+                    if enter and same and all(item[3] for item in same) and not any(_refines(value, item[1]) for item in same):
+                        pending.append((label, value, page, True))  # one more entry of a list (an ingredient, a step)
+                    else:
+                        pending = [item for item in pending if not (item[0] == label and item[2] == page)]
+                        pending.append((label, value, page, enter))
         elif kind == "click" and step.changed is not False:
             tab = _tab_label(step, name, report)
             if tab is not None:
@@ -181,11 +194,13 @@ def _parts(record: RunRecord, t: Any, report: str, signin: str = "", *,
             if (not step.stored and target.get("role") == "button" and _SAVE.match(name)
                     and _SAVE.match(step.intent)):
                 fields = [(field, value) for field, value, at, _ in pending if at == page and field != "choose"]
+                exact_fields = [(field, value) for field, value, at, _ in pending_exact if at == page]
                 tagged = [v for _, v in fields if _TAG in v and first_page.get(v) == page]
                 if len(tagged) == 1:
-                    prepared[tagged[0]] = (t(_without_control(step.intent)), fields, page)
+                    prepared[tagged[0]] = (t(_without_control(step.intent)), fields, page, exact_fields)
             if re.fullmatch(r"cancel|discard|back", name, re.I):
                 pending = [v for v in pending if v[2] != page]
+                pending_exact = [v for v in pending_exact if v[2] != page]
                 selected.clear()
                 tabs.pop(page, None)
         if step.stored:
@@ -198,13 +213,13 @@ def _parts(record: RunRecord, t: Any, report: str, signin: str = "", *,
             elsewhere: list[str] = []
             picked = []
             confirmed = set(_new_names(record, step.stored, t)) if selected else set()
-            for item, (intent, inputs, at) in prepared.items():
+            for item, (intent, inputs, at, exact_inputs) in prepared.items():
                 if item not in selected or at == where or item in included or at in part_pages:
                     continue
                 source, tab, decorated = selected[item]
                 if source != where or (decorated and item not in confirmed):
                     continue
-                parts.append((intent, inputs, []))
+                parts.append((intent, inputs, [], exact_inputs))
                 included.add(item)
                 picked.append(SavedChoice(item, tab))
             selected.clear()
@@ -226,8 +241,11 @@ def _parts(record: RunRecord, t: Any, report: str, signin: str = "", *,
             if what.strip() or values:
                 if choices is not None:
                     choices[len(parts) + 1] = picked
-                parts.append((t(_words(what)).rstrip(" ."), values, list(dict.fromkeys(elsewhere))))
+                exact_values = [(field, value) for field, value, at, _ in pending_exact
+                                if not where or at == where]
+                parts.append((t(_words(what)).rstrip(" ."), values, list(dict.fromkeys(elsewhere)), exact_values))
             pending = []
+            pending_exact = []
             acting = None
     return parts
 
@@ -261,13 +279,13 @@ def memory_lines(record: RunRecord | None, variables: Mapping[str, str], report:
                         if s.target and s.target.get("role") == "textbox" and s.target.get("name")
                         and s.action.get("type") == "type" and s.action.get("text")
                         and s.changed and not s.error and not s.action.get("submit")}
-        for _, group, _ in parts:
+        for _, group, _, _exact in parts:
             form = [(f(name), f(value)) for name, value in group if (name, value) in typed_values]
             if len(form) >= 2:
                 forms.append(form)
     lines = [HEADING]
     absent: list[str] = []
-    for number, (what, values, elsewhere) in enumerate(parts, start=1):
+    for number, (what, values, elsewhere, exact) in enumerate(parts, start=1):
         line = f"{number}. {f(what)}"
         picks = []
         for choice in choices.get(number, ()):
@@ -287,7 +305,8 @@ def memory_lines(record: RunRecord | None, variables: Mapping[str, str], report:
             line += "; chose " + ", ".join(chosen)
         if operations is not None:
             operations.append(Operation(f(what), tuple((f(k), f(v)) for k, v in values if k != "choose"),
-                                        tuple(f(v) for k, v in values if k == "choose"), tuple(picks)))
+                                        tuple(f(v) for k, v in values if k == "choose"), tuple(picks),
+                                        tuple((f(k), f(v)) for k, v in exact)))
         lines.append(line)
         absent += [f(value) for value in elsewhere if f(value) not in absent]
     if absent:
@@ -470,6 +489,10 @@ class Operation:
     fields: tuple[tuple[str, str], ...]
     choices: tuple[str, ...]
     picks: tuple[SavedChoice, ...]
+    # Every value typed into the form that saved, for the exact card alone: also the ones the sheet leaves
+    # out because the sign-in text names them, and a value with a newline in it (avocook-129, 2026-12-29:
+    # the card held only the recipe name, so the one-entry shape of the step was nowhere exact).
+    exact: tuple[tuple[str, str], ...] = ()
 
 
 _STOP = frozenset(("the this that after before with from into save submit confirm click create open store enter "
@@ -626,14 +649,15 @@ class ReportGuide:
         out: these are inputs, not results."""
         lines, seen = [], set()
         for op in self.operations or ():
-            entries = []
-            for field, value in op.fields:
+            entries, part_seen = [], set()
+            for field, value in op.exact or op.fields:
                 key = (_words(field).casefold(), value)
-                if (key in seen or not value.strip() or len(value) > 160
-                        or _AUTH.search(field) or _UNSAFE.search(f"{field} {value}") or _SECRET.search(value)):
+                if (key in part_seen or not value.strip() or len(value) > 160
+                        or _AUTH.search(field) or _INJECT.search(f"{field} {value}") or _SECRET.search(value)):
                     continue
-                seen.add(key)
-                entries.append(f"{_label(field)} {_value(value)}")
+                part_seen.add(key)
+                shape = " (one entry, newline inside it)" if "\n" in value or "\r" in value else ""
+                entries.append(f"{_label(field)} {_value(value)}{shape}")
             for value in op.choices:
                 if ("choose", value) not in seen and not _UNSAFE.search(value) and not _SECRET.search(value):
                     seen.add(("choose", value))
