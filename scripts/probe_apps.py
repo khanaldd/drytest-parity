@@ -268,6 +268,7 @@ def talk(p, n):
     p.tap("Log in", wait=8, tries=5)
     p.field(0, "tester"); p.field(1, PASSWORD, enter=True); time.sleep(8)
     p.tap("Grant access", wait=12, tries=5); p.look()
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(12); p.look()  # back from the browser
     p.tap("Allow", tries=1)
     p.tap("Mira Holm", part=True, wait=8, tries=5); p.look()
 
@@ -310,7 +311,8 @@ def grocy(p, n):
     if not p.tap("Master data", part=True, scroll=4):
         p.tap("More options", "Menu", "Open menu"); p.tap("Master data", part=True)
     p.tap("Locations", part=True, wait=5); p.look()
-    p.tap("Add", "Add location", "New location", part=True, wait=5)
+    p.tap("Scan", wait=5)  # the round button of the list adds a location; the app calls it "Scan"
+    p.look()
     p.field(0, f"Cellar {n}"); p.look()
     p.tap("Save", part=True, wait=6); p.look()
 

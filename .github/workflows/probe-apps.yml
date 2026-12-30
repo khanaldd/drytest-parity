@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        bug: ${{ fromJSON('["fossify-34","grocy-831","nextcloud-talk-5956"]') }}
+        bug: ${{ fromJSON('["grocy-831","nextcloud-talk-5956"]') }}
     env:
       BUG: ${{ matrix.bug }}
       PARITY_AVD: parity
