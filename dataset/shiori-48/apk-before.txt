@@ -1,0 +1,11 @@
+File:          Shiori.v1.35.apk
+URL:           https://github.com/DesarrolloAntonio/Shiori-Android-Client/releases/download/v1.35/Shiori.v1.35.apk
+Package:       com.desarrollodroide.pagekeeper   (read from the file)
+Version:       1.35   versionCode 45   (read from the file)
+Target SDK:    34
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          15413167 bytes
+SHA-256:       3da96d0230b8aac4659eb7bfefc997376f360b967d303c0c961cb89c9b4a2866
+Checked:       2026-12-30, by downloading the file over HTTPS
+Released:      2024-08-01 (https://github.com/DesarrolloAntonio/Shiori-Android-Client/releases/tag/v1.35)
+Why this version: the reporter's version ("App Version: [1.35]")

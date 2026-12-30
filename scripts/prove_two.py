@@ -60,7 +60,7 @@ def prepare(tag):
     for k, v in cfg.get("variables", {}).items():
         names[k] = v.format(**names)
     fill = lambda v: v.format(**names) if isinstance(v, str) else v
-    for call in cfg["prepare"]:
+    for call in cfg.get("prepare", []):
         answer = api(call["method"], fill(call["path"]), {k: fill(v) for k, v in call["body"].items()} if "body" in call else None)
         for k, selector in call.get("save", {}).items():
             names[k] = pick(answer, fill(selector))
@@ -226,17 +226,64 @@ def fossify_events(names):
     return [e["summary"] for e in api("GET", f"/events?calendar={names['calendar']}") or []]
 
 
-KIND = {"grocy-959": (grocy_app, grocy_web, grocy_amount, [3.0], [2.0],
+def shiori_app(p, names):
+    """The three fields of the sign-in in their order; each text is read back, as a first letter can be lost."""
+    for n, value in enumerate(("http://10.0.2.2:12133", "tester", SECRET["password"])):
+        for _ in range(3):
+            fields = [f for f in p.look() if "EditText" in f[4]]
+            if len(fields) <= n:
+                time.sleep(3); continue
+            adb("shell", "input", "tap", str(fields[n][2]), str(fields[n][3])); time.sleep(1.5)
+            p.text(value)
+            got = [f for f in p.look() if "EditText" in f[4]][n][0]
+            if len(got) == len(value):
+                break
+            adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * (len(got) + 3)); time.sleep(1)
+        p.hits.append(f"field {n}: {'whole' if len(got) == len(value) else 'not whole'}")
+        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(1.5)
+    buttons = [f for f in p.look() if "Login" in (f[0], f[1])]
+    adb("shell", "input", "tap", str(buttons[-1][2]), str(buttons[-1][3])); time.sleep(8)
+    p.tap("Tides of the harbour", part=True); time.sleep(5); p.look()
+
+
+def shiori_web(page, names):
+    page.goto(WEB + "/login"); page.wait_for_timeout(2000)
+    page.locator("input[name=username]").fill("tester"); page.locator("input[name=password]").fill(SECRET["password"])
+    page.keyboard.press("Enter"); page.wait_for_timeout(5000)
+    page.screenshot(path=str(OUT / f"web-{names['run_tag']}-list.png"))
+    with page.context.expect_page() as opened:
+        page.locator("a.bookmark-link").filter(has_text="Tides of the harbour").first.click(timeout=10000)
+    opened.value.wait_for_timeout(3000)
+    opened.value.screenshot(path=str(OUT / f"web-{names['run_tag']}-article.png"))
+    if "At spring tide the old quay stands dry" in opened.value.inner_text("body"):
+        names["read"] = ["Tides of the harbour"]
+
+
+KIND = {"shiori-48": (shiori_app, shiori_web, lambda names: names.get("read", []), [], ["Tides of the harbour"],
+                      ("IllegalArgumentException: Navigation destination that matches request", "readable_content")),
+        "grocy-959": (grocy_app, grocy_web, grocy_amount, [3.0], [2.0],
                       ("NullPointerException", "StockLocation.getLocationName()", "FormDataConsume.getConfirmationText")),
         "fossify-1030": (fossify_app, fossify_web, fossify_events, [], None, ("NoSuchElementException: List is empty",))}[BUG]
 do_app, do_web, read, start, target, marks = KIND
 
-subprocess.Popen(["emulator", "-avd", "parity", "-no-window", "-no-audio", "-no-boot-anim", "-gpu", "swiftshader_indirect"],
-                 stdout=open(OUT / "emulator.log", "w"), stderr=subprocess.STDOUT)
-for _ in range(200):
-    if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
-        break
-    time.sleep(3)
+def boot():
+    """The phone, started after adb has made its key: one started at the same time refused every command ("unauthorized")."""
+    sh("adb", "start-server")
+    for turn in range(3):
+        phone = subprocess.Popen(["emulator", "-avd", "parity", "-no-window", "-no-audio", "-no-boot-anim", "-gpu", "swiftshader_indirect"],
+                                 stdout=open(OUT / f"emulator-{turn}.log", "w"), stderr=subprocess.STDOUT)
+        end = time.monotonic() + 240
+        while time.monotonic() < end:
+            if adb("shell", "getprop", "sys.boot_completed", timeout=15).strip() == "1":
+                return
+            time.sleep(3)
+        print("the phone did not start:", adb("devices")[-200:], flush=True)
+        phone.kill(); sh("adb", "kill-server"); time.sleep(5); sh("adb", "start-server")
+    sys.exit("no phone")
+
+
+boot()
 time.sleep(20)
 install(cfg["android"]["apk_url"])
 rows = []
