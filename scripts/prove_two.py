@@ -271,7 +271,7 @@ def shiori_app(p, names):
 
 
 def shiori_web(page, names):
-    page.goto(WEB + "/login"); page.wait_for_timeout(2000)
+    page.goto(WEB + "/"); page.wait_for_timeout(4000)  # the page has no address of its own for the sign-in
     page.locator("input[name=username]").fill("tester"); page.locator("input[name=password]").fill(SECRET["password"])
     page.keyboard.press("Enter"); page.wait_for_timeout(5000)
     page.screenshot(path=str(OUT / f"web-{names['run_tag']}-list.png"))
