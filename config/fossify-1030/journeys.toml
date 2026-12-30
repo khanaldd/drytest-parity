@@ -8,7 +8,7 @@ signin = "Sign in to the Nextcloud server {server} as the user '{username}' with
 # What the app's runs are told instead: the app has no account.
 signin_app = "No sign-in is needed: the app is newly installed and keeps its events on the phone, as the reporter's does. Leave its settings as they are."
 start_path = "/index.php/apps/calendar/"
-goal = "Create an event 'Dentist {run_tag}' for tomorrow from 10:00 to 11:00."
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then create an event 'Dentist {run_tag}' in the calendar '{calendar}' for tomorrow from 10:00 to 11:00."
 probes = [
   { probe = "events", args = { calendar = "{calendar}" } },
 ]

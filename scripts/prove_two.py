@@ -122,7 +122,7 @@ class Phone:
             adb("shell", "input", *(("swipe", x, y, x, y, "1000") if long else ("tap", x, y)))
             time.sleep(3)
         elif must:
-            print("   ", self.run, words, "not on the screen:", [t[0] or t[1] for t in self.look() if t[0] or t[1]][:30], flush=True)
+            print("   ", self.run, words, "not on the screen:", [(t[0] or t[1]).replace(SECRET["token"], "TOKEN") for t in self.look() if t[0] or t[1]][:30], flush=True)
         return bool(n)
 
     def text(self, value):
@@ -151,7 +151,7 @@ def grocy_app(p, names):
     p.tap("Get started"); p.tap("Own server"); p.tap("Don’t allow", "Don't allow", must=False, tries=1)
     p.tap("Enter data manually"); p.tap("HTTP", must=False)
     p.tap("http://", part=True); p.text(cfg["android"]["host"])
-    p.tap("API key"); p.text(SECRET["token"])
+    p.tap("Valid API key", "API key"); p.text(SECRET["token"])
     adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
     p.tap("Login"); time.sleep(10)
     p.tap("Consume")
@@ -167,7 +167,17 @@ def grocy_web(page, names):
     page.keyboard.press("Enter"); page.wait_for_load_state("networkidle")
     page.goto(WEB + "/stockoverview"); page.wait_for_load_state("networkidle")
     page.screenshot(path=str(OUT / f"web-{names['run_tag']}-before.png"))
-    page.locator(f".product-consume-button[data-product-id='{names['oats_id']}']:not(.product-consume-button-spoiled)").first.click(timeout=20000)
+    # Every place of the website that offers to consume, in the order a person meets them; the stored amount decides.
+    try:
+        page.locator(f".product-consume-button[data-product-id='{names['oats_id']}']").first.click(timeout=5000)
+    except Exception:  # noqa: BLE001
+        print("  website: the stock overview does not offer the product", flush=True)
+        page.goto(f"{WEB}/consume?embedded&product={names['oats_id']}"); page.wait_for_timeout(5000)
+        print("  website: consume form, locations offered:", page.locator("#location_id option").all_inner_texts(), flush=True)
+        page.screenshot(path=str(OUT / f"web-{names['run_tag']}-consume-form.png"))
+        page.goto(f"{WEB}/stockentries?embedded&product={names['oats_id']}"); page.wait_for_timeout(5000)
+        page.screenshot(path=str(OUT / f"web-{names['run_tag']}-entries.png"))
+        page.locator(".stock-consume-button").first.click(timeout=8000)
     page.wait_for_timeout(4000)
     page.screenshot(path=str(OUT / f"web-{names['run_tag']}-after.png"))
 
@@ -187,11 +197,20 @@ def fossify_web(page, names):
     page.goto(WEB + "/index.php/login"); page.fill("#user", "tester"); page.fill("#password", SECRET["password"])
     page.keyboard.press("Enter"); page.wait_for_timeout(8000)
     start = int(time.mktime((date.today() + timedelta(days=1)).timetuple())) + 10 * 3600
-    # The website's own "New event" form, opened for that hour; title and calendar are entered in it.
-    page.goto(f"{WEB}/index.php/apps/calendar/timeGridWeek/now/new/full/0/{start}/{start + 3600}"); page.wait_for_timeout(9000)
-    page.keyboard.press("Escape") if page.locator("#firstrunwizard").count() else None
+    page.goto(f"{WEB}/index.php/apps/calendar/"); page.wait_for_timeout(8000)
+    welcome = page.locator("[role=dialog] button[aria-label=Close], .modal-container__close, .first-run-wizard__close-button")
+    for _ in range(3):  # Nextcloud's welcome window lies over the page at the first visit
+        if not welcome.count():
+            break
+        welcome.first.click(timeout=5000); page.wait_for_timeout(1500)
+    # The website's own "New event" form, opened for tomorrow at ten; title and calendar are entered in it.
+    page.goto(f"{WEB}/index.php/apps/calendar/timeGridWeek/now/new/full/0/{start}/{start + 3600}"); page.wait_for_timeout(8000)
+    title = page.get_by_placeholder("Event title").first
+    if not title.count():
+        page.goto(f"{WEB}/index.php/apps/calendar/"); page.wait_for_timeout(6000)
+        page.get_by_role("button", name="Event", exact=True).first.click(timeout=10000); page.wait_for_timeout(3000)
     page.screenshot(path=str(OUT / f"web-{names['run_tag']}-form.png"))
-    page.get_by_placeholder("Event title").first.fill(f"Dentist {names['run_tag']}")
+    title.fill(f"Dentist {names['run_tag']}")
     picker = page.locator(".property-select-calendar, .calendar-picker, [class*=calendar-picker]").first
     if picker.count():
         picker.click(); page.wait_for_timeout(1500)

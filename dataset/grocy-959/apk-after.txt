@@ -1,0 +1,4 @@
+File:          none
+URL:           none
+There is no fixed version: 3.8.3 is the app's last release and the issue was closed because the app is no longer developed
+(https://github.com/patzly/grocy-android/issues/959). The tests use only the version with the bug.

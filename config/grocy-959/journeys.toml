@@ -8,7 +8,7 @@ signin = "Sign in to the grocy server {server} as the user '{username}' with the
 # What the app's runs are told instead. Quick mode: the report's crash log comes from it (getConfirmationText is only used there).
 signin_app = "Connect to the own grocy server {server} by hand (protocol HTTP) with the API key <<token>>. The product 'Oats {run_tag}' is in stock, 3 pieces, and the location it was in is deleted already, as in the report: do not delete or set a location. The reporter consumes in quick mode: a long tap on the title bar of the page Consume switches it on."
 start_path = "/"
-goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>>. The product 'Oats {run_tag}' is in stock, 3 pieces, and the location it was in is deleted already, as in the report: do not delete or set a location. Consume 1 piece of 'Oats {run_tag}'."
+goal = "Sign in to the grocy server {server} as the user '{username}' with the password <<password>>. Then consume 1 piece of the product 'Oats {run_tag}'. It is in stock, 3 pieces, and the location it was in is deleted already, as in the report: do not delete or set a location."
 probes = [
   { probe = "stock" },
 ]
