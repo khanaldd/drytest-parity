@@ -6,15 +6,59 @@
   "website_url": "http://127.0.0.1:17420",
   "steps": [
    [
+    "tap",
+    "Self-Hosted"
+   ],
+   [
+    "tap",
+    "Email"
+   ],
+   [
+    "tap",
+    "Login with email"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "field",
+    "URL",
+    "{server}"
+   ],
+   [
+    "field",
+    "Email",
+    "{email}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Login",
+    "Log in"
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "tap",
     "Expenses"
    ],
    [
+    "tap",
     "+"
    ],
    [
+    "tap",
     "Documents"
    ],
    [
+    "tap",
     "Camera"
    ]
   ],
@@ -26,14 +70,49 @@
   "server_bug": "nextcloud-deck-1887",
   "steps": [
    [
+    "tap",
+    "Choose account"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "tester"
+   ],
+   [
+    "wait",
+    6
+   ],
+   [
+    "tap",
+    "Parity"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Parity colour card"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
     "Attachments"
    ],
    [
+    "tap",
     "Upload"
    ]
   ],
   "blocker": "login, card seed, gallery multi select, website upload not scripted",
-  "website_url": "http://127.0.0.1:12400"
+  "website_url": "http://127.0.0.1:12400",
+  "nextcloud_account": true
  },
  "paperless-433": {
   "package": "com.paperless_app.paperless_mobile",
@@ -41,6 +120,45 @@
   "server_bug": "paperless-mobile-303",
   "steps": [
    [
+    "wait",
+    6
+   ],
+   [
+    "tap",
+    "Allow"
+   ],
+   [
+    "field",
+    "Server",
+    "{server}"
+   ],
+   [
+    "tap",
+    "Next",
+    "Continue"
+   ],
+   [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Login",
+    "Log in",
+    "Sign in"
+   ],
+   [
+    "wait",
+    6
+   ],
+   [
+    "tap",
     "Upload"
    ]
   ],
@@ -53,7 +171,53 @@
   "server_bug": "k9-954",
   "steps": [
    [
-    "Compose"
+    "tap",
+    "Get started"
+   ],
+   [
+    "field",
+    "Email",
+    "{username}"
+   ],
+   [
+    "tap",
+    "Next",
+    "Continue"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Next",
+    "Continue",
+    "Manual setup"
+   ],
+   [
+    "wait",
+    6
+   ],
+   [
+    "tap",
+    "Compose",
+    "New message"
+   ],
+   [
+    "field",
+    "To",
+    "tester@example.test"
+   ],
+   [
+    "rotate"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "rotate"
    ]
   ],
   "blocker": "account setup, compose rotate, Roundcube draft not scripted",
@@ -65,6 +229,52 @@
   "server_bug": "wordpress-11040",
   "steps": [
    [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Log in",
+    "Login",
+    "Enter your site address",
+    "Continue with WordPress.com"
+   ],
+   [
+    "tap",
+    "Enter your site address",
+    "Site address"
+   ],
+   [
+    "field",
+    "Site",
+    "{host}"
+   ],
+   [
+    "tap",
+    "Continue",
+    "Next"
+   ],
+   [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Log in",
+    "Login"
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "tap",
     "Posts"
    ]
   ],
@@ -77,7 +287,48 @@
   "server_bug": "readyou-398",
   "steps": [
    [
+    "tap",
+    "Allow"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Add",
+    "Add account",
+    "Sign in",
+    "Get started"
+   ],
+   [
+    "tap",
+    "FreshRSS"
+   ],
+   [
+    "field",
+    "Server",
+    "{server}"
+   ],
+   [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Sign in",
+    "Login",
     "Add"
+   ],
+   [
+    "wait",
+    6
    ]
   ],
   "blocker": "FreshRSS login, feed and new group, website add not scripted",
@@ -88,7 +339,36 @@
   "apk_url": "https://github.com/nextcloud/news-android/releases/download/v.0.9.9.77/News-Android-App-oss-release.apk",
   "steps": [
    [
-    "Move"
+    "tap",
+    "Manual login"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "field",
+    "Server",
+    "{server}"
+   ],
+   [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Login",
+    "Log in"
+   ],
+   [
+    "wait",
+    6
    ]
   ],
   "blocker": "no News server setup in dataset yet"
@@ -99,6 +379,48 @@
   "server_bug": "grocy-731",
   "steps": [
    [
+    "tap",
+    "Get started"
+   ],
+   [
+    "tap",
+    "Own server",
+    "Use own server",
+    "Self-hosted",
+    "Server"
+   ],
+   [
+    "field",
+    "Server",
+    "{server}"
+   ],
+   [
+    "tap",
+    "Next",
+    "Continue"
+   ],
+   [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Login",
+    "Log in",
+    "Sign in"
+   ],
+   [
+    "wait",
+    6
+   ],
+   [
+    "tap",
     "Stock"
    ]
   ],
@@ -110,7 +432,18 @@
   "apk_url": "https://github.com/emansih/FireflyMobile/releases/download/v2.0.7/v2.0.7-firefly.apk",
   "steps": [
    [
-    "Add"
+    "wait",
+    6
+   ],
+   [
+    "tap",
+    "Allow"
+   ],
+   [
+    "tap",
+    "Add",
+    "Get started",
+    "Login"
    ]
   ],
   "blocker": "Firefly server and token recipe for this app not in dataset"
@@ -121,7 +454,13 @@
   "server_bug": "fossify-1019",
   "steps": [
    [
-    "Edit"
+    "tap",
+    "New Event",
+    "New event"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
   "exception": "Attendee",
@@ -134,6 +473,52 @@
   "server_bug": "grocy-731",
   "steps": [
    [
+    "tap",
+    "Get started"
+   ],
+   [
+    "tap",
+    "Own server",
+    "Use own server",
+    "Self-hosted",
+    "Server"
+   ],
+   [
+    "field",
+    "Server",
+    "{server}"
+   ],
+   [
+    "tap",
+    "Next",
+    "Continue"
+   ],
+   [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "tap",
+    "Login",
+    "Log in",
+    "Sign in"
+   ],
+   [
+    "wait",
+    6
+   ],
+   [
+    "tap",
+    "Stock"
+   ],
+   [
+    "tap",
     "Consume"
    ]
   ],
@@ -147,21 +532,73 @@
   "server_bug": "nextcloud-notes-1104",
   "steps": [
    [
+    "tap",
+    "Choose account"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "tester"
+   ],
+   [
+    "wait",
+    6
+   ],
+   [
+    "tap",
     "Share"
    ]
   ],
   "exception": "ParseException",
   "blocker": "login, note seed, share link website task not scripted",
-  "website_url": "http://127.0.0.1:17610"
+  "website_url": "http://127.0.0.1:17610",
+  "nextcloud_account": true
  },
  "nextcloud-deck-1953": {
   "package": "it.niedermann.nextcloud.deck",
   "apk_url": "https://f-droid.org/repo/it.niedermann.nextcloud.deck_1028000.apk",
   "server_bug": "nextcloud-deck-1887",
-  "steps": [],
+  "steps": [
+   [
+    "tap",
+    "Choose account"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "tester"
+   ],
+   [
+    "wait",
+    6
+   ],
+   [
+    "tap",
+    "Parity"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Parity colour card"
+   ],
+   [
+    "wait",
+    4
+   ]
+  ],
   "exception": "NoSuchMethodException",
   "blocker": "login, board card seed, website card edit not scripted",
-  "website_url": "http://127.0.0.1:12400"
+  "website_url": "http://127.0.0.1:12400",
+  "nextcloud_account": true
  },
  "fossify-1030": {
   "package": "org.fossify.calendar",
@@ -170,13 +607,12 @@
   "steps": [
    [
     "tap",
-    "+"
+    "New event",
+    "New Event"
    ],
    [
-    "tap",
-    "New event",
-    "Add event",
-    "New Event"
+    "wait",
+    4
    ]
   ],
   "blocker": "DAVx5 setup and website event create not scripted",
@@ -186,9 +622,27 @@
   "package": "de.lukasneugebauer.nextcloudcookbook",
   "apk_url": "https://github.com/lneugebauer/nextcloud-cookbook/releases/download/v0.25.0%2B56/app-full-release.apk",
   "server_bug": "nccookbook-118",
-  "steps": [],
+  "steps": [
+   [
+    "tap",
+    "Sign in"
+   ],
+   [
+    "wait",
+    5
+   ],
+   [
+    "tap",
+    "tester"
+   ],
+   [
+    "wait",
+    5
+   ]
+  ],
   "exception": "ClassNotFoundException",
   "blocker": "weak fit, crash before sign in, website recipe create not scripted",
-  "website_url": "http://127.0.0.1:9234"
+  "website_url": "http://127.0.0.1:9234",
+  "nextcloud_account": true
  }
 }

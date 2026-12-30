@@ -5,7 +5,10 @@ Config in scripts/crash_candidates.json. Missing setup is a blocker, never a pas
 
 Steps are lists. A plain list of words taps the first matching text or content
 description. Rich steps: ["tap", word], ["longtap", word], ["text", value],
-["key", "BACK"], ["wait", seconds], ["swipe", "up"], ["rotate"], ["tapxy", x, y].
+["key", "BACK"], ["wait", seconds], ["swipe", "up"], ["rotate"], ["tapxy", x, y],
+["field", hint, value] taps a field by hint then types. Text values may hold
+{username}, {password}, {token}, {server}, {host}: filled from .parity/servers.env
+and config/<server_bug>/service.toml on the runner, never printed.
 """
 import json, os, subprocess, sys, time, urllib.request, pathlib, re
 
@@ -14,6 +17,39 @@ cfg = json.load(open("scripts/crash_candidates.json"))[BUG]
 out = pathlib.Path("results/proof") / BUG
 out.mkdir(parents=True, exist_ok=True)
 summary = {"bug": BUG, "trials": [], "blocker": cfg.get("blocker", "")}
+
+def load_secrets():
+    vals = {"username": "tester", "email": "tester@example.com", "password": "", "token": "",
+            "server": "", "host": ""}
+    if cfg.get("website_url"):
+        vals["host"] = cfg["website_url"].split("://", 1)[-1].replace("127.0.0.1", "10.0.2.2")
+        vals["server"] = "http://" + vals["host"]
+    if cfg.get("server_bug"):
+        svc = pathlib.Path("config") / cfg["server_bug"] / "service.toml"
+        if svc.exists():
+            m = re.search(r'username = "([^"]+)"', svc.read_text())
+            if m:
+                vals["username"] = m.group(1)
+            m = re.search(r'email = "([^"]+)"', svc.read_text())
+            if m:
+                vals["email"] = m.group(1)
+        env_file = pathlib.Path(".parity/servers.env")
+        key = "PARITY_" + cfg["server_bug"].upper().replace("-", "_")
+        if env_file.exists():
+            for line in env_file.read_text().splitlines():
+                if line.startswith(key + "_PASSWORD="):
+                    vals["password"] = line.split("=", 1)[1].strip().strip('"')
+                if line.startswith(key + "_TOKEN="):
+                    vals["token"] = line.split("=", 1)[1].strip().strip('"')
+    return vals
+
+SECRETS = load_secrets()
+
+def fill(value):
+    out_v = str(value)
+    for k, v in SECRETS.items():
+        out_v = out_v.replace("{" + k + "}", v)
+    return out_v
 
 
 def sh(*a, timeout=120):
@@ -79,7 +115,7 @@ def find(xml, words):
 
 
 def run_step(xml, step, trial, idx):
-    if step and step[0] in ("tap", "longtap", "text", "key", "wait", "swipe", "rotate", "tapxy", "clear"):
+    if step and step[0] in ("tap", "longtap", "text", "key", "wait", "swipe", "rotate", "tapxy", "clear", "field"):
         kind, rest = step[0], step[1:]
     else:
         kind, rest = "tap", step
@@ -97,8 +133,15 @@ def run_step(xml, step, trial, idx):
         hit = f"{rest[0]},{rest[1]}"
     elif kind == "text":
         # adb input text: spaces as %s
-        sh("adb", "shell", "input", "text", str(rest[0]).replace(" ", "%s"))
+        sh("adb", "shell", "input", "text", fill(rest[0]).replace(" ", "%s"))
         hit = "text"
+    elif kind == "field":
+        found = find(xml, [str(rest[0])]) if rest[0] else None
+        if found:
+            hit, x, y = found
+            sh("adb", "shell", "input", "tap", str(x), str(y))
+            time.sleep(1)
+            sh("adb", "shell", "input", "text", fill(rest[1]).replace(" ", "%s"))
     elif kind == "key":
         sh("adb", "shell", "input", "keyevent", str(rest[0]))
         hit = str(rest[0])
@@ -138,6 +181,34 @@ except Exception as e:
 print("apk bytes", apk.stat().st_size, flush=True)
 
 ensure_emulator()
+
+def setup_nextcloud_account():
+    # Same deep link the tool uses (drivers/android_setup.py): Files app signed in,
+    # smaller Nextcloud apps then offer that account. Password never printed.
+    apk_nc = pathlib.Path("/tmp/nextcloud-files.apk")
+    if not apk_nc.exists():
+        urllib.request.urlretrieve(
+            "https://f-droid.org/archive/com.nextcloud.client_30340190.apk", apk_nc)
+    sh("adb", "uninstall", "com.nextcloud.client")
+    code, log = sh("adb", "install", "-r", "-g", str(apk_nc), timeout=300)
+    if code:
+        print("nextcloud files install failed", log[-200:])
+        return
+    link = f"nc://login/server:{SECRETS['server']}&user:{SECRETS['username']}&password:{SECRETS['password']}"
+    sh("adb", "shell", "am", "start", "-W", "-a", "android.intent.action.VIEW",
+       "-d", "'" + link + "'", "com.nextcloud.client", timeout=60)
+    for _ in range(60):
+        _, accounts = sh("adb", "shell", "dumpsys", "account", timeout=30)
+        if "type=nextcloud" in accounts:
+            print("nextcloud account ready", flush=True)
+            break
+        time.sleep(2)
+    else:
+        print("nextcloud account not ready in 120s", flush=True)
+    sh("adb", "shell", "input", "keyevent", "KEYCODE_HOME")
+
+if cfg.get("nextcloud_account"):
+    setup_nextcloud_account()
 sh("adb", "uninstall", cfg["package"])
 code, log = sh("adb", "install", "-r", "-g", str(apk), timeout=300)
 if code:
@@ -150,9 +221,15 @@ for trial in range(1, 4):
         sh("adb", "shell", "pm", "grant", cfg["package"], perm)
     sh("adb", "logcat", "-b", "crash", "-c")
     sh("adb", "shell", "settings", "put", "system", "user_rotation", "0")
-    sh("adb", "shell", "monkey", "-p", cfg["package"], "-c", "android.intent.category.LAUNCHER", "1")
+    code, launch = sh("adb", "shell", "monkey", "-p", cfg["package"],
+                      "-c", "android.intent.category.LAUNCHER", "1")
+    print(trial, "launch", code, launch.strip().splitlines()[-1:] , flush=True)
     time.sleep(8)
     xml = dump(f"trial{trial}-start.xml")
+    if "isn't responding" in xml or "is not responding" in xml:
+        hit, xml = run_step(xml, ["tap", "Wait"], trial, 0)
+        time.sleep(5)
+        xml = dump(f"trial{trial}-start.xml")
     hits = []
     for idx, step in enumerate(cfg.get("steps", []), 1):
         hit, xml = run_step(xml, step, trial, idx)
