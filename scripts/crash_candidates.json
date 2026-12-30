@@ -238,16 +238,41 @@
    ],
    [
     "tap",
+    "proof-c"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
     "Open",
     "Select",
     "Done"
    ],
    [
     "wait",
+    5
+   ],
+   [
+    "texts"
+   ],
+   [
+    "tap",
+    "Upload",
+    "Add",
+    "Done",
+    "OK"
+   ],
+   [
+    "wait",
     10
+   ],
+   [
+    "texts"
    ]
   ],
-  "blocker": "round 10: Files multi select two photos; website upload type file, signature scripted",
+  "blocker": "round 11 patch applied: three images, final validate tap, website upload type variants with logging",
   "website_url": "http://127.0.0.1:12400",
   "nextcloud_account": true,
   "exception": "IllegalStateException",
@@ -369,6 +394,23 @@
     5
    ],
    [
+    "texts"
+   ],
+   [
+    "tap",
+    "Downloads",
+    "Download",
+    "Documents",
+    "Browse"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "texts"
+   ],
+   [
     "tap",
     "proof-large.pdf",
     "Download"
@@ -386,7 +428,7 @@
     60
    ]
   ],
-  "blocker": "round 10: Scanner tab upload pick valid 80MB pdf; signature scripted, seed cleans old docs",
+  "blocker": "round 11 patch applied: pdf in Download and Documents with media scan, picker folder taps and texts dumps",
   "website_url": "http://127.0.0.1:12501",
   "signature_ready": true
  },
@@ -621,19 +663,19 @@
     8
    ],
    [
-    "tap",
-    "Compose",
-    "New message",
-    "New Message",
-    "Compose new message"
+    "texts"
+   ],
+   [
+    "tapxy",
+    964,
+    2221
    ],
    [
     "wait",
     4
    ],
    [
-    "wait",
-    4
+    "texts"
    ],
    [
     "field",
@@ -676,7 +718,7 @@
     4
    ]
   ],
-  "blocker": "round 10: explicit port keys, Next after outgoing, compose rotate; draft signature scripted",
+  "blocker": "round 11 patch applied: compose FAB tapxy with texts dumps, field To kept, seed select guard",
   "website_url": "http://127.0.0.1:16310",
   "grant": [
    "android.permission.READ_CONTACTS"
@@ -970,12 +1012,13 @@
     10
    ],
    [
-    "swipe",
-    "up"
+    "texts"
    ],
    [
     "tap",
-    "Consume"
+    "Stock overview",
+    "Stock",
+    "Products"
    ],
    [
     "wait",
@@ -990,18 +1033,18 @@
     5
    ],
    [
+    "texts"
+   ],
+   [
     "tap",
-    "Consume",
-    "OK",
-    "Confirm",
-    "Save"
+    "Consume"
    ],
    [
     "wait",
-    10
+    8
    ]
   ],
-  "blocker": "round 10: home Consume, product, consume; all unit fields broken in seed, signature scripted",
+  "blocker": "round 11 patch applied: unique unit plural, reuse existing proof unit, seed logging, stock overview path",
   "website_url": "http://127.0.0.1:12303",
   "exception": "QuantityUnit",
   "signature_ready": true
@@ -1012,7 +1055,15 @@
   "steps": [
    [
     "wait",
-    6
+    12
+   ],
+   [
+    "tap",
+    "PERSONAL ACCESS TOKEN"
+   ],
+   [
+    "wait",
+    4
    ],
    [
     "tap",
@@ -1058,14 +1109,19 @@
     15
    ],
    [
-    "tap",
-    "Add transaction",
-    "New transaction",
-    "+"
+    "texts"
+   ],
+   [
+    "tapxy",
+    964,
+    2221
    ],
    [
     "wait",
     5
+   ],
+   [
+    "texts"
    ],
    [
     "field",
@@ -1095,7 +1151,7 @@
     8
    ]
   ],
-  "blocker": "round 10: chunked token typing, sign in, add transaction; signature hooks scripted",
+  "blocker": "round 11 patch applied: longer first wait, repeated token tap, add FAB tapxy with texts dumps",
   "server_bug": "waterfly-779",
   "website_url": "http://127.0.0.1:16040",
   "signature_ready": true,
@@ -1319,6 +1375,13 @@
     "Grant"
    ],
    [
+    "wait",
+    8
+   ],
+   [
+    "texts"
+   ],
+   [
     "tap",
     "Parity proof note"
    ],
@@ -1344,7 +1407,12 @@
    ],
    [
     "tap",
-    "Share link"
+    "Share via link",
+    "Create link",
+    "Public link",
+    "Add link",
+    "Share link",
+    "Link"
    ],
    [
     "wait",
@@ -1352,15 +1420,25 @@
    ],
    [
     "tap",
+    "Add",
+    "Create",
     "+"
+   ],
+   [
+    "tapxy",
+    964,
+    273
    ],
    [
     "wait",
     6
+   ],
+   [
+    "texts"
    ]
   ],
   "exception": "ParseException",
-  "blocker": "round 10: renamed seed note, editor More options Share link plus; signature scripted",
+  "blocker": "round 11 patch applied: wait and texts after Allow, share link label variants, add tap plus top right plus fallback",
   "website_url": "http://127.0.0.1:17610",
   "nextcloud_account": true,
   "signature_ready": true,

@@ -132,12 +132,28 @@ def find(xml, words):
 
 
 def run_step(xml, step, trial, idx):
-    if step and step[0] in ("tap", "longtap", "longtapxy", "text", "key", "wait", "swipe", "swipexy", "rotate", "tapxy", "clear", "field", "fieldclear", "fieldchunk"):
+    if step and step[0] in ("tap", "longtap", "longtapxy", "text", "key", "wait", "swipe", "swipexy", "rotate", "tapxy", "clear", "field", "fieldclear", "fieldchunk", "texts"):
         kind, rest = step[0], step[1:]
     else:
         kind, rest = "tap", step
     hit = None
-    if kind in ("tap", "longtap"):
+    if kind == "texts":
+        try:
+            seen = set()
+            for m in re.finditer(r'<node[^>]*>', xml or ""):
+                node = m.group(0)
+                def attr(k, node=node):
+                    mm = re.search(k + r'="([^"]*)"', node)
+                    return mm.group(1) if mm else ""
+                text, desc, bounds = attr("text"), attr("content-desc"), attr("bounds")
+                if (text or desc) and (text, desc, bounds) not in seen:
+                    seen.add((text, desc, bounds))
+                    print(trial, "texts", repr(text), repr(desc), bounds, flush=True)
+            hit = f"texts {len(seen)}"
+        except Exception as e:
+            print(trial, "texts failed", e, flush=True)
+            hit = "texts failed"
+    elif kind in ("tap", "longtap"):
         found = find(xml, [str(r) for r in rest])
         if found:
             hit, x, y = found
@@ -355,30 +371,43 @@ def grocy_seed(name, amount, break_what):
         if break_what == "location":
             code, text = http("POST", cfg["website_url"] + "/api/objects/locations",
                               {"name": "ProofLoc" + name}, grocy_headers())
+            print("grocy seed POST locations", code, text[:200], flush=True)
             loc_id = json.loads(text)["created_object_id"]
             code, text = http("POST", cfg["website_url"] + "/api/objects/products",
                 {"name": name, "location_id": loc_id, "qu_id_purchase": piece["id"],
                  "qu_id_stock": piece["id"], "qu_factor_purchase_to_stock": 1}, grocy_headers())
+            print("grocy seed POST products", code, text[:200], flush=True)
             pid = json.loads(text)["created_object_id"]
-            http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
+            code, text = http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
                  {"amount": amount, "best_before_date": "2999-12-31", "location_id": fridge["id"]},
                  grocy_headers())
+            print("grocy seed POST stock add", code, text[:200], flush=True)
             code, text = http("DELETE", f"{cfg['website_url']}/api/objects/locations/{loc_id}",
                               headers=grocy_headers())
             print("grocy delete product location", code, flush=True)
         else:
-            code, text = http("POST", cfg["website_url"] + "/api/objects/quantity_units",
-                              {"name": "ProofUnit" + name, "name_plural": "ProofUnits" + name},
-                              grocy_headers())
-            unit_id = json.loads(text)["created_object_id"]
+            existing = next((x for x in units if x["name"].startswith("ProofUnit" + name)), None)
+            if existing:
+                unit_id = existing["id"]
+                print("grocy seed reuse unit", unit_id, existing["name"], flush=True)
+            else:
+                stamp = str(int(time.time()))
+                code, text = http("POST", cfg["website_url"] + "/api/objects/quantity_units",
+                                  {"name": "ProofUnit" + name + stamp,
+                                   "name_plural": "ProofUnits" + name + stamp},
+                                  grocy_headers())
+                print("grocy seed POST quantity_units", code, text[:200], flush=True)
+                unit_id = json.loads(text)["created_object_id"]
             code, text = http("POST", cfg["website_url"] + "/api/objects/products",
                 {"name": name, "location_id": fridge["id"], "qu_id_purchase": unit_id,
                  "qu_id_stock": unit_id, "qu_id_consume": unit_id, "qu_id_price": unit_id,
                  "qu_factor_purchase_to_stock": 1}, grocy_headers())
+            print("grocy seed POST products", code, text[:200], flush=True)
             pid = json.loads(text)["created_object_id"]
-            http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
+            code, text = http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
                  {"amount": amount, "best_before_date": "2999-12-31", "location_id": fridge["id"]},
                  grocy_headers())
+            print("grocy seed POST stock add", code, text[:200], flush=True)
             code, text = http("DELETE", f"{cfg['website_url']}/api/objects/quantity_units/{unit_id}",
                               headers=grocy_headers())
             print("grocy delete product unit", code, flush=True)
@@ -386,25 +415,35 @@ def grocy_seed(name, amount, break_what):
         pid = product["id"]
         # re-break after a website repair, and top stock back up
         if break_what == "unit" and product.get("qu_id_stock"):
-            code, text = http("POST", cfg["website_url"] + "/api/objects/quantity_units",
-                              {"name": "ProofUnit" + name + str(int(time.time())),
-                               "name_plural": "ProofUnits"}, grocy_headers())
-            unit_id = json.loads(text)["created_object_id"]
+            existing = next((x for x in grocy_get("/api/objects/quantity_units")
+                             if x["name"].startswith("ProofUnit" + name)), None)
+            if existing:
+                unit_id = existing["id"]
+                print("grocy seed reuse unit", unit_id, existing["name"], flush=True)
+            else:
+                stamp = str(int(time.time()))
+                code, text = http("POST", cfg["website_url"] + "/api/objects/quantity_units",
+                                  {"name": "ProofUnit" + name + stamp,
+                                   "name_plural": "ProofUnits" + name + stamp}, grocy_headers())
+                print("grocy seed POST quantity_units", code, text[:200], flush=True)
+                unit_id = json.loads(text)["created_object_id"]
             product = dict(product)
             product["qu_id_stock"] = unit_id
             product["qu_id_purchase"] = unit_id
             product["qu_id_consume"] = unit_id
             product["qu_id_price"] = unit_id
-            http("PUT", f"{cfg['website_url']}/api/objects/products/{pid}", product, grocy_headers())
+            code, text = http("PUT", f"{cfg['website_url']}/api/objects/products/{pid}", product, grocy_headers())
+            print("grocy seed PUT products", code, text[:200], flush=True)
             http("DELETE", f"{cfg['website_url']}/api/objects/quantity_units/{unit_id}",
                  headers=grocy_headers())
         stock = grocy_get("/api/stock")
         row = next((x for x in stock if x["product"]["name"] == name), None)
         have = float(row["amount"]) if row else 0
         if have < amount:
-            http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
+            code, text = http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
                  {"amount": amount - have, "best_before_date": "2999-12-31",
                   "location_id": fridge["id"]}, grocy_headers())
+            print("grocy seed POST stock add", code, text[:200], flush=True)
     products = grocy_get("/api/objects/products")
     product = next(x for x in products if x["name"] == name)
     stock = grocy_get("/api/stock")
@@ -494,7 +533,7 @@ def hook_seed(trial):
             jpeg = _b64.b64decode("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==")
             sh("adb", "shell", "mkdir", "-p", "/sdcard/Pictures")
             sh("adb", "shell", "rm", "-f", "/sdcard/Pictures/proof-*.jpg")
-            for suffix in ("a", "b"):
+            for suffix in ("a", "b", "c"):
                 local = pathlib.Path(f"/tmp/proof-{suffix}-{trial}.jpg")
                 comment = b"\xff\xfe\x00\x06" + suffix.encode() * 2 + str(trial).encode() * 2
                 local.write_bytes(jpeg[:-2] + comment + jpeg[-2:])
@@ -565,11 +604,16 @@ def hook_seed(trial):
                         fh.write(("%010d 00000 n \n" % off).encode())
                     fh.write(b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"
                              + str(xref).encode() + b"\n%%EOF\n")
-            sh("adb", "shell", "mkdir", "-p", "/sdcard/Download")
-            sh("adb", "push", str(big), "/sdcard/Download/proof-large.pdf", timeout=300)
-            sh("adb", "shell", "am", "broadcast", "-a",
-               "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
-               "-d", "file:///sdcard/Download/proof-large.pdf")
+            sh("adb", "shell", "mkdir", "-p", "/sdcard/Download", "/sdcard/Documents")
+            for folder in ("Download", "Documents"):
+                sh("adb", "push", str(big), f"/sdcard/{folder}/proof-large.pdf", timeout=300)
+                sh("adb", "shell", "am", "broadcast", "-a",
+                   "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+                   "-d", f"file:///sdcard/{folder}/proof-large.pdf")
+                code, log = sh("adb", "shell", "cmd", "media_provider", "scan-file",
+                               f"/sdcard/{folder}/proof-large.pdf")
+                print("paperless media scan", folder, code, log.strip()[:200], flush=True)
+            time.sleep(10)
             print("paperless large pdf pushed", big.stat().st_size, flush=True)
         elif BUG == "k9-8606":
             import imaplib
@@ -577,7 +621,10 @@ def hook_seed(trial):
             box.login(SECRETS["username"], SECRETS["password"])
             for folder in ("Drafts", "INBOX.Drafts"):
                 try:
-                    box.select(folder)
+                    typ, _ = box.select(folder)
+                    if typ != "OK":
+                        print("k9 seed select skipped", folder, typ, flush=True)
+                        continue
                     _, data = box.search(None, "SUBJECT", "Proof8606")
                     for num in data[0].split():
                         box.store(num, "+FLAGS", "\\Deleted")
@@ -617,7 +664,7 @@ def hook_probe(trial, phase):
             names = sorted((a.get("data") or a.get("name") or "").split("/")[-1]
                            for a in json.loads(text))
             print("deck attachments probe", phase, names, flush=True)
-            want = [f"proof-a-{trial}.jpg", f"proof-b-{trial}.jpg"]
+            want = [f"proof-a-{trial}.jpg", f"proof-b-{trial}.jpg", f"proof-c-{trial}.jpg"]
             return names != want if phase == "app" else names == want
         if BUG in ("grocy-959", "grocy-833"):
             name = "Proof959" if BUG == "grocy-959" else "Proof833"
@@ -678,19 +725,29 @@ def hook_website(trial):
             board_id, stack_id, card = deck_card()
             ok = True
             jpeg = base64.b64decode("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==")
-            for suffix in ("a", "b"):
-                boundary = "----drytestproof"
+            for suffix in ("a", "b", "c"):
                 fname = f"proof-{suffix}-{trial}.jpg"
-                body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"type\"\r\n\r\nfile\r\n"
+                uploaded = False
+                for type_value in ("file", "deck_file", "attachment", None):
+                    boundary = "----drytestproof"
+                    type_part = ""
+                    if type_value is not None:
+                        type_part = (f"--{boundary}\r\nContent-Disposition: form-data; "
+                                     f"name=\"type\"\r\n\r\n{type_value}\r\n")
+                    body = (type_part +
                         f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{fname}\"\r\n"
                         "Content-Type: image/jpeg\r\n\r\n").encode() + jpeg + f"\r\n--{boundary}--\r\n".encode()
-                headers = basic_headers()
-                headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
-                code, text = http("POST",
-                    f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
-                    body, headers)
-                print("deck attachment upload", fname, code, text[:200], flush=True)
-                ok = ok and code in (200, 201, 204)
+                    headers = basic_headers()
+                    headers["OCS-APIRequest"] = "true"
+                    headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+                    code, text = http("POST",
+                        f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
+                        body, headers)
+                    print("deck attachment upload", fname, "type", type_value, code, text, flush=True)
+                    if code in (200, 201, 204):
+                        uploaded = True
+                        break
+                ok = ok and uploaded
             return ok
         if BUG in ("grocy-959", "grocy-833"):
             pid, fridge_id, piece_id = HOOK_STATE["grocy"]
