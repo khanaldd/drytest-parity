@@ -279,6 +279,15 @@
   "proof_steps": "23"
  },
  {
+  "bug": "jtx-1973",
+  "title": "[BUG] Crash when location contains '",
+  "set": "test",
+  "ready": true,
+  "setup": "ready",
+  "proof": "PROVEN",
+  "proof_steps": "6"
+ },
+ {
   "bug": "k9-954",
   "title": "Attachments not rendered, lost upon saving draft",
   "set": "test",

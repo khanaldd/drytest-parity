@@ -1,0 +1,42 @@
+Issue: https://github.com/TechbeeAT/jtxBoard/issues/1973
+Title: [BUG] Crash when location contains '
+Opened: 2025-08-06 by niekvb. Closed: 2025-08-11.
+
+Body (word for word):
+---
+**Describe the bug**
+The app crashes when I use the location picker and select a POI containing an `'`.<!-- A clear and concise description of what the bug is. -->
+
+**To Reproduce** (edited)
+Steps to reproduce the behavior:
+1. Go to the "Logs" tab om the main screen.
+2. Click the FAB to create a new entry.
+3. Scroll to "Location" input.
+4. Just enter `'` into the text input.
+5. See the app crash.
+
+Or (original)
+4. Tap the folded map icon on the right.
+5. Find a POI om the map with an `'` in it's name.
+6. Click "OK" or "Select". (My app's in Dutch)
+7. See the app crash.
+
+**Expected behavior**
+🤔🤷🏼‍♂️<!-- A clear and concise description of what you expected to happen. -->
+<!--
+**Screenshots**
+ If applicable, add screenshots to help explain your problem. -->
+
+**Device and version**
+ - jtx Board version: 2.12.0 (pro/paid)
+ - Downloaded from: Google Play
+
+**Show some appreciation**
+Thanks for creating/maintaining the app, I love it!
+---
+
+Comments (word for word):
+---
+patrickunterwegs, 2025-08-11:
+Hey @niekvb , thanks for the feedback and issue report. Just fixed it, will be done in the upcoming version. :-)
+---

@@ -1,0 +1,63 @@
+# Bug jtx-1973 (jtx Board #1583, the copy of a task that has a parent has none): Nextcloud 31.0.4 with the
+# Tasks app 0.18.1, the versions the crawl repository proved the bug with; the image is pinned by its digest. MariaDB holds the data.
+# Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:12890. The adapter (adapter.py) turns the server's CalDAV (XML)
+# into the JSON the tool's probes read; it listens on 127.0.0.1:13890.
+services:
+  nextcloud:
+    image: nextcloud:31.0.4-apache@sha256:f610d9089039d664e9a09ef69f16775bd8ed9505af163dcdde69006b2e7e825f
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:12890:80"
+    environment:
+      NEXTCLOUD_ADMIN_USER: tester
+      NEXTCLOUD_ADMIN_PASSWORD: ${PARITY_JTX_1973_PASSWORD:?run ./servers.sh up jtx-1973}
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: nextcloud-local-test
+      NEXTCLOUD_TRUSTED_DOMAINS: "127.0.0.1 10.0.2.2 localhost nextcloud"
+    volumes:
+      - nextcloud-data:/var/www/html
+  adapter:
+    image: python:3.12-alpine
+    command: ["python", "/adapter/adapter.py"]
+    ports:
+      - "127.0.0.1:13890:8000"
+    environment:
+      NEXTCLOUD_URL: http://nextcloud:80
+      NEXTCLOUD_USER: tester
+      NEXTCLOUD_PASSWORD: ${PARITY_JTX_1973_PASSWORD:?run ./servers.sh up jtx-1973}
+      ADAPTER_PORT: "8000"
+    volumes:
+      - ./adapter.py:/adapter/adapter.py:ro
+  # Not SQLite: it takes one writer at a time, and a phone that uploads two events together got "database is locked" for
+  # one of them (Etar #2197, 2026-12-22).
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: nextcloud-local-test
+    command: ["--transaction-isolation=READ-COMMITTED"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - nextcloud-db:/var/lib/mysql
+volumes:
+  nextcloud-db:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+  nextcloud-data:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# Both labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

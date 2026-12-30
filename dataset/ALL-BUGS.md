@@ -1,16 +1,16 @@
 # All bugs
 
-**96 bugs, all ready to be tested.** Each is one public report of a real user about a real app.
+**97 bugs, all ready to be tested.** Each is one public report of a real user about a real app.
 
 | Group | Bugs |
 |---|---|
-| With a separate proof | 69 |
+| With a separate proof | 70 |
 | Checked by us with the buggy app and the website | 27 |
-| **All** | **96** |
+| **All** | **97** |
 
 A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khanaldd/datasettest-parity) means: the buggy app stored the wrong data 3 of 3 times, the fixed app the right data 3 of 3 times, and the website the right data. One bug of the set, paperless-mobile-303, is route-dependent in that proof. The app files are not here; `apk-before.txt` has the address of each.
 
-## With a separate proof: 69
+## With a separate proof: 70
 
 | Bug | What is reported | Steps in the proof | Ready to run |
 |---|---|---|---|
@@ -32,6 +32,7 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [invoiceninja-663](../dataset/invoiceninja-663) | BUG: Expense shown as paid although paid-switch is off/deactivated | 18 | yes |
 | [jtx-1583](../dataset/jtx-1583) | jtx Board #1583: [BUG] When duplicating a task that is linked to a parent, the parent link is unset | ~18 (no locked enumeration in folder) | yes |
 | [jtx-1815](../dataset/jtx-1815) | jtx Board #1815: task(s) moving between collections don't save creation date | 23 | yes |
+| [jtx-1973](../dataset/jtx-1973) | [BUG] Crash when location contains ' | 6 | yes |
 | [k9-954](../dataset/k9-954) | Attachments not rendered, lost upon saving draft | 31 | yes |
 | [kashcal-292](../dataset/kashcal-292) | KashCal #292: Changes to the title and note are not carried over after synchronisation when switching calendars | 19 | yes |
 | [kashcal-363](../dataset/kashcal-363) | KashCal #363: Tags are not applied after duplicating an event | 24 | yes |
