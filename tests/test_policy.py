@@ -171,6 +171,12 @@ def test_validate_rejects_scroll_when_screen_cannot_scroll():
         validate_action(Action("scroll", "x", direction="down"), fixed)
 
 
+@pytest.mark.parametrize("way", ["left", "right", "up"])
+def test_a_page_can_be_turned_or_pulled_where_the_screen_does_not_scroll(way):
+    """An article that Android does not call scrollable is still turned by a swipe, and a short list refreshed by a pull."""
+    validate_action(Action("scroll", "x", direction=way), screen("/x", element(0, "button", "A"), can_scroll=False))
+
+
 # ----- LLMPolicy -----
 
 

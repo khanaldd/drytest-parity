@@ -281,7 +281,9 @@ def validate_action(action: Action, observation: Observation) -> None:
             if not any(wanted in " ".join(shown.split()).casefold()
                        for shown in (observation.text, *observation.headings, *(e.name for e in observation.elements))):
                 raise ValueError(f"no row on this screen shows '{action.text}'")
-        elif not observation.can_scroll:
+        elif not observation.can_scroll and action.direction == "down":
+            # Only down: a page that Android does not call scrollable can still be turned sideways or pulled down to refresh.
+            # Refusing the swipe a report asks for, three times, ended a run at its eighth step (capy-983, 2026-12-30).
             raise ValueError("this screen cannot be scrolled")
     if action.type == "fail" and not action.reason:
         raise ValueError("'fail' needs a reason")

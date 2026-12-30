@@ -185,7 +185,7 @@ def test_a_row_that_is_only_text_can_be_swiped_by_its_name():
     with pytest.raises(ValueError, match="no row"):
         validate_action(replace(swipe, text="Glass Tide"), obs)
     with pytest.raises(ValueError, match="cannot be scrolled"):
-        validate_action(Action("scroll", "look", direction="left"), obs)
+        validate_action(Action("scroll", "look", direction="down"), obs)
 
 
 def test_a_control_can_be_held():
