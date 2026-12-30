@@ -342,6 +342,21 @@ def test_a_web_page_that_a_tap_opened_is_closed_and_the_app_comes_back():
         driver.act(Action("wait", "Wait"), obs)
         assert not driver.left_app
     assert not [c for c in phone.shell_commands() if "input tap" in c]
+    # The next tap that opens a page is answered as well, and the Backs of the run have their own limit.
+    phone.front = "com.browser"
+    assert driver.observe().location.startswith(PKG + "/")
+    driver.act(Action("back", "Back"), obs)
+    assert driver.observe().location.startswith(PKG + "/") and "left the app" in driver.left_app
+
+
+def test_an_app_that_opens_the_page_again_by_itself_still_stops_the_run():
+    phone = Phone()
+    driver = driver_with(phone)
+    driver.isolate(setup=False)
+    driver.observe()
+    for _ in range(REOPENS):
+        phone.front = "com.browser"
+        driver.observe()
     phone.front = "com.browser"
     with pytest.raises(EnvError, match="isolation failed"):
         driver.observe()

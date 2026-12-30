@@ -480,6 +480,26 @@ def test_an_app_journey_signs_in_again_after_its_test_data_is_made(tmp_path, mon
     assert order == ["prepare", "read state", "open app", "cleanup"]  # the website reads the server directly
 
 
+def test_a_second_try_that_would_begin_with_other_data_ends_before_the_app_is_opened(tmp_path, monkeypatch):
+    # nextcloud-16039, APK alone, 2026-12-30: the first try had shared the file, the second counted for nothing.
+    from parity import orchestrator
+    from parity.models import ENV_ERROR
+
+    monkeypatch.setenv("PARITY_GITHUB_TOKEN", "ghp-test-token-123")
+    config = load_config(ROOT / "tests" / "data" / "github")
+    app = orchestrator.App(tmp_path, config, lambda _line: None)
+    order: list[str] = []
+    _journey_fakes(app, monkeypatch, order)
+    now = {"shares": {"status": 200, "data": [{"label": "one"}, {"label": ""}]}}
+    monkeypatch.setattr(orchestrator, "_capture", lambda *_a: now)
+    run = orchestrator.run_journey(app, config.journey("create-issue"), "android", "scripted", None,
+                                   start={"shares": {"status": 200, "data": [{"label": "one"}]}})
+    assert run.status == ENV_ERROR and run.message == orchestrator.DATA_CHANGED and order == ["prepare", "cleanup"]
+    order.clear()
+    run = orchestrator.run_journey(app, config.journey("create-issue"), "android", "scripted", None, start=now)
+    assert run.status == COMPLETED and "open app" in order
+
+
 def test_a_failed_sign_in_is_an_environment_result_and_does_not_restart_the_device(tmp_path, monkeypatch):
     from parity.models import ENV_ERROR
     from parity.orchestrator import SIGN_IN_FAILED, App, run_journey

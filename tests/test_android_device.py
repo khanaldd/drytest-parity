@@ -371,10 +371,12 @@ def _android_app(tmp_path, monkeypatch, outcomes, prepared):
     monkeypatch.setattr(app, "preflight", lambda _kind: None)
     monkeypatch.setattr(app.server, "stop", lambda: None)
     monkeypatch.setattr(app, "prepare_device", lambda force=False: prepared.append(force))
-    runs = iter(outcomes)
+    runs, starts = iter(outcomes), []
+    app.starts = starts
 
-    def fake_run(_app, journey, platform, _policy, _hints, evidence=None, reference=None):
+    def fake_run(_app, journey, platform, _policy, _hints, evidence=None, reference=None, start=None):
         status, message = next(runs)
+        starts.append(start)
         return RunRecord(journey_id=journey.id, platform=platform, goal="g", params={}, policy="scripted",
                          status=status, message=message, state_before={"a": 1}, state_after={"a": 2})
 
@@ -390,6 +392,7 @@ def test_a_lost_device_is_restarted_and_the_journey_tried_once_more(tmp_path, mo
                                      [(ENV_ERROR, "adb timed out"), (COMPLETED, "")], prepared)
     results = orchestrator.test(app, (app.config.journey("star-repo"),), "android", "scripted")
     assert prepared == [False, True]  # once at the start, once forced after the failure
+    assert app.starts == [None, {"a": 1}]  # the second try has to begin with what the first one began with
     assert results[0].verdict.kind == "PARITY_OK"
 
 

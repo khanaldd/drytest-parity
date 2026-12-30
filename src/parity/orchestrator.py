@@ -962,6 +962,8 @@ def _settled_state(
 # The start of an ENV_ERROR message when the app could not be signed in before a journey: not a device failure,
 # so the device is not restarted for it.
 SIGN_IN_FAILED = "the app could not be signed in before the journey"
+# Read by scripts/run_long_journeys.py, which makes the run once more on a server that is reset.
+DATA_CHANGED = "the first try had already changed the server's data"
 
 
 def _signin_text(app: App, platform: str, variables: dict[str, str]) -> str:
@@ -1058,8 +1060,11 @@ def run_journey(
     evidence: Evidence | None = None,
     make_policy: Callable[[dict[str, str]], Policy] | None = None,
     reference: RunRecord | None = None,
+    start: dict[str, Any] | None = None,
 ) -> RunRecord:
     """Reset (snapshot) or prepare (hosted), run one journey on one platform, and record the state around it.
+
+    `start` is the data a first try began with: this second try ends before its first step when the server holds other data.
 
     `guide` is the memory of the website run; the agent receives it at the App's memory level.
     The website run itself (learn) has none.
@@ -1174,6 +1179,10 @@ def run_journey(
         run.state_before = _capture(app, journey, variables, run_tag)
         if evidence is not None:
             evidence.write_json("state_before.json", run.state_before)
+        if start and diff_states(start, run.state_before):
+            # The first try had shared the file already when its phone failed. The second one showed the bug and counted
+            # for nothing, as it had not begun with the website's data (nextcloud-16039, APK alone, 2026-12-30).
+            raise EnvError(DATA_CHANGED)
         if platform == "android":
             phone = app.phone_setup(variables)
             if phone is not None:
@@ -1671,7 +1680,7 @@ def test(
                         if evidence is not None and reference is not None:
                             evidence.write_json("reference.json", reference.to_dict())
                         run = run_journey(app, journey, target, policy_kind, guide, evidence=evidence,
-                                          reference=reference)
+                                          reference=reference, start=run.state_before)
             else:
                 app.log(f"[{target}] {journey.id}  skipped: no usable reference in memory (run learn first)")
             verdict = compare(journey.id, reference, run)

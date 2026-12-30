@@ -472,7 +472,9 @@ class AndroidDriver:
         self._browser: str | None = None  # the package that opens web addresses, asked once
         self._viewers: set[str] | None = None  # the packages that open files, asked once
         self.left_app = ""  # what to tell the agent when that Back left the app
-        self.reopened = 0  # times the app was opened again after such a Back
+        self.reopened = 0  # times the app was opened again, after such a Back or after another app that a tap opened
+        self._backs = 0  # those after a Back, at most REOPENS in a run
+        self._returns = 0  # those from another app since the agent's last action, at most REOPENS
         self._seen_elements = False  # an observation of this driver has listed elements
         self._isolated = self._allow_permissions = self._isolation_failed = False
         self.idle_snapshots = 0
@@ -901,7 +903,7 @@ class AndroidDriver:
         Wallabag closes an article by itself once it is marked as read; the Back planned after it left the app, and the
         run ended there (2026-12-21). A person would open the app again. Only directly after a Back, only from the home
         screen, where nothing is tapped, and at most REOPENS times; any other window still ends the run."""
-        if not self._isolated or self._isolation_failed or not self._went_back or self.reopened >= REOPENS:
+        if not self._isolated or self._isolation_failed or not self._went_back or self._backs >= REOPENS:
             return False
         shown = {location.partition("/")[0]}
         if title.startswith("also on screen: "):
@@ -925,6 +927,7 @@ class AndroidDriver:
         if not component:
             return False
         self._went_back = False
+        self._backs += 1
         self._open_again(component)
         self.left_app = "Back left the app: that was its first screen. The app is open again"
         return True
@@ -936,8 +939,10 @@ class AndroidDriver:
         eight good steps (2026-12-29). A person would come back. Nothing is read or tapped in the browser, the agent
         never sees it, and it is told what happened. The same for a file that the app hands to the phone's viewer: a tap
         on a PDF in Nextcloud ended both tries of an app run (nextcloud-16039, 2026-12-30). Only the phone's own browser
-        and viewers, and at most REOPENS times together with the Back above; any other window still ends the run."""
-        if not self._isolated or self._isolation_failed or self.reopened >= REOPENS:
+        and viewers; any other window still ends the run. At most REOPENS times in a row without an action of the agent,
+        for an app that opens the page by itself: a limit for the whole run took the fourth tap on that PDF for a broken
+        phone, and the steps of a run have a limit of their own (2026-12-30)."""
+        if not self._isolated or self._isolation_failed or self._returns >= REOPENS:
             return False
         shown = {location.partition("/")[0]}
         if title.startswith("also on screen: "):
@@ -955,6 +960,7 @@ class AndroidDriver:
         if not component:
             return False
         self._adb.shell(f"am force-stop {viewer}", check=False)
+        self._returns += 1
         self._open_again(component)
         if not page:
             self.left_app = ("That opened the file in another app of the phone, outside the app under test. It is closed and the app "
@@ -1240,7 +1246,7 @@ class AndroidDriver:
     # ----- acting -----
 
     def act(self, action: Action, observation: Observation) -> None:
-        self._went_back, self.left_app, self.said = False, "", ""
+        self._went_back, self.left_app, self.said, self._returns = False, "", "", 0
         aim = observation.element(action.element) if action.type == "click" else None
         self._tapped = aim is not None and aim.role not in ("textbox", "place")  # a place waits for its answer itself
         self._joined = None

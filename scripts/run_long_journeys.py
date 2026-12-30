@@ -54,6 +54,11 @@ REROUTES = 3  # so many other Muse accounts are tried for one run whose account 
 # A run that ended, also after its own second try, because the phone did not answer the tool. An app that hangs or crashes is not meant.
 PHONE_LOST = re.compile(r"why: the target run failed: (?:adb (?:timed out|\S.* failed)|no Android device|could not (?:dump|read) the Android UI"
                         r"|the Android device did not finish booting)")
+# The same words where the run itself says how it ended. The result of an APK-alone run has no such reason, as no website run is there
+# to compare with: until 2026-12-30 only the run with memory got its second try on a clean server. And a run whose phone failed after
+# it had changed the server's data (DATA_CHANGED in orchestrator.py), which cannot be tried again without a reset.
+PHONE_ENDED = re.compile(r"journey ended: env_error \((?:adb (?:timed out|\S.* failed)|no Android device|could not (?:dump|read) the Android UI"
+                         r"|the Android device did not finish booting|the first try had already changed the server's data)")
 SERVER_ATTEMPTS = 3  # a server that did not start is started again from nothing: some fetch an add-on from the internet as they
 SERVER_PAUSE_S = 90  # are set up, and GitHub was out of reach for a minute (etar-2019, 2026-12-24)
 STAGE_ATTEMPTS = 2  # a stage without any result is run once more (2026-12-06: emulator hangs, adb timeouts)
@@ -78,6 +83,12 @@ def case_mode(root: Path, slug: str) -> str:
     if source.is_file() and re.search(r"(?im)^- Kind:\s*long journey, no bug report\b", source.read_text(encoding="utf-8")):
         return "goal"
     return "report"
+
+
+def phone_lost(output: str) -> bool:
+    """The run's last try ended because of the phone. An earlier try that a good one followed does not count."""
+    ends = re.findall(r"journey ended: .*", output)
+    return bool(PHONE_LOST.search(output) or (ends and PHONE_ENDED.match(ends[-1])))
 
 
 def failed_launch(results: Path, slug: str, run: str) -> bool:
@@ -675,7 +686,7 @@ class Batch:
                 if MODEL_LOST.search(output) and REPORT_MUSE_ISOLATION_FAILED not in output:
                     # Never the arm's result: 28 of 95 bugs got a run of 0 to 23 steps this way (2026-12-29).
                     return row_of(slug, None, f"{key}: the model went away in every try", repeat)
-                if key != "website" and PHONE_LOST.search(output):
+                if key != "website" and phone_lost(output):
                     # The same rule for both app runs, once, whatever the agent had done; the lost run is kept (2026-12-23:
                     # the emulator hung in the middle of kashcal-363's memory run).
                     self.say(f"{label}: {key}: the phone stopped answering in {run_folder(output) or 'this run'}, which says "
@@ -685,7 +696,7 @@ class Batch:
                     if self.blank and (problem := self.server(slug, reset=True)):
                         return row_of(slug, None, problem, repeat)
                     code, output = self.stage(f"{label}: {key} again", command, 5400, lambda _: True, attempts=1)
-                    if PHONE_LOST.search(output):
+                    if phone_lost(output):
                         return row_of(slug, None, f"{key}: the phone stopped answering twice", repeat)
                 if REPORT_MUSE_ISOLATION_FAILED in output:
                     return row_of(slug, None, f"{key}: {REPORT_MUSE_ISOLATION_FAILED}", repeat)

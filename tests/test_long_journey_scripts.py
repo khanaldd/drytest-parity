@@ -351,6 +351,18 @@ def test_a_run_whose_model_went_away_is_repeated_once_in_every_arm(tmp_path):
     assert runs == [app, app] and problem == "alone: the model went away in every try"
 
 
+def test_the_last_try_of_a_run_says_whether_the_phone_was_lost():
+    from parity.orchestrator import DATA_CHANGED
+
+    ended = "[android] j  journey ended: {}\n".format
+    alone = "[android] j    why: APK-only evidence recorded before the website run\n"  # its result names no reason
+    good, lost = ended("completed (done)"), ended("env_error (adb timed out after 30 s: shell)")
+    assert batch.phone_lost(lost + alone) and batch.phone_lost(lost + ended(f"env_error ({DATA_CHANGED})") + alone)
+    assert not batch.phone_lost(lost + good + alone) and not batch.phone_lost(good + alone) and not batch.phone_lost("")
+    assert not batch.phone_lost(ended("env_error (APK isolation failed: unknown or external foreground (a/b))") + alone)
+    assert batch.phone_lost("[android] j    why: the target run failed: adb timed out\n")
+
+
 def test_a_run_whose_phone_stopped_answering_is_made_once_more(tmp_path):
     """2026-12-23: the emulator hung in the middle of kashcal-363's memory run, and the table showed 0 steps for it."""
     from parity.memory import MemoryStore
