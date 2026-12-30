@@ -560,3 +560,9 @@ def test_the_reports_own_pause_and_free_choices_are_kept():
     for line in ("after the new line is typed, the form stays open for some seconds before it is saved",
                  "Complete when one field of the card was changed and the card was saved"):
         assert not report_hints.RESULT.search(report_hints._SAVE_DONE.sub("", line))
+
+
+def test_the_sheet_says_to_type_the_exact_number():
+    # wger-1084: stepper taps overshot the named weight. Type the number and read it back.
+    assert "type the exact number if the field takes typing" in report_hints.REPORTED
+    assert "do not tap a stepper past the named value" in report_hints.REPORTED

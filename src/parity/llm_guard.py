@@ -20,7 +20,7 @@ from .errors import EnvError
 from .policy import LLMClient, _json_object_text
 
 REQUEST_ID_FIELD = "request_id"
-STALE_RETRIES = 4  # extra requests when a reply does not repeat this request's id
+STALE_RETRIES = 4  # extra requests when a reply does not repeat this request's id, or is not JSON at all
 
 
 def with_request_id(schema: dict[str, Any]) -> dict[str, Any]:
@@ -47,6 +47,7 @@ class RequestIdGuard:
         self._new_id = new_id
         self._sleep = sleep
         self._stale = 0
+        self._non_json = 0
         self.name = inner.name
 
     def preflight(self) -> None:
@@ -57,12 +58,15 @@ class RequestIdGuard:
         return bool(getattr(self._inner, "supports_image_input", False))
 
     def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None) -> str:
-        request_id = self._new_id()
-        stamped = (f"{user}\n\nREQUEST ID: {request_id}\n"
-                   f"Copy this id into your reply as the field \"{REQUEST_ID_FIELD}\".")
         widened = with_request_id(schema)
         echoed: Any = None
+        request_id = ""
+        stamped = ""
         for attempt in range(1 + STALE_RETRIES):
+            if attempt == 0 or not stamped:
+                request_id = self._new_id()
+                stamped = (f"{user}\n\nREQUEST ID: {request_id}\n"
+                           f"Copy this id into your reply as the field \"{REQUEST_ID_FIELD}\".")
             content = (self._inner.decide(system, stamped, widened, image=image)
                        if image is not None else self._inner.decide(system, stamped, widened))
             try:
@@ -70,8 +74,18 @@ class RequestIdGuard:
             except ValueError:
                 if "plan_json" in schema.get("properties", {}):
                     raise
-                return content  # not a decision at all; the policy's own checks reject it
+                data = None  # not JSON at all: handled below, like a stale reply
             if not isinstance(data, dict):
+                # An empty or prose reply used to go straight back to the policy, which resent the same
+                # prompt to the same stuck session (transdroid-618, all arms at step 1, 2026-12-30). Ask
+                # again inside the guard with a fresh request id: that is the one thing that can move a
+                # chat bridge session. After the retries the last reply still goes back, so the policy
+                # can log its head and change its prompt.
+                self._non_json += 1
+                if attempt < STALE_RETRIES:
+                    self._sleep(1.0)
+                    stamped = ""  # a new request id on the next try
+                    continue
                 return content
             echoed = data.pop(REQUEST_ID_FIELD, None)
             if echoed == request_id:
@@ -86,7 +100,7 @@ class RequestIdGuard:
         )
 
     def usage(self) -> dict[str, int]:
-        return {**self._inner.usage(), "stale_replies": self._stale}
+        return {**self._inner.usage(), "stale_replies": self._stale, "non_json_replies": self._non_json}
 
     @property
     def structured_mode(self) -> str | None:

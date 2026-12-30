@@ -389,3 +389,24 @@ def test_non_json_replies_get_extra_tries():
 
     policy = LLMPolicy(Client(), decision_retries=2)
     assert policy.next_action(ctx()).element == 1
+
+
+def test_a_non_json_retry_carries_the_decision_skeleton():
+    # transdroid-618: prose twice, then valid JSON. The retry prompt must change for real.
+    llm = FakeLLM(["I will click Save now.", "still prose, no json", decision(element=1)])
+    policy = LLMPolicy(llm, decision_retries=2)
+    assert policy.next_action(ctx()).element == 1
+    retry = llm.prompts[1]
+    assert "not valid JSON" in retry
+    assert '"intent": "..."' in retry and '"action": "click"' in retry and '"element": -1' in retry
+    assert "first character of your reply must be the opening brace" in retry
+    assert "Write nothing before or after the JSON object" in retry
+
+
+def test_a_non_json_failure_carries_the_reply_head():
+    llm = FakeLLM(["x" * 300] * 10)
+    policy = LLMPolicy(llm, decision_retries=0)
+    with pytest.raises(PolicyError) as caught:
+        policy.next_action(ctx())
+    message = str(caught.value)
+    assert "reply head:" in message and "x" * 200 in message and "x" * 201 not in message

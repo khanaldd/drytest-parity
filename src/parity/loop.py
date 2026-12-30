@@ -345,6 +345,27 @@ def _unsaved_form(observation, steps) -> str:
     return ""
 
 
+_COMMIT_LOOK_WORDS = re.compile(
+    r"\b(?:tick\w*|checkbox|check box|upload\w*|attach\w*|file|count|entries)\b"
+    r"|\.(?:pdf|png|jpe?g|gif|txt|docx?|xlsx?|csv|zip)\b", re.I)
+
+
+def _commit_needs_look(report_route, check: str) -> bool:
+    """Whether this run's exact values name a tick, an uploaded file, or an entry count.
+
+    Only the card entries and the unfinished parts line are read. The commit check's own standing text
+    names a tick, a file and a count for every run, and the card header says "in this count" for every
+    run; reading those would switch the looked after save bypass off for plain value forms too, which
+    avocook-129 needed. A file name with a known ending counts as an uploaded file."""
+    texts: list[str] = []
+    exact_card = getattr(report_route, "exact_card", None)
+    if callable(exact_card):
+        card = exact_card() or []
+        texts.extend(card[1:])  # the header line is standing text, not a value of this run
+    texts.extend(line for line in check.splitlines() if line.startswith("Parts of"))
+    return bool(_COMMIT_LOOK_WORDS.search("\n".join(texts)))
+
+
 def _looked_after_save(steps) -> bool:
     """The agent already went back to the list, reopened the record and looked, after its last entry or save.
 
@@ -726,7 +747,6 @@ def _run_steps(
 
         if (action.type == "done" and guard is not None and report_route is not None
                 and driver.platform == "android" and commit_refusals < 2
-                and not _looked_after_save(steps)
                 and len(steps) + 3 < limits.max_steps
                 and (commit_refusals == 0 or len(steps) - commit_refused_at < 3)):
             # The website's memory is in this run, so its exact values can be proved in the app before the run
@@ -734,7 +754,11 @@ def _run_steps(
             # is held back a second time; after that done stands, so the check cannot loop. A run whose stored
             # data already shows the bug has ended by itself before here, so nothing stored is repaired away.
             check = report_route.commit_check() if hasattr(report_route, "commit_check") else ""
-            if check:
+            # Ordinary clicking around after a save is not reopening the record and seeing the tick or
+            # the file (nextcloud-deck-1720, paperless-mobile-120, 2026-12-30): where the exact values
+            # name a tick, an upload, or a count, the looked after save bypass does not apply and done
+            # is held back the full two times. Plain value forms keep the bypass (avocook-129).
+            if check and (_commit_needs_look(report_route, check) or not _looked_after_save(steps)):
                 commit_refusals += 1
                 commit_refused_at = len(steps) + 1
                 stats["commit_refusals"] = commit_refusals
@@ -811,6 +835,8 @@ def _run_steps(
             observation = _observe_or_crash(driver, steps)
             if guard is not None and not by_test:
                 guard.record(step.index, before, action, observation, False)
+            elif guard is not None:
+                guard.record_dead(step.index, before, action, False)
             if runmem is not None:
                 runmem.record(step.index, before, action, observation, False, failed=True)
         else:
@@ -870,6 +896,8 @@ def _run_steps(
             observation = new_observation
             if guard is not None and not by_test:
                 guard.record(step.index, before, action, new_observation, step.changed or _masked(action))
+            elif guard is not None:
+                guard.record_dead(step.index, before, action, step.changed or _masked(action))
             if runmem is not None:
                 entered = (part_values is not None and watch is not None
                            and enters_value(action, before, part_values(part_now)))

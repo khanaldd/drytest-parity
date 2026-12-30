@@ -64,7 +64,9 @@ REPORTED = ("Then do what the report describes, the way the report describes it:
             "Words after \"website:\" are the website's menu, the app often has the same words. What a line names and the screen "
             "already shows is used right there: do not look for the place the line gives. The app sends what is saved to the server "
             "by itself: open no menu to look for a way to synchronise, unless the report says that it was started by hand. A field that no line names, and whose "
-            "value the report shows only in a sample of code or stored data, can stay as the app offers it. When the report's steps are complete, any "
+            "value the report shows only in a sample of code or stored data, can stay as the app offers it. "
+            "When a field shows a number, type the exact number if the field takes typing, and read the shown "
+            "value back before save; do not tap a stepper past the named value. When the report's steps are complete, any "
             "waiting it speaks of included, reopen the record from its list and look at its exact values and container, then say done: a save that "
             "never happened is fixed there, a value already as named is left alone. The test reads the server itself, and do not do the steps again "
             "with something else.")
