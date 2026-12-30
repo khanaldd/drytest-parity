@@ -208,7 +208,7 @@ def fossify_web(page, names):
     title = page.get_by_placeholder("Event title").first
     if not title.count():
         page.goto(f"{WEB}/index.php/apps/calendar/"); page.wait_for_timeout(6000)
-        page.get_by_role("button", name="Event", exact=True).first.click(timeout=10000); page.wait_for_timeout(3000)
+        page.locator("button").filter(has_text="Event").first.click(timeout=10000); page.wait_for_timeout(3000)
     page.screenshot(path=str(OUT / f"web-{names['run_tag']}-form.png"))
     title.fill(f"Dentist {names['run_tag']}")
     picker = page.locator(".property-select-calendar, .calendar-picker, [class*=calendar-picker]").first
