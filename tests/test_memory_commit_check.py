@@ -109,3 +109,53 @@ def test_dead_scrolls_are_refused_with_a_different_way_on():
     assert guard.refuse(obs, Action("scroll", "scroll up", direction="up")) is None
     guard.record(3, obs, Action("click", "open", element=0), screen("/other", element(0, "button", "Row")), True)
     assert guard.refuse(obs, scroll) is None
+
+
+def test_exact_card_keeps_signin_and_newline_values_with_their_shape():
+    # avocook-129, 2026-12-29: the card held only the recipe name. The ingredient and the one step with a
+    # newline inside it were dropped, one as a sign-in value, one for the newline itself.
+    from parity.models import RunRecord, StepRecord
+    from parity.report_memory import memory_lines
+
+    run = RunRecord(journey_id="edit-a-recipe", platform="web", goal="the report", params={},
+                    policy="llm", status=COMPLETED, started_at="", run_tag="web43210")
+
+    def act(i, role, name, intent, text=None, *, stored=None):
+        action = {"type": "click"} if text is None else {"type": "type", "text": text}
+        return StepRecord(index=i, intent=intent, action=action,
+                          target={"role": role, "name": name, "nth": 0},
+                          location="/apps/cookbook/", changed=True, stored=stored or {})
+
+    run.steps = [
+        act(1, "textbox", "Name", "Enter recipe name", "Onion soup web43210"),
+        act(2, "textbox", "Ingredients", "Enter ingredient", "2 onions"),
+        act(3, "textbox", "Instructions", "Enter instruction step", "Cut the onions"),
+        act(4, "button", "Save", "Save the new recipe", stored={"recipes": 1}),
+        act(5, "textbox", "Ingredients", "Enter second ingredient", "3 carrots"),
+        act(6, "textbox", "Instructions", "Insert newline into step", "Cut the onions\nCook for ten minutes"),
+        act(7, "button", "Save", "Save the edited recipe", stored={"recipes": None}),
+    ]
+    operations = []
+    signin = "use a recipe with the ingredient '2 onions' and the step 'Cut the onions'; " \
+             "the second ingredient is '3 carrots', and the text after the new line is 'Cook for ten minutes'"
+    memory_lines(run, {"run_tag": "apk87654"}, "the report", signin, operations=operations)
+    card = "\n".join(ReportGuide([], [], operations=operations).exact_card())
+    assert 'Name "Onion soup apk87654"' in card
+    assert 'Ingredients "2 onions"' in card and 'Ingredients "3 carrots"' in card
+    assert 'Instructions "Cut the onions\\nCook for ten minutes" (one entry, newline inside it)' in card
+
+
+def test_looked_after_save_recognises_the_reopening():
+    from parity.loop import _looked_after_save
+    from parity.models import StepRecord
+
+    def step(i, kind, name=""):
+        return StepRecord(index=i, intent="", action={"type": kind},
+                          target={"role": "button", "name": name}, location="", changed=True)
+
+    # Save, back, reopen, scroll to look: the check has been done by the agent itself.
+    assert _looked_after_save([step(1, "type"), step(2, "click", "Save"), step(3, "click", "Back"),
+                               step(4, "click", "Onion soup"), step(5, "scroll")])
+    # Done straight from the form: no look yet.
+    assert not _looked_after_save([step(1, "type"), step(2, "click", "Save")])
+    assert not _looked_after_save([step(1, "click", "Save"), step(2, "click", "Back")])
