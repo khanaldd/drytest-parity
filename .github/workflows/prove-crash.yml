@@ -1,5 +1,7 @@
 name: prove-crash
 on:
+  push:
+    branches: ["prove-crash"]
   workflow_dispatch:
     inputs:
       bugs:
