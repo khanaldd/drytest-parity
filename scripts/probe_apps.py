@@ -314,7 +314,7 @@ def grocy(p, n):
     p.tap("Scan", wait=5)  # the round button of the list adds a location; the app calls it "Scan"
     p.look()
     p.field(0, f"Cellar {n}"); p.look()
-    p.tap("Save", part=True, wait=6); p.look()
+    p.closed_keyboard(); p.tap("Scan", wait=8); p.look()  # the same round button saves the form
 
 
 STEPS = {"fossify-34": (fossify_prepare, fossify), "grocy-831": (None, grocy), "jtx-1973": (None, jtx), "etar-2273": (etar_prepare, etar), "readyou-1059": (None, readyou), "shiori-48": (shiori_prepare, shiori),
