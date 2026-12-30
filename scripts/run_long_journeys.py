@@ -418,12 +418,16 @@ def gateway_call(gateway: str, route: str, body: dict, headers: dict | None = No
 
 
 def accounts_left(gateways: list[str], used: list[tuple[str, str]]) -> bool:
-    """Whether there is an account this bug has not used, busy or not. A gateway that does not answer now may have one."""
+    """Whether there is a ready account this bug has not used, busy or not. A gateway that does not answer now may have one.
+
+    An account that is not signed in is no reason to wait: on 2026-12-29 only 3 of 10 accounts were ready, and a bug that
+    had used those three would wait the full three hours for the other seven, which need a person to sign them in."""
     for gateway in gateways:
         try:
             with urllib.request.urlopen(gateway.removesuffix("/v1") + "/health", timeout=20) as reply:  # noqa: S310
                 accounts = json.load(reply)["accounts"]
-                if not accounts or any((gateway, str(a["port"])) not in used for a in accounts if not a["duplicate"]):
+                if not accounts or any((gateway, str(a["port"])) not in used
+                                       for a in accounts if a["ready"] and not a["duplicate"]):
                     return True  # none listed: its browser is still starting
         except (OSError, ValueError, KeyError):
             return True

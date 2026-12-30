@@ -615,6 +615,74 @@ class ReportGuide:
                 return f'Use the existing record {_value(choice.item)} in the matching selector.'
         return _operation_hint(operation, obs, bound, rank)
 
+    def exact_card(self):
+        """The exact values the website entered, one compact card, the same on every screen.
+
+        The sheet says what is needed in short lines and can leave a value out as the website agent's own choice.
+        The app run then stores another title, another time, or a second record, and the mismatch it makes is
+        not the reported one (vicu-98, fossify-1019, avocook-129, 2026-12-29). The values the website typed
+        into a form that saved are part of its memory: they are shown exactly, with their field names, so the
+        app run enters the same values in the same count and container. Nothing here says what should come
+        out: these are inputs, not results."""
+        lines, seen = [], set()
+        for op in self.operations or ():
+            entries = []
+            for field, value in op.fields:
+                key = (_words(field).casefold(), value)
+                if (key in seen or not value.strip() or len(value) > 160
+                        or _AUTH.search(field) or _UNSAFE.search(f"{field} {value}") or _SECRET.search(value)):
+                    continue
+                seen.add(key)
+                entries.append(f"{_label(field)} {_value(value)}")
+            for value in op.choices:
+                if ("choose", value) not in seen and not _UNSAFE.search(value) and not _SECRET.search(value):
+                    seen.add(("choose", value))
+                    entries.append(f"chose {_value(value)}")
+            for pick in op.picks:
+                if ("pick", pick.item) not in seen and not _UNSAFE.search(pick.item):
+                    seen.add(("pick", pick.item))
+                    entries.append(f"existing record {_value(pick.item)}"
+                                   + (f" on the {_value(pick.tab)} tab" if pick.tab else ""))
+            if entries:
+                title = _portable(op.title)
+                lines.append((f"{title}: " if title else "") + "; ".join(entries))
+        if not lines:
+            return []
+        card = ["EXACT VALUES THE WEBSITE ENTERED (use these exact values where the form asks, in this count, "
+                "in this container; do not make a second copy):"]
+        for line in lines:
+            if sum(len(text) + 1 for text in card) + len(line) > 1400:
+                card.append("Further exact values are omitted.")
+                break
+            card.append(line)
+        return card
+
+    def commit_check(self):
+        """What the agent is told when it says done: prove the save in the app itself, then say done again.
+
+        Memory runs ended as finished with nothing saved, an empty field, or the record in the wrong
+        container (davx5-3159, immich-4691, invoiceninja-234, etar-1686, grocy-778, 2026-12-29). The sheet
+        said to say done at once and open nothing to see what came out. That keeps a stored bug untouched,
+        and the run already ends by itself where the stored data shows the bug; what it loses is the run
+        where the save never happened. So done is held back once: reopen the record from its list, look at
+        the exact values and container, save or fix what is missing, and only then say done again. The
+        server is not read for this and no result is named: the agent looks at the app, as a user would."""
+        card = self.exact_card()
+        if not card and not self.operations:
+            return ""
+        unfinished = [op for i, op in enumerate(self.operations or ()) if i not in self.finished]
+        lines = ["NOT ACCEPTED yet: before this run can end, prove the save in the app itself. Go to the list "
+                 "the record belongs in and reopen it. Look at the exact values, the count and the container "
+                 "named below. If the record is missing, a field is empty, or it sits in another container, "
+                 "save it or fix that one thing now, then reopen it and look again. If it is there with those "
+                 "values, say done again. Do not make a second copy, and do not change a value that is "
+                 "already as named."]
+        if unfinished:
+            lines.append("Parts of the website's memory whose save this run has not shown yet: "
+                         + "; ".join(_portable(op.title) or "a part" for op in unfinished) + ".")
+        lines += card
+        return "\n".join(lines)
+
     def __call__(self, obs, stalled):
         if self.sheet:
             # The same text at every step. A line for the current screen was added here until 2026-12-22: each time it
@@ -623,7 +691,8 @@ class ReportGuide:
             # Until 2026-12-23 the sheet was held back while the app asked to sign in, which replaced the chat as well: the
             # first answer after it took 5.3 s (22 of 22 over 4 s), the others 2.5 s as in the runs without memory, which
             # keep one chat. A sheet holds nothing about signing in (report_hints.clean, whole_list).
-            return list(self.sheet)
+            # The exact values card is the same on every screen too, so the chat still stays one chat.
+            return [*self.sheet, *self.exact_card()]
         if private_screen(obs):
             return []
         if self.operations is not None:

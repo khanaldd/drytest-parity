@@ -422,8 +422,10 @@ def check_report_pair(records: dict[str, RunRecord], evidence: dict[str, Path]) 
     # The sheet is made from any website run with steps, also where the run's data does not show what it saved (Trackhop's
     # sync into a playlist of another name); the older block needs a stored change.
     delivered = lines[:1] == [SHEET] or lines[:1] == [HEADING] and usable_report(web, task=protocol)
-    if (not delivered or len(lines) < 2
-            or not any(line.strip() for line in lines[1:]) or guided.versions.get("guide_decisions") == "0"):
+    # The lines given are the proof of delivery. A decision count of 0 is a run that ended before its first
+    # decision (a policy error, a crash at the start): that is the arm's result, not a missing memory, and
+    # refusing the folder lost the whole bug (transdroid-618, 2026-12-29).
+    if not delivered or len(lines) < 2 or not any(line.strip() for line in lines[1:]):
         raise ValueError("no verified website memory delivered to the guided APK")
 
 

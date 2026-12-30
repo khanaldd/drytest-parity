@@ -373,7 +373,7 @@ def test_the_agent_is_told_to_look_only_once_for_what_the_app_lacks():
 def test_the_agent_is_not_sent_to_look_at_what_came_out():
     """Etar's bug was in the data, and the run with memory opened the event once more: 14 steps against 13 (etar-2197,
     2026-12-23)."""
-    assert "say done at once" in report_hints.REPORTED and "open the screen the report speaks of" not in report_hints.REPORTED
+    assert "reopen the record from its list" in report_hints.REPORTED and "open the screen the report speaks of" not in report_hints.REPORTED
 
 
 SPACE = [dict(intent="Create a space", control="Create a space", value="", saved="", page=""),

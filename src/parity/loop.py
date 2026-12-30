@@ -405,6 +405,8 @@ def _run_steps(
     runmem = RunMemory(mask) if (run_memory or trail is not None) else None
     done_refusals = 0
     report_checked = False
+    commit_refusals = 0  # times a guided run's done is held back until it proves the save in the app
+    commit_refused_at = -1  # steps recorded when it was last held back
     if runmem is not None:
         runmem.seen(observation)
     typed: dict[tuple[str, str, bool], list[int]] = {}  # (field, value, with Enter) -> the steps that typed it (app runs)
@@ -639,6 +641,32 @@ def _run_steps(
             if recorder is not None:
                 recorder.after_action(step, decide_s, 0.0)
             continue
+
+        if (action.type == "done" and guard is not None and report_route is not None
+                and driver.platform == "android" and commit_refusals < 2
+                and len(steps) + 3 < limits.max_steps
+                and (commit_refusals == 0 or len(steps) - commit_refused_at < 3)):
+            # The website's memory is in this run, so its exact values can be proved in the app before the run
+            # ends (report_memory.ReportGuide.commit_check). Saying done again at once, without going to look,
+            # is held back a second time; after that done stands, so the check cannot loop. A run whose stored
+            # data already shows the bug has ended by itself before here, so nothing stored is repaired away.
+            check = report_route.commit_check() if hasattr(report_route, "commit_check") else ""
+            if check:
+                commit_refusals += 1
+                commit_refused_at = len(steps) + 1
+                stats["commit_refusals"] = commit_refusals
+                step.error = check if commit_refusals == 1 else (
+                    "NOT ACCEPTED yet: you said done again without going to look. Open the list the record "
+                    "belongs in, reopen the record, and look at its exact values and container first. If it "
+                    "is missing or a field is empty, save or fix that one thing. Then say done again.")
+                step.changed = False
+                steps.append(step)
+                feedback = step.error
+                log(f"  step {step.index}: done is not accepted yet ({commit_refusals} of at most 2): "
+                    "the guided run must prove the save in the app")
+                if recorder is not None:
+                    recorder.after_action(step, decide_s, 0.0)
+                continue
 
         if action.type in ("done", "fail"):
             steps.append(step)
