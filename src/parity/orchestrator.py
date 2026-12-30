@@ -1218,7 +1218,7 @@ def run_journey(
         report_route = None
         if website_route and (hints or hint_sheet) and platform == "android":
             report_route = ReportGuide(hints, report_forms, selections=report_selections, report=goal,
-                                       operations=report_operations, sheet=hint_sheet)
+                                       operations=report_operations, sheet=hint_sheet, signin=signin)
         # Both APK runs of a report are watched for the reported bug with the same rules, and end where it shows.
         signature = load_live(app.root, app.service.name) if report_mode and platform == "android" else None
         bug_watch = BugWatch(signature, run.state_before) if signature is not None and watch is not None else None

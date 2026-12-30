@@ -226,6 +226,7 @@ class Phone(FakeAdb):
         self.replies = {"dumpsys activity activities": f"topResumedActivity=ActivityRecord{{1 u0 {self.front}/.Main t1}}",
                         "category.HOME": f"priority=0 isDefault=true\n{HOME}/.NexusLauncherActivity",
                         "category.LAUNCHER": f"priority=0\n{PKG}/.Main",
+                        "-t application/pdf": "priority=0\ncom.docs/.PdfViewer",
                         "action.VIEW": "priority=0\ncom.browser/.Tab"}
         return super().__call__(command, capture_output, timeout)
 
@@ -342,6 +343,19 @@ def test_a_web_page_that_a_tap_opened_is_closed_and_the_app_comes_back():
         assert not driver.left_app
     assert not [c for c in phone.shell_commands() if "input tap" in c]
     phone.front = "com.browser"
+    with pytest.raises(EnvError, match="isolation failed"):
+        driver.observe()
+
+
+def test_a_file_that_a_tap_opened_in_the_phones_viewer_is_closed_and_the_app_comes_back():
+    phone = Phone()
+    driver = driver_with(phone)
+    driver.isolate(setup=False)
+    driver.observe()
+    phone.front = "com.docs"
+    assert driver.observe().location.startswith(PKG + "/") and driver.reopened == 1
+    assert "opened the file" in driver.left_app and "am force-stop com.docs" in " ".join(phone.shell_commands())
+    phone.front = "com.other.app"  # an app that opens neither web pages nor files
     with pytest.raises(EnvError, match="isolation failed"):
         driver.observe()
 

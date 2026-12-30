@@ -4,11 +4,14 @@ Memory runs stored another title or time than the website entered (vicu-98, foss
 card is the fix. Until 2026-12-30 only the guided run was also made to reopen its record and mend it before done stood;
 that cost only that arm steps and could repair the reported bug, so now both arms get the same one question.
 """
+from dataclasses import replace
+
 from helpers import FakeDriver, element, screen
 
 from parity.config import Limits
 from parity.loop import run_steps
 from parity.models import COMPLETED, Action
+from parity.report_hints import FOOTER, PROMPT, REPORTED, TITLES, clean
 from parity.report_memory import Operation, ReportGuide, SavedChoice
 from parity.tarpit import LoopGuard
 
@@ -17,7 +20,7 @@ OPERATIONS = [Operation("Create the event", (("Title", "Test date ab12"), ("Due 
 
 
 def guide():
-    return ReportGuide([], [], report="the report", operations=OPERATIONS, sheet=["WEBSITE MEMORY", "1. a line"])
+    return ReportGuide([], [], report="the report: due at 18:05", operations=OPERATIONS, sheet=["WEBSITE MEMORY", "1. a line"])
 
 
 def test_exact_card_names_the_values_count_and_container():
@@ -185,3 +188,89 @@ def test_exact_card_says_the_goal_value_wins():
     # app run towards the website values.
     card = "\n".join(guide().exact_card())
     assert "values the website entered" in card and "goal value wins" in card
+
+
+SHEET = ["WEBSITE MEMORY", TITLES["there"], "1. Unit Litre", TITLES["do"], "2. a product", TITLES["course"],
+         "3. Complete when that product was bought", REPORTED, FOOTER]
+
+
+def page(n):
+    return screen(f"/page-{n}", element(0, "button", "Next"))
+
+
+def walk(route, way):
+    for before, after in zip(way, way[1:]):
+        route.observed(page(before), Action("click", "go on", element=0), page(after))
+
+
+def test_a_run_that_circles_goes_on_without_the_instructions_and_keeps_the_facts():
+    # vicu-98 and wger-1149, 2026-12-30: 50 steps of looking for the website's fields, which a line of the sheet named.
+    g = ReportGuide([], [], report="the report", operations=OPERATIONS, sheet=SHEET)
+    walk(g, [1, 2, 3, 4] + [1, 2, 3] * 3)
+    assert g(page(1), False)[:len(SHEET)] == SHEET  # nine steps to a screen seen before are not enough
+    walk(g, [3, 1])
+    left = g(page(1), False)
+    assert left[1:3] == [TITLES["there"], "1. Unit Litre"] and left[-1] == FOOTER
+    text = "\n".join(left)
+    assert "set aside" in text and "a product" not in text and "Complete when" not in text and "EXACT VALUES" not in text
+    walk(g, range(10, 30))
+    assert g(page(1), False) == left  # for the rest of the run: one more change of the text would cost another chat
+
+
+def test_a_run_that_gets_on_keeps_the_whole_sheet():
+    g = ReportGuide([], [], report="the report", operations=OPERATIONS, sheet=SHEET)
+    walk(g, range(40))
+    assert g(page(1), False)[:len(SHEET)] == SHEET
+
+
+def test_without_facts_only_the_note_is_left():
+    g = ReportGuide([], [], report="the report", operations=[], sheet=["WEBSITE MEMORY", TITLES["do"], "1. a product", FOOTER])
+    walk(g, [1, 2] * 8)
+    assert len(g(page(1), False)) == 2
+
+
+def test_exact_card_leaves_the_websites_buttons_and_searches_out():
+    operations = [Operation("Press CONFIRM/done after editing the time", (("Minutes", "05"),), (), ()),
+                  Operation("Submit the log", (("Search by exercise name", "Bench"), ("Repetitions", "10")), (), ())]
+    text = "\n".join(ReportGuide([], [], operations=operations).exact_card())
+    assert "Minutes" not in text and 'Repetitions "10"' in text
+    assert "CONFIRM" not in text and "Bench" not in text and "look for no field of that name" in text
+
+
+def test_the_sheet_sends_nobody_after_the_websites_controls():
+    assert "do not look for the website's" in REPORTED and "do not open it first" in REPORTED
+    assert "never with the website's name for it" in PROMPT
+
+
+def test_exact_card_leaves_out_dates_and_times_only_the_website_agent_chose():
+    # invninja-719, 2026-12-30: ten of them, typed for 100 steps; the run without memory had the bug after 38.
+    operations = [Operation("Save the task", (("Description", "Talk ab12"), ("Entry date", "2027-06-10"), ("Start", "09:00:00"),
+                                              ("End", "5:00 PM"), ("Due time", "13:25"), ("Hours", "13"), ("Amount", "10")), (), ())]
+    text = "\n".join(ReportGuide([], [], report="It ends at 5 pm.", signin="The task starts at 13:25.",
+                                 operations=operations).exact_card())
+    assert "Talk ab12" in text and "5:00 PM" in text and "13:25" in text and 'Amount "10"' in text
+    assert "2027" not in text and "09:00" not in text and "Hours" not in text
+
+
+def test_the_websites_field_names_stay_out_of_the_course():
+    rows = [dict(intent="set", control=name, value="13", saved="", page="") for name in ("Hours", "Repetitions")]
+    kept, refused = clean({"course": ["the time is set with Hours", "Complete when Repetitions were filled in"]},
+                          "Typing a time by hand clears it; the reps too.", rows)
+    assert [line for _, line in kept] == ["Complete when Repetitions were filled in"]
+    assert "the report's words" in refused[0][1]
+
+
+def test_a_screen_scrolled_from_end_to_end_is_said_to_be_seen():
+    # grocy-778, 2026-12-30: eleven scrolls through the same settings.
+    def at(n, where):
+        return replace(page(n), location="/settings", scroll=where)
+    top, middle, end = at(1, "there is more below"), at(2, "there is more above and below"), at(
+        3, "this is the end, there is nothing more below")
+    g = ReportGuide([], [], report="the report", operations=[], sheet=SHEET)
+    down = Action("scroll", "look", direction="down")
+    g.observed(top, down, middle)
+    assert g(middle, False) == SHEET  # there is more: nothing is said
+    g.observed(middle, down, end)
+    assert g(end, False)[:-1] == SHEET and "do not scroll this screen again" in g(end, False)[-1]
+    walk(g, [3, 7])
+    assert g(page(7), False) == SHEET

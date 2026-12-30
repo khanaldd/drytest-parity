@@ -416,6 +416,7 @@ PLACE_WAIT_S = 3.5  # how long a tapped page may take to answer
 JOINED_LINES = 3  # a control with so many lines and no parts can be several rows that the app reports as one
 MOVING_READS = 10  # how often the place of a control that is still moving is read before it is tapped
 REOPENS = 3  # how often a run may leave the app with Back and have it opened again
+FILE_KINDS = ("application/pdf", "image/jpeg", "video/mp4", "audio/mpeg", "text/plain")  # whose viewers are asked for
 # Android's own windows to choose a file. A picture has a second one, the photo picker: its own app on new versions, a part of the
 # media store before. Moe Memos opens it, and both app runs ended there after seven good steps (2026-12-23).
 FILE_PICKERS = ("com.android.documentsui", "com.google.android.documentsui",
@@ -469,6 +470,7 @@ class AndroidDriver:
         self._went_back = False  # the last action was the agent's own Back
         self._home: str | None = None  # the package of the phone's home screen
         self._browser: str | None = None  # the package that opens web addresses, asked once
+        self._viewers: set[str] | None = None  # the packages that open files, asked once
         self.left_app = ""  # what to tell the agent when that Back left the app
         self.reopened = 0  # times the app was opened again after such a Back
         self._seen_elements = False  # an observation of this driver has listed elements
@@ -932,8 +934,9 @@ class AndroidDriver:
 
         Linkwarden's arrow beside a link opens the page itself, and both app runs of linkwarden-1617 ended there after
         eight good steps (2026-12-29). A person would come back. Nothing is read or tapped in the browser, the agent
-        never sees it, and it is told what happened. Only the phone's own browser, and at most REOPENS times together
-        with the Back above; any other window still ends the run."""
+        never sees it, and it is told what happened. The same for a file that the app hands to the phone's viewer: a tap
+        on a PDF in Nextcloud ended both tries of an app run (nextcloud-16039, 2026-12-30). Only the phone's own browser
+        and viewers, and at most REOPENS times together with the Back above; any other window still ends the run."""
         if not self._isolated or self._isolation_failed or self.reopened >= REOPENS:
             return False
         shown = {location.partition("/")[0]}
@@ -943,18 +946,29 @@ class AndroidDriver:
         if len(foreign) != 1:
             return False
         if self._browser is None:
-            found = self._adb.shell("cmd package resolve-activity --brief -a android.intent.action.VIEW "
-                                    "-c android.intent.category.BROWSABLE -d http://example.com", check=False)
-            self._browser = next((line.strip().partition("/")[0] for line in reversed(found.splitlines())
-                                  if "/" in line and " " not in line.strip()), "")
-        component = self._launcher_component() if self._browser and foreign == {self._browser} else None
+            self._browser = self._opener("-c android.intent.category.BROWSABLE -d http://example.com")
+        viewer = next(iter(foreign))
+        if viewer != self._browser and self._viewers is None:
+            self._viewers = {self._opener(f"-d content://file/1 -t {kind}") for kind in FILE_KINDS} - {"", "android", self._browser}
+        page = bool(self._browser) and viewer == self._browser
+        component = self._launcher_component() if page or viewer in (self._viewers or ()) else None
         if not component:
             return False
-        self._adb.shell(f"am force-stop {self._browser}", check=False)
+        self._adb.shell(f"am force-stop {viewer}", check=False)
         self._open_again(component)
+        if not page:
+            self.left_app = ("That opened the file in another app of the phone, outside the app under test. It is closed and the app "
+                             "is in front again: the file was opened, go on in the app")
+            return True
         self.left_app = ("That opened a web page in the phone's browser, outside the app, where nothing of this task is done. The "
                          "browser is closed and the app is in front again: use another control")
         return True
+
+    def _opener(self, what: str) -> str:
+        """The package Android opens this with, or ''."""
+        found = self._adb.shell(f"cmd package resolve-activity --brief -a android.intent.action.VIEW {what}", check=False)
+        return next((line.strip().partition("/")[0] for line in reversed(found.splitlines())
+                     if "/" in line and " " not in line.strip()), "")
 
     def _open_again(self, component: str) -> None:
         self.reopened += 1

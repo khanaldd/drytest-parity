@@ -7,6 +7,7 @@ selected it. The app has its own navigation, defaults and test outcome.
 from __future__ import annotations
 
 import re
+from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -14,6 +15,7 @@ from typing import Any
 from .guide import _CHOICE_ROLES, _in_goal, _page, _refines, _unmask, _value, _without_control, fill, templatize
 from .models import COMPLETED, Observation, RunRecord
 from .memory_scope import private_screen, _SECRET
+from .runmemory import screen_key
 from .secretvalues import MARKER
 from .stopping import website_change
 
@@ -37,6 +39,17 @@ _ELSEWHERE = "Made by the website on another page, so not on this run's server: 
 _ELSEWHERE_SHORT = "Records made on another website page may be missing here. Use what this app offers instead."
 _OMITTED = "Further website steps are omitted."
 _CURRENT_LIMIT = 640
+_SEARCHED = re.compile(r"^(?:search|find|filter|look ?up)\b", re.I)
+_WHEN = re.compile(r"\b(?:hours?|minutes?|seconds?|days?|months?|years?|dates?|times?|duration|start|end|due)\b", re.I)
+_CLOCK = re.compile(r"\d{1,2}:\d\d(?::\d\d)?(?: ?[ap]\.?m\.?)?|\d{1,2} ?[ap]\.?m\.?", re.I)
+_DAY = re.compile(r"\d{4}-\d\d-\d\d(?:T[\d:]+)?|\d{1,2}[/. -](?:\d{1,2}|[a-z]{3,9})[/. -]\d{2,4}", re.I)
+_PRESSED = re.compile(r"^(?:press|click|tap|submit|confirm)\b", re.I)
+IDLE_WINDOW, IDLE_LIMIT = 15, 10  # steps looked back on, and how many of them may lead nowhere new
+_END = {"there is more below": "top", "this is the end, there is nothing more below": "bottom"}  # android_parse.py's words
+SEEN_WHOLE = ("You have scrolled this screen from one end to the other, so you have seen all of it. If what you look for was not there, the "
+              "app does not have it here: do not scroll this screen again, go on with the next step of the report without it.")
+SET_ASIDE = ("The website's other notes did not help here and are set aside: go by the report alone. Do its next step with what "
+             "the app shows, in a way you have not tried yet.")
 _SHEET_LIMIT = 2400  # as report_hints.MAX_CHARS
 
 
@@ -594,7 +607,7 @@ def _operation_hint(op, obs, bound, rank):
 class ReportGuide:
     """The same live field binding and readback rules on the separate bug-report path."""
 
-    def __init__(self, lines, forms, *, selections=(), report="", operations=None, sheet=()):
+    def __init__(self, lines, forms, *, selections=(), report="", operations=None, sheet=(), signin=""):
         self.lines = lines
         self.sheet = list(sheet)  # report_hints.sheet or whole_list: the same on every screen of the run
         self.operations = operations
@@ -602,12 +615,49 @@ class ReportGuide:
         self.opened = None
         self.selections = selections
         self.report = report
+        self.signin = signin
         self.forms = forms
         self.opened_tab = None
         self.opened_picker = None
         self.picker_frame = None
         self.attempted = set()
         self.stopped = False
+        self.screens = set()
+        self.idle = deque(maxlen=IDLE_WINDOW)  # of the last steps: whether each led nowhere new
+        self.set_aside = False
+        self.ends = set()  # which ends of this screen the scrolls in a row have shown
+
+    def _count(self, before, action, after):
+        """Set the sheet's instructions aside for the rest of the run once most of its last steps led nowhere new.
+
+        In the full run of 2026-12-30 the memory runs that lost most (vicu-98, wger-1149, wger-1084, grocy-778) went round
+        looking for what a line named, long after the run without memory had gone on. What is there already stays true and
+        stays on; from here the run has the report to go by, as the run without memory does."""
+        # Grocy #778 (2026-12-30): eleven scrolls down and up the same settings for an option only the website has.
+        if action.type != "scroll":
+            self.ends = set()
+        elif before.location == after.location:
+            self.ends |= {end for obs in (before, after) if (end := _END.get(obs.scroll))}
+        if not self.sheet or self.set_aside or private_screen(before) or private_screen(after):
+            return
+        here, there = screen_key(before), screen_key(after)  # without what is typed: filling in a form is no circle
+        self.screens.add(here)
+        self.idle.append(action.type in ("scroll", "back") or there != here and there in self.screens
+                         or action.type != "wait" and before.fingerprint() == after.fingerprint())
+        self.screens.add(there)
+        if sum(self.idle) >= IDLE_LIMIT:
+            self.set_aside = self.stopped = True  # and no website value is typed for the agent any more (propose)
+
+    def _facts(self):
+        """The sheet's lines about what is there already, with their numbers, and the note that the others are gone."""
+        from .report_hints import FOOTER, TITLES
+        kept, on = [self.sheet[0]], False
+        for line in self.sheet[1:]:
+            if not re.match(r"\d+\. ", line):
+                on = line == TITLES["there"]
+            if on:
+                kept.append(line)
+        return [*kept, SET_ASIDE, *([FOOTER] if len(kept) > 1 else [])]
 
     def _scoped(self, obs):
         context = _picker_context(obs, self.report, self.selections)
@@ -638,6 +688,22 @@ class ReportGuide:
                 return f'Use the existing record {_value(choice.item)} in the matching selector.'
         return _operation_hint(operation, obs, bound, rank)
 
+    def _own_moment(self, field, value):
+        """Whether this is a date, time or duration that neither the report nor the sign-in text names.
+
+        Invoice Ninja #719 (2026-12-30): the report says "a couple of manual entries"; the card held ten dates and times of
+        the website agent, its corrections too. The app run typed them for 100 steps and did not finish, the run without
+        memory took the form's own times and had the bug after 38."""
+        value = value.strip()
+        clock = _CLOCK.fullmatch(value)
+        if not (clock or _DAY.fullmatch(value) or value.isdigit() and _WHEN.search(field)):
+            return False
+        text = f"{self.report}\n{self.signin}"
+        if clock:
+            from .report_hints import _chosen
+            return not _chosen(value) & _chosen(text)
+        return not re.search(rf"(?<![\w:./-]){re.escape(value)}(?![\w:/-])", text)
+
     def exact_card(self):
         """The exact values the website entered, one compact card, the same on every screen.
 
@@ -652,6 +718,8 @@ class ReportGuide:
             entries, part_seen = [], set()
             for field, value in op.exact or op.fields:
                 key = (_words(field).casefold(), value)
+                if _SEARCHED.search(field) or self._own_moment(field, value):
+                    continue  # how the website agent looked for a record, or a time of its own: no value of the report
                 if (key in part_seen or not value.strip() or len(value) > 160
                         or _AUTH.search(field) or _INJECT.search(f"{field} {value}") or _SECRET.search(value)):
                     continue
@@ -669,13 +737,16 @@ class ReportGuide:
                                    + (f" on the {_value(pick.tab)} tab" if pick.tab else ""))
             if entries:
                 title = _portable(op.title)
+                if _PRESSED.match(title):
+                    title = ""  # "Press CONFIRM after ...": the website's button, not the name of a record
                 lines.append((f"{title}: " if title else "") + "; ".join(entries))
         if not lines:
             return []
         card = ["EXACT VALUES THE WEBSITE ENTERED (use these exact values where the form asks, in this count, "
                 "in this container; do not make a second copy):",
                 "These are the values the website entered. Where the task goal names a different value, "
-                "the goal value wins."]
+                "the goal value wins. The field names are the website's: the app may take the same value in another field, or "
+                "several of them in one. Enter it there and look for no field of that name."]
         for line in lines:
             if sum(len(text) + 1 for text in card) + len(line) > 2600:  # tokens are not the limit; a cut card loses values (2026-12-30)
                 card.append("Further exact values are omitted.")
@@ -684,6 +755,9 @@ class ReportGuide:
         return card
 
     def __call__(self, obs, stalled):
+        seen = [SEEN_WHOLE] if self.sheet and len(self.ends) == 2 else []
+        if self.set_aside:
+            return self._facts() + seen
         if self.sheet:
             # The same text at every step. A line for the current screen was added here until 2026-12-22: each time it
             # changed, the model's chat was replaced (MuseChat.scope_decision), so that step took 6.1 s to decide
@@ -692,7 +766,7 @@ class ReportGuide:
             # first answer after it took 5.3 s (22 of 22 over 4 s), the others 2.5 s as in the runs without memory, which
             # keep one chat. A sheet holds nothing about signing in (report_hints.clean, whole_list).
             # The exact values card is the same on every screen too, so the chat still stays one chat.
-            return [*self.sheet, *self.exact_card()]
+            return [*self.sheet, *self.exact_card(), *seen]
         if private_screen(obs):
             return []
         if self.operations is not None:
@@ -718,6 +792,7 @@ class ReportGuide:
 
     def observed(self, before, action, after):
         """A list hint alone cannot authorize a local click. Require the actual navigation."""
+        self._count(before, action, after)
         previous = self.opened_tab
         self.opened_tab = self.opened_picker = self.picker_frame = None
         if private_screen(before) or private_screen(after):

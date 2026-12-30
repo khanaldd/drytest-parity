@@ -23,6 +23,12 @@ keeps products, and tried another screen for 7 steps. So a record that has to be
 words, and "course" says where the report's things are, how much there is of them and when its steps are complete. For the
 reported action itself it still holds that the sheet never tells the way.
 
+4.9 (2026-12-30, after a full run of 95 reports in which the memory won no more often than it lost): the way still came in, by
+the names of the website's fields. Vikunja #98 is about typing a time by hand; the app run with memory looked for the website's
+"Hours" and "Minutes" in the date picker for 50 steps, the run without typed into the field in front of it (71 steps and no
+bug, against 23). So a field or control counts wherever the app has it, and a run that goes in circles with the sheet goes on
+without its instructions (report_memory.ReportGuide.set_aside).
+
 The app may be the one that is wrong, so the sheet never says what the app should end up with: an agent told the right
 result works around the bug, or repairs it, and the bug is not found. The call sees no stored data, only the website's steps
 and pages up to its last save. Lines about results are dropped here as well, whatever the call returns. It sees OWN
@@ -43,7 +49,7 @@ from .guide import _unmask, fill, templatize
 from .models import RunRecord
 from .report_memory import _AUTH, _SAVE, _UNSAFE, usable_report
 
-VERSION = "report-hints-4.8"
+VERSION = "report-hints-4.9"
 MAX_CHARS = 2400
 KEY = "report_hints"  # in RunRecord.versions: the sheet as a template, one hint a line, each after its kind and a tab
 KINDS = {"there": 6, "do": 7, "leave": 4, "course": 6}  # the sheet's parts and how many lines each may have
@@ -58,6 +64,10 @@ TITLES = {"there": "Already there on the server (the app shows it once it is sig
 REPORTED = ("Then do what the report describes, the way the report describes it: the website may have been used another way. If "
             "the report has more than one way, start with the one it says goes wrong. The app may lack something a line names: look "
             "over the one screen it belongs on once, to its end, then go on without it, do not look again, and say so at the end. "
+            "A field or control that the report or a line speaks of is whatever the app has for it, also on another screen, under "
+            "another name or as one field where the website has several: when the screen in front of you can take the value or do "
+            "the action, do it there, and do not look for the website's. A list, calendar or folder that a line names is chosen in "
+            "the form of the new record, when that form asks for it: do not open it first. "
             "A tag, label or category that a line names and the screen for choosing one does not show at once is typed there: do not scroll for it. "
             "Where the report leaves open which field, entry or value it is done with, a line that names one is only an example: take the one "
             "the app has at hand. "
@@ -92,7 +102,7 @@ The lines of "do" say what is needed, never the way it is put in: no tab, button
 
 One exception: the place of a record that has to be made or changed before the reported action can begin (the product before its purchase, the member before the bill). End its line with the words of the website's menu that led to its form, taken from the controls the agent clicked: "(website: Master data > Products)". Only menu words, no "Add", "New", "Create" or "Save". This changes nothing about whether a record is made: what the pages did not say there is none of is still "choose one the app offers; only if it offers none, make one". Never for the record or form with which the problem comes, and not when the agent met the form without a menu.
 
-"course": what the tester can steer by in the reported part itself, at most 5 lines, in order. Where the things the report speaks of are found when they exist already and are not simply in the list of all of their kind ("Song A is in the album B"), never that they are on the website's home page or dashboard: the app has a first screen of its own; and never a view of the website that only filters or sorts what there is ("Unread", "All", "Recent", "Today"): the app lists the same entries on a screen of its own; how much there is of them ("it has 12 pages"); on which screen the website had the mode or option the report speaks of ("the repeat mode is on the player itself"); what follows without doing anything for it, or with one step more ("after the last page comes a page between the two, then the next one opens"); what the agent looked for and did not find, and where ("the account settings have nothing about the player"). When the report says that something happens by itself a moment after an action, one line keeps that pause, without what happens in it ("after the new line is typed, the form stays open for some seconds before it is saved"), also when the website agent did not wait. The last line begins with "Complete when" and says what has to have been done once for the steps of the report to be complete, in the report's words and with the names used here ("Complete when Song A was played to its end and Song B has begun"): the actions only, each once, and no more than the report itself needs for its problem to come up. When the report says of more than one action that it goes wrong (two buttons, two ways to save), the line names each of them, in the order of the report and in its words, also the one the website agent did not do or did in another way: what the agent did is no choice between them ("Complete when Song A was removed with the menu, and after that Song B was removed by a swipe"). What the website agent did beyond that (Song B to its end as well, another round, another look at a page, a check on the server or on the website) is not part of it, and neither is "and synchronised" after a save: what is saved on the website is on the server, and the report says itself where its user synchronised. Leave out here what the lists above say, what a page or list held after the reported action, every button or key the agent used, and what a new form or a setting of the website was set to when it opened: the app has forms and settings of its own. For a report about one form, the last line alone is enough.
+"course": what the tester can steer by in the reported part itself, at most 5 lines, in order. Where the things the report speaks of are found when they exist already and are not simply in the list of all of their kind ("Song A is in the album B"), never that they are on the website's home page or dashboard: the app has a first screen of its own; and never a view of the website that only filters or sorts what there is ("Unread", "All", "Recent", "Today"): the app lists the same entries on a screen of its own; how much there is of them ("it has 12 pages"); on which screen the website had the mode or option the report speaks of ("the repeat mode is on the player itself"); what follows without doing anything for it, or with one step more ("after the last page comes a page between the two, then the next one opens"); what the agent looked for and did not find, and where ("the account settings have nothing about the player"). When the report says that something happens by itself a moment after an action, one line keeps that pause, without what happens in it ("after the new line is typed, the form stays open for some seconds before it is saved"), also when the website agent did not wait. The last line begins with "Complete when" and says what has to have been done once for the steps of the report to be complete, in the report's words and with the names used here ("Complete when Song A was played to its end and Song B has begun"): the actions only, each once, and no more than the report itself needs for its problem to come up. A field, picker, dialog, page or button is named in it only when the report names it, and then in the report's words and never with the website's name for it or for a part of it: the app may have one field where the website has three, or none. When the report says of more than one action that it goes wrong (two buttons, two ways to save), the line names each of them, in the order of the report and in its words, also the one the website agent did not do or did in another way: what the agent did is no choice between them ("Complete when Song A was removed with the menu, and after that Song B was removed by a swipe"). What the website agent did beyond that (Song B to its end as well, another round, another look at a page, a check on the server or on the website) is not part of it, and neither is "and synchronised" after a save: what is saved on the website is on the server, and the report says itself where its user synchronised. Leave out here what the lists above say, what a page or list held after the reported action, every button or key the agent used, and what a new form or a setting of the website was set to when it opened: the app has forms and settings of its own. For a report about one form, the last line alone is enough.
 
 A name with OWN in it is one the website agent made up: never write it, say "a product", "that product"; for a field that only takes such a name or text, write the field's name and "(a text of your own)". "(a web address)" stands for one the agent typed: write it the same way. A name in curly braces, such as {calendar}, is a record made ready for this test: write it exactly so, braces included.
 
@@ -393,6 +403,13 @@ def clean(sheet: Any, report: str, rows: list[dict[str, str]], ready: tuple[str,
     dated = bool(told or _DATE.search(prose))
     own = _names({row["control"] for row in rows if "OWN" in row["value"] and row["control"].strip()},
                  r": (?:an?|another|the|that|some|any)\s[^,;.]*")
+    # The website's name for a field it typed into, where the report has no word for it: "the time is set with Hours and Minutes"
+    # sent the app run into the date picker for 50 steps (vicu-98, 2026-12-30). A word counts as the report's by its first
+    # three letters: "Repetitions" for its "reps". Asking the model not to write it was not enough.
+    stems = {w.casefold()[:3] for w in re.findall(r"[^\W\d_]{3,}", report)}
+    foreign = _names({row["control"] for row in rows if row["value"] and "OWN" not in row["value"]
+                      and not {w.casefold()[:3] for w in re.findall(r"[^\W\d_]{3,}", row["control"])} & stems
+                      and re.search(r"[^\W\d_]{3}", row["control"])})
     kept: list[tuple[str, str]] = []
     refused: list[tuple[str, str]] = []
     for kind, limit in KINDS.items():
@@ -443,6 +460,8 @@ def clean(sheet: Any, report: str, rows: list[dict[str, str]], ready: tuple[str,
                    if kind in ("do", "course") and not dated and _BY_REPORT.search(line) else
                    "it says how a form of the website was set when it opened, the app has its own: leave it out"
                    if kind == "course" and _FIRST_STATE.search(line) and not line.startswith("Complete when") else
+                   "the report does not name this field of the website, the app may have none like it: say it in the report's words"
+                   if kind == "course" and foreign and foreign.search(line) else
                    "the app has a first screen of its own: leave out what is on the website's"
                    if kind == "course" and _FIRST_PAGE.search(line) and not line.startswith("Complete when")
                    and not _FIRST_PAGE.search(report) else
