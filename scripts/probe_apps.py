@@ -294,7 +294,7 @@ def fossify_prepare(n):
 def fossify(p, n):
     if not p.tap("Settings", tries=2):
         p.tap("More options"); p.tap("Settings")
-    p.tap("CalDAV sync"); p.tap("Allow", tries=1); p.tap(f"cal{n}", part=True, scroll=2); p.tap("OK", wait=5)
+    p.tap("CalDAV sync", scroll=4, wait=5); p.tap("Allow", tries=1); p.tap(f"cal{n}", part=True, scroll=2); p.tap("OK", wait=5)
     p.tap("Allow changing event time zones", part=True, scroll=9)
     key("KEYCODE_BACK", 4)
     p.tap("Search"); p.text(f"Lunch {n}"); time.sleep(3)
