@@ -132,7 +132,7 @@ def find(xml, words):
 
 
 def run_step(xml, step, trial, idx):
-    if step and step[0] in ("tap", "longtap", "longtapxy", "text", "key", "wait", "swipe", "rotate", "tapxy", "clear", "field", "fieldclear"):
+    if step and step[0] in ("tap", "longtap", "longtapxy", "text", "key", "wait", "swipe", "swipexy", "rotate", "tapxy", "clear", "field", "fieldclear"):
         kind, rest = step[0], step[1:]
     else:
         kind, rest = "tap", step
@@ -148,6 +148,9 @@ def run_step(xml, step, trial, idx):
     elif kind == "longtapxy":
         sh("adb", "shell", "input", "swipe", str(rest[0]), str(rest[1]), str(rest[0]), str(rest[1]), "900")
         hit = f"long {rest[0]},{rest[1]}"
+    elif kind == "swipexy":
+        sh("adb", "shell", "input", "swipe", *[str(v) for v in rest[:4]], "350")
+        hit = "swipexy"
     elif kind == "tapxy":
         sh("adb", "shell", "input", "tap", str(rest[0]), str(rest[1]))
         hit = f"{rest[0]},{rest[1]}"
@@ -442,10 +445,13 @@ def hook_seed(trial):
                 http("DELETE",
                     f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments/{att['id']}",
                     headers=basic_headers())
+            import base64 as _b64
+            jpeg = _b64.b64decode("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==")
+            sh("adb", "shell", "mkdir", "-p", "/sdcard/Pictures")
             for suffix in ("a", "b"):
-                img = f"/sdcard/Pictures/proof-{suffix}-{trial}.jpg"
-                sh("adb", "shell", "mkdir", "-p", "/sdcard/Pictures")
-                sh("adb", "shell", f"cp /sdcard/Pictures/*.jpg {img} 2>/dev/null || true")
+                local = pathlib.Path(f"/tmp/proof-{suffix}-{trial}.jpg")
+                local.write_bytes(jpeg * 40)
+                sh("adb", "push", str(local), f"/sdcard/Pictures/proof-{suffix}-{trial}.jpg")
             sh("adb", "shell", "am", "broadcast", "-a",
                "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/")
         elif BUG == "grocy-959":
@@ -469,6 +475,30 @@ def hook_seed(trial):
                     f"{cfg['website_url']}/ocs/v2.php/apps/files_sharing/api/v1/shares/{share['id']}?format=json",
                     headers=basic_headers())
                 print("notes share delete", share["id"], code, flush=True)
+        elif BUG == "paperless-433":
+            big = pathlib.Path("/tmp/proof-large.pdf")
+            if not big.exists() or big.stat().st_size < 80_000_000:
+                with open(big, "wb") as fh:
+                    fh.write(b"%PDF-1.4\n% Proof433\n")
+                    fh.write(b"0" * 80_000_000)
+                    fh.write(b"\n%%EOF\n")
+            sh("adb", "shell", "mkdir", "-p", "/sdcard/Download")
+            sh("adb", "push", str(big), "/sdcard/Download/proof-large.pdf", timeout=300)
+            print("paperless large pdf pushed", flush=True)
+        elif BUG == "k9-8606":
+            import imaplib
+            box = imaplib.IMAP4("127.0.0.1", 16313)
+            box.login(SECRETS["username"], SECRETS["password"])
+            for folder in ("Drafts", "INBOX.Drafts"):
+                try:
+                    box.select(folder)
+                    _, data = box.search(None, "SUBJECT", "Proof8606")
+                    for num in data[0].split():
+                        box.store(num, "+FLAGS", "\\Deleted")
+                    box.expunge()
+                except Exception as e:
+                    print("k9 seed clean", folder, e, flush=True)
+            box.logout()
         elif BUG == "fossify-1030":
             cal = f"calproof{trial}"
             HOOK_STATE["cal"] = cal
@@ -508,6 +538,27 @@ def hook_probe(trial, phase):
             shares = notes_shares()
             print("notes probe", phase, "public shares", len(shares), flush=True)
             return len(shares) == 0 if phase == "app" else len(shares) >= 1
+        if BUG == "paperless-433":
+            code, text = http("GET", cfg["website_url"] + "/api/documents/?page_size=100&title__icontains=Proof433",
+                              headers=basic_headers())
+            count = json.loads(text).get("count", 0) if code == 200 else -1
+            print("paperless probe", phase, code, count, flush=True)
+            return count == 0 if phase == "app" else count >= 1
+        if BUG == "k9-8606":
+            import imaplib
+            box = imaplib.IMAP4("127.0.0.1", 16313)
+            box.login(SECRETS["username"], SECRETS["password"])
+            found = False
+            for folder in ("Drafts", "INBOX.Drafts"):
+                try:
+                    box.select(folder, readonly=True)
+                    _, data = box.search(None, "SUBJECT", "Proof8606")
+                    found = found or bool(data[0].split())
+                except Exception:
+                    pass
+            box.logout()
+            print("k9 probe", phase, "draft", found, flush=True)
+            return (not found) if phase == "app" else found
         if BUG == "fossify-1030":
             adapter = cfg["website_url"].replace(":9253", ":9256")
             code, text = http("GET", f"{adapter}/events?calendar={HOOK_STATE['cal']}")
@@ -529,7 +580,7 @@ def hook_website(trial):
             for suffix in ("a", "b"):
                 boundary = "----drytestproof"
                 fname = f"proof-{suffix}-{trial}.jpg"
-                body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"type\"\r\n\r\nfile\r\n"
+                body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"type\"\r\n\r\ndeck_file\r\n"
                         f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{fname}\"\r\n"
                         "Content-Type: image/jpeg\r\n\r\n").encode() + b"\xff\xd8\xff\xe0proof" + f"\r\n--{boundary}--\r\n".encode()
                 headers = basic_headers()
@@ -539,7 +590,7 @@ def hook_website(trial):
                     body, headers)
                 print("deck attachment upload", fname, code, text[:200], flush=True)
                 if code not in (200, 201, 204):
-                    body2 = body.replace(b"\r\n\r\nfile\r\n", b"\r\n\r\ndeck_file\r\n")
+                    body2 = body.replace(b"deck_file", b"file")
                     code, text = http("POST",
                         f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
                         body2, headers)
@@ -571,6 +622,39 @@ def hook_website(trial):
                 body, headers)
             print("notes website share", code, text[:200], flush=True)
             return code in (200, 201, 204)
+        if BUG == "paperless-433":
+            boundary = "----drytestproof433"
+            pdf = pathlib.Path("/tmp/proof-large.pdf").read_bytes()
+            body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nProof433\r\n"
+                    f"--{boundary}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"proof-large.pdf\"\r\n"
+                    "Content-Type: application/pdf\r\n\r\n").encode() + pdf + f"\r\n--{boundary}--\r\n".encode()
+            headers = basic_headers()
+            headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+            code, text = http("POST", cfg["website_url"] + "/api/documents/post_document/", body, headers)
+            print("paperless website upload", code, text[:160], flush=True)
+            time.sleep(20)
+            return code in (200, 201, 202, 204)
+        if BUG == "k9-8606":
+            import imaplib, email.message
+            msg = email.message.EmailMessage()
+            msg["From"] = SECRETS["username"]
+            msg["To"] = SECRETS["username"]
+            msg["Subject"] = "Proof8606"
+            msg.set_content("Proof draft body.")
+            box = imaplib.IMAP4("127.0.0.1", 16313)
+            box.login(SECRETS["username"], SECRETS["password"])
+            ok = False
+            for folder in ("Drafts", "INBOX.Drafts"):
+                try:
+                    typ, _ = box.append(folder, "\\Draft", None, msg.as_bytes())
+                    ok = ok or typ == "OK"
+                    if ok:
+                        break
+                except Exception as e:
+                    print("k9 append", folder, e, flush=True)
+            box.logout()
+            print("k9 website draft append", ok, flush=True)
+            return ok
         if BUG == "fossify-1030":
             tomorrow = datetime.date.today() + datetime.timedelta(days=1)
             day = tomorrow.strftime("%Y%m%d")
