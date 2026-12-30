@@ -165,6 +165,7 @@ def grant():
     asked = adb("shell", "dumpsys", "package", PKG).split("requested permissions:")[-1].split("install permissions:")[0]
     for name in sorted(set(re.findall(r"android\.permission\.[A-Z_]+", asked))):
         adb("shell", "pm", "grant", PKG, name)
+    adb("shell", "cmd", "appops", "set", PKG, "SCHEDULE_EXACT_ALARM", "allow")  # Etar opens Android's page for it at every start
 
 
 def launch(wait=9):
