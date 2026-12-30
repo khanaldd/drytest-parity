@@ -132,7 +132,7 @@ def find(xml, words):
 
 
 def run_step(xml, step, trial, idx):
-    if step and step[0] in ("tap", "longtap", "text", "key", "wait", "swipe", "rotate", "tapxy", "clear", "field", "fieldclear"):
+    if step and step[0] in ("tap", "longtap", "longtapxy", "text", "key", "wait", "swipe", "rotate", "tapxy", "clear", "field", "fieldclear"):
         kind, rest = step[0], step[1:]
     else:
         kind, rest = "tap", step
@@ -145,6 +145,9 @@ def run_step(xml, step, trial, idx):
                 sh("adb", "shell", "input", "tap", str(x), str(y))
             else:
                 sh("adb", "shell", "input", "swipe", str(x), str(y), str(x), str(y), "900")
+    elif kind == "longtapxy":
+        sh("adb", "shell", "input", "swipe", str(rest[0]), str(rest[1]), str(rest[0]), str(rest[1]), "900")
+        hit = f"long {rest[0]},{rest[1]}"
     elif kind == "tapxy":
         sh("adb", "shell", "input", "tap", str(rest[0]), str(rest[1]))
         hit = f"{rest[0]},{rest[1]}"
@@ -159,6 +162,8 @@ def run_step(xml, step, trial, idx):
             sh("adb", "shell", "input", "tap", str(x), str(y))
             time.sleep(1)
             if kind == "fieldclear":
+                sh("adb", "shell", "input", "keycombination", "KEYCODE_CTRL_LEFT", "KEYCODE_A")
+                sh("adb", "shell", "input", "keyevent", "KEYCODE_DEL")
                 sh("adb", "shell", "input", "keyevent", "KEYCODE_MOVE_END")
                 for _ in range(12):
                     sh("adb", "shell", "input", "keyevent", "KEYCODE_DEL")
@@ -392,6 +397,38 @@ def grocy_seed(name, amount, break_what):
 
 HOOK_STATE = {}
 
+def notes_share_path():
+    if HOOK_STATE.get("notes_path"):
+        return HOOK_STATE["notes_path"]
+    headers = basic_headers()
+    headers["Depth"] = "1"
+    headers["Content-Type"] = "application/xml"
+    body = ('<?xml version="1.0"?><d:propfind xmlns:d="DAV:">'
+            '<d:prop><d:displayname/></d:prop></d:propfind>')
+    code, text = http("PROPFIND",
+        f"{cfg['website_url']}/remote.php/dav/files/{SECRETS['username']}/Notes/",
+        body, headers)
+    print("notes propfind", code, flush=True)
+    names = re.findall(r"<d:href>([^<]+)</d:href>", text)
+    for href in names:
+        name = urllib.parse.unquote(href.rstrip("/").split("/")[-1])
+        if name.startswith("Parity share note"):
+            HOOK_STATE["notes_path"] = "/Notes/" + name
+            print("notes share path", HOOK_STATE["notes_path"], flush=True)
+            return HOOK_STATE["notes_path"]
+    raise RuntimeError("note file not found " + str(names[:5]))
+
+def notes_shares():
+    path = notes_share_path()
+    code, text = http("GET",
+        cfg["website_url"] + "/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json&path="
+        + urllib.parse.quote(path), headers=basic_headers())
+    data = json.loads(text).get("ocs", {}).get("data", []) if code == 200 else []
+    if isinstance(data, dict):
+        data = [data]
+    return [s for s in data if str(s.get("share_type")) == "3"]
+
+
 def hook_seed(trial):
     try:
         if BUG == "nextcloud-deck-1953":
@@ -427,6 +464,11 @@ def hook_seed(trial):
                 print("notes seed create", code, flush=True)
             else:
                 print("notes seed exists", flush=True)
+            for share in notes_shares():
+                code, text = http("DELETE",
+                    f"{cfg['website_url']}/ocs/v2.php/apps/files_sharing/api/v1/shares/{share['id']}?format=json",
+                    headers=basic_headers())
+                print("notes share delete", share["id"], code, flush=True)
         elif BUG == "fossify-1030":
             cal = f"calproof{trial}"
             HOOK_STATE["cal"] = cal
@@ -462,6 +504,10 @@ def hook_probe(trial, phase):
             amount = float(row["amount"]) if row else -1
             print("grocy probe", phase, name, amount, flush=True)
             return amount == (start if phase == "app" else target)
+        if BUG == "nextcloud-notes-3469":
+            shares = notes_shares()
+            print("notes probe", phase, "public shares", len(shares), flush=True)
+            return len(shares) == 0 if phase == "app" else len(shares) >= 1
         if BUG == "fossify-1030":
             adapter = cfg["website_url"].replace(":9253", ":9256")
             code, text = http("GET", f"{adapter}/events?calendar={HOOK_STATE['cal']}")
@@ -491,7 +537,13 @@ def hook_website(trial):
                 code, text = http("POST",
                     f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
                     body, headers)
-                print("deck attachment upload", fname, code, flush=True)
+                print("deck attachment upload", fname, code, text[:200], flush=True)
+                if code not in (200, 201, 204):
+                    body2 = body.replace(b"\r\n\r\nfile\r\n", b"\r\n\r\ndeck_file\r\n")
+                    code, text = http("POST",
+                        f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
+                        body2, headers)
+                    print("deck attachment upload deck_file", fname, code, text[:200], flush=True)
                 ok = ok and code in (200, 201, 204)
             return ok
         if BUG in ("grocy-959", "grocy-833"):
@@ -508,6 +560,16 @@ def hook_website(trial):
                 {"amount": 1, "transaction_type": "consume", "spoiled": False,
                  "location_id": fridge_id}, grocy_headers())
             print("grocy website consume", code, flush=True)
+            return code in (200, 201, 204)
+        if BUG == "nextcloud-notes-3469":
+            headers = basic_headers()
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            body = urllib.parse.urlencode({"path": notes_share_path(), "shareType": 3,
+                                           "permissions": 1})
+            code, text = http("POST",
+                cfg["website_url"] + "/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json",
+                body, headers)
+            print("notes website share", code, text[:200], flush=True)
             return code in (200, 201, 204)
         if BUG == "fossify-1030":
             tomorrow = datetime.date.today() + datetime.timedelta(days=1)

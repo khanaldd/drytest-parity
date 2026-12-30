@@ -63,6 +63,14 @@
    ],
    [
     "tap",
+    "CLOSE"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
     "Expenses"
    ],
    [
@@ -92,9 +100,28 @@
    [
     "wait",
     4
+   ],
+   [
+    "tap",
+    "Take picture",
+    "Capture",
+    "Shutter"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tapxy",
+    540,
+    2100
+   ],
+   [
+    "wait",
+    4
    ]
   ],
-  "blocker": "login, expense seed, camera capture and website upload not scripted",
+  "blocker": "login works, welcome CLOSE added round 7; camera and website upload not scripted",
   "grant": [
    "android.permission.CAMERA"
   ],
@@ -163,9 +190,21 @@
     4
    ],
    [
-    "tapxy",
+    "tap",
+    "Gallery"
+   ],
+   [
+    "wait",
+    5
+   ],
+   [
+    "longtapxy",
     270,
     600
+   ],
+   [
+    "wait",
+    2
    ],
    [
     "tapxy",
@@ -173,14 +212,20 @@
     600
    ],
    [
+    "wait",
+    2
+   ],
+   [
     "tap",
     "Done",
     "Add",
-    "Select"
+    "Select",
+    "Open",
+    "Upload"
    ],
    [
     "wait",
-    4
+    5
    ]
   ],
   "blocker": "gallery multi select positions unverified",
@@ -275,14 +320,37 @@
    ],
    [
     "tap",
+    "Close",
+    "Dismiss"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
     "Upload"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Documents",
+    "Browse",
+    "Files"
    ],
    [
     "wait",
     4
    ]
   ],
-  "blocker": "login, 80MB file seed, website upload not scripted",
+  "blocker": "login works, changelog Close added round 7; large file upload not scripted",
   "website_url": "http://127.0.0.1:12501"
  },
  "k9-8606": {
@@ -449,7 +517,9 @@
    [
     "tap",
     "Compose",
-    "New message"
+    "New message",
+    "New Message",
+    "Compose new message"
    ],
    [
     "wait",
@@ -480,7 +550,7 @@
     3
    ]
   ],
-  "blocker": "account setup, compose rotate, Roundcube draft not scripted",
+  "blocker": "port field clear fixed round 7; draft signature not scripted",
   "website_url": "http://127.0.0.1:16310",
   "grant": [
    "android.permission.READ_CONTACTS"
@@ -510,7 +580,7 @@
    [
     "field",
     "Site address",
-    "{server}"
+    "{host}"
    ],
    [
     "key",
@@ -566,7 +636,7 @@
     6
    ]
   ],
-  "blocker": "login, font size post seed, website edit not scripted",
+  "blocker": "site address host form round 7; font size post seed not scripted",
   "website_url": "http://127.0.0.1:12830"
  },
  "readyou-1233": {
@@ -607,6 +677,67 @@
     4
    ],
    [
+    "tap",
+    "Add accounts"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "FreshRSS",
+    "Google Reader",
+    "Fever"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "field",
+    "Server",
+    "{server}"
+   ],
+   [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
+    "key",
+    "KEYCODE_BACK"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "tap",
+    "Sign in",
+    "Login",
+    "Add",
+    "Confirm",
+    "Done"
+   ],
+   [
+    "wait",
+    10
+   ],
+   [
+    "tap",
+    "Subscribe"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
     "swipe",
     "up"
    ],
@@ -615,7 +746,7 @@
     2
    ]
   ],
-  "blocker": "FreshRSS login, feed and new group, website add not scripted",
+  "blocker": "add account flow round 7; feed group and website add not scripted",
   "website_url": "http://127.0.0.1:12850"
  },
  "nextcloud-news-1147": {
@@ -672,7 +803,7 @@
    ],
    [
     "tap",
-    "Don’t allow",
+    "Don\u2019t allow",
     "Don't allow"
    ],
    [
@@ -693,8 +824,8 @@
    ],
    [
     "field",
-    "Server",
-    "{server}"
+    "http://",
+    "{host}"
    ],
    [
     "field",
@@ -734,7 +865,7 @@
     4
    ]
   ],
-  "blocker": "invalid unit seed may be refused; seed and signature scripted",
+  "blocker": "login server field fixed round 7; seed and signature scripted",
   "website_url": "http://127.0.0.1:12303",
   "exception": "QuantityUnit",
   "signature_ready": true
@@ -756,6 +887,43 @@
     4
    ],
    [
+    "field",
+    "URL",
+    "{server}"
+   ],
+   [
+    "field",
+    "Personal Access Token",
+    "{token}"
+   ],
+   [
+    "key",
+    "KEYCODE_BACK"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "tap",
+    "SIGN IN"
+   ],
+   [
+    "wait",
+    12
+   ],
+   [
+    "tap",
+    "Add transaction",
+    "New transaction",
+    "Transactions",
+    "+"
+   ],
+   [
+    "wait",
+    5
+   ],
+   [
     "swipe",
     "up"
    ],
@@ -764,7 +932,7 @@
     2
    ]
   ],
-  "blocker": "Firefly server and token recipe for this app not in dataset",
+  "blocker": "token login fields round 7; transaction trigger not scripted",
   "server_bug": "waterfly-779",
   "website_url": "http://127.0.0.1:16040"
  },
@@ -812,6 +980,31 @@
    [
     "wait",
     2
+   ],
+   [
+    "tap",
+    "OK"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Back"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "New Event",
+    "New event"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
   "exception": "Attendee",
@@ -841,7 +1034,7 @@
    ],
    [
     "tap",
-    "Don’t allow",
+    "Don\u2019t allow",
     "Don't allow"
    ],
    [
@@ -862,8 +1055,8 @@
    ],
    [
     "field",
-    "Server",
-    "{server}"
+    "http://",
+    "{host}"
    ],
    [
     "field",
@@ -931,7 +1124,7 @@
    ]
   ],
   "exception": "NullPointerException",
-  "blocker": "api key login labels and consume form unverified; seed and signature scripted",
+  "blocker": "login server field fixed round 7; seed and signature scripted",
   "website_url": "http://127.0.0.1:12303",
   "signature_ready": true
  },
@@ -986,18 +1179,43 @@
     4
    ],
    [
-    "swipe",
-    "up"
+    "tap",
+    "More options"
    ],
    [
     "wait",
-    2
+    3
+   ],
+   [
+    "tap",
+    "Share"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Share link"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "+"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
   "exception": "ParseException",
-  "blocker": "login, note seed, share link website task not scripted",
+  "blocker": "share menu taps and share link signature scripted round 7; old notes server may not fire",
   "website_url": "http://127.0.0.1:17610",
-  "nextcloud_account": true
+  "nextcloud_account": true,
+  "signature_ready": true
  },
  "nextcloud-deck-1953": {
   "package": "it.niedermann.nextcloud.deck",
@@ -1044,6 +1262,38 @@
    [
     "wait",
     5
+   ],
+   [
+    "tap",
+    "Attachments"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Comments"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Activity"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Details"
+   ],
+   [
+    "wait",
+    3
    ]
   ],
   "exception": "NoSuchMethodException",
@@ -1109,8 +1359,12 @@
     6
    ],
    [
-    "field",
-    "Username or email",
+    "tapxy",
+    539,
+    636
+   ],
+   [
+    "text",
     "{username}"
    ],
    [
@@ -1122,9 +1376,21 @@
     2
    ],
    [
-    "field",
-    "Password",
+    "tapxy",
+    539,
+    752
+   ],
+   [
+    "text",
     "{password}"
+   ],
+   [
+    "key",
+    "KEYCODE_BACK"
+   ],
+   [
+    "wait",
+    2
    ],
    [
     "tap",
@@ -1141,11 +1407,19 @@
    ],
    [
     "wait",
-    6
+    8
+   ],
+   [
+    "swipe",
+    "up"
+   ],
+   [
+    "wait",
+    2
    ]
   ],
   "exception": "ClassNotFoundException",
-  "blocker": "weak fit, crash before sign in, website recipe create not scripted",
+  "blocker": "webview login coordinates round 7; weak fit, website recipe not scripted",
   "website_url": "http://127.0.0.1:9234"
  }
 }
