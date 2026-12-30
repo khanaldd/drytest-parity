@@ -229,3 +229,13 @@ def test_report_command_is_in_the_parser():
 
     args = build_parser().parse_args(["report", "gitnex-long", "--journey", "milestone-issue", "--runs", "run6,run7"])
     assert (args.site, args.journey, args.runs) == ("gitnex-long", ["milestone-issue"], "run6,run7")
+
+
+def test_bottleneck_a_policy_error_carries_the_reply_head(tmp_path):
+    message = "no valid decision after 6 attempts at step 1: the reply is not valid JSON; reply head: 'prose'"
+    web = load_run(make_run(tmp_path, "run1", "learn", "web", "0", "policy_error", [], message=message))
+    headline, _details = bottleneck(web, None, None)
+    assert headline == f"The LLM gave no usable step: {message}"
+    app = load_run(make_run(tmp_path, "run2", "test-android", "android", "1", "policy_error", [], "none",
+                            message=message))
+    assert bottleneck(app, None, 3)[0] == headline

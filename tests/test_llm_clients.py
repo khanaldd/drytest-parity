@@ -472,11 +472,32 @@ def test_a_reply_without_any_id_counts_as_stale():
             client.decide("S", "U", DECISION_SCHEMA)
 
 
-def test_a_reply_that_is_not_json_is_left_for_the_policy_to_reject():
+def test_a_reply_that_is_not_json_is_asked_for_again_with_a_new_id():
+    # transdroid-618: prose went straight back to the policy, which resent the same prompt to the same
+    # stuck session. The guard now retries with a fresh request id, then returns the last reply so the
+    # policy can log its head.
+    ids = [f"fresh{n}" for n in range(1, 6)]
     with fake_api(lambda *_: chat_reply("Hey there, good to see you.")) as (url, seen):
-        client = _client_with_ids(url, ["fresh1"], [])
+        client = _client_with_ids(url, ids, [])
         assert client.decide("S", "U", DECISION_SCHEMA) == "Hey there, good to see you."
-    assert len(seen) == 1
+    assert len(seen) == 5
+    assert [_request_id_in(call["body"]) for call in seen] == ids
+    assert client.usage()["non_json_replies"] == 5
+
+
+def test_a_non_json_reply_then_a_valid_one_succeeds_inside_the_guard():
+    replies = iter(["prose, no json", "more prose", None])
+
+    def respond(_method, _path, _headers, body):
+        reply = next(replies)
+        return chat_reply(reply if reply is not None else _decision_with(_request_id_in(body)))
+
+    with fake_api(respond) as (url, seen):
+        client = _client_with_ids(url, ["id1", "id2", "id3"], [])
+        reply = client.decide("S", "U", DECISION_SCHEMA)
+    assert json.loads(reply)["action"] == "click"
+    assert [_request_id_in(call["body"]) for call in seen] == ["id1", "id2", "id3"]
+    assert client.usage()["non_json_replies"] == 2
 
 
 def test_request_ids_are_off_by_default():

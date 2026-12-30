@@ -66,7 +66,7 @@ def test_a_field_that_keeps_showing_old_values_is_warned_about_then_stopped():
     assert "since step 3" in result.message and "warning at step 5" in result.message
     warning = agent.feedbacks[5]
     assert warning.startswith("The step was performed and the screen changed. LOOP WARNING:")
-    assert 'textbox "Minute" 3 times' in warning and 'step 3: type "30" into textbox "Minute"' in warning
+    assert 'textbox "minute" 3 times' in warning and 'step 3: type "30" into textbox "Minute"' in warning
     assert sum("LOOP WARNING" in f for f in agent.feedbacks) == 1  # warned once
     assert any("loop warning after step 5" in line for line in lines) and any("STOPPED" in line for line in lines)
 
@@ -176,3 +176,95 @@ def test_a_hub_control_used_while_other_steps_reach_new_screens_is_exploring_not
         step += 1
         guard.record(step, away, tab, hub, True)
     assert guard.check(step)[0] == "stop"
+
+
+def test_dead_empty_taps_are_refused_when_the_unnamed_index_shifts():
+    # wger-1149: empty name taps at steps 52, 53, 54 all did nothing and none was refused. The unnamed
+    # index shifted as the screen list changed, and a new screen cleared the count.
+    guard = LoopGuard()
+    first = screen("/workout", element(0, "button", "", where="top bar"),
+                   element(1, "button", "", where="row"), element(2, "button", "", where="top bar"))
+    tap_last = Action("click", "tap the icon", element=2)
+    assert guard.refuse(first, tap_last) is None
+    guard.record(52, first, tap_last, first, False)
+    second = screen("/workout", element(0, "button", "", where="top bar"),
+                    element(1, "button", "Save"), text="scrolled")
+    tap_first = Action("click", "tap the icon again", element=0)
+    assert guard.refuse(second, tap_first) is None
+    guard.record(53, second, tap_first, second, False)
+    # A new screen in between does not clear the count.
+    guard.record(54, second, Action("click", "save", element=1),
+                 screen("/other", element(0, "button", "Save")), True)
+    refused = guard.refuse(second, tap_first)
+    assert refused and "twice changed nothing" in refused
+
+
+def test_dead_unnamed_taps_without_a_place_are_one_bucket():
+    guard = LoopGuard()
+    for step, element_id in ((1, 0), (2, 1)):
+        here = screen(f"/list-{step}", element(0, "button", ""), element(1, "button", ""),
+                      element(2, "button", "Save"))
+        tap = Action("click", "tap an icon", element=element_id)
+        assert guard.refuse(here, tap) is None
+        guard.record(step, here, tap, here, False)
+    here = screen("/list-3", element(0, "button", ""), element(1, "button", ""), element(2, "button", "Save"))
+    assert guard.refuse(here, Action("click", "tap an icon", element=0)) is not None
+    assert guard.refuse(here, Action("click", "save", element=2)) is None
+
+
+def test_a_single_dead_tap_is_forgotten_after_fifteen_steps():
+    guard = LoopGuard()
+    here = screen("/form", element(0, "button", "Enter Date"), element(1, "button", "Other"))
+    tap = Action("click", "enter date", element=0)
+    guard.record(1, here, tap, here, False)
+    for step in range(2, 18):  # 16 steps of other work, each reaching a new screen
+        guard.record(step, here, Action("click", "other", element=1),
+                     screen(f"/page-{step}", element(0, "button", "Enter Date")), True)
+    assert guard.refuse(here, tap) is None
+    later = screen("/form-again", element(0, "button", "Enter Date"), element(1, "button", "Other"))
+    guard.record(18, later, tap, later, False)  # dead again, but the first dead tap has decayed
+    assert guard.refuse(screen("/form-third", element(0, "button", "Enter Date")), tap) is None
+    guard.record(19, later, tap, later, False)
+    assert guard.refuse(screen("/form-fourth", element(0, "button", "Enter Date")), tap) is not None
+
+
+def test_spaced_dead_play_taps_are_refused_across_new_screens():
+    # findroid-406: Play did nothing at steps 17 and 29, with new screens in between, and was tapped
+    # again at 56 and 65. The count must survive the exploring.
+    guard = LoopGuard()
+    play = Action("click", "play", element=0)
+    item = screen("/item", element(0, "button", "Play"), element(1, "button", "Download"))
+    guard.record(17, item, play, item, False)
+    guard.record(20, item, Action("click", "download", element=1),
+                 screen("/downloads", element(0, "button", "Play")), True)
+    assert guard.refuse(item, play) is None
+    guard.record(29, item, play, item, False)
+    guard.record(40, item, Action("click", "download", element=1),
+                 screen("/menu", element(0, "button", "Play")), True)
+    refused = guard.refuse(item, play)
+    assert refused and "Play has twice changed nothing" in refused
+    guard.state_changed()
+    assert guard.refuse(item, play) is None
+
+
+def test_dead_enter_date_taps_are_refused_after_a_new_screen():
+    # invninja-719: Enter Date did nothing at steps 43 and 44, a new screen cleared the count, and the
+    # third dead tap at step 62 was performed.
+    guard = LoopGuard()
+    form = screen("/task", element(0, "button", "Enter Date"), element(1, "button", "Save"))
+    tap = Action("click", "enter date", element=0)
+    guard.record(43, form, tap, form, False)
+    guard.record(44, form, tap, form, False)
+    guard.record(50, form, Action("click", "save", element=1),
+                 screen("/tasks", element(0, "button", "Enter Date")), True)
+    refused = guard.refuse(form, tap)
+    assert refused and "type the value instead of tapping" in refused
+
+
+def test_dead_tap_names_are_normalised():
+    guard = LoopGuard()
+    tap = Action("click", "tap it", element=0)
+    for step, name in ((1, "Play "), (2, "play")):
+        here = screen(f"/item-{step}", element(0, "button", name))
+        guard.record(step, here, tap, here, False)
+    assert guard.refuse(screen("/item-3", element(0, "button", "PLAY")), tap) is not None

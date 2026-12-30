@@ -335,6 +335,12 @@ def _lost_way_facts(run: RunView, finished: RunView, detour: list[Step]) -> list
 
 def bottleneck(run: RunView, finished: RunView | None, reference_steps: int | None) -> tuple[str, list[str]]:
     """The one thing that cost this run the most, in one sentence, and the facts behind it."""
+    if run.status == "policy_error":
+        # The message carries the head of the raw reply (policy.LLMPolicy), so summary.json shows
+        # whether the model answered empty, in prose, or with gateway error text. A website run that
+        # died this way is no reference either, so this comes before the web line below.
+        return (f"The LLM gave no usable step: {run.message}" if run.message
+                else "The LLM gave no usable step.", [])
     if run.platform == "web":
         return ("none: this is the reference", [])
     steps = len(run.steps)

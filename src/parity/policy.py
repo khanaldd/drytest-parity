@@ -184,6 +184,13 @@ def _json_object_text(raw: str) -> str:
     return text[start:]
 
 
+def _decision_skeleton(schema: dict[str, Any]) -> str:
+    """The exact decision keys as a fill in skeleton, for a retry after a non JSON reply."""
+    fill: dict[str, Any] = {"intent": "...", "action": "click", "element": -1, "text": "", "submit": False,
+                            "direction": "none", "reason": "", "memory": 0, "then": []}
+    return json.dumps({key: fill.get(key, "") for key in schema.get("required", [])})
+
+
 def parse_decision(raw: str) -> Action:
     """Turn the model's JSON reply into an Action. Raises ValueError on any deviation."""
     if not isinstance(raw, str):
@@ -324,6 +331,7 @@ class LLMPolicy:
                         and len(candidate) <= MAX_IMAGE_BYTES):
                     png = candidate
         problem: str | None = None
+        reply_head = ""
         self.last_exchange = []
         self.planned = []
         self.hint = 0
@@ -340,6 +348,15 @@ class LLMPolicy:
                     f"\n\nYour previous reply was rejected: {problem}\n"
                     "Reply again with one valid decision for the current screen."
                 )
+                if "not valid JSON" in problem:
+                    # Resending the same prompt gave the same empty or prose reply six times
+                    # (transdroid-618, 2026-12-30). Name the exact shape instead. Same for every arm.
+                    prompt += (
+                        "\nReply with exactly this shape, filling in your decision: "
+                        f"{_decision_skeleton(schema)}\n"
+                        "The first character of your reply must be the opening brace {. "
+                        "Write nothing before or after the JSON object."
+                    )
             if png is not None:
                 raw = self._client.decide(self.system_prompt, prompt, schema, image=png)
             else:
@@ -359,9 +376,10 @@ class LLMPolicy:
                 validate_action(action, ctx.observation)
                 self.planned, self.hint = plan, hint
             except ValueError as exc:
+                reply_head = raw[:200] if isinstance(raw, str) else repr(raw)[:200]
                 if ctx.budget:
                     attempt["rejected"] = str(exc)
-                    self.rejected.append(f"step {ctx.step_index + 1}: {exc}")
+                    self.rejected.append(f"step {ctx.step_index + 1}: {exc} | reply head: {reply_head!r}")
                     raise
                 problem = str(exc)
                 if "not valid JSON" in problem and attempts < self._retries + 4:
@@ -372,8 +390,12 @@ class LLMPolicy:
                 self.rejected.append(f"step {ctx.step_index + 1}: {problem} | reply: {raw!r}")
                 continue
             return action
+        # The reply head rides in the error text, so it reaches the run message and the summary
+        # bottleneck (journey_report.bottleneck). Without it nobody can tell an empty reply from a
+        # prose refusal from gateway error text (transdroid-618, 2026-12-30).
         raise PolicyError(
             f"no valid decision after {attempts} attempts at step {ctx.step_index + 1}: {problem}"
+            + (f"; reply head: {reply_head!r}" if reply_head else "")
         )
 
     def usage(self) -> dict[str, int]:

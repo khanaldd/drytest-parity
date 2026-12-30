@@ -673,7 +673,9 @@ class ReportGuide:
         if not lines:
             return []
         card = ["EXACT VALUES THE WEBSITE ENTERED (use these exact values where the form asks, in this count, "
-                "in this container; do not make a second copy):"]
+                "in this container; do not make a second copy):",
+                "These are the values the website entered. Where the task goal names a different value, "
+                "the goal value wins."]
         for line in lines:
             if sum(len(text) + 1 for text in card) + len(line) > 2600:  # tokens are not the limit; a cut card loses values (2026-12-30)
                 card.append("Further exact values are omitted.")
@@ -704,6 +706,8 @@ class ReportGuide:
                  "(wait once and reopen if it is still processing), and every entry named below must be "
                  "there in that count: a missing tick, file or entry is not done (nextcloud-deck-1720, "
                  "paperless-mobile-120, 2026-12-30)."]
+        lines.append("Where the task goal names a different value from the values below, the goal value "
+                     "wins: look for the goal value in the record.")
         if unfinished:
             lines.append("Parts of the website's memory whose save this run has not shown yet: "
                          + "; ".join(_portable(op.title) or "a part" for op in unfinished) + ".")
