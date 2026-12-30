@@ -144,6 +144,15 @@
   "proof_steps": null
  },
  {
+  "bug": "fossify-1030",
+  "title": "Calendar app keeps closing when trying to edit an event or add one.",
+  "set": "test",
+  "ready": true,
+  "setup": "ready",
+  "proof": "PROVEN",
+  "proof_steps": "2"
+ },
+ {
   "bug": "fossify-641",
   "title": "Fossify Calendar #641: Singular modification of a recurring event are not synchronized",
   "set": "test",

@@ -1,16 +1,16 @@
 # All bugs
 
-**95 bugs, all ready to be tested.** Each is one public report of a real user about a real app.
+**96 bugs, all ready to be tested.** Each is one public report of a real user about a real app.
 
 | Group | Bugs |
 |---|---|
-| With a separate proof | 68 |
+| With a separate proof | 69 |
 | Checked by us with the buggy app and the website | 27 |
-| **All** | **95** |
+| **All** | **96** |
 
 A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khanaldd/datasettest-parity) means: the buggy app stored the wrong data 3 of 3 times, the fixed app the right data 3 of 3 times, and the website the right data. One bug of the set, paperless-mobile-303, is route-dependent in that proof. The app files are not here; `apk-before.txt` has the address of each.
 
-## With a separate proof: 68
+## With a separate proof: 69
 
 | Bug | What is reported | Steps in the proof | Ready to run |
 |---|---|---|---|
@@ -24,6 +24,7 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [etar-1904](../dataset/etar-1904) | Selecting a date for an event is one day off | 19 floor (23 incl. month nav) | yes |
 | [findroid-406](../dataset/findroid-406) | Finish watching something offline doesn't remove the progress of the item. | 20 | yes |
 | [fluffychat-3997](../dataset/fluffychat-3997) | Source: https://github.com/krille-chan/fluffychat/issues/3997 opened 2026-11-16 by skillz-xx, closed 2026-12-02, 278 words verbatim captured via GitHub API 2026-12-23 (screening only). | 15 | yes |
+| [fossify-1030](../dataset/fossify-1030) | Calendar app keeps closing when trying to edit an event or add one. | 2 | yes |
 | [grocy-731](../dataset/grocy-731) | Grocy Android #731: Adding new item to shopping list reverts to previous shopping list | 21 | yes |
 | [immich-26280](../dataset/immich-26280) | Immich #26280: Changing time zone in the mobile app changes the time and stores UTC | 16 | yes |
 | [immich-4691](../dataset/immich-4691) | Immich #4691: Asset description ignores first character typing | 26 | yes |
