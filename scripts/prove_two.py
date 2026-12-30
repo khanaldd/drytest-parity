@@ -365,7 +365,52 @@ def etar_read(names):
     return ["a reminder" if event["reminders"] else "none" for event in api("GET", f"/events?calendar={names['calendar']}") or []]
 
 
-KIND = {"jtx-1973": (jtx_app, jtx_web, jtx_read, [], ["Joe's cafe"], ("Unterminated quote in 'data1 LIKE", "getLocalAddresses")),
+def zone_app(p, names):
+    p.tap("Settings")
+    scroll_to(p, "CalDAV sync", times=14); p.tap("CalDAV sync"); p.tap("Allow", must=False, tries=1)
+    p.tap(names["calendar"]); p.tap("OK"); time.sleep(3)
+    scroll_to(p, "Allow changing event time zones", times=14); p.tap("Allow changing event time zones")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(4)
+    p.tap("Search"); p.text(f"Lunch {names['run_tag']}")
+    hits = [n for n in p.look() if f"Lunch {names['run_tag']}" in n[0] + n[1] and "EditText" not in n[4]]
+    p.hits.append(f"the event: {'ok' if hits else 'not found'}")
+    if hits:
+        adb("shell", "input", "tap", str(hits[-1][2]), str(hits[-1][3])); time.sleep(5)
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
+    scroll_to(p, "GMT", "UTC", part=True, times=5); p.tap("GMT", "UTC", part=True)
+    time.sleep(5); p.look()
+
+
+def zone_web(page, names):
+    cloud_sign_in(page)
+    import base64
+    day = date.today() + timedelta(days=1)
+    uid = re.sub(r"\W+", "-", f"Lunch {names['run_tag']}").lower()
+    place = base64.b64encode(f"/remote.php/dav/calendars/tester/{names['calendar']}/{uid}.ics".encode()).decode()
+    page.goto(f"{WEB}/index.php/apps/calendar/timeGridDay/{day}/edit/full/{place}/next"); page.wait_for_timeout(9000)
+    shot(page, names, "form")
+    zone = re.compile("time ?zone", re.I)
+    opener = page.get_by_role("button", name=zone)
+    if not opener.count():
+        opener = page.locator("[class*='timezone'], [class*='time-zone']")
+    opener.first.click(timeout=8000); page.wait_for_timeout(2000); shot(page, names, "zone")
+    box = page.locator("[class*='timezone'] input, .v-popper__popper--shown input, input[aria-label*='ime zone'], input[placeholder*='ime zone']").last
+    box.click(timeout=8000); page.keyboard.type("London", delay=60); page.wait_for_timeout(2000); shot(page, names, "choices")
+    page.locator("[role=option]").filter(has_text="London").first.click(timeout=8000); page.wait_for_timeout(1500)
+    page.keyboard.press("Escape") if page.locator(".v-popper__popper--shown").count() else None
+    page.wait_for_timeout(1000); shot(page, names, "chosen")
+    page.get_by_role("button", name=re.compile("^(Save|Update)$")).first.click(timeout=8000); page.wait_for_timeout(5000)
+    shot(page, names, "after")
+
+
+def zone_read(names):
+    return [event["time_zone"] for event in api("GET", f"/events?calendar={names['calendar']}") or []]
+
+
+KIND = {"fossify-34": (zone_app, zone_web, zone_read, ["UTC"], ["Europe/London"],
+                       ("BadParcelableException", "org.fossify.calendar.models.Event", "NotSerializableException: org.fossify.calendar.models.Attendee")),
+        "jtx-1973": (jtx_app, jtx_web, jtx_read, [], ["Joe's cafe"], ("Unterminated quote in 'data1 LIKE", "getLocalAddresses")),
         "etar-2273": (etar_app, etar_web, etar_read, ["none"], ["a reminder"], ("AdapterView.getTag()", "EventInfoFragment.java:607", "showCustomReminderDialog")),
         "shiori-48": (shiori_app, shiori_web, lambda names: names.get("read", []), [], ["Tides of the harbour"],
                       ("IllegalArgumentException: Navigation destination that matches request", "readable_content")),

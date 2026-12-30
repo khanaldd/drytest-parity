@@ -1,0 +1,17 @@
+# The goal is the task of the report, without the symptom. In report mode both agents get the bug report (bug-report.txt).
+
+[[journey]]
+id = "change-the-time-zone"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendar '{calendar}' with the event 'Lunch {run_tag}' of tomorrow is there already: use them, and never make a calendar of your own."
+# What the app's runs are told instead: the phone holds the synced calendar.
+signin_app = "No sign-in is needed: the calendar '{calendar}' of the test server, with the event 'Lunch {run_tag}' of tomorrow, is already synced to the phone, but the app's own CalDAV sync is off in a new installation: first switch on CalDAV sync in the app's settings and choose that calendar there. Never make a calendar of your own."
+start_path = "/index.php/apps/calendar/"
+goal = "On the website, sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. In the app no sign-in is needed: the calendar '{calendar}' of that server is already synced to the phone, but the app's own CalDAV sync is off in a new installation: first switch on CalDAV sync in the app's settings and choose that calendar there. Never make a calendar of your own. Then change the time zone of the event 'Lunch {run_tag}' of tomorrow in the calendar '{calendar}' to Europe/London and save the event."
+probes = [
+  { probe = "events", args = { calendar = "{calendar}" } },
+]
+expect = [
+  { probe = "events", path = "0.time_zone", equals = "Europe/London" },
+]

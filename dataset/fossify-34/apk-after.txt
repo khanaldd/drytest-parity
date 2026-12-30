@@ -1,0 +1,14 @@
+File:          calendar-12-foss-release.apk
+URL:           https://github.com/FossifyOrg/Calendar/releases/download/1.6.2/calendar-12-foss-release.apk
+Package:       org.fossify.calendar   (manifest parsed from the downloaded file)
+Version:       1.6.2   versionCode 12   (manifest parsed from the downloaded file)
+Target SDK:    34 (not affected by Android 17's local network rule in itself: the app opens no socket; DAVx5 does the sync)
+Min SDK:       26
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          8498697 bytes
+SHA-256:       8178ac17a093166cae18a6c134d6d26d06aff6ca53e76dff3663752ca1add156
+Signer:        UNVERIFIED: the project's GitHub APKs carry scheme v2/v3 signatures only (no JAR signature, and no apksigner in this environment), so no certificate fingerprint could be read; both APKs come from the project's own GitHub releases
+Checked:       2026-12-09, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\org.fossify.calendar\calendar-12-foss-release.apk
+Released:      2025-10-09 (https://github.com/FossifyOrg/Calendar/releases/tag/1.6.2)
+Why this version: its release notes: "Fixed crash when editing events with attendees (#34)"
