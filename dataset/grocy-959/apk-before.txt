@@ -1,0 +1,8 @@
+File:         Grocy-Android-v3.8.3.apk
+URL:          https://github.com/patzly/grocy-android/releases/download/v3.8.3/Grocy-Android-v3.8.3.apk
+Package:      xyz.zedler.patrick.grocy
+Version:      3.8.3
+VersionCode:  not recorded in the proof notes; read it from the file before a full test dispatch
+Size:         not recorded
+SHA-256:      not recorded
+Why this version: the reporter's version (3.8.3); the proof of 2026-12-30 used this file and crashed 3 of 3

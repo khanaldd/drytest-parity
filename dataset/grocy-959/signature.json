@@ -1,0 +1,22 @@
+{
+ "live": {
+  "after": [
+   {
+    "chose": "consume"
+   }
+  ],
+  "when": [
+   {
+    "probe": "stock",
+    "item": [
+     {
+      "field": "amount",
+      "op": "==",
+      "value": 2
+     }
+    ]
+   }
+  ],
+  "note": "consume was attempted for Proof959 and the stock amount is still 2 (the report: the app crashes in the consume form when the product has no default location, so nothing is consumed; the website stores amount 1)"
+ }
+}
