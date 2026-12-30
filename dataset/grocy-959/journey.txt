@@ -1,0 +1,28 @@
+====================================================================================================
+THE JOURNEY, LINE BY LINE
+====================================================================================================
+
+Where it comes from: https://github.com/patzly/grocy-android/issues/959 (recorded facts in bug-report.txt).
+
+A. WHAT BOTH AGENTS GET
+----------------------------------------------------------------------------------------------------
+    The bug report record, and how to connect. Not the steps below, not the expected values.
+
+B. WHAT IS ON THE SERVER BEFORE THE TASK (made with the server, not by the agents)
+----------------------------------------------------------------------------------------------------
+    A grocy server with the account tester; the locations Fridge and Pantry; the units Piece and Pack;
+    the product 'Proof959' with 2 pieces in stock at Fridge. The product's default location was deleted,
+    so it has no default location (docker/grocy-959/recipe.py makes this state).
+
+C. A PATH IN THE APP
+----------------------------------------------------------------------------------------------------
+1. Connect to the server (own server, server address and API key, or user name and password).
+2. Open Stock, then Consume.
+3. Pick the product 'Proof959' and set the amount to 1.
+4. Confirm. This is where the bug acts: the app closes with a NullPointerException.
+
+D. THE SAME ON THE WEBSITE
+----------------------------------------------------------------------------------------------------
+1. Sign in and open the stock page.
+2. Consume 1 piece of 'Proof959', naming the location Fridge if asked.
+3. The stock amount goes from 2 to 1.
