@@ -79,7 +79,9 @@ DONE_REFUSED = ("NOT ACCEPTED yet: the website's memory lists a part of the task
 # another way to the same end than the reported one, and had not met the bug (2026-12-22).
 REPORT_CHECK = ("NOT ACCEPTED yet; this is asked once in every run. Read the report again: with which action does its "
                 "problem come? If you have not done that very action yet, by the control, tab, list, setting and order "
-                "the report names, do it now, also if you reached the same end another way. If you have, say done again.")
+                "the report names, do it now, also if you reached the same end another way. If something you entered has not been saved yet, save it "
+                "now. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
+                "and do not repair it. If all that is so, say done again.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
                    "another control, another screen, or the app's menu. The tool ends the run by itself when the "
@@ -345,47 +347,6 @@ def _unsaved_form(observation, steps) -> str:
     return ""
 
 
-_COMMIT_LOOK_WORDS = re.compile(
-    r"\b(?:tick\w*|checkbox|check box|upload\w*|attach\w*|file|count|entries)\b"
-    r"|\.(?:pdf|png|jpe?g|gif|txt|docx?|xlsx?|csv|zip)\b", re.I)
-
-
-def _commit_needs_look(report_route, check: str) -> bool:
-    """Whether this run's exact values name a tick, an uploaded file, or an entry count.
-
-    Only the card entries and the unfinished parts line are read. The commit check's own standing text
-    names a tick, a file and a count for every run, and the card header says "in this count" for every
-    run; reading those would switch the looked after save bypass off for plain value forms too, which
-    avocook-129 needed. A file name with a known ending counts as an uploaded file."""
-    texts: list[str] = []
-    exact_card = getattr(report_route, "exact_card", None)
-    if callable(exact_card):
-        card = exact_card() or []
-        texts.extend(card[1:])  # the header line is standing text, not a value of this run
-    texts.extend(line for line in check.splitlines() if line.startswith("Parts of"))
-    return bool(_COMMIT_LOOK_WORDS.search("\n".join(texts)))
-
-
-def _looked_after_save(steps) -> bool:
-    """The agent already went back to the list, reopened the record and looked, after its last entry or save.
-
-    The sheet now tells a guided run to do that before done, so holding done back then only makes it do the
-    same reopening twice (avocook-129, 2026-12-29: reopen, look, done refused twice, reopen and look again,
-    five steps for nothing). A run that says done straight from the form still gets the check."""
-    looked = 0
-    for step in reversed(steps):
-        kind = (step.action or {}).get("type")
-        if kind in ("done", "fail", "wait"):
-            continue
-        if kind in ("type", "select"):
-            return looked >= 2
-        if kind == "click" and _SAVE_WORDS.search(str((step.target or {}).get("name") or "")):
-            return looked >= 2
-        if kind in ("click", "scroll", "press") and step.changed:
-            looked += 1
-    return False
-
-
 def _run_steps(
     *,
     driver: Driver,
@@ -491,8 +452,6 @@ def _run_steps(
     runmem = RunMemory(mask) if (run_memory or trail is not None) else None
     done_refusals = 0
     report_checked = False
-    commit_refusals = 0  # times a guided run's done is held back until it proves the save in the app
-    commit_refused_at = -1  # steps recorded when it was last held back
     form_refusals = 0  # times done is held back on an unsaved or untouched new form
     if runmem is not None:
         runmem.seen(observation)
@@ -741,36 +700,6 @@ def _run_steps(
                 feedback = step.error
                 log(f"  step {step.index}: done is not accepted yet ({form_refusals} of at most 2): "
                     "an unsaved form is still open")
-                if recorder is not None:
-                    recorder.after_action(step, decide_s, 0.0)
-                continue
-
-        if (action.type == "done" and guard is not None and report_route is not None
-                and driver.platform == "android" and commit_refusals < 2
-                and len(steps) + 3 < limits.max_steps
-                and (commit_refusals == 0 or len(steps) - commit_refused_at < 3)):
-            # The website's memory is in this run, so its exact values can be proved in the app before the run
-            # ends (report_memory.ReportGuide.commit_check). Saying done again at once, without going to look,
-            # is held back a second time; after that done stands, so the check cannot loop. A run whose stored
-            # data already shows the bug has ended by itself before here, so nothing stored is repaired away.
-            check = report_route.commit_check() if hasattr(report_route, "commit_check") else ""
-            # Ordinary clicking around after a save is not reopening the record and seeing the tick or
-            # the file (nextcloud-deck-1720, paperless-mobile-120, 2026-12-30): where the exact values
-            # name a tick, an upload, or a count, the looked after save bypass does not apply and done
-            # is held back the full two times. Plain value forms keep the bypass (avocook-129).
-            if check and (_commit_needs_look(report_route, check) or not _looked_after_save(steps)):
-                commit_refusals += 1
-                commit_refused_at = len(steps) + 1
-                stats["commit_refusals"] = commit_refusals
-                step.error = check if commit_refusals == 1 else (
-                    "NOT ACCEPTED yet: you said done again without going to look. Open the list the record "
-                    "belongs in, reopen the record, and look at its exact values and container first. If it "
-                    "is missing or a field is empty, save or fix that one thing. Then say done again.")
-                step.changed = False
-                steps.append(step)
-                feedback = step.error
-                log(f"  step {step.index}: done is not accepted yet ({commit_refusals} of at most 2): "
-                    "the guided run must prove the save in the app")
                 if recorder is not None:
                     recorder.after_action(step, decide_s, 0.0)
                 continue

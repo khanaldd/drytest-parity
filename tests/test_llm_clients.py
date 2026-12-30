@@ -309,7 +309,8 @@ def test_claude_decide_sends_the_schema_effort_and_fallback(claude):
     assert request["headers"]["authorization"] == "Bearer secret-key"
     assert "server-side-fallback-2026-07-01" in request["headers"]["anthropic-beta"]
     body = request["body"]
-    assert (body["model"], body["max_tokens"], body["system"]) == ("claude-opus-5-5", 16000, "SYSTEM")
+    assert (body["model"], body["max_tokens"]) == ("claude-opus-5-5", 16000)
+    assert body["system"] == [{"type": "text", "text": "SYSTEM", "cache_control": {"type": "ephemeral"}}]
     assert body["messages"] == [{"role": "user", "content": "USER"}]
     assert body["output_config"] == {"effort": "medium", "format": {"type": "json_schema", "schema": DECISION_SCHEMA}}
     assert body["fallbacks"] == "default"
@@ -323,6 +324,38 @@ def test_claude_environment_overrides_model_and_effort(claude):
             "S", "U", DECISION_SCHEMA)
     body = seen[0]["body"]
     assert (body["model"], body["max_tokens"], body["output_config"]["effort"]) == ("claude-haiku-5-5", 4000, "low")
+    assert "fallbacks" not in body and "server-side-fallback" not in seen[0]["headers"].get("anthropic-beta", "")
+
+
+def test_claude_counts_the_kept_instructions_as_input(claude):
+    status, data = claude_reply(decision())
+    data["usage"].update(input_tokens=100, cache_creation_input_tokens=0, cache_read_input_tokens=2000)
+    with fake_api(lambda *_: (status, data)) as (url, _):
+        client = claude(url)
+        client.decide("S", "U", DECISION_SCHEMA)
+    assert client.usage()["input_tokens"] == 2100
+
+
+def test_the_api_check_uses_the_tools_own_client_and_hides_the_key(claude, monkeypatch, capsys):
+    import sys
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parent.parent / "scripts"))
+    sys.modules.pop("api_check", None)
+    import api_check
+
+    for name in ("PARITY_LLM_PROVIDER", "PARITY_LLM_MODEL", "PARITY_LLM_BASE_URL", "PARITY_LLM_HEADERS"):
+        monkeypatch.delenv(name, raising=False)
+    good = {**json.loads(decision()), "action": "click", "element": 1, "memory": 0}
+    with fake_api(lambda *_: claude_reply(json.dumps(good))) as (url, seen):
+        claude(url)
+        assert api_check.main() == 0
+    assert seen[-1]["body"]["model"] == "claude-haiku-5-5" and "the right step" in capsys.readouterr().out
+    with fake_api(lambda *_: claude_error(400, "invalid_request_error", "Your credit balance is too low, secret-key")) as (url, _):
+        claude(url)
+        assert api_check.main() == 1
+    said = capsys.readouterr().out
+    assert "credit balance" in said and "secret-key" not in said
 
 
 def test_claude_without_refusal_fallback_uses_the_plain_endpoint(monkeypatch):

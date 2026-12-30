@@ -123,6 +123,7 @@ class MuseChat:
 
 REPLY_SECONDS = 120.0  # how long a run waits for one reply of Muse: 9 s at most alone, up to 70 s with ten accounts on one Mac
 REPLY_TRIES = 3
+API_RETRIES = 6  # of a hosted API: ten tests at once can meet its rate limit, and the wait it asks for is kept (the SDK does)
 REPLY_PAUSE_S = 2.0
 NOT_READY = "isn't ready"  # the Muse harness, for up to 40 s after one failed reply: it looks at the account again
 READY_WAIT_S = 240.0  # so long a request waits for that; 362 of 596 runs were lost without it (2026-12-29)
@@ -154,7 +155,7 @@ class OpenAIStyleClient:
             api_key=api_key or "not-needed",
             base_url=settings.base_url or None,
             timeout=180.0,
-            max_retries=0 if self.v2 or self._patient or self._report_isolated else 2,
+            max_retries=0 if self.v2 or self._patient or self._report_isolated else API_RETRIES,
             default_headers=headers or None,
         )
         self.name = f"{settings.provider}:{settings.model}"

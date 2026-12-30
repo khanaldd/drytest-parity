@@ -242,7 +242,7 @@ def test_spaced_dead_play_taps_are_refused_across_new_screens():
     guard.record(40, item, Action("click", "download", element=1),
                  screen("/menu", element(0, "button", "Play")), True)
     refused = guard.refuse(item, play)
-    assert refused and "Play has twice changed nothing" in refused
+    assert refused and "has twice changed nothing" in refused
     guard.state_changed()
     assert guard.refuse(item, play) is None
 
@@ -268,3 +268,18 @@ def test_dead_tap_names_are_normalised():
         here = screen(f"/item-{step}", element(0, "button", name))
         guard.record(step, here, tap, here, False)
     assert guard.refuse(screen("/item-3", element(0, "button", "PLAY")), tap) is not None
+
+
+def test_a_dead_save_does_not_block_the_save_of_another_form_or_dialog():
+    guard = LoopGuard()
+    tap = Action("click", "save", element=0)
+    form = screen("/app", element(0, "button", "Save"), element(1, "textbox", "Name"), element(2, "button", "Cancel"))
+    guard.record(1, form, tap, form, False)
+    guard.record(2, form, tap, form, False)
+    other = screen("/app", element(0, "button", "Save"), element(1, "textbox", "Price"), element(2, "button", "Cancel"))
+    dialog = screen("/app", element(0, "button", "Save"), element(1, "button", "Red"), element(2, "button", "Blue"))
+    assert guard.refuse(other, tap) is None and guard.refuse(dialog, tap) is None
+    # The same form is still known when it is filled in, or came back after another screen.
+    filled = screen("/app", element(0, "button", "Save"), element(1, "textbox", "Name", value="Milk"), element(2, "button", "Cancel"))
+    guard.record(3, other, Action("click", "cancel", element=2), filled, True)
+    assert guard.refuse(filled, tap) is not None

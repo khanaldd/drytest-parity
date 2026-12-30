@@ -67,9 +67,8 @@ REPORTED = ("Then do what the report describes, the way the report describes it:
             "value the report shows only in a sample of code or stored data, can stay as the app offers it. "
             "When a field shows a number, type the exact number if the field takes typing, and read the shown "
             "value back before save; do not tap a stepper past the named value. When the report's steps are complete, any "
-            "waiting it speaks of included, reopen the record from its list and look at its exact values and container, then say done: a save that "
-            "never happened is fixed there, a value already as named is left alone. The test reads the server itself, and do not do the steps again "
-            "with something else.")
+            "waiting it speaks of included, and what you entered is saved, say done at once. The test reads the server itself: open nothing to see what "
+            "came out, unless a step of the report is to look there, and do not do the steps again with something else.")
 # What the app run gets when its website run left nothing: it still runs, and is told so (2026-12-29: a bug whose two website
 # runs were stuck had no memory run at all).
 NOTHING = "The website run left nothing to go by: do what the report says, the way it says it."

@@ -683,37 +683,6 @@ class ReportGuide:
             card.append(line)
         return card
 
-    def commit_check(self):
-        """What the agent is told when it says done: prove the save in the app itself, then say done again.
-
-        Memory runs ended as finished with nothing saved, an empty field, or the record in the wrong
-        container (davx5-3159, immich-4691, invoiceninja-234, etar-1686, grocy-778, 2026-12-29). The sheet
-        said to say done at once and open nothing to see what came out. That keeps a stored bug untouched,
-        and the run already ends by itself where the stored data shows the bug; what it loses is the run
-        where the save never happened. So done is held back once: reopen the record from its list, look at
-        the exact values and container, save or fix what is missing, and only then say done again. The
-        server is not read for this and no result is named: the agent looks at the app, as a user would."""
-        card = self.exact_card()
-        if not card and not self.operations:
-            return ""
-        unfinished = [op for i, op in enumerate(self.operations or ()) if i not in self.finished]
-        lines = ["NOT ACCEPTED yet: before this run can end, prove the save in the app itself. Go to the list "
-                 "the record belongs in and reopen it. Look at the exact values, the count and the container "
-                 "named below. If the record is missing, a field is empty, or it sits in another container, "
-                 "save it or fix that one thing now, then reopen it and look again. If it is there with those "
-                 "values, say done again. Do not make a second copy, and do not change a value that is "
-                 "already as named. A ticked box must show ticked, an uploaded file must show in the list "
-                 "(wait once and reopen if it is still processing), and every entry named below must be "
-                 "there in that count: a missing tick, file or entry is not done (nextcloud-deck-1720, "
-                 "paperless-mobile-120, 2026-12-30)."]
-        lines.append("Where the task goal names a different value from the values below, the goal value "
-                     "wins: look for the goal value in the record.")
-        if unfinished:
-            lines.append("Parts of the website's memory whose save this run has not shown yet: "
-                         + "; ".join(_portable(op.title) or "a part" for op in unfinished) + ".")
-        lines += card
-        return "\n".join(lines)
-
     def __call__(self, obs, stalled):
         if self.sheet:
             # The same text at every step. A line for the current screen was added here until 2026-12-22: each time it

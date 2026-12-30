@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from .llm_select import LlmSettings
 
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"
+RETRIES = 6  # ten tests at once can meet the rate limit; the SDK keeps the wait that the API asks for
+REPLY_SECONDS = 180.0
 _NO_CREDENTIALS = "Add ANTHROPIC_API_KEY=... to the .env file, or run `ant auth login`."
 T = TypeVar("T")
 
@@ -30,7 +32,7 @@ class ClaudeClient:
         self._anthropic = anthropic
         self._cfg = cfg
         try:
-            self._client = anthropic.Anthropic(default_headers=dict(cfg.headers) or None)
+            self._client = anthropic.Anthropic(default_headers=dict(cfg.headers) or None, max_retries=RETRIES, timeout=REPLY_SECONDS)
         except anthropic.CredentialsError as exc:
             # ANTHROPIC_CONFIG_DIR or ANTHROPIC_PROFILE points at a profile that does not exist.
             raise ConfigError(f"no Claude credentials were found. {_NO_CREDENTIALS}") from exc
@@ -78,7 +80,8 @@ class ClaudeClient:
         request: dict[str, Any] = {
             "model": self._cfg.model,
             "max_tokens": self._cfg.max_tokens,
-            "system": system,
+            # The instructions are the same at every step: kept by the API, they cost a tenth from the second step on.
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": user}],
             # Structured output: the reply is constrained to the decision schema.
             "output_config": {
@@ -96,7 +99,9 @@ class ClaudeClient:
             response = self._call(lambda: self._client.messages.create(**request))
 
         self._usage["calls"] += 1
-        self._usage["input_tokens"] += int(getattr(response.usage, "input_tokens", 0) or 0)
+        # All that was read, kept instructions included, as the other providers count it.
+        for kind in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"):
+            self._usage["input_tokens"] += int(getattr(response.usage, kind, 0) or 0)
         self._usage["output_tokens"] += int(getattr(response.usage, "output_tokens", 0) or 0)
 
         if response.stop_reason == "refusal":

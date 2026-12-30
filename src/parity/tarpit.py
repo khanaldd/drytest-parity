@@ -30,7 +30,6 @@ fault fixed on 2026-12-06. Scripted and replayed steps are never checked: they a
 from __future__ import annotations
 
 from collections import Counter, deque
-import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -40,8 +39,8 @@ WINDOW = 10  # steps looked back on for new screens
 WINDOW_NEW = 3  # at most this many new screens in WINDOW steps is a loop
 QUIET_AFTER_WARNING = 8  # steps without a new screen after the warning before the run is stopped
 NAVIGATION = ("type", "click", "select")  # actions on a control; press, scroll and back act on the screen
-PLAY_WORDS = re.compile(r"\b(?:play|resume playback|watch now)\b", re.I)
-DEAD_LIMIT = 2  # dead taps on one control before the next tap on it is refused
+DEAD_LIMIT = 2  # dead taps on one control of one form or dialog before the next tap on it is refused
+SAME_PLACE = 0.5  # this share of the named controls in common makes two screens the same place
 DEAD_DECAY_STEPS = 15  # a single dead tap is forgotten after this many steps; two dead taps stay capped
 
 
@@ -88,6 +87,21 @@ def control_of(observation: Observation, action: Action) -> tuple[str, str, int 
     return (target.role, wanted, next(i for i, e in enumerate(same) if e.id == target.id))
 
 
+def place_of(observation: Observation) -> tuple[frozenset, frozenset]:
+    """What tells one form or dialog from another: the names of its fields, and of all its controls."""
+    named = [(e.role, e.name.strip().casefold()) for e in observation.usable if e.name.strip()]
+    return frozenset(name for role, name in named if role == "textbox"), frozenset(named)
+
+
+def same_place(one: tuple[frozenset, frozenset], other: tuple[frozenset, frozenset]) -> bool:
+    """Whether two screens are the same form, dialog or page, also after it was left, scrolled or filled in."""
+    if one[0] != other[0]:
+        return False
+    if not one[1] or not other[1]:
+        return True  # a screen without names cannot be told from another
+    return len(one[1] & other[1]) >= SAME_PLACE * len(one[1] | other[1])
+
+
 class LoopGuard:
     def __init__(self, max_repeats: int = 3) -> None:
         if max_repeats < 2:
@@ -107,10 +121,22 @@ class LoopGuard:
         self.refusals = 0
         self.restarts = 0
         self._dead_scrolls: Counter[str] = Counter()  # scrolls in one direction that changed nothing, since progress
-        self._dead_plays = 0  # Play taps that changed nothing (findroid-406, 2026-12-29)
-        self._dead_play_at: int | None = None  # the step of the last dead Play tap, for the decay
-        self._dead_clicks: Counter[tuple[str, str, int | str]] = Counter()  # taps on one control, no change
-        self._dead_click_at: dict[tuple[str, str, int | str], int] = {}  # control -> step of its last dead tap
+        # Taps that changed nothing: (control, number of its form or dialog) -> how many, and the step of the last one
+        self._dead_clicks: Counter[tuple[Any, ...]] = Counter()
+        self._dead_click_at: dict[tuple[Any, ...], int] = {}
+        self._places: list[tuple[frozenset, frozenset]] = []
+
+    def _dead_key(self, observation: Observation, action: Action) -> tuple[Any, ...] | None:
+        """The tapped control in its form or dialog. "Save" of one form says nothing about "Save" of another."""
+        control = control_of(observation, action)
+        if control is None:
+            return None
+        here = place_of(observation)
+        number = next((i for i, place in enumerate(self._places) if same_place(place, here)), None)
+        if number is None:
+            number = len(self._places)
+            self._places.append(here)
+        return (control, number)
 
     @staticmethod
     def _key(observation: Observation, action: Action) -> tuple[Any, ...]:
@@ -130,24 +156,15 @@ class LoopGuard:
             return (f"REFUSED, not performed: scroll {action.direction or ''} has twice changed nothing since "
                     "the last new screen. Choose a different kind of step: tap the row or control itself, use "
                     "search or a filter, open the app's menu, or go back and come in another way.")
-        if action.type == "click" and self._dead_plays >= DEAD_LIMIT:
-            target = observation.element(action.element)
-            if target is not None and PLAY_WORDS.search(target.name or ""):
-                self.refusals += 1
-                return ("REFUSED, not performed: Play has twice changed nothing. "
-                        "Do not tap Play again yet. Try a different way: wait once for loading, use Download "
-                        "or the offline control if the task needs it, seek or open the item menu, or go back "
-                        "and reopen the item. Tap Play again only after the screen or the stored state changes.")
         if action.type == "click":
-            control = control_of(observation, action)
-            if control is not None and self._dead_clicks[control] >= DEAD_LIMIT:
-                # Same control tapped twice with no change, on any screen: a third
-                # tap is a loop, not progress (vicu-98 time picker, wger-1149 empty tap, findroid-406 Download,
-                # 2026-12-30). The same-screen repeat above only catches one screen; these runs moved between
-                # screens and kept tapping the dead control. Both arms, fair.
+            key = self._dead_key(observation, action)
+            if key is not None and self._dead_clicks[key] >= DEAD_LIMIT:
+                # Tapped twice in this form or dialog with no change: a third tap is a loop, not progress, also when
+                # the run went elsewhere in between, which the same-screen rule below does not see (2026-12-30). In
+                # another form the control of the same name is a different one and is not refused.
                 self.refusals += 1
-                name = control[1] or "unnamed"
-                return (f'REFUSED, not performed: tapping {control[0]} "{name}" has twice changed nothing. '
+                name = key[0][1] or "unnamed"
+                return (f'REFUSED, not performed: tapping {key[0][0]} "{name}" has twice changed nothing here. '
                         "Do not tap it again yet. Choose a different step: wait once for "
                         "loading, use another control or menu, type the value instead of tapping, or go back "
                         "and come in another way. Tap it again only after the screen or stored state changes.")
@@ -207,30 +224,18 @@ class LoopGuard:
         apart at the third tap and still had to be refused."""
         if action.type != "click":
             return
-        control = control_of(before, action)
-        target = before.element(action.element)
-        is_play = target is not None and bool(PLAY_WORDS.search(target.name or ""))
-        if changed:
-            if control is not None:
-                self._dead_clicks.pop(control, None)
-                self._dead_click_at.pop(control, None)
-            if is_play:
-                self._dead_plays = 0
-                self._dead_play_at = None
+        key = self._dead_key(before, action)
+        if key is None:
             return
-        if control is not None:
-            last = self._dead_click_at.get(control)
-            if (self._dead_clicks[control] < DEAD_LIMIT and last is not None
-                    and step - last > DEAD_DECAY_STEPS):
-                self._dead_clicks[control] = 0
-            self._dead_clicks[control] += 1
-            self._dead_click_at[control] = step
-        if is_play:
-            if (self._dead_plays < DEAD_LIMIT and self._dead_play_at is not None
-                    and step - self._dead_play_at > DEAD_DECAY_STEPS):
-                self._dead_plays = 0
-            self._dead_plays += 1
-            self._dead_play_at = step
+        if changed:
+            self._dead_clicks.pop(key, None)
+            self._dead_click_at.pop(key, None)
+            return
+        last = self._dead_click_at.get(key)
+        if self._dead_clicks[key] < DEAD_LIMIT and last is not None and step - last > DEAD_DECAY_STEPS:
+            self._dead_clicks[key] = 0
+        self._dead_clicks[key] += 1
+        self._dead_click_at[key] = step
 
     def record_dead(self, step: int, before: Observation, action: Action, changed: bool) -> None:
         """Note a step the test itself drove (a trail or known way step, loop.py by_test).
@@ -243,8 +248,6 @@ class LoopGuard:
         """The server's data changed (the step stored something): steps that did nothing may work now."""
         self._no_effect.clear()
         self._dead_scrolls.clear()
-        self._dead_plays = 0
-        self._dead_play_at = None
         self._dead_clicks.clear()
         self._dead_click_at.clear()
 
@@ -254,8 +257,6 @@ class LoopGuard:
         far, the warning and the window of recent steps are cleared, so that the way out gets its own chance."""
         self._recent_new.clear()
         self._dead_scrolls.clear()
-        self._dead_plays = 0
-        self._dead_play_at = None
         self._dead_clicks.clear()
         self._dead_click_at.clear()
         self._futile.clear()

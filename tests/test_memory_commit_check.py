@@ -1,9 +1,8 @@
-"""The guided run proves its save in the app before done stands (2026-12-29).
+"""What a guided run gets of the website's exact values, and when an app run's done is held back (2026-12-29).
 
-Memory runs ended as finished with nothing saved, an empty field, or the record in the wrong container
-(davx5-3159, immich-4691, invoiceninja-234, etar-1686, grocy-778), and stored another title or time than
-the website entered (vicu-98, fossify-1019, avocook-129). The exact values card and the done gate are
-the fix; a dead scroll is refused so a guided run cannot scroll its steps away (wger-1149).
+Memory runs stored another title or time than the website entered (vicu-98, fossify-1019, avocook-129): the exact values
+card is the fix. Until 2026-12-30 only the guided run was also made to reopen its record and mend it before done stood;
+that cost only that arm steps and could repair the reported bug, so now both arms get the same one question.
 """
 from helpers import FakeDriver, element, screen
 
@@ -38,16 +37,9 @@ def test_sheet_and_card_are_the_same_on_every_screen():
     assert any("EXACT VALUES" in line for line in g(obs, False))
 
 
-def test_commit_check_names_unfinished_parts_and_exact_values():
-    text = guide().commit_check()
-    assert "prove the save in the app itself" in text
-    assert "Create the event" in text and 'Title "Test date ab12"' in text
-    assert "say done again" in text
-
-
-def test_no_operations_no_card_no_check():
+def test_no_operations_no_card():
     g = ReportGuide([], [], report="the report", operations=[], sheet=["WEBSITE MEMORY"])
-    assert g.exact_card() == [] and g.commit_check() == ""
+    assert g.exact_card() == []
 
 
 class Agent:
@@ -69,30 +61,30 @@ class Agent:
         return {}
 
 
-def guided_run(kinds):
+def app_run(kinds, route):
     driver = FakeDriver()
     driver.platform = "android"
     policy = Agent(kinds)
     stats = {}
     result = run_steps(driver=driver, policy=policy, goal="the report", hints=[], limits=Limits(
         max_steps=12, max_stall=5, decision_retries=0), log=lambda line: None,
-        report_route=guide(), free_values=True, stats=stats)
+        report_route=route, free_values=True, stats=stats)
     return result, policy, stats
 
 
-def test_done_is_held_back_until_the_agent_goes_to_look():
-    # done (report check), done (commit check), done again at once (held back), look, look, done stands.
-    result, policy, stats = guided_run(["done", "done", "done", "click", "click", "done"])
-    assert result.status == COMPLETED
-    assert stats["commit_refusals"] == 2
-    assert any("prove the save in the app itself" in (text or "") for text in policy.feedbacks)
-    assert any("without going to look" in (text or "") for text in policy.feedbacks)
+def test_done_is_held_back_once_and_alike_in_both_arms():
+    said = []
+    for route in (None, guide()):
+        result, policy, _ = app_run(["done", "done"], route)
+        assert result.status == COMPLETED and len(result.steps) == 2
+        said.append(policy.feedbacks[-1])
+    assert said[0] == said[1] and "save it now" in said[0] and "do not repair it" in said[0]
 
 
-def test_done_stands_after_looking_once():
-    result, policy, stats = guided_run(["done", "done", "click", "click", "click", "done"])
-    assert result.status == COMPLETED
-    assert stats["commit_refusals"] == 1
+def test_nothing_tells_the_guided_run_to_mend_or_reopen():
+    from parity.report_hints import REPORTED
+    text = " ".join([REPORTED, *guide().exact_card()])
+    assert "reopen" not in text and "fix" not in text and "say done at once" in text
 
 
 def test_dead_scrolls_are_refused_with_a_different_way_on():
@@ -145,22 +137,6 @@ def test_exact_card_keeps_signin_and_newline_values_with_their_shape():
     assert 'Instructions "Cut the onions\\nCook for ten minutes" (one entry, newline inside it)' in card
 
 
-def test_looked_after_save_recognises_the_reopening():
-    from parity.loop import _looked_after_save
-    from parity.models import StepRecord
-
-    def step(i, kind, name=""):
-        return StepRecord(index=i, intent="", action={"type": kind},
-                          target={"role": "button", "name": name}, location="", changed=True)
-
-    # Save, back, reopen, scroll to look: the check has been done by the agent itself.
-    assert _looked_after_save([step(1, "type"), step(2, "click", "Save"), step(3, "click", "Back"),
-                               step(4, "click", "Onion soup"), step(5, "scroll")])
-    # Done straight from the form: no look yet.
-    assert not _looked_after_save([step(1, "type"), step(2, "click", "Save")])
-    assert not _looked_after_save([step(1, "click", "Save"), step(2, "click", "Back")])
-
-
 def test_unsaved_edit_form_holds_done_back():
     # etar-1686 shape: choice changed in an edit form, Save and Cancel showing, done without Save.
     from parity.loop import _unsaved_form
@@ -187,20 +163,6 @@ def test_untouched_new_form_holds_done_back():
     assert _unsaved_form(screen("/new", element(0, "button", "Save")), entered) == ""
 
 
-def test_dead_play_taps_are_refused_with_a_different_way_on():
-    # findroid-406 shape: Play tapped, screen never changed, tapped again later.
-    guard = LoopGuard(3)
-    play = Action("click", "play", element=0)
-    for step in (1, 2):
-        here = screen(f"/item-{step}", element(0, "button", "Play"))
-        assert guard.refuse(here, play) is None
-        guard.record(step, here, play, here, False)
-    refused = guard.refuse(screen("/item-3", element(0, "button", "Play")), play)
-    assert refused and "Play has twice changed nothing" in refused and "Download" in refused
-    guard.state_changed()
-    assert guard.refuse(screen("/item-3", element(0, "button", "Play")), play) is None
-
-
 def test_dead_clicks_on_one_control_are_refused_across_screens():
     # vicu-98, wger-1149, findroid-406, 2026-12-30: the run moved between screens and kept tapping a
     # control that changed nothing, so the same-screen repeat never fired.
@@ -218,84 +180,8 @@ def test_dead_clicks_on_one_control_are_refused_across_screens():
     assert guard.refuse(screen("/picker-3", element(0, "button", "")), tap) is None
 
 
-def test_commit_check_names_tick_upload_and_count():
-    text = guide().commit_check()
-    assert "ticked box must show ticked" in text and "uploaded file must show in the list" in text
-
-
-def test_exact_card_and_commit_check_say_the_goal_value_wins():
+def test_exact_card_says_the_goal_value_wins():
     # wger-1084: the website entered values that differ from the journey goal, and the card pushed the
     # app run towards the website values.
     card = "\n".join(guide().exact_card())
     assert "values the website entered" in card and "goal value wins" in card
-    assert "goal value wins" in guide().commit_check()
-
-
-class _ToggleDriver:
-    """Save and Nav always change the screen, so clicking around after a save looks like looking."""
-
-    platform = "android"
-
-    def __init__(self):
-        self.page = 0
-        self.title = ""
-
-    def observe(self):
-        return screen(f"/page-{self.page}", element(0, "textbox", "Title", value=self.title),
-                      element(1, "button", "Save"), element(2, "button", "Nav"),
-                      text=f"page {self.page}")
-
-    def act(self, action, observation):
-        if action.type == "type":
-            self.title = action.text or ""
-        self.page += 1
-
-    def crash_report(self):
-        return None
-
-
-class _ScriptAgent:
-    name = "llm"
-
-    def __init__(self, actions):
-        self.actions = list(actions)
-        self.feedbacks = []
-
-    def next_action(self, ctx):
-        self.feedbacks.append(ctx.feedback)
-        return self.actions.pop(0)
-
-    def usage(self):
-        return {}
-
-
-def _guided_toggle_run(operations):
-    actions = [Action("type", "title", element=0, text="Hi"), Action("click", "save", element=1),
-               Action("click", "look", element=2), Action("click", "look again", element=2),
-               Action("done", "done", reason="done"), Action("done", "done", reason="done"),
-               Action("done", "done", reason="done"), Action("done", "done", reason="done")]
-    policy = _ScriptAgent(actions)
-    stats = {}
-    route = ReportGuide([], [], report="the report", operations=operations,
-                        sheet=["WEBSITE MEMORY", "1. a line"])
-    result = run_steps(driver=_ToggleDriver(), policy=policy, goal="the report", hints=[],
-                       limits=Limits(max_steps=12, max_stall=5, decision_retries=0),
-                       log=lambda line: None, report_route=route, free_values=True, stats=stats)
-    return result, policy, stats
-
-
-def test_done_after_clicking_around_is_held_back_when_the_card_names_a_tick():
-    # nextcloud-deck-1720 and paperless-mobile-120: two changed clicks after the save let done pass
-    # without reopening the record to see the tick or the file.
-    operations = [Operation("Tick the card", (("Tick", "done"),), (), ())]
-    result, policy, stats = _guided_toggle_run(operations)
-    assert result.status == COMPLETED
-    assert stats["commit_refusals"] == 2
-    assert any("prove the save in the app itself" in (text or "") for text in policy.feedbacks)
-
-
-def test_done_after_looking_passes_for_a_plain_value_form():
-    operations = [Operation("Create the event", (("Title", "Hi"),), (), ())]
-    result, _policy, stats = _guided_toggle_run(operations)
-    assert result.status == COMPLETED
-    assert stats.get("commit_refusals", 0) == 0

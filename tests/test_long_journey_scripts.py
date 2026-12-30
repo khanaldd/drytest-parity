@@ -722,4 +722,11 @@ def test_an_account_that_does_not_answer_is_left_for_another(monkeypatch):
     self.take_account(gateways, used, "grocy-758", 1, "memory")
     assert used[-1] == (gateways[0], "8788") and waited == [run_long_journeys.SILENT_PAUSE_S]
     assert MODEL_LOST.search("journey ended: policy_error (no reply from http://muse:8781/v1: HTTP 502: The Muse chat box is blocked")
+    # A hosted API that refuses for its own reasons says nothing about the arm; a wrong reply of the model does.
+    assert MODEL_LOST.search("journey ended: policy_error (the 'compatible' rate limit or quota was exceeded: slow down")
+    assert MODEL_LOST.search("journey ended: policy_error ('compatible' API error 402: insufficient credit")
+    assert MODEL_LOST.search("journey ended: policy_error (Claude rejected the request: Your credit balance is too low")
+    assert MODEL_LOST.search("journey ended: policy_error (Claude API error 529: Overloaded")
+    assert not MODEL_LOST.search("journey ended: policy_error (Claude declined to answer this step")
+    assert not MODEL_LOST.search("journey ended: policy_error (no valid decision after 3 attempts at step 1: API error 402")
     assert MODEL_LOST.search("error: could not connect to http://muse:8781/v1; is the service running and the address right?")

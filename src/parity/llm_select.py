@@ -219,7 +219,8 @@ def resolve_llm(cfg: LlmConfig, env: Mapping[str, str]) -> LlmSettings:
     return LlmSettings(
         provider=provider, kind=preset.kind, model=model, base_url=base_url, key_env=preset.key_env,
         key_required=preset.key_required, effort=effort, max_tokens=max_tokens,
-        refusal_fallback=cfg.refusal_fallback, structured=structured, temperature=temperature,
+        # Haiku has no fallback model, and another model must never decide a step of a comparison unseen.
+        refusal_fallback=cfg.refusal_fallback and "haiku" not in model, structured=structured, temperature=temperature,
         reasoning=reasoning, headers=headers, request_id=request_id, sidechat=sidechat,
         compact_repeat=compact_repeat,
     )

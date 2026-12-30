@@ -45,7 +45,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 _RUN_FOLDER = re.compile(r"Run folder: .*[\\/](run\d+)\s*$", re.M)
 JOURNEY_RESULT = re.compile(r"\[(?:web|android)\] \S+  RESULT  (?!SETUP)\S")
 # A run that ended because the model went away (its gateway stopped answering, the PC slept), whatever the agent had done.
-MODEL_LOST = re.compile(r"journey ended: policy_error \(no reply from |Muse report isolation failure|could not connect to http\S+; is the service")
+# Neither is a hosted API that refuses for its own reasons: its rate limit, credit that is used up (402), an error of its own.
+MODEL_LOST = re.compile(r"journey ended: policy_error \((?:no reply from |the '\S+' rate limit or quota was exceeded|'\S+' API error \d"
+                        r"|the Claude rate limit was still exceeded|Claude API error \d|could not reach the Claude API|Claude rejected the request)|Muse report isolation failure|could not connect to http\S+; is the service")
 ACCOUNT_WAIT_S = 3 * 3600  # so long a run waits for a Muse account
 SILENT_PAUSE_S = 60  # before accounts that did not answer are tried again
 REROUTES = 3  # so many other Muse accounts are tried for one run whose account failed
