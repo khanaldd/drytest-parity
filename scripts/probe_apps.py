@@ -270,12 +270,23 @@ def talk(p, n):
 STEPS = {"jtx-1973": (None, jtx), "etar-2273": (etar_prepare, etar), "readyou-1059": (None, readyou), "shiori-48": (shiori_prepare, shiori),
          "nextcloud-talk-5956": (talk_prepare, talk)}[CASE]
 
-subprocess.Popen(["emulator", "-avd", "parity", "-no-window", "-no-audio", "-no-boot-anim", "-gpu", "swiftshader_indirect"],
-                 stdout=open(OUT / "emulator.log", "w"), stderr=subprocess.STDOUT)
-for _ in range(200):
-    if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
-        break
-    time.sleep(3)
+def boot():
+    """The phone, started after adb has made its key: one started at the same time refused every command ("unauthorized")."""
+    sh("adb", "start-server")
+    for turn in range(3):
+        phone = subprocess.Popen(["emulator", "-avd", "parity", "-no-window", "-no-audio", "-no-boot-anim", "-gpu", "swiftshader_indirect"],
+                                 stdout=open(OUT / f"emulator-{turn}.log", "w"), stderr=subprocess.STDOUT)
+        end = time.monotonic() + 240
+        while time.monotonic() < end:
+            if adb("shell", "getprop", "sys.boot_completed", timeout=15).strip() == "1":
+                return
+            time.sleep(3)
+        print("the phone did not start:", adb("devices")[-200:], flush=True)
+        phone.kill(); sh("adb", "kill-server"); time.sleep(5); sh("adb", "start-server")
+    sys.exit("no phone")
+
+
+boot()
 time.sleep(20)
 apk = fetch(case["apk"], "/tmp/app.apk")
 for _ in range(4):
@@ -303,7 +314,7 @@ for t in (1, 2):
     (OUT / f"try{t}-end.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
     trace = hide(crash_text())
     (OUT / f"try{t}-crash.txt").write_text(trace, encoding="utf-8")
-    if not trace:
+    if not trace or PKG == "me.ash.reader":  # Read You shows a page of its own for a crash and names the cause only in the log
         (OUT / f"try{t}-log.txt").write_text(hide(adb("logcat", "-d", "-v", "brief", "*:W"))[-200000:], encoding="utf-8")
     row |= {"crash": bool(trace), "exception": re.findall(r"(?m)^E/AndroidRuntime\(\s*\d+\): ((?:Caused by: )?[\w.$]+(?:Exception|Error)[^\n]*)", trace)[:3]}
     print("ROW", json.dumps(row)[:1500], flush=True)
