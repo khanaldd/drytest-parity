@@ -108,6 +108,21 @@ def test_a_run_whose_save_shows_only_later_still_gives_hints():
     assert report_hints.website_steps(record(steps=steps[2:], status="completed")) == []
 
 
+def test_a_finished_run_that_saved_nothing_still_tells_what_it_chose():
+    """kitshn-352, 2026-12-30: the run was cut off at its password, and the app run made a recipe that was there already."""
+    steps = [step(1, "Enter the password", "type", "<<password>>", "Password*"), step(2, "Sign in", name="Sign In"),
+             step(3, "Open the recipe selector", name="Recipe"), step(4, "Select the available recipe", name="Parity Stew"),
+             step(5, "Look at the selection it offers", name="Parity Stew"), step(6, "Finished", "done")]
+    assert report_hints.website_steps(record(steps=steps, status="completed")) == []  # it only opened things
+    steps[3].target["role"] = "option"
+    finished = record(steps=steps, status="completed")
+    assert [row["intent"] for row in report_hints.website_steps(finished)] == ["Open the recipe selector", "Select the available recipe"]
+    assert "(this agent saved nothing)" in report_hints.prepare(Client(lists([], there=["the recipe Parity Stew"])), finished)["prompt"]
+    assert report_hints.website_memory(finished) == "full"
+    stuck = [row["intent"] for row in report_hints.website_steps(record(steps=steps, status="stalled"))]
+    assert stuck == ["Open the recipe selector", "Select the available recipe", "Look at the selection it offers"]
+
+
 def test_a_website_run_that_leaves_nothing_says_so_to_the_app_run(monkeypatch):
     from parity.orchestrator import usable_guide
 

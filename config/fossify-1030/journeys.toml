@@ -1,0 +1,17 @@
+# The goal is the task of the report, without the symptom. In report mode both agents get the bug report (bug-report.txt).
+
+[[journey]]
+id = "new-event"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendar '{calendar}' is there already: use it, and never make one of your own."
+# What the app's runs are told instead: the app has no account.
+signin_app = "No sign-in is needed: the app is newly installed and keeps its events on the phone, as the reporter's does. Leave its settings as they are."
+start_path = "/index.php/apps/calendar/"
+goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. Then create an event 'Dentist {run_tag}' in the calendar '{calendar}' for tomorrow from 10:00 to 11:00."
+probes = [
+  { probe = "events", args = { calendar = "{calendar}" } },
+]
+expect = [
+  { probe = "events", path = "0.summary", equals = "Dentist {run_tag}" },
+]

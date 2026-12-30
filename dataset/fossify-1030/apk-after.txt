@@ -1,0 +1,14 @@
+File:          calendar-19-foss-release.apk
+URL:           https://github.com/FossifyOrg/Calendar/releases/download/1.10.2/calendar-19-foss-release.apk
+Package:       org.fossify.calendar   (manifest parsed from the downloaded file)
+Version:       1.10.2   versionCode 19   (manifest parsed from the downloaded file)
+Target SDK:    36 (not affected by Android 17's local network rule in itself: the app opens no socket; DAVx5 does the sync)
+Min SDK:       26
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          8753316 bytes
+SHA-256:       8754e2adbe0368b99fa5e58d0d2e8a140d9d8763f87dcdde2b279ac94f04caca
+Signer:        UNVERIFIED: the project's GitHub APKs carry scheme v2/v3 signatures only (no JAR signature, and no apksigner in this environment), so no certificate fingerprint could be read; both APKs come from the project's own GitHub releases
+Checked:       2026-12-09, by downloading the file over HTTPS
+Local copy:    %LOCALAPPDATA%\parity\apk\bugs\org.fossify.calendar\calendar-19-foss-release.apk
+Released:      2026-02-04 (https://github.com/FossifyOrg/Calendar/releases/tag/1.10.2)
+Why this version: the first release with the fix: "Fixed crash in event editor when CalDAV sync is disabled (#1024)"

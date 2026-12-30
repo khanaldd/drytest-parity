@@ -1,0 +1,12 @@
+File:          calendar-18-foss-release.apk
+URL:           https://github.com/FossifyOrg/Calendar/releases/download/1.10.1/calendar-18-foss-release.apk
+Package:       org.fossify.calendar   (read from the file)
+Version:       1.10.1   versionCode 18   (read from the file)
+Target SDK:    36
+Min SDK:       26
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          8753316 bytes
+SHA-256:       664f3cdff0090a1bc15682bc4f92f8d8beefe1b596d5908eeb75897c20633f9f (the same as GitHub's)
+Checked:       2026-12-30, by downloading the file over HTTPS
+Released:      2026-02-03 (https://github.com/FossifyOrg/Calendar/releases/tag/1.10.1)
+Why this version: the reporter's version ("1.10.1"); its own release notes say "This version is crashing"

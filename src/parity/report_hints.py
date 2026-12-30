@@ -300,18 +300,27 @@ def _one_line(text: str) -> str:
     return _ADDRESS.sub("(a web address)", " / ".join(" ".join(line.split()) for line in text.splitlines() if line.strip()))
 
 
+def _signs_in(step: Any) -> bool:
+    return bool(_AUTH.search(str((step.target or {}).get("name") or "")) or _AUTH.search(step.intent))
+
+
 def website_steps(record: RunRecord, folder: Path | None = None) -> list[dict[str, str]]:
     """The website agent's own steps up to its last save, without sign-in, failed steps and its closing words.
     `folder`: the run's evidence, for what the pages showed."""
     last = max((n for n, step in enumerate(record.steps) if step.stored and not step.error), default=-1)
     if last < 0:
         # What the run saved can show up only later, or in another service (Trackhop's sync), and a run that got stuck has
-        # shown what it met until then: its steps up to the last entry or save.
-        last = max((n for n, step in enumerate(record.steps) if not step.error and (
+        # shown what it met until then: its steps up to the last entry or save. The sign-in is none of them: a run that chose
+        # a recipe that was there and saved nothing was cut off at its password, and the app run made a recipe of its own
+        # for forty steps (kitshn-352, 2026-12-30).
+        last = max((n for n, step in enumerate(record.steps) if not step.error and not _signs_in(step) and (
             step.action.get("type") in ("type", "select")
             or step.action.get("type") == "click" and _SAVE.match(str((step.target or {}).get("name") or "")))), default=-1)
     if last < 0 and record.status != "completed":
         last = len(record.steps) - 1  # it entered nothing: where it went is all it found out
+    elif last < 0:  # what a finished run only looked at may be the result; what it chose from a list was there before
+        last = max((n for n, step in enumerate(record.steps) if not step.error and not _signs_in(step)
+                    and step.action.get("type") == "click" and (step.target or {}).get("role") in _PICKED), default=-1)
     facts = _page_facts(record, folder, last) if folder is not None else {}
     rows = []
     for step in record.steps[: last + 1]:
@@ -485,7 +494,7 @@ def prepare(client: Any, record: RunRecord, folder: Path | None = None) -> dict[
     # The test's own note about the code in names is not part of the report.
     report = _own(record.goal.split("\n\nTEST NOTES:", 1)[0], record.run_tag, ready)
     rows = [{key: _own(value, record.run_tag, ready) for key, value in row.items()} for row in rows]
-    unfinished = ("" if record.status == "completed" or any(step.stored for step in record.steps)
+    unfinished = ("" if any(step.stored for step in record.steps) else " (this agent saved nothing)" if record.status == "completed"
                   else " (this agent did not get to the end and saved nothing)")
     prompt = f"REPORT\n{report}\n\nWEBSITE STEPS{unfinished}\n" + "\n".join(
         f'{n}. {row["intent"]}' + (f' [control "{row["control"]}"]' if row["control"] else "")
