@@ -132,7 +132,7 @@ def find(xml, words):
 
 
 def run_step(xml, step, trial, idx):
-    if step and step[0] in ("tap", "longtap", "longtapxy", "text", "key", "wait", "swipe", "swipexy", "rotate", "tapxy", "clear", "field", "fieldclear"):
+    if step and step[0] in ("tap", "longtap", "longtapxy", "text", "key", "wait", "swipe", "swipexy", "rotate", "tapxy", "clear", "field", "fieldclear", "fieldchunk"):
         kind, rest = step[0], step[1:]
     else:
         kind, rest = "tap", step
@@ -158,6 +158,16 @@ def run_step(xml, step, trial, idx):
         # adb input text: spaces as %s
         type_text(rest[0])
         hit = "text"
+    elif kind == "fieldchunk":
+        found = find(xml, [str(rest[0])]) if rest[0] else None
+        if found:
+            hit, x, y = found
+            sh("adb", "shell", "input", "tap", str(x), str(y))
+            time.sleep(1)
+            value = fill(rest[1])
+            for i in range(0, len(value), 24):
+                type_text(value[i:i + 24])
+                time.sleep(0.6)
     elif kind in ("field", "fieldclear"):
         found = find(xml, [str(rest[0])]) if rest[0] else None
         if found:
@@ -166,10 +176,13 @@ def run_step(xml, step, trial, idx):
             time.sleep(1)
             if kind == "fieldclear":
                 sh("adb", "shell", "input", "keycombination", "KEYCODE_CTRL_LEFT", "KEYCODE_A")
+                time.sleep(0.5)
                 sh("adb", "shell", "input", "keyevent", "KEYCODE_DEL")
+                time.sleep(0.5)
                 sh("adb", "shell", "input", "keyevent", "KEYCODE_MOVE_END")
                 for _ in range(12):
                     sh("adb", "shell", "input", "keyevent", "KEYCODE_DEL")
+                    time.sleep(0.3)
             type_text(rest[1])
     elif kind == "key":
         sh("adb", "shell", "input", "keyevent", str(rest[0]))
@@ -360,7 +373,8 @@ def grocy_seed(name, amount, break_what):
             unit_id = json.loads(text)["created_object_id"]
             code, text = http("POST", cfg["website_url"] + "/api/objects/products",
                 {"name": name, "location_id": fridge["id"], "qu_id_purchase": unit_id,
-                 "qu_id_stock": unit_id, "qu_factor_purchase_to_stock": 1}, grocy_headers())
+                 "qu_id_stock": unit_id, "qu_id_consume": unit_id, "qu_id_price": unit_id,
+                 "qu_factor_purchase_to_stock": 1}, grocy_headers())
             pid = json.loads(text)["created_object_id"]
             http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
                  {"amount": amount, "best_before_date": "2999-12-31", "location_id": fridge["id"]},
@@ -379,6 +393,8 @@ def grocy_seed(name, amount, break_what):
             product = dict(product)
             product["qu_id_stock"] = unit_id
             product["qu_id_purchase"] = unit_id
+            product["qu_id_consume"] = unit_id
+            product["qu_id_price"] = unit_id
             http("PUT", f"{cfg['website_url']}/api/objects/products/{pid}", product, grocy_headers())
             http("DELETE", f"{cfg['website_url']}/api/objects/quantity_units/{unit_id}",
                  headers=grocy_headers())
@@ -415,7 +431,7 @@ def notes_share_path():
     names = re.findall(r"<d:href>([^<]+)</d:href>", text)
     for href in names:
         name = urllib.parse.unquote(href.rstrip("/").split("/")[-1])
-        if name.startswith("Parity share note"):
+        if name.startswith("Parity proof note"):
             HOOK_STATE["notes_path"] = "/Notes/" + name
             print("notes share path", HOOK_STATE["notes_path"], flush=True)
             return HOOK_STATE["notes_path"]
@@ -432,10 +448,39 @@ def notes_shares():
     return [s for s in data if str(s.get("share_type")) == "3"]
 
 
+def firefly_headers():
+    return {"Authorization": "Bearer " + SECRETS["token"],
+            "Accept": "application/json", "Content-Type": "application/json"}
+
+def firefly_proof_ids():
+    code, text = http("GET", cfg["website_url"] + "/api/v1/transactions?limit=100",
+                      headers=firefly_headers())
+    ids = []
+    if code == 200:
+        for row in json.loads(text).get("data", []):
+            txs = row.get("attributes", {}).get("transactions", [])
+            if any(t.get("description") == "Proof218" for t in txs):
+                ids.append(row["id"])
+    print("firefly probe ids", code, ids, flush=True)
+    return ids
+
 def hook_seed(trial):
     try:
         if BUG == "nextcloud-deck-1953":
             deck_set_title("Parity colour card")
+            board_id, stack_id, card = deck_card()
+            code, text = http("POST",
+                f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/comments",
+                {"message": "Proof comment"}, basic_headers())
+            print("deck comment seed", code, flush=True)
+            card = dict(card)
+            card["owner"] = SECRETS["username"]
+            tomorrow = datetime.date.today() + datetime.timedelta(days=1)
+            card["duedate"] = tomorrow.isoformat() + "T10:00:00+00:00"
+            code, text = http("PUT",
+                f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}",
+                card, basic_headers())
+            print("deck duedate seed", code, flush=True)
         elif BUG == "nextcloud-deck-1786":
             board_id, stack_id, card = deck_card()
             code, text = http("GET",
@@ -448,24 +493,35 @@ def hook_seed(trial):
             import base64 as _b64
             jpeg = _b64.b64decode("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==")
             sh("adb", "shell", "mkdir", "-p", "/sdcard/Pictures")
+            sh("adb", "shell", "rm", "-f", "/sdcard/Pictures/proof-*.jpg")
             for suffix in ("a", "b"):
                 local = pathlib.Path(f"/tmp/proof-{suffix}-{trial}.jpg")
-                local.write_bytes(jpeg * 40)
+                comment = b"\xff\xfe\x00\x06" + suffix.encode() * 2 + str(trial).encode() * 2
+                local.write_bytes(jpeg[:-2] + comment + jpeg[-2:])
                 sh("adb", "push", str(local), f"/sdcard/Pictures/proof-{suffix}-{trial}.jpg")
-            sh("adb", "shell", "am", "broadcast", "-a",
-               "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/")
+                sh("adb", "shell", "am", "broadcast", "-a",
+                   "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+                   "-d", f"file:///sdcard/Pictures/proof-{suffix}-{trial}.jpg")
+            time.sleep(5)
         elif BUG == "grocy-959":
             HOOK_STATE["grocy"] = grocy_seed("Proof959", 2, "location")
         elif BUG == "grocy-833":
             HOOK_STATE["grocy"] = grocy_seed("Proof833", 6, "unit")
         elif BUG == "nextcloud-notes-3469":
+            HOOK_STATE.pop("notes_path", None)
             code, text = http("GET", cfg["website_url"] + "/index.php/apps/notes/api/v1/notes",
                               headers=basic_headers())
             notes = json.loads(text) if code == 200 else []
-            if not any(n.get("title") == "Parity share note" for n in notes):
+            for n in notes:
+                if n.get("title") == "Parity share note":
+                    code, text = http("DELETE",
+                        cfg["website_url"] + f"/index.php/apps/notes/api/v1/notes/{n['id']}",
+                        headers=basic_headers())
+                    print("notes old seed delete", code, flush=True)
+            if not any(n.get("title") == "Parity proof note" for n in notes):
                 code, text = http("POST", cfg["website_url"] + "/index.php/apps/notes/api/v1/notes",
-                    {"title": "Parity share note",
-                     "content": "Parity share note\nShare link proof body.",
+                    {"title": "Parity proof note",
+                     "content": "Parity proof note\nProof body.",
                      "category": "", "favorite": False}, basic_headers())
                 print("notes seed create", code, flush=True)
             else:
@@ -476,15 +532,45 @@ def hook_seed(trial):
                     headers=basic_headers())
                 print("notes share delete", share["id"], code, flush=True)
         elif BUG == "paperless-433":
+            for query in ("title__icontains=Proof433", "original_filename__icontains=proof-large"):
+                code, text = http("GET",
+                    cfg["website_url"] + f"/api/documents/?page_size=100&{query}",
+                    headers=basic_headers())
+                docs = json.loads(text).get("results", []) if code == 200 else []
+                for doc in docs:
+                    code, text = http("DELETE",
+                        cfg["website_url"] + f"/api/documents/{doc['id']}/",
+                        headers=basic_headers())
+                    print("paperless old doc delete", doc["id"], code, flush=True)
             big = pathlib.Path("/tmp/proof-large.pdf")
             if not big.exists() or big.stat().st_size < 80_000_000:
+                stream = b"BT /F1 24 Tf 72 720 Td (Proof433) Tj ET\n%" + b"0" * 80_000_000 + b"\n"
+                objs = [
+                    b"<< /Type /Catalog /Pages 2 0 R >>",
+                    b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                    b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+                    b"/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+                    b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"endstream",
+                    b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+                ]
                 with open(big, "wb") as fh:
-                    fh.write(b"%PDF-1.4\n% Proof433\n")
-                    fh.write(b"0" * 80_000_000)
-                    fh.write(b"\n%%EOF\n")
+                    fh.write(b"%PDF-1.4\n")
+                    offsets = []
+                    for i, body in enumerate(objs, 1):
+                        offsets.append(fh.tell())
+                        fh.write(str(i).encode() + b" 0 obj\n" + body + b"\nendobj\n")
+                    xref = fh.tell()
+                    fh.write(b"xref\n0 6\n0000000000 65535 f \n")
+                    for off in offsets:
+                        fh.write(("%010d 00000 n \n" % off).encode())
+                    fh.write(b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"
+                             + str(xref).encode() + b"\n%%EOF\n")
             sh("adb", "shell", "mkdir", "-p", "/sdcard/Download")
             sh("adb", "push", str(big), "/sdcard/Download/proof-large.pdf", timeout=300)
-            print("paperless large pdf pushed", flush=True)
+            sh("adb", "shell", "am", "broadcast", "-a",
+               "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+               "-d", "file:///sdcard/Download/proof-large.pdf")
+            print("paperless large pdf pushed", big.stat().st_size, flush=True)
         elif BUG == "k9-8606":
             import imaplib
             box = imaplib.IMAP4("127.0.0.1", 16313)
@@ -499,6 +585,12 @@ def hook_seed(trial):
                 except Exception as e:
                     print("k9 seed clean", folder, e, flush=True)
             box.logout()
+        elif BUG == "firefly-218":
+            for tid in firefly_proof_ids():
+                code, text = http("DELETE",
+                    cfg["website_url"] + f"/api/v1/transactions/{tid}",
+                    headers=firefly_headers())
+                print("firefly old transaction delete", tid, code, flush=True)
         elif BUG == "fossify-1030":
             cal = f"calproof{trial}"
             HOOK_STATE["cal"] = cal
@@ -522,7 +614,8 @@ def hook_probe(trial, phase):
             code, text = http("GET",
                 f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
                 headers=basic_headers())
-            names = sorted(a.get("data") or a.get("name") or "" for a in json.loads(text))
+            names = sorted((a.get("data") or a.get("name") or "").split("/")[-1]
+                           for a in json.loads(text))
             print("deck attachments probe", phase, names, flush=True)
             want = [f"proof-a-{trial}.jpg", f"proof-b-{trial}.jpg"]
             return names != want if phase == "app" else names == want
@@ -539,10 +632,13 @@ def hook_probe(trial, phase):
             print("notes probe", phase, "public shares", len(shares), flush=True)
             return len(shares) == 0 if phase == "app" else len(shares) >= 1
         if BUG == "paperless-433":
-            code, text = http("GET", cfg["website_url"] + "/api/documents/?page_size=100&title__icontains=Proof433",
-                              headers=basic_headers())
-            count = json.loads(text).get("count", 0) if code == 200 else -1
-            print("paperless probe", phase, code, count, flush=True)
+            count = 0
+            for query in ("title__icontains=Proof433", "original_filename__icontains=proof-large"):
+                code, text = http("GET",
+                    cfg["website_url"] + f"/api/documents/?page_size=100&{query}",
+                    headers=basic_headers())
+                count = max(count, json.loads(text).get("count", 0) if code == 200 else -1)
+            print("paperless probe", phase, count, flush=True)
             return count == 0 if phase == "app" else count >= 1
         if BUG == "k9-8606":
             import imaplib
@@ -558,6 +654,10 @@ def hook_probe(trial, phase):
                     pass
             box.logout()
             print("k9 probe", phase, "draft", found, flush=True)
+            return (not found) if phase == "app" else found
+        if BUG == "firefly-218":
+            found = bool(firefly_proof_ids())
+            print("firefly probe", phase, found, flush=True)
             return (not found) if phase == "app" else found
         if BUG == "fossify-1030":
             adapter = cfg["website_url"].replace(":9253", ":9256")
@@ -577,24 +677,19 @@ def hook_website(trial):
         if BUG == "nextcloud-deck-1786":
             board_id, stack_id, card = deck_card()
             ok = True
+            jpeg = base64.b64decode("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==")
             for suffix in ("a", "b"):
                 boundary = "----drytestproof"
                 fname = f"proof-{suffix}-{trial}.jpg"
-                body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"type\"\r\n\r\ndeck_file\r\n"
+                body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"type\"\r\n\r\nfile\r\n"
                         f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{fname}\"\r\n"
-                        "Content-Type: image/jpeg\r\n\r\n").encode() + b"\xff\xd8\xff\xe0proof" + f"\r\n--{boundary}--\r\n".encode()
+                        "Content-Type: image/jpeg\r\n\r\n").encode() + jpeg + f"\r\n--{boundary}--\r\n".encode()
                 headers = basic_headers()
                 headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
                 code, text = http("POST",
                     f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
                     body, headers)
                 print("deck attachment upload", fname, code, text[:200], flush=True)
-                if code not in (200, 201, 204):
-                    body2 = body.replace(b"deck_file", b"file")
-                    code, text = http("POST",
-                        f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
-                        body2, headers)
-                    print("deck attachment upload deck_file", fname, code, text[:200], flush=True)
                 ok = ok and code in (200, 201, 204)
             return ok
         if BUG in ("grocy-959", "grocy-833"):
@@ -607,10 +702,15 @@ def hook_website(trial):
                 code, text = http("PUT", f"{cfg['website_url']}/api/objects/products/{pid}",
                                   product, grocy_headers())
                 print("grocy repair unit", code, flush=True)
-            code, text = http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/consume",
-                {"amount": 1, "transaction_type": "consume", "spoiled": False,
-                 "location_id": fridge_id}, grocy_headers())
-            print("grocy website consume", code, flush=True)
+            code = 0
+            for attempt in range(2):
+                code, text = http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/consume",
+                    {"amount": 1, "transaction_type": "consume", "spoiled": False,
+                     "location_id": fridge_id}, grocy_headers())
+                print("grocy website consume", attempt, code, flush=True)
+                if code in (200, 201, 204):
+                    break
+                time.sleep(5)
             return code in (200, 201, 204)
         if BUG == "nextcloud-notes-3469":
             headers = basic_headers()
@@ -632,7 +732,10 @@ def hook_website(trial):
             headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
             code, text = http("POST", cfg["website_url"] + "/api/documents/post_document/", body, headers)
             print("paperless website upload", code, text[:160], flush=True)
-            time.sleep(20)
+            for _ in range(12):
+                if hook_probe(trial, "web"):
+                    return True
+                time.sleep(10)
             return code in (200, 201, 202, 204)
         if BUG == "k9-8606":
             import imaplib, email.message
@@ -655,6 +758,15 @@ def hook_website(trial):
             box.logout()
             print("k9 website draft append", ok, flush=True)
             return ok
+        if BUG == "firefly-218":
+            today = datetime.date.today().isoformat()
+            code, text = http("POST", cfg["website_url"] + "/api/v1/transactions",
+                {"transactions": [{"type": "withdrawal", "date": today,
+                  "amount": "12", "description": "Proof218",
+                  "source_name": "Checking", "destination_name": "Grocery Store"}]},
+                firefly_headers())
+            print("firefly website create", code, text[:200], flush=True)
+            return code in (200, 201, 204)
         if BUG == "fossify-1030":
             tomorrow = datetime.date.today() + datetime.timedelta(days=1)
             day = tomorrow.strftime("%Y%m%d")
@@ -675,6 +787,9 @@ def hook_website(trial):
         print("hook website failed", BUG, e, flush=True)
     return False
 
+_, pkg_info = sh("adb", "shell", "dumpsys", "package", cfg["package"])
+summary["version"] = [ln.strip() for ln in pkg_info.splitlines()
+                      if "versionName" in ln or "versionCode" in ln][:2]
 results = []
 for trial in range(1, 4):
     hook_seed(trial)
@@ -707,6 +822,9 @@ for trial in range(1, 4):
     _, crash = sh("adb", "logcat", "-b", "crash", "-d", "-v", "threadtime")
     (out / f"trial{trial}-crash.txt").write_text(crash)
     crashed = "FATAL EXCEPTION" in crash and cfg["package"] in crash
+    if "Oops! Something went wrong" in xml:
+        crashed = True
+        print(trial, "oops error screen counts as crash", flush=True)
     if cfg.get("exception"):
         crashed = crashed and cfg["exception"] in crash
     app_state = hook_probe(trial, "app")

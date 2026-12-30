@@ -22,10 +22,6 @@
     2
    ],
    [
-    "tap",
-    "Login with email"
-   ],
-   [
     "wait",
     3
    ],
@@ -81,8 +77,9 @@
     2
    ],
    [
-    "tap",
-    "Expense Tab 8 of 8"
+    "tapxy",
+    968,
+    273
    ],
    [
     "wait",
@@ -90,9 +87,7 @@
    ],
    [
     "tap",
-    "+",
-    "New Expense",
-    "Add"
+    "New Expense"
    ],
    [
     "wait",
@@ -146,16 +141,14 @@
     "tap",
     "Use photo",
     "OK",
-    "Save",
-    "Done",
-    "Check"
+    "Done"
    ],
    [
     "wait",
     5
    ]
   ],
-  "blocker": "round 9: Expense tab exact tap, new expense camera; website upload not scripted",
+  "blocker": "round 10: Expense tab coords, New Expense only, camera; website upload not scripted",
   "grant": [
    "android.permission.CAMERA"
   ],
@@ -220,38 +213,16 @@
     "Upload"
    ],
    [
-    "wait",
-    4
-   ],
-   [
     "tap",
-    "Gallery"
+    "Files"
    ],
    [
     "wait",
     5
    ],
    [
-    "tap",
-    "Dismiss"
-   ],
-   [
-    "wait",
-    2
-   ],
-   [
-    "longtapxy",
-    179,
-    1450
-   ],
-   [
-    "wait",
-    3
-   ],
-   [
-    "tapxy",
-    540,
-    1450
+    "longtap",
+    "proof-a"
    ],
    [
     "wait",
@@ -259,26 +230,24 @@
    ],
    [
     "tap",
-    "Done",
+    "proof-b"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Open",
     "Select",
-    "Upload",
-    "OK"
+    "Done"
    ],
    [
     "wait",
-    3
-   ],
-   [
-    "tapxy",
-    975,
-    140
-   ],
-   [
-    "wait",
-    8
+    10
    ]
   ],
-  "blocker": "round 9: photo grid long tap and second photo tap; website upload deck_file",
+  "blocker": "round 10: Files multi select two photos; website upload type file, signature scripted",
   "website_url": "http://127.0.0.1:12400",
   "nextcloud_account": true,
   "exception": "IllegalStateException",
@@ -378,21 +347,9 @@
     4
    ],
    [
-    "tap",
-    "Documents"
-   ],
-   [
-    "wait",
-    4
-   ],
-   [
-    "wait",
-    15
-   ],
-   [
     "tapxy",
-    960,
-    2000
+    540,
+    2232
    ],
    [
     "wait",
@@ -401,6 +358,7 @@
    [
     "tap",
     "Upload",
+    "Upload document",
     "Select file",
     "Browse",
     "Add document",
@@ -428,7 +386,7 @@
     60
    ]
   ],
-  "blocker": "round 9: long wait on Documents, upload pick 80MB pdf; signature scripted",
+  "blocker": "round 10: Scanner tab upload pick valid 80MB pdf; signature scripted, seed cleans old docs",
   "website_url": "http://127.0.0.1:12501",
   "signature_ready": true
  },
@@ -500,8 +458,40 @@
     2
    ],
    [
-    "fieldclear",
-    "Port",
+    "tapxy",
+    540,
+    924
+   ],
+   [
+    "key",
+    "KEYCODE_MOVE_END"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "text",
     "16313"
    ],
    [
@@ -563,8 +553,40 @@
     2
    ],
    [
-    "fieldclear",
-    "Port",
+    "tapxy",
+    540,
+    735
+   ],
+   [
+    "key",
+    "KEYCODE_MOVE_END"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "key",
+    "KEYCODE_DEL"
+   ],
+   [
+    "text",
     "16315"
    ],
    [
@@ -572,13 +594,17 @@
     "KEYCODE_BACK"
    ],
    [
+    "tap",
+    "Next"
+   ],
+   [
+    "wait",
+    10
+   ],
+   [
     "field",
     "Your name",
     "Tester"
-   ],
-   [
-    "key",
-    "KEYCODE_BACK"
    ],
    [
     "wait",
@@ -604,11 +630,6 @@
    [
     "wait",
     4
-   ],
-   [
-    "tapxy",
-    960,
-    2050
    ],
    [
     "wait",
@@ -655,7 +676,7 @@
     4
    ]
   ],
-  "blocker": "round 9: Pixel Launcher ANR closed, account setup, compose rotate; draft signature scripted",
+  "blocker": "round 10: explicit port keys, Next after outgoing, compose rotate; draft signature scripted",
   "website_url": "http://127.0.0.1:16310",
   "grant": [
    "android.permission.READ_CONTACTS"
@@ -686,7 +707,7 @@
    [
     "fieldclear",
     "Site address",
-    "http://{host}/"
+    "{host}"
    ],
    [
     "key",
@@ -715,22 +736,16 @@
     "{password}"
    ],
    [
-    "key",
-    "KEYCODE_BACK"
-   ],
-   [
     "wait",
     2
    ],
    [
     "tap",
-    "Log in",
-    "Login",
-    "Continue"
+    "Log in"
    ],
    [
     "wait",
-    12
+    15
    ],
    [
     "tap",
@@ -747,10 +762,10 @@
    ],
    [
     "wait",
-    6
+    8
    ]
   ],
-  "blocker": "round 9: site address with trailing slash, long discovery wait; font size post seed not scripted",
+  "blocker": "round 10: host only site address, Log in only; font size post seed and signature not scripted",
   "website_url": "http://127.0.0.1:12830"
  },
  "readyou-1233": {
@@ -764,15 +779,16 @@
    ],
    [
     "wait",
-    3
+    8
    ],
    [
-    "tap",
-    "Agree"
+    "tapxy",
+    817,
+    2158
    ],
    [
     "wait",
-    5
+    8
    ],
    [
     "tap",
@@ -780,16 +796,12 @@
    ],
    [
     "wait",
-    4
+    3
    ],
    [
     "field",
     "Feed or site URL",
     "http://10.0.2.2:13850/feed.xml"
-   ],
-   [
-    "wait",
-    2
    ],
    [
     "tap",
@@ -800,26 +812,13 @@
     6
    ],
    [
-    "tap",
-    "Group",
-    "Category",
-    "Tag",
-    "to"
+    "tapxy",
+    537,
+    1654
    ],
    [
     "wait",
-    4
-   ],
-   [
-    "tap",
-    "New group",
-    "Create group",
-    "Add group",
-    "New category"
-   ],
-   [
-    "wait",
-    4
+    3
    ],
    [
     "field",
@@ -836,18 +835,39 @@
    ],
    [
     "tap",
-    "Confirm",
-    "Done",
-    "Add",
-    "Submit",
-    "Subscribe"
+    "Confirm"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tapxy",
+    784,
+    1859
+   ],
+   [
+    "wait",
+    10
+   ],
+   [
+    "tap",
+    "Proof1233"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Harbour News"
    ],
    [
     "wait",
     6
    ]
   ],
-  "blocker": "round 9: no BACK after Agree, subscribe feed with new group; website add not scripted",
+  "blocker": "round 10: create group then final Subscribe tap; website add and signature not scripted",
   "website_url": "http://127.0.0.1:12850"
  },
  "nextcloud-news-1147": {
@@ -954,32 +974,8 @@
     "up"
    ],
    [
-    "wait",
-    2
-   ],
-   [
     "tap",
-    "OK",
-    "Ignore",
-    "Continue",
-    "I understand"
-   ],
-   [
-    "wait",
-    4
-   ],
-   [
-    "tap",
-    "Stock"
-   ],
-   [
-    "wait",
-    4
-   ],
-   [
-    "tapxy",
-    135,
-    430
+    "Consume"
    ],
    [
     "wait",
@@ -992,9 +988,20 @@
    [
     "wait",
     5
+   ],
+   [
+    "tap",
+    "Consume",
+    "OK",
+    "Confirm",
+    "Save"
+   ],
+   [
+    "wait",
+    10
    ]
   ],
-  "blocker": "round 9: scroll compatibility dialog and confirm, stock product row; seed and signature scripted",
+  "blocker": "round 10: home Consume, product, consume; all unit fields broken in seed, signature scripted",
   "website_url": "http://127.0.0.1:12303",
   "exception": "QuantityUnit",
   "signature_ready": true
@@ -1006,14 +1013,6 @@
    [
     "wait",
     6
-   ],
-   [
-    "tap",
-    "Wait"
-   ],
-   [
-    "wait",
-    5
    ],
    [
     "tap",
@@ -1029,7 +1028,7 @@
     "{server}"
    ],
    [
-    "field",
+    "fieldchunk",
     "Personal Access Token",
     "{token}"
    ],
@@ -1042,31 +1041,31 @@
     2
    ],
    [
+    "tapxy",
+    540,
+    1617
+   ],
+   [
+    "wait",
+    15
+   ],
+   [
     "tap",
     "SIGN IN"
    ],
    [
     "wait",
-    30
+    15
    ],
    [
     "tap",
     "Add transaction",
     "New transaction",
-    "Transactions",
     "+"
    ],
    [
     "wait",
     5
-   ],
-   [
-    "swipe",
-    "up"
-   ],
-   [
-    "wait",
-    2
    ],
    [
     "field",
@@ -1089,17 +1088,18 @@
    [
     "tap",
     "Save",
-    "Submit",
-    "Add"
+    "Submit"
    ],
    [
     "wait",
-    6
+    8
    ]
   ],
-  "blocker": "round 9: token login with long wait, add transaction; signature not scripted",
+  "blocker": "round 10: chunked token typing, sign in, add transaction; signature hooks scripted",
   "server_bug": "waterfly-779",
-  "website_url": "http://127.0.0.1:16040"
+  "website_url": "http://127.0.0.1:16040",
+  "signature_ready": true,
+  "exception": "NullPointerException"
  },
  "fossify-34": {
   "package": "org.fossify.calendar",
@@ -1131,24 +1131,9 @@
     3
    ],
    [
-    "swipe",
-    "up"
-   ],
-   [
-    "wait",
-    2
-   ],
-   [
-    "swipe",
-    "up"
-   ],
-   [
-    "wait",
-    2
-   ],
-   [
-    "tap",
-    "OK"
+    "tapxy",
+    842,
+    1318
    ],
    [
     "wait",
@@ -1163,17 +1148,35 @@
     3
    ],
    [
-    "tap",
-    "New Event",
-    "New event"
+    "tapxy",
+    964,
+    2221
    ],
    [
     "wait",
-    4
+    3
+   ],
+   [
+    "tapxy",
+    812,
+    2221
+   ],
+   [
+    "wait",
+    5
+   ],
+   [
+    "tap",
+    "Time zone",
+    "Timezone"
+   ],
+   [
+    "wait",
+    5
    ]
   ],
   "exception": "Attendee",
-  "blocker": "round 9: Pixel Launcher ANR closed; attendee seed, DAVx5 setup, timezone tap, website edit not scripted",
+  "blocker": "round 10: editor capture, timezone tap probe; DAVx5, attendee seed, website edit not scripted",
   "website_url": "http://127.0.0.1:9253",
   "grant": [
    "android.permission.POST_NOTIFICATIONS",
@@ -1316,15 +1319,16 @@
     "Grant"
    ],
    [
-    "wait",
-    8
+    "tap",
+    "Parity proof note"
    ],
    [
-    "swipexy",
-    900,
-    335,
-    300,
-    335
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "More options"
    ],
    [
     "wait",
@@ -1333,15 +1337,6 @@
    [
     "tap",
     "Share"
-   ],
-   [
-    "wait",
-    4
-   ],
-   [
-    "tapxy",
-    985,
-    335
    ],
    [
     "wait",
@@ -1361,11 +1356,11 @@
    ],
    [
     "wait",
-    4
+    6
    ]
   ],
   "exception": "ParseException",
-  "blocker": "round 9: newer Files app for account, swipe note row share icon, share link plus; signature scripted",
+  "blocker": "round 10: renamed seed note, editor More options Share link plus; signature scripted",
   "website_url": "http://127.0.0.1:17610",
   "nextcloud_account": true,
   "signature_ready": true,
@@ -1406,62 +1401,12 @@
     "Grant"
    ],
    [
-    "wait",
-    8
-   ],
-   [
     "tap",
     "Parity colour card"
    ],
    [
     "wait",
     5
-   ],
-   [
-    "tap",
-    "Attachments"
-   ],
-   [
-    "wait",
-    3
-   ],
-   [
-    "tap",
-    "Comments"
-   ],
-   [
-    "wait",
-    3
-   ],
-   [
-    "tap",
-    "Activity"
-   ],
-   [
-    "wait",
-    3
-   ],
-   [
-    "tap",
-    "Details"
-   ],
-   [
-    "wait",
-    3
-   ],
-   [
-    "rotate"
-   ],
-   [
-    "wait",
-    4
-   ],
-   [
-    "rotate"
-   ],
-   [
-    "wait",
-    4
    ],
    [
     "key",
@@ -1481,27 +1426,19 @@
    ],
    [
     "tap",
-    "Edit description"
-   ],
-   [
-    "wait",
-    3
-   ],
-   [
-    "tap",
-    "Seeded card"
+    "Parity colour card"
    ],
    [
     "wait",
     2
    ],
    [
-    "text",
-    " proof"
+    "key",
+    "KEYCODE_MOVE_END"
    ],
    [
-    "key",
-    "KEYCODE_BACK"
+    "text",
+    " updated"
    ],
    [
     "wait",
@@ -1517,7 +1454,7 @@
    ]
   ],
   "exception": "NoSuchMethodException",
-  "blocker": "round 9: open card, edit description, save; signature scripted",
+  "blocker": "round 10: populated card open twice, title edit save; signature scripted",
   "website_url": "http://127.0.0.1:12400",
   "nextcloud_account": true,
   "signature_ready": true
