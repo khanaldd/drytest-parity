@@ -159,3 +159,65 @@ def test_looked_after_save_recognises_the_reopening():
     # Done straight from the form: no look yet.
     assert not _looked_after_save([step(1, "type"), step(2, "click", "Save")])
     assert not _looked_after_save([step(1, "click", "Save"), step(2, "click", "Back")])
+
+
+def test_unsaved_edit_form_holds_done_back():
+    # etar-1686 shape: choice changed in an edit form, Save and Cancel showing, done without Save.
+    from parity.loop import _unsaved_form
+    from parity.models import StepRecord
+    obs = screen("/edit", element(0, "button", "Save"), element(1, "button", "Cancel"))
+    steps = [StepRecord(intent="", location="", index=1, action={"type": "click"}, target={"name": "Change all events"}, changed=True)]
+    text = _unsaved_form(obs, steps)
+    assert "without saving" in text and "do not tap Cancel" in text
+    saved = steps + [StepRecord(intent="", location="", index=2, action={"type": "click"}, target={"name": "Save"}, changed=True)]
+    assert _unsaved_form(obs, saved) == ""
+
+
+def test_untouched_new_form_holds_done_back():
+    # fossify-1019 shape: first record saved, second form opened, nothing entered, done.
+    from parity.loop import _unsaved_form
+    from parity.models import StepRecord
+    obs = screen("/new", element(0, "button", "Save"), element(1, "textbox", "Title"))
+    steps = [StepRecord(intent="", location="", index=1, action={"type": "click"}, target={"name": "Save"}, changed=True),
+             StepRecord(intent="", location="", index=2, action={"type": "click"}, target={"name": "New event"}, changed=True),
+             StepRecord(intent="", location="", index=3, action={"type": "scroll"}, target={}, changed=True)]
+    text = _unsaved_form(obs, steps)
+    assert "opened a new form" in text and "Check the count" in text
+    entered = steps + [StepRecord(intent="", location="", index=4, action={"type": "type"}, target={"name": "Title"}, changed=True)]
+    assert _unsaved_form(screen("/new", element(0, "button", "Save")), entered) == ""
+
+
+def test_dead_play_taps_are_refused_with_a_different_way_on():
+    # findroid-406 shape: Play tapped, screen never changed, tapped again later.
+    guard = LoopGuard(3)
+    play = Action("click", "play", element=0)
+    for step in (1, 2):
+        here = screen(f"/item-{step}", element(0, "button", "Play"))
+        assert guard.refuse(here, play) is None
+        guard.record(step, here, play, here, False)
+    refused = guard.refuse(screen("/item-3", element(0, "button", "Play")), play)
+    assert refused and "Play has twice changed nothing" in refused and "Download" in refused
+    guard.state_changed()
+    assert guard.refuse(screen("/item-3", element(0, "button", "Play")), play) is None
+
+
+def test_dead_clicks_on_one_control_are_refused_across_screens():
+    # vicu-98, wger-1149, findroid-406, 2026-12-30: the run moved between screens and kept tapping a
+    # control that changed nothing, so the same-screen repeat never fired.
+    guard = LoopGuard(3)
+    tap = Action("click", "tap it", element=0)
+    for step in (1, 2):
+        here = screen(f"/picker-{step}", element(0, "button", ""))
+        assert guard.refuse(here, tap) is None
+        guard.record(step, here, tap, here, False)
+    refused = guard.refuse(screen("/picker-3", element(0, "button", "")), tap)
+    assert refused and "twice changed nothing" in refused and "different step" in refused
+    # A different control, and progress, clear the way again.
+    assert guard.refuse(screen("/picker-3", element(0, "button", "Save")), tap) is None
+    guard.record(3, screen("/a", element(0, "button", "")), tap, screen("/b", element(0, "button", "")), True)
+    assert guard.refuse(screen("/picker-3", element(0, "button", "")), tap) is None
+
+
+def test_commit_check_names_tick_upload_and_count():
+    text = guide().commit_check()
+    assert "ticked box must show ticked" in text and "uploaded file must show in the list" in text

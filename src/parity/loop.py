@@ -302,6 +302,47 @@ def run_steps(
 
 
 _SAVE_WORDS = re.compile(r"\b(?:save|submit|confirm|create|store|send|complete|finish|done)\b", re.I)
+_CANCEL_WORDS = re.compile(r"\b(?:cancel|discard|close without saving)\b", re.I)
+_NEW_WORDS = re.compile(r"\b(?:new|add|create|plus)\b|\+", re.I)
+
+
+def _unsaved_form(observation, steps) -> str:
+    """Why done must wait on this screen, or ''.
+
+    Two early-done shapes (2026-12-29): an edit form with Save and Cancel where the agent changed a choice
+    and said done without Save (etar-1686, then it tapped Cancel), and a fresh form opened after a save
+    where nothing was entered yet (fossify-1019: first event saved, second form opened, done). The message
+    names no bug and no expected result; it only makes the agent finish or leave the form on purpose."""
+    names = [str(el.name or "") for el in observation.usable if getattr(el, "enabled", True)]
+    save = next((n for n in names if _SAVE_WORDS.search(n) and not _CANCEL_WORDS.search(n)), "")
+    if not save:
+        return ""
+    cancel = any(_CANCEL_WORDS.search(n) for n in names)
+    entered = opened_new = False
+    for step in reversed(steps):
+        kind = (step.action or {}).get("type")
+        if kind in ("done", "fail", "wait"):
+            continue
+        target = str((step.target or {}).get("name") or "")
+        if kind == "click" and _SAVE_WORDS.search(target) and not _NEW_WORDS.search(target):
+            break  # the last save: what came after it is what counts
+        if kind in ("type", "select"):
+            entered = True
+        elif kind == "click" and step.changed:
+            if _NEW_WORDS.search(target):
+                opened_new = True
+            elif cancel:
+                entered = True  # a choice made inside an edit form, not yet saved
+    if entered and cancel:
+        return (f"NOT ACCEPTED yet: this form is still open with \"{save}\" showing, and you changed it "
+                "without saving. Tap the save control now, do not tap Cancel, then reopen the record and "
+                "look at it. Then say done again.")
+    if opened_new and not entered:
+        return ("NOT ACCEPTED yet: you opened a new form after your last save and entered nothing in it. "
+                "Check the count in your task: if another record or item is still to make, fill this form "
+                "with the exact values and save it. If none is left, leave this form without saving, check "
+                "the list, and only then say done again.")
+    return ""
 
 
 def _looked_after_save(steps) -> bool:
@@ -431,6 +472,7 @@ def _run_steps(
     report_checked = False
     commit_refusals = 0  # times a guided run's done is held back until it proves the save in the app
     commit_refused_at = -1  # steps recorded when it was last held back
+    form_refusals = 0  # times done is held back on an unsaved or untouched new form
     if runmem is not None:
         runmem.seen(observation)
     typed: dict[tuple[str, str, bool], list[int]] = {}  # (field, value, with Enter) -> the steps that typed it (app runs)
@@ -665,6 +707,22 @@ def _run_steps(
             if recorder is not None:
                 recorder.after_action(step, decide_s, 0.0)
             continue
+
+        if (action.type == "done" and guard is not None and driver.platform == "android"
+                and form_refusals < 2 and len(steps) + 3 < limits.max_steps):
+            form_check = _unsaved_form(observation, steps)
+            if form_check:
+                form_refusals += 1
+                stats["form_refusals"] = form_refusals
+                step.error = form_check
+                step.changed = False
+                steps.append(step)
+                feedback = step.error
+                log(f"  step {step.index}: done is not accepted yet ({form_refusals} of at most 2): "
+                    "an unsaved form is still open")
+                if recorder is not None:
+                    recorder.after_action(step, decide_s, 0.0)
+                continue
 
         if (action.type == "done" and guard is not None and report_route is not None
                 and driver.platform == "android" and commit_refusals < 2

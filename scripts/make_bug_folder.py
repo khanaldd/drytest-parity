@@ -546,6 +546,66 @@ def make(slug: str, website_run: str, alone_run: str, memory_run: str, journey: 
     return summary
 
 
+
+def make_memory_only(slug: str, website_run: str, memory_run: str, journey: str | None = None,
+                     output_dir: Path | None = None, folder: Path | None = None) -> dict:
+    """Summary for a memory-only rerun: website reference plus APK with memory, no alone arm.
+
+    Same verdict and found rules as make(), for the memory arm only. Nothing is invented for the
+    alone arm; its keys are simply absent, and the summary says memory_only."""
+    results = output_dir or ROOT / "results"
+    folder = folder or (output_dir or DATASET) / slug
+    if output_dir:
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in KEEP:
+            source = DATASET / slug / name
+            if source.is_file() and source.resolve() != (folder / name).resolve():
+                shutil.copyfile(source, folder / name)
+    config_dir = ROOT / "config" / slug
+    journeys = tomllib.loads((config_dir / "journeys.toml").read_text(encoding="utf-8")).get("journey", [])
+    journey = journey or journeys[0]["id"]
+    evidence = {"website": evidence_folder(slug, website_run, journey, results),
+                "memory": evidence_folder(slug, memory_run, journey, results)}
+    records = {key: RunRecord.from_dict(json.loads((path / "record.json").read_text(encoding="utf-8")))
+               for key, path in evidence.items()}
+    ref, record = records["website"], records["memory"]
+    verdict = compare(journey, ref, record)
+    signature = load_signature(ROOT, slug)
+    live = load_live(ROOT, slug) if ref.versions.get("task") == "report" else None
+    kind = "STATE_MISMATCH" if verdict.kind == "TARGET_INCOMPLETE" and verdict.differences else verdict.kind
+    point = bug_point(record, evidence["memory"], live) if live is not None else None
+    if live is not None:
+        found = "yes" if point else "no"
+    elif signature is None:
+        found = "unconfirmed"
+    elif verdict.kind == "PARITY_OK" and record.status == "completed":
+        found = "no"
+    else:
+        found = target_found(kind, verdict.to_dict()["differences"], signature, record.to_dict()["steps"])
+    first = point if live is not None else (
+        first_signature(ref, record, evidence["memory"], signature) if found == "yes" and signature else None)
+    summary = {"slug": slug, "journey": journey, "memory_only": True,
+               "protocol": "report" if ref.versions.get("task") == "report" else "goal",
+               "bug_rule": "live" if live is not None else ("reference" if signature else "none"),
+               "runs": {}, "journey_cost": {}, "llm_use": {},
+               "target_found": {"memory": found}, "first_signature": {"memory": first}}
+    for key, run in (("website", website_run), ("memory", memory_run)):
+        rec = records[key]
+        log = (results / slug / "runs" / run / "log.txt").read_text(encoding="utf-8")
+        usage = llm_use(log, journey)
+        seconds = (datetime.fromisoformat(rec.finished_at) - datetime.fromisoformat(rec.started_at)).total_seconds()
+        summary["runs"][key] = {"run": run, "ended": rec.status, "steps": len(rec.steps),
+                                "verdict": "reference" if key == "website" else verdict.kind}
+        summary["journey_cost"][key] = {"steps": len(rec.steps), "seconds": round(seconds, 2),
+                                        "tokens": usage[1] + usage[2] if usage and (usage[1] or usage[2]) else None}
+        summary["llm_use"][key] = usage
+    if live is not None:
+        from parity.report_hints import website_memory
+        summary["website_memory"] = website_memory(ref)
+    (folder / "summary.json").write_bytes((json.dumps(summary, indent=2) + "\n").encode("utf-8"))
+    return summary
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("--slug", required=True)
