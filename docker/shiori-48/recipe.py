@@ -42,9 +42,10 @@ def make_account(ctx: SiteContext) -> str:
         if time.monotonic() > deadline:
             raise EnvError("the articles' own server does not answer")
         time.sleep(1)
+    # One after the other, each with its text before the next: Shiori else fetches in the background, and two writes at a time lock its database.
     for page in ARTICLES:
         status, answer = ctx.http("POST", ctx.base_url.rstrip("/") + "/api/bookmarks", {"X-Session-Id": mine["session"]},
-                                  {"url": f"http://articles.example:8000/{page}", "tags": [], "public": 0, "createArchive": False})
+                                  {"url": f"http://articles.example:8000/{page}", "tags": [], "public": 0, "createArchive": False, "async": False})
         if status != 200:
             raise EnvError(f"Shiori did not save the article '{page}' (HTTP {status}: {str(answer)[:200]})")
     status, stored = ctx.http("GET", ctx.base_url.rstrip("/") + "/api/bookmarks", {"X-Session-Id": mine["session"]})
