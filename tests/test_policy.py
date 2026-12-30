@@ -364,3 +364,28 @@ def test_system_prompt_keeps_the_agent_in_the_app_under_test():
     assert "Do the task in this application only." in text
     assert "Do not switch to another app or a web browser" in text
     assert "do not guess passwords" in text
+
+
+def test_parse_takes_first_balanced_object_not_last_brace():
+    # transdroid-618, 2026-12-30: prose with a brace after the decision corrupted first-{ to last-}.
+    assert parse_decision(decision() + " done {soon}").element == 1
+
+
+def test_non_json_replies_get_extra_tries():
+    # transdroid-618 lost all three arms at step 1 to three non-JSON replies.
+    replies = iter(["", "thinking out loud", "still no json", decision()])
+
+    class Client:
+        name = "stand-in"
+
+        def decide(self, system, user, schema):
+            return next(replies)
+
+        def preflight(self):
+            pass
+
+        def usage(self):
+            return {}
+
+    policy = LLMPolicy(Client(), decision_retries=2)
+    assert policy.next_action(ctx()).element == 1

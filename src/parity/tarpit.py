@@ -97,6 +97,7 @@ class LoopGuard:
         self.restarts = 0
         self._dead_scrolls: Counter[str] = Counter()  # scrolls in one direction that changed nothing, since progress
         self._dead_plays = 0  # Play taps that changed nothing, since progress (findroid-406, 2026-12-29)
+        self._dead_clicks: Counter[tuple[str, str, int]] = Counter()  # taps on one control that changed nothing
 
     @staticmethod
     def _key(observation: Observation, action: Action) -> tuple[Any, ...]:
@@ -124,6 +125,19 @@ class LoopGuard:
                         "Do not tap Play again yet. Try a different way: wait once for loading, use Download "
                         "or the offline control if the task needs it, seek or open the item menu, or go back "
                         "and reopen the item. Tap Play again only after the screen or the stored state changes.")
+        if action.type == "click":
+            control = control_of(observation, action)
+            if control is not None and self._dead_clicks[control] >= 2:
+                # Same control tapped twice with no change since the last new screen, on any screen: a third
+                # tap is a loop, not progress (vicu-98 time picker, wger-1149 empty tap, findroid-406 Download,
+                # 2026-12-30). The same-screen repeat above only catches one screen; these runs moved between
+                # screens and kept tapping the dead control. Both arms, fair.
+                self.refusals += 1
+                name = control[1] or "unnamed"
+                return (f'REFUSED, not performed: tapping {control[0]} "{name}" has twice changed nothing since '
+                        "the last new screen. Do not tap it again yet. Choose a different step: wait once for "
+                        "loading, use another control or menu, type the value instead of tapping, or go back "
+                        "and come in another way. Tap it again only after the screen or stored state changes.")
         earlier = self._no_effect.get(self._key(observation, action))
         if earlier is None:
             return None
@@ -156,7 +170,11 @@ class LoopGuard:
             self._no_effect.clear()
             self._dead_scrolls.clear()
             self._dead_plays = 0
+            self._dead_clicks.clear()
         if action.type == "click" and not changed:
+            control = control_of(before, action)
+            if control is not None:
+                self._dead_clicks[control] += 1
             target = before.element(action.element)
             if target is not None and PLAY_WORDS.search(target.name or ""):
                 self._dead_plays += 1
@@ -176,6 +194,7 @@ class LoopGuard:
         self._no_effect.clear()
         self._dead_scrolls.clear()
         self._dead_plays = 0
+        self._dead_clicks.clear()
 
     def after_restart(self, step: int) -> None:
         """The app was restarted to leave a loop: start counting again. The screens already seen and the steps that
@@ -184,6 +203,7 @@ class LoopGuard:
         self._recent_new.clear()
         self._dead_scrolls.clear()
         self._dead_plays = 0
+        self._dead_clicks.clear()
         self._futile.clear()
         self._futile_at_warning.clear()
         self._first_futile.clear()

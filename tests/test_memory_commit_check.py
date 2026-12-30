@@ -199,3 +199,25 @@ def test_dead_play_taps_are_refused_with_a_different_way_on():
     assert refused and "Play has twice changed nothing" in refused and "Download" in refused
     guard.state_changed()
     assert guard.refuse(screen("/item-3", element(0, "button", "Play")), play) is None
+
+
+def test_dead_clicks_on_one_control_are_refused_across_screens():
+    # vicu-98, wger-1149, findroid-406, 2026-12-30: the run moved between screens and kept tapping a
+    # control that changed nothing, so the same-screen repeat never fired.
+    guard = LoopGuard(3)
+    tap = Action("click", "tap it", element=0)
+    for step in (1, 2):
+        here = screen(f"/picker-{step}", element(0, "button", ""))
+        assert guard.refuse(here, tap) is None
+        guard.record(step, here, tap, here, False)
+    refused = guard.refuse(screen("/picker-3", element(0, "button", "")), tap)
+    assert refused and "twice changed nothing" in refused and "different step" in refused
+    # A different control, and progress, clear the way again.
+    assert guard.refuse(screen("/picker-3", element(0, "button", "Save")), tap) is None
+    guard.record(3, screen("/a", element(0, "button", "")), tap, screen("/b", element(0, "button", "")), True)
+    assert guard.refuse(screen("/picker-3", element(0, "button", "")), tap) is None
+
+
+def test_commit_check_names_tick_upload_and_count():
+    text = guide().commit_check()
+    assert "ticked box must show ticked" in text and "uploaded file must show in the list" in text

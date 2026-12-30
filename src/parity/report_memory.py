@@ -675,7 +675,7 @@ class ReportGuide:
         card = ["EXACT VALUES THE WEBSITE ENTERED (use these exact values where the form asks, in this count, "
                 "in this container; do not make a second copy):"]
         for line in lines:
-            if sum(len(text) + 1 for text in card) + len(line) > 1400:
+            if sum(len(text) + 1 for text in card) + len(line) > 2600:  # tokens are not the limit; a cut card loses values (2026-12-30)
                 card.append("Further exact values are omitted.")
                 break
             card.append(line)
@@ -700,7 +700,10 @@ class ReportGuide:
                  "named below. If the record is missing, a field is empty, or it sits in another container, "
                  "save it or fix that one thing now, then reopen it and look again. If it is there with those "
                  "values, say done again. Do not make a second copy, and do not change a value that is "
-                 "already as named."]
+                 "already as named. A ticked box must show ticked, an uploaded file must show in the list "
+                 "(wait once and reopen if it is still processing), and every entry named below must be "
+                 "there in that count: a missing tick, file or entry is not done (nextcloud-deck-1720, "
+                 "paperless-mobile-120, 2026-12-30)."]
         if unfinished:
             lines.append("Parts of the website's memory whose save this run has not shown yet: "
                          + "; ".join(_portable(op.title) or "a part" for op in unfinished) + ".")

@@ -158,10 +158,30 @@ def _json_object_text(raw: str) -> str:
     if closing:
         text = text[closing[-1].end() :]
     text = text.strip()
-    start, end = text.find("{"), text.rfind("}")
-    if start != -1 and end > start:
-        return text[start : end + 1]
-    return text
+    start = text.find("{")
+    if start == -1:
+        return text
+    # First balanced object, not first { to last }: prose after the decision with a brace in it
+    # ("done {soon}") used to corrupt the object and burn every retry (transdroid-618, 2026-12-30).
+    depth, in_string, escaped = 0, False, False
+    for i in range(start, len(text)):
+        ch = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start : i + 1]
+    return text[start:]
 
 
 def parse_decision(raw: str) -> Action:
@@ -310,7 +330,10 @@ class LLMPolicy:
         from .report_hints import line_count
         hint_lines = 0 if ctx.budget else line_count(ctx.hints)
         schema = planning_schema() if ctx.budget else hinted_schema() if hint_lines else DECISION_SCHEMA
-        for _ in range(self._retries + 1):
+        attempts = self._retries + 1
+        attempt_no = 0
+        while attempt_no < attempts:
+            attempt_no += 1
             prompt = base_prompt
             if problem is not None:
                 prompt += (
@@ -341,12 +364,16 @@ class LLMPolicy:
                     self.rejected.append(f"step {ctx.step_index + 1}: {exc}")
                     raise
                 problem = str(exc)
+                if "not valid JSON" in problem and attempts < self._retries + 4:
+                    # An empty or prose reply is a model hiccup, not a wrong step: transdroid-618 lost all
+                    # three arms at step 1 to three non-JSON replies (2026-12-30). Give it more tries.
+                    attempts += 1
                 attempt["rejected"] = problem
                 self.rejected.append(f"step {ctx.step_index + 1}: {problem} | reply: {raw!r}")
                 continue
             return action
         raise PolicyError(
-            f"no valid decision after {self._retries + 1} attempts at step {ctx.step_index + 1}: {problem}"
+            f"no valid decision after {attempts} attempts at step {ctx.step_index + 1}: {problem}"
         )
 
     def usage(self) -> dict[str, int]:
