@@ -120,7 +120,7 @@ def find(xml, words):
 
 
 def run_step(xml, step, trial, idx):
-    if step and step[0] in ("tap", "longtap", "text", "key", "wait", "swipe", "rotate", "tapxy", "clear", "field"):
+    if step and step[0] in ("tap", "longtap", "text", "key", "wait", "swipe", "rotate", "tapxy", "clear", "field", "fieldclear"):
         kind, rest = step[0], step[1:]
     else:
         kind, rest = "tap", step
@@ -140,12 +140,15 @@ def run_step(xml, step, trial, idx):
         # adb input text: spaces as %s
         type_text(rest[0])
         hit = "text"
-    elif kind == "field":
+    elif kind in ("field", "fieldclear"):
         found = find(xml, [str(rest[0])]) if rest[0] else None
         if found:
             hit, x, y = found
             sh("adb", "shell", "input", "tap", str(x), str(y))
             time.sleep(1)
+            if kind == "fieldclear":
+                sh("adb", "shell", "input", "keycombination", "113", "29")  # ctrl+a
+                sh("adb", "shell", "input", "keyevent", "KEYCODE_DEL")
             type_text(rest[1])
     elif kind == "key":
         sh("adb", "shell", "input", "keyevent", str(rest[0]))
@@ -176,6 +179,8 @@ if cfg.get("server_bug"):
     if code:
         finish(2, f"BLOCKED server {cfg['server_bug']} failed")
     print("server up", cfg["server_bug"], flush=True)
+    SECRETS.update(load_secrets())
+    print("secrets present password", bool(SECRETS["password"]), "token", bool(SECRETS["token"]), flush=True)
 
 # apk, kept out of the artifact
 apk = pathlib.Path("/tmp") / f"{BUG}.apk"
@@ -191,9 +196,16 @@ def setup_nextcloud_account():
     # Same deep link the tool uses (drivers/android_setup.py): Files app signed in,
     # smaller Nextcloud apps then offer that account. Password never printed.
     apk_nc = pathlib.Path("/tmp/nextcloud-files.apk")
+    files_url = "https://f-droid.org/archive/com.nextcloud.client_30340190.apk"
+    if cfg.get("server_bug"):
+        svc = pathlib.Path("config") / cfg["server_bug"] / "service.toml"
+        if svc.exists():
+            urls = re.findall(r'apk_url = "([^"]*nextcloud[^"]*)"', svc.read_text())
+            if urls:
+                files_url = urls[-1]
+    print("files apk", files_url, flush=True)
     if not apk_nc.exists():
-        urllib.request.urlretrieve(
-            "https://f-droid.org/archive/com.nextcloud.client_30340190.apk", apk_nc)
+        urllib.request.urlretrieve(files_url, apk_nc)
     sh("adb", "uninstall", "com.nextcloud.client")
     code, log = sh("adb", "install", "-r", "-g", str(apk_nc), timeout=300)
     if code:
@@ -204,12 +216,24 @@ def setup_nextcloud_account():
        "-d", "'" + link + "'", "com.nextcloud.client", timeout=60)
     for _ in range(60):
         _, accounts = sh("adb", "shell", "dumpsys", "account", timeout=30)
-        if "type=nextcloud" in accounts:
+        if SECRETS["username"] + "@" in accounts and "type=nextcloud" in accounts:
             print("nextcloud account ready", flush=True)
             break
         time.sleep(2)
     else:
         print("nextcloud account not ready in 120s", flush=True)
+    sh("adb", "shell", "monkey", "-p", "com.nextcloud.client",
+       "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(8)
+    xml = dump("files-open.xml")
+    for word in ("Allow", "OK", "Get started", "Skip"):
+        found = find(xml, [word])
+        if found:
+            _, x, y = found
+            sh("adb", "shell", "input", "tap", str(x), str(y))
+            time.sleep(3)
+            break
+    dump("files-open2.xml")
     sh("adb", "shell", "input", "keyevent", "KEYCODE_HOME")
 
 if cfg.get("nextcloud_account"):
@@ -225,8 +249,264 @@ for attempt in range(4):
 if code:
     finish(2, f"BLOCKED install {log[-300:]}")
 
+
+# ---- website task and signature hooks (plain HTTP, placeholders only) ----
+import base64, urllib.error, urllib.parse, datetime
+
+def http(method, url, body=None, headers=None, raw=False):
+    data = None
+    hdrs = dict(headers or {})
+    if body is not None:
+        if isinstance(body, (dict, list)):
+            data = json.dumps(body).encode()
+            hdrs.setdefault("Content-Type", "application/json")
+        elif isinstance(body, str):
+            data = body.encode()
+        else:
+            data = body
+    req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            payload = r.read()
+            return r.status, payload if raw else payload.decode(errors="ignore")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode(errors="ignore")
+    except Exception as e:
+        return 0, str(e)
+
+def basic_headers():
+    token = base64.b64encode(f"{SECRETS['username']}:{SECRETS['password']}".encode()).decode()
+    return {"Authorization": "Basic " + token, "OCS-APIRequest": "true",
+            "Accept": "application/json"}
+
+def deck_card():
+    base = cfg["website_url"]
+    code, text = http("GET", base + "/index.php/apps/deck/api/v1.0/boards", headers=basic_headers())
+    boards = json.loads(text)
+    board = next(b for b in boards if b["title"] == "Parity")
+    code, text = http("GET", f"{base}/index.php/apps/deck/api/v1.0/boards/{board['id']}/stacks",
+                      headers=basic_headers())
+    for stack in json.loads(text):
+        for card in stack.get("cards") or []:
+            if card["title"].startswith("Parity colour card"):
+                return board["id"], stack["id"], card
+    raise RuntimeError("deck card not found")
+
+def deck_set_title(title):
+    board_id, stack_id, card = deck_card()
+    card = dict(card)
+    card["title"] = title
+    card["owner"] = SECRETS["username"]
+    code, text = http("PUT",
+        f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}",
+        card, basic_headers())
+    print("deck set title", code, flush=True)
+    return code in (200, 201, 204)
+
+def grocy_headers():
+    return {"GROCY-API-KEY": SECRETS["token"], "Accept": "application/json"}
+
+def grocy_get(path):
+    code, text = http("GET", cfg["website_url"] + path, headers=grocy_headers())
+    return json.loads(text) if code == 200 else []
+
+def grocy_seed(name, amount, break_what):
+    locations = grocy_get("/api/objects/locations")
+    units = grocy_get("/api/objects/quantity_units")
+    fridge = next((x for x in locations if x["name"] in ("Fridge", "Pantry")), locations[0])
+    piece = next((x for x in units if x["name"] == "Piece"), units[0])
+    products = grocy_get("/api/objects/products")
+    product = next((x for x in products if x["name"] == name), None)
+    if product is None:
+        if break_what == "location":
+            code, text = http("POST", cfg["website_url"] + "/api/objects/locations",
+                              {"name": "ProofLoc" + name}, grocy_headers())
+            loc_id = json.loads(text)["created_object_id"]
+            code, text = http("POST", cfg["website_url"] + "/api/objects/products",
+                {"name": name, "location_id": loc_id, "qu_id_purchase": piece["id"],
+                 "qu_id_stock": piece["id"], "qu_factor_purchase_to_stock": 1}, grocy_headers())
+            pid = json.loads(text)["created_object_id"]
+            http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
+                 {"amount": amount, "best_before_date": "2999-12-31", "location_id": fridge["id"]},
+                 grocy_headers())
+            code, text = http("DELETE", f"{cfg['website_url']}/api/objects/locations/{loc_id}",
+                              headers=grocy_headers())
+            print("grocy delete product location", code, flush=True)
+        else:
+            code, text = http("POST", cfg["website_url"] + "/api/objects/quantity_units",
+                              {"name": "ProofUnit" + name, "name_plural": "ProofUnits" + name},
+                              grocy_headers())
+            unit_id = json.loads(text)["created_object_id"]
+            code, text = http("POST", cfg["website_url"] + "/api/objects/products",
+                {"name": name, "location_id": fridge["id"], "qu_id_purchase": unit_id,
+                 "qu_id_stock": unit_id, "qu_factor_purchase_to_stock": 1}, grocy_headers())
+            pid = json.loads(text)["created_object_id"]
+            http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
+                 {"amount": amount, "best_before_date": "2999-12-31", "location_id": fridge["id"]},
+                 grocy_headers())
+            code, text = http("DELETE", f"{cfg['website_url']}/api/objects/quantity_units/{unit_id}",
+                              headers=grocy_headers())
+            print("grocy delete product unit", code, flush=True)
+    else:
+        pid = product["id"]
+        # re-break after a website repair, and top stock back up
+        if break_what == "unit" and product.get("qu_id_stock"):
+            code, text = http("POST", cfg["website_url"] + "/api/objects/quantity_units",
+                              {"name": "ProofUnit" + name + str(int(time.time())),
+                               "name_plural": "ProofUnits"}, grocy_headers())
+            unit_id = json.loads(text)["created_object_id"]
+            product = dict(product)
+            product["qu_id_stock"] = unit_id
+            product["qu_id_purchase"] = unit_id
+            http("PUT", f"{cfg['website_url']}/api/objects/products/{pid}", product, grocy_headers())
+            http("DELETE", f"{cfg['website_url']}/api/objects/quantity_units/{unit_id}",
+                 headers=grocy_headers())
+        stock = grocy_get("/api/stock")
+        row = next((x for x in stock if x["product"]["name"] == name), None)
+        have = float(row["amount"]) if row else 0
+        if have < amount:
+            http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/add",
+                 {"amount": amount - have, "best_before_date": "2999-12-31",
+                  "location_id": fridge["id"]}, grocy_headers())
+    products = grocy_get("/api/objects/products")
+    product = next(x for x in products if x["name"] == name)
+    stock = grocy_get("/api/stock")
+    row = next((x for x in stock if x["product"]["name"] == name), None)
+    print("grocy seed", name, "location_id", product.get("location_id"),
+          "qu_id_stock", product.get("qu_id_stock"),
+          "amount", row["amount"] if row else None, flush=True)
+    return pid, fridge["id"], piece["id"]
+
+HOOK_STATE = {}
+
+def hook_seed(trial):
+    try:
+        if BUG == "nextcloud-deck-1953":
+            deck_set_title("Parity colour card")
+        elif BUG == "nextcloud-deck-1786":
+            board_id, stack_id, card = deck_card()
+            code, text = http("GET",
+                f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
+                headers=basic_headers())
+            for att in json.loads(text) if code == 200 else []:
+                http("DELETE",
+                    f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments/{att['id']}",
+                    headers=basic_headers())
+            for suffix in ("a", "b"):
+                img = f"/sdcard/Pictures/proof-{suffix}-{trial}.jpg"
+                sh("adb", "shell", "mkdir", "-p", "/sdcard/Pictures")
+                sh("adb", "shell", f"cp /sdcard/Pictures/*.jpg {img} 2>/dev/null || true")
+            sh("adb", "shell", "am", "broadcast", "-a",
+               "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Pictures/")
+        elif BUG == "grocy-959":
+            HOOK_STATE["grocy"] = grocy_seed("Proof959", 2, "location")
+        elif BUG == "grocy-833":
+            HOOK_STATE["grocy"] = grocy_seed("Proof833", 6, "unit")
+        elif BUG == "fossify-1030":
+            cal = f"calproof{trial}"
+            HOOK_STATE["cal"] = cal
+            adapter = cfg["website_url"].replace(":9253", ":9256")
+            http("DELETE", f"{adapter}/calendars/{cal}")
+            code, text = http("POST", adapter + "/calendars", {"name": cal})
+            print("fossify calendar seed", cal, code, flush=True)
+    except Exception as e:
+        print("hook seed failed", BUG, e, flush=True)
+
+def hook_probe(trial, phase):
+    """Return True when server state matches phase: app=start state, web=target state."""
+    try:
+        if BUG == "nextcloud-deck-1953":
+            _, _, card = deck_card()
+            want = "Parity colour card" if phase == "app" else "Parity colour card updated"
+            print("deck probe", phase, card["title"], flush=True)
+            return card["title"] == want
+        if BUG == "nextcloud-deck-1786":
+            board_id, stack_id, card = deck_card()
+            code, text = http("GET",
+                f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
+                headers=basic_headers())
+            names = sorted(a.get("data") or a.get("name") or "" for a in json.loads(text))
+            print("deck attachments probe", phase, names, flush=True)
+            want = [f"proof-a-{trial}.jpg", f"proof-b-{trial}.jpg"]
+            return names != want if phase == "app" else names == want
+        if BUG in ("grocy-959", "grocy-833"):
+            name = "Proof959" if BUG == "grocy-959" else "Proof833"
+            start, target = (2, 1) if BUG == "grocy-959" else (6, 5)
+            stock = grocy_get("/api/stock")
+            row = next((x for x in stock if x["product"]["name"] == name), None)
+            amount = float(row["amount"]) if row else -1
+            print("grocy probe", phase, name, amount, flush=True)
+            return amount == (start if phase == "app" else target)
+        if BUG == "fossify-1030":
+            adapter = cfg["website_url"].replace(":9253", ":9256")
+            code, text = http("GET", f"{adapter}/events?calendar={HOOK_STATE['cal']}")
+            events = json.loads(text) if code == 200 else []
+            found = any(e.get("summary") == f"Proof1030 {trial}" for e in events)
+            print("fossify probe", phase, "events", len(events), "found", found, flush=True)
+            return (not found) if phase == "app" else found
+    except Exception as e:
+        print("hook probe failed", BUG, phase, e, flush=True)
+    return False
+
+def hook_website(trial):
+    try:
+        if BUG == "nextcloud-deck-1953":
+            return deck_set_title("Parity colour card updated")
+        if BUG == "nextcloud-deck-1786":
+            board_id, stack_id, card = deck_card()
+            ok = True
+            for suffix in ("a", "b"):
+                boundary = "----drytestproof"
+                fname = f"proof-{suffix}-{trial}.jpg"
+                body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"type\"\r\n\r\nfile\r\n"
+                        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{fname}\"\r\n"
+                        "Content-Type: image/jpeg\r\n\r\n").encode() + b"\xff\xd8\xff\xe0proof" + f"\r\n--{boundary}--\r\n".encode()
+                headers = basic_headers()
+                headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+                code, text = http("POST",
+                    f"{cfg['website_url']}/index.php/apps/deck/api/v1.0/boards/{board_id}/stacks/{stack_id}/cards/{card['id']}/attachments",
+                    body, headers)
+                print("deck attachment upload", fname, code, flush=True)
+                ok = ok and code in (200, 201, 204)
+            return ok
+        if BUG in ("grocy-959", "grocy-833"):
+            pid, fridge_id, piece_id = HOOK_STATE["grocy"]
+            if BUG == "grocy-833":
+                products = grocy_get("/api/objects/products")
+                product = dict(next(x for x in products if x["id"] == pid))
+                for key in ("qu_id_stock", "qu_id_purchase", "qu_id_consume", "qu_id_price"):
+                    product[key] = piece_id
+                code, text = http("PUT", f"{cfg['website_url']}/api/objects/products/{pid}",
+                                  product, grocy_headers())
+                print("grocy repair unit", code, flush=True)
+            code, text = http("POST", f"{cfg['website_url']}/api/stock/products/{pid}/consume",
+                {"amount": 1, "transaction_type": "consume", "spoiled": False,
+                 "location_id": fridge_id}, grocy_headers())
+            print("grocy website consume", code, flush=True)
+            return code in (200, 201, 204)
+        if BUG == "fossify-1030":
+            tomorrow = datetime.date.today() + datetime.timedelta(days=1)
+            day = tomorrow.strftime("%Y%m%d")
+            stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            ics = "\r\n".join([
+                "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//drytest//proof//EN",
+                "BEGIN:VEVENT", f"UID:proof1030-{trial}@drytest", f"DTSTAMP:{stamp}",
+                f"DTSTART:{day}T100000Z", f"DTEND:{day}T110000Z",
+                f"SUMMARY:Proof1030 {trial}", "END:VEVENT", "END:VCALENDAR", ""])
+            headers = basic_headers()
+            headers["Content-Type"] = "text/calendar; charset=utf-8"
+            code, text = http("PUT",
+                f"{cfg['website_url']}/remote.php/dav/calendars/{SECRETS['username']}/{HOOK_STATE['cal']}/proof1030-{trial}.ics",
+                ics, headers)
+            print("fossify website event put", code, flush=True)
+            return code in (200, 201, 204)
+    except Exception as e:
+        print("hook website failed", BUG, e, flush=True)
+    return False
+
 results = []
 for trial in range(1, 4):
+    hook_seed(trial)
     sh("adb", "shell", "pm", "clear", cfg["package"])
     for perm in cfg.get("grant", []):
         sh("adb", "shell", "pm", "grant", cfg["package"], perm)
@@ -251,22 +531,26 @@ for trial in range(1, 4):
     crashed = "FATAL EXCEPTION" in crash and cfg["package"] in crash
     if cfg.get("exception"):
         crashed = crashed and cfg["exception"] in crash
-    # website: must load and, if task_url given, return 200. Full task scripts are per bug blockers below.
-    web = False
-    if cfg.get("website_url"):
+    app_state = hook_probe(trial, "app")
+    web = hook_website(trial)
+    if not web and cfg.get("website_url"):
         try:
             with urllib.request.urlopen(cfg["website_url"], timeout=30) as r:
                 web = r.status == 200
         except Exception as e:
             print("website", e)
-    results.append((crashed, web))
-    summary["trials"].append({"trial": trial, "crash": crashed, "website_load": web, "hits": hits})
-    print(f"{BUG} trial {trial} crash={crashed} website_load={web}", flush=True)
+    web_state = hook_probe(trial, "web")
+    sig = bool(app_state and web_state)
+    results.append((crashed, web, sig))
+    summary["trials"].append({"trial": trial, "crash": crashed, "website_load": web,
+                              "app_state": app_state, "web_state": web_state, "hits": hits})
+    print(f"{BUG} trial {trial} crash={crashed} website={web} app_state={app_state} web_state={web_state}", flush=True)
 
 summary["crash_count"] = sum(r[0] for r in results)
 summary["website_load_count"] = sum(r[1] for r in results)
-print(f"{BUG} crash {summary['crash_count']}/3 website_load {summary['website_load_count']}/3 "
-      f"signature={cfg.get('signature', 'missing')}")
+summary["signature_count"] = sum(r[2] for r in results)
+print(f"{BUG} crash {summary['crash_count']}/3 website {summary['website_load_count']}/3 "
+      f"signature {summary['signature_count']}/3")
 if not cfg.get("signature_ready"):
     finish(2, f"BLOCKED signature and website task not scripted yet: {cfg.get('blocker', '')}")
 finish(0 if all(all(r) for r in results) else 1,

@@ -1,7 +1,5 @@
 name: prove-crash
 on:
-  push:
-    branches: ["prove-crash"]
   workflow_dispatch:
     inputs:
       bugs:
@@ -11,6 +9,16 @@ permissions:
   contents: read
   actions: read
 jobs:
+  pick:
+    runs-on: ubuntu-24.04
+    outputs:
+      bugs: ${{ steps.pick.outputs.bugs }}
+    steps:
+      - id: pick
+        env:
+          BUGS: ${{ inputs.bugs }}
+        run: |
+          python3 -c "import json,os; print('bugs=' + json.dumps(os.environ['BUGS'].split()))" >> "$GITHUB_OUTPUT"
   wait:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -26,14 +34,14 @@ jobs:
             sleep 120
           done
   prove:
-    needs: wait
+    needs: [pick, wait]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
-        bug: [invoiceninja-576, nextcloud-deck-1786, paperless-433, k9-8606, wordpress-2991, readyou-1233, nextcloud-news-1147, grocy-833, firefly-218, fossify-34, grocy-959, nextcloud-notes-3469, nextcloud-deck-1953, fossify-1030, nccookbook-154]
+        bug: ${{ fromJSON(needs.pick.outputs.bugs) }}
     env:
       BUG: ${{ matrix.bug }}
       PARITY_AVD: parity

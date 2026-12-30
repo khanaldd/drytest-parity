@@ -10,35 +10,23 @@
     "Self-Hosted"
    ],
    [
-    "tap",
-    "Email"
-   ],
-   [
-    "tap",
-    "Login with email"
-   ],
-   [
     "wait",
-    3
+    2
    ],
    [
     "field",
-    "URL",
-    "{server}"
-   ],
-   [
-    "field",
-    "Email",
+    "Please enter your email",
     "{email}"
    ],
    [
-    "tapxy",
-    540,
-    1058
+    "field",
+    "Please enter your password",
+    "{password}"
    ],
    [
-    "text",
-    "{password}"
+    "field",
+    "Please enter your URL",
+    "{server}"
    ],
    [
     "key",
@@ -50,32 +38,50 @@
    ],
    [
     "tap",
-    "Login",
-    "Log in",
-    "Sign in"
+    "Login with email"
    ],
    [
     "wait",
-    8
+    10
    ],
    [
     "tap",
     "Expenses"
    ],
    [
+    "wait",
+    4
+   ],
+   [
     "tap",
     "+"
+   ],
+   [
+    "wait",
+    4
    ],
    [
     "tap",
     "Documents"
    ],
    [
+    "wait",
+    3
+   ],
+   [
     "tap",
     "Camera"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
-  "blocker": "login, expense seed, camera capture and website upload not scripted"
+  "blocker": "login, expense seed, camera capture and website upload not scripted",
+  "grant": [
+   "android.permission.CAMERA"
+  ],
+  "exception": "Reply already submitted"
  },
  "nextcloud-deck-1786": {
   "package": "it.niedermann.nextcloud.deck",
@@ -92,11 +98,28 @@
    ],
    [
     "tap",
-    "tester"
+    "10.0.2.2"
    ],
    [
     "wait",
-    6
+    2
+   ],
+   [
+    "tap",
+    "OK"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Allow",
+    "Grant"
+   ],
+   [
+    "wait",
+    8
    ],
    [
     "tap",
@@ -119,13 +142,43 @@
     "Attachments"
    ],
    [
+    "wait",
+    3
+   ],
+   [
     "tap",
     "Upload"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tapxy",
+    270,
+    600
+   ],
+   [
+    "tapxy",
+    810,
+    600
+   ],
+   [
+    "tap",
+    "Done",
+    "Add",
+    "Select"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
-  "blocker": "login, card seed, gallery multi select, website upload not scripted",
+  "blocker": "gallery multi select positions unverified",
   "website_url": "http://127.0.0.1:12400",
-  "nextcloud_account": true
+  "nextcloud_account": true,
+  "exception": "IllegalStateException",
+  "signature_ready": true
  },
  "paperless-433": {
   "package": "de.astubenbord.paperless_mobile",
@@ -134,21 +187,40 @@
   "steps": [
    [
     "wait",
-    6
+    4
    ],
    [
     "tap",
     "Allow"
    ],
    [
-    "field",
-    "Server",
+    "wait",
+    3
+   ],
+   [
+    "tapxy",
+    540,
+    930
+   ],
+   [
+    "text",
     "{server}"
    ],
    [
+    "key",
+    "KEYCODE_BACK"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
     "tap",
-    "Next",
     "Continue"
+   ],
+   [
+    "wait",
+    5
    ],
    [
     "field",
@@ -164,15 +236,20 @@
     "tap",
     "Login",
     "Log in",
-    "Sign in"
+    "Sign in",
+    "Continue"
    ],
    [
     "wait",
-    6
+    8
    ],
    [
     "tap",
     "Upload"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
   "blocker": "login, 80MB file seed, website upload not scripted",
@@ -189,7 +266,7 @@
    ],
    [
     "field",
-    "Email",
+    "Email address",
     "{username}"
    ],
    [
@@ -197,8 +274,20 @@
     "Next"
    ],
    [
+    "wait",
+    4
+   ],
+   [
     "tap",
     "Configure manually"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "tap",
+    "Next"
    ],
    [
     "wait",
@@ -214,12 +303,20 @@
     "SSL/TLS"
    ],
    [
+    "wait",
+    2
+   ],
+   [
     "tap",
     "None",
     "No encryption"
    ],
    [
-    "field",
+    "wait",
+    2
+   ],
+   [
+    "fieldclear",
     "Port",
     "16313"
    ],
@@ -229,8 +326,57 @@
     "{password}"
    ],
    [
+    "key",
+    "KEYCODE_BACK"
+   ],
+   [
     "tap",
     "Next"
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "field",
+    "Server",
+    "10.0.2.2"
+   ],
+   [
+    "tap",
+    "SSL/TLS"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "tap",
+    "None",
+    "No encryption"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "fieldclear",
+    "Port",
+    "16315"
+   ],
+   [
+    "tap",
+    "Next"
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "tap",
+    "Next",
+    "Done",
+    "Finish"
    ],
    [
     "wait",
@@ -242,9 +388,18 @@
     "New message"
    ],
    [
+    "wait",
+    4
+   ],
+   [
     "field",
     "To",
     "tester@example.test"
+   ],
+   [
+    "field",
+    "Subject",
+    "Proof8606"
    ],
    [
     "rotate"
@@ -255,10 +410,17 @@
    ],
    [
     "rotate"
+   ],
+   [
+    "wait",
+    3
    ]
   ],
   "blocker": "account setup, compose rotate, Roundcube draft not scripted",
-  "website_url": "http://127.0.0.1:16310"
+  "website_url": "http://127.0.0.1:16310",
+  "grant": [
+   "android.permission.READ_CONTACTS"
+  ]
  },
  "wordpress-2991": {
   "package": "org.wordpress.android",
@@ -271,29 +433,29 @@
    ],
    [
     "wait",
+    3
+   ],
+   [
+    "tap",
+    "Enter your existing site address"
+   ],
+   [
+    "wait",
     4
    ],
    [
-    "tap",
-    "Log in",
-    "Login",
-    "Enter your site address",
-    "Continue with WordPress.com"
-   ],
-   [
-    "tap",
-    "Enter your site address",
-    "Site address"
-   ],
-   [
     "field",
-    "Site",
+    "Site address",
     "{host}"
    ],
    [
     "tap",
     "Continue",
     "Next"
+   ],
+   [
+    "wait",
+    6
    ],
    [
     "field",
@@ -308,15 +470,28 @@
    [
     "tap",
     "Log in",
-    "Login"
+    "Login",
+    "Continue"
    ],
    [
     "wait",
-    8
+    10
    ],
    [
     "tap",
     "Posts"
+   ],
+   [
+    "wait",
+    5
+   ],
+   [
+    "tap",
+    "Boat Repair Diary"
+   ],
+   [
+    "wait",
+    6
    ]
   ],
   "blocker": "login, font size post seed, website edit not scripted",
@@ -341,44 +516,23 @@
    ],
    [
     "wait",
-    4
+    5
    ],
    [
     "tap",
-    "Add",
-    "Add account",
-    "Sign in",
-    "Get started",
-    "Next"
-   ],
-   [
-    "tap",
-    "FreshRSS"
-   ],
-   [
-    "field",
-    "Server",
-    "{server}"
-   ],
-   [
-    "field",
-    "Username",
-    "{username}"
-   ],
-   [
-    "field",
-    "Password",
-    "{password}"
-   ],
-   [
-    "tap",
-    "Sign in",
-    "Login",
-    "Add"
+    "Settings"
    ],
    [
     "wait",
-    6
+    4
+   ],
+   [
+    "swipe",
+    "up"
+   ],
+   [
+    "wait",
+    2
    ]
   ],
   "blocker": "FreshRSS login, feed and new group, website add not scripted",
@@ -420,7 +574,8 @@
     6
    ]
   ],
-  "blocker": "no News server setup in dataset yet"
+  "blocker": "no News server setup in dataset yet",
+  "exception": "UnsupportedOperationException"
  },
  "grocy-833": {
   "package": "xyz.zedler.patrick.grocy",
@@ -437,8 +592,16 @@
    ],
    [
     "tap",
-    "Don\u2019t allow",
+    "Don’t allow",
     "Don't allow"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "tap",
+    "Enter data manually"
    ],
    [
     "wait",
@@ -450,40 +613,46 @@
     "{server}"
    ],
    [
-    "tap",
-    "Next",
-    "Continue"
-   ],
-   [
     "field",
-    "Username",
-    "{username}"
-   ],
-   [
-    "field",
-    "Password",
-    "{password}"
+    "API key",
+    "{token}"
    ],
    [
     "tap",
     "Login",
     "Log in",
-    "Sign in"
+    "Save",
+    "Next",
+    "Connect"
    ],
    [
     "wait",
-    6
+    8
    ],
    [
     "tap",
     "Stock"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Proof833"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
-  "blocker": "missing unit seed may need database edit, website edit not scripted",
-  "website_url": "http://127.0.0.1:12303"
+  "blocker": "invalid unit seed may be refused; seed and signature scripted",
+  "website_url": "http://127.0.0.1:12303",
+  "exception": "QuantityUnit",
+  "signature_ready": true
  },
  "firefly-218": {
-  "package": "com.angryrobot.u2firefly",
+  "package": "xyz.hisname.fireflyiii",
   "apk_url": "https://github.com/emansih/FireflyMobile/releases/download/v2.0.7/v2.0.7-firefly.apk",
   "steps": [
    [
@@ -495,13 +664,21 @@
     "Allow"
    ],
    [
-    "tap",
-    "Add",
-    "Get started",
-    "Login"
+    "wait",
+    3
+   ],
+   [
+    "swipe",
+    "up"
+   ],
+   [
+    "wait",
+    2
    ]
   ],
-  "blocker": "Firefly server and token recipe for this app not in dataset"
+  "blocker": "Firefly server and token recipe for this app not in dataset",
+  "server_bug": "waterfly-779",
+  "website_url": "http://127.0.0.1:16040"
  },
  "fossify-34": {
   "package": "org.fossify.calendar",
@@ -510,20 +687,32 @@
   "steps": [
    [
     "tap",
-    "New Event"
-   ],
-   [
-    "tap",
-    "Event"
+    "Settings"
    ],
    [
     "wait",
     4
+   ],
+   [
+    "swipe",
+    "up"
+   ],
+   [
+    "wait",
+    2
    ]
   ],
   "exception": "Attendee",
   "blocker": "attendee seed, DAVx5 setup, timezone tap, website edit not scripted",
-  "website_url": "http://127.0.0.1:9253"
+  "website_url": "http://127.0.0.1:9253",
+  "grant": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.READ_CALENDAR",
+   "android.permission.WRITE_CALENDAR",
+   "android.permission.READ_CONTACTS",
+   "android.permission.SCHEDULE_EXACT_ALARM",
+   "android.permission.WRITE_CONTACTS"
+  ]
  },
  "grocy-959": {
   "package": "xyz.zedler.patrick.grocy",
@@ -540,8 +729,16 @@
    ],
    [
     "tap",
-    "Don\u2019t allow",
+    "Don’t allow",
     "Don't allow"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "tap",
+    "Enter data manually"
    ],
    [
     "wait",
@@ -553,42 +750,70 @@
     "{server}"
    ],
    [
-    "tap",
-    "Next",
-    "Continue"
-   ],
-   [
     "field",
-    "Username",
-    "{username}"
-   ],
-   [
-    "field",
-    "Password",
-    "{password}"
+    "API key",
+    "{token}"
    ],
    [
     "tap",
     "Login",
     "Log in",
-    "Sign in"
+    "Save",
+    "Next",
+    "Connect"
    ],
    [
     "wait",
-    6
+    8
    ],
    [
     "tap",
     "Stock"
    ],
    [
+    "wait",
+    4
+   ],
+   [
     "tap",
     "Consume"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "field",
+    "Product",
+    "Proof959"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Proof959"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "tap",
+    "Consume",
+    "Confirm",
+    "Save"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
   "exception": "NullPointerException",
-  "blocker": "login, product no location seed, website consume not scripted",
-  "website_url": "http://127.0.0.1:12303"
+  "blocker": "api key login labels and consume form unverified; seed and signature scripted",
+  "website_url": "http://127.0.0.1:12303",
+  "signature_ready": true
  },
  "nextcloud-notes-3469": {
   "package": "it.niedermann.owncloud.notes",
@@ -605,15 +830,56 @@
    ],
    [
     "tap",
-    "tester"
+    "10.0.2.2"
    ],
    [
     "wait",
-    6
+    2
+   ],
+   [
+    "tap",
+    "OK"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Allow",
+    "Grant"
+   ],
+   [
+    "wait",
+    8
+   ],
+   [
+    "wait",
+    4
    ],
    [
     "tap",
     "Share"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Share link"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "+"
+   ],
+   [
+    "wait",
+    4
    ]
   ],
   "exception": "ParseException",
@@ -636,11 +902,28 @@
    ],
    [
     "tap",
-    "tester"
+    "10.0.2.2"
    ],
    [
     "wait",
-    6
+    2
+   ],
+   [
+    "tap",
+    "OK"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Allow",
+    "Grant"
+   ],
+   [
+    "wait",
+    8
    ],
    [
     "tap",
@@ -660,9 +943,10 @@
    ]
   ],
   "exception": "NoSuchMethodException",
-  "blocker": "login, board card seed, website card edit not scripted",
+  "blocker": "picker and card tap; signature rename scripted",
   "website_url": "http://127.0.0.1:12400",
-  "nextcloud_account": true
+  "nextcloud_account": true,
+  "signature_ready": true
  },
  "fossify-1030": {
   "package": "org.fossify.calendar",
@@ -683,8 +967,16 @@
     4
    ]
   ],
-  "blocker": "DAVx5 setup and website event create not scripted",
-  "website_url": "http://127.0.0.1:9253"
+  "blocker": "crash 3 of 3 round 4; website event and signature scripted round 5",
+  "website_url": "http://127.0.0.1:9253",
+  "grant": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.READ_CALENDAR",
+   "android.permission.WRITE_CALENDAR",
+   "android.permission.READ_CONTACTS",
+   "android.permission.SCHEDULE_EXACT_ALARM"
+  ],
+  "signature_ready": true
  },
  "nccookbook-154": {
   "package": "de.lukasneugebauer.nextcloudcookbook",
@@ -705,17 +997,36 @@
     6
    ],
    [
+    "field",
+    "Username",
+    "{username}"
+   ],
+   [
+    "field",
+    "Password",
+    "{password}"
+   ],
+   [
     "tap",
-    "tester"
+    "Log in",
+    "Login"
    ],
    [
     "wait",
-    5
+    6
+   ],
+   [
+    "tap",
+    "Grant access",
+    "Allow"
+   ],
+   [
+    "wait",
+    6
    ]
   ],
   "exception": "ClassNotFoundException",
   "blocker": "weak fit, crash before sign in, website recipe create not scripted",
-  "website_url": "http://127.0.0.1:9234",
-  "nextcloud_account": true
+  "website_url": "http://127.0.0.1:9234"
  }
 }
