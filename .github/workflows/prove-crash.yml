@@ -26,6 +26,7 @@ jobs:
             sleep 120
           done
   prove:
+    needs: wait
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
