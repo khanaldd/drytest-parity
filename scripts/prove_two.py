@@ -416,6 +416,8 @@ for n in (1, 2, 3):
     row["start_right"] = row["start"] == start and row["after_app"] == start
     print(json.dumps(row), flush=True)
     rows.append(row)
+    for call in cfg.get("cleanup", []):  # as the tool does after each run: old calendars push the next one off DAVx5's screen
+        api(call["method"], call["path"].format(**names))
 result = {"bug": BUG, "tries": rows, "proven": all(r["the_reports_crash"] and r["website_right"] and r["start_right"] for r in rows)}
 if cfg["android"].get("apk_fixed_url"):
     install(cfg["android"]["apk_fixed_url"])
