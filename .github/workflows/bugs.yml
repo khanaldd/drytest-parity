@@ -1,6 +1,7 @@
 # Tests bugs of the dataset, each on a machine of its own: its server in Docker, the phone, the browser.
 #   check   no language model: does the server start with its data, does the app install and open?
 #   full    the three runs: APK alone, website, APK + memory (a muse-harness gateway in our Tailscale network;
+#   memory  website reference plus APK + memory only, no alone arm (rerun memory misses; queue it behind a chain)
 #           its key is the secret MUSE_GATEWAY_API_KEY)
 # A push to a branch try-<bug>, or try-unchecked, starts the check; one to run-<bug>, or run-ready, the runs.
 #   muse    can GitHub reach the Muse accounts, and does each one answer? (or a push to muse-check)
@@ -16,7 +17,7 @@ on:
         default: grocy-758
       mode:
         type: choice
-        options: [check, full, muse]
+        options: [check, full, memory, muse]
         default: check
       at_once:
         description: "How many at the same time (at most 20 on a free account)"
@@ -88,7 +89,7 @@ jobs:
           if unknown or not bugs:
               raise SystemExit(f"::error::no such bug with its setup files: {' '.join(unknown) or asked[0]}")
           at_once = max(1, min(20, int(os.environ["AT_ONCE"])))
-          group = at_once if os.environ["MODE"] == "full" else len(bugs)
+          group = at_once if os.environ["MODE"] in ("full", "memory") else len(bugs)
           print("rest=" + " ".join(bugs[group:]))
           print("bugs=" + json.dumps(bugs[:group]))
           print("mode=" + os.environ["MODE"])
@@ -184,14 +185,14 @@ jobs:
         timeout-minutes: 40
         run: bash scripts/actions_check.sh "$BUG"
       - name: Connect Tailscale
-        if: needs.plan.outputs.mode == 'full'
+        if: needs.plan.outputs.mode == 'full' || needs.plan.outputs.mode == 'memory'
         uses: tailscale/github-action@v4
         with:
           oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
           audience: ${{ vars.TS_AUDIENCE }}
           tags: tag:github-muse
       - name: Three runs
-        if: needs.plan.outputs.mode == 'full'
+        if: needs.plan.outputs.mode == 'full' || needs.plan.outputs.mode == 'memory'
         env:
           PARITY_LLM_PROVIDER: compatible
           PARITY_LLM_MODEL: muse-spark-1.3
@@ -210,8 +211,9 @@ jobs:
           PARITY_MUSE_GATEWAYS=""; for port in "${ports[@]}"; do PARITY_MUSE_GATEWAYS+="http://$MUSE_HOST:$port/v1 "; done
           export PARITY_MUSE_GATEWAYS
           [ -n "$PARITY_LLM_API_KEY" ] || { echo "::error::the secret MUSE_GATEWAY_API_KEY is not set"; exit 1; }
-          code=0; .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank --output-dir results/actions > >(tee results/said.txt) 2>&1 || code=$?
-          sleep 1; line=$(grep -E "alone .* steps.*with memory" results/said.txt | tail -1 || true)
+          extra=""; [ "${{ needs.plan.outputs.mode }}" = memory ] && extra="--memory-only"
+          code=0; .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank $extra --output-dir results/actions > >(tee results/said.txt) 2>&1 || code=$?
+          sleep 1; line=$(grep -E "alone .* steps.*with memory|memory only, with memory" results/said.txt | tail -1 || true)
           if [ -n "$line" ]; then echo "::notice title=result::$line"
           else echo "::error title=no result::$(tail -n 6 results/said.txt | cut -c1-300 | awk '{printf "%s%%0A", $0}')"; [ "$code" != 0 ] || code=1; fi
           exit "$code"
@@ -248,5 +250,5 @@ jobs:
           REST: ${{ needs.plan.outputs.rest }}
           AT_ONCE: ${{ needs.plan.outputs.at_once }}
         run: |
-          gh workflow run bugs.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f bugs="$REST" -f mode=full -f at_once="$AT_ONCE"
+          gh workflow run bugs.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f bugs="$REST" -f mode="${{ needs.plan.outputs.mode }}" -f at_once="$AT_ONCE"
           echo "::notice title=next::$(wc -w <<< "$REST") bugs are left; the next group has been started"

@@ -173,6 +173,8 @@ def row_of(slug: str, summary: dict | None, problem: str = "", repeat: int = 1) 
         runs = summary.get("runs", {})
         use = summary.get("llm_use", {})
         for key in ("website", "alone", "memory"):
+            if summary.get("memory_only") and key == "alone":
+                continue
             run = runs.get(key, {})
             row[key] = {"ended": run.get("ended", "-"), "steps": run.get("steps", "-"),
                         "verdict": run.get("verdict", "-"), "run": run.get("run", "-"),
@@ -216,7 +218,7 @@ def run_costs(row: dict, results: Path) -> dict:
 
 
 def results_md(rows: list[dict], started: str) -> str:
-    tested = [row for row in rows if not row["problem"] and "memory" in row]
+    tested = [row for row in rows if not row["problem"] and "memory" in row and "alone" in row]
     scored = [row for row in tested if row["protocol"] == "report"
               and all(row[key]["found"] in ("yes", "no") for key in ("alone", "memory"))]
     alone_found = sum(row["alone"]["found"] == "yes" for row in scored)
@@ -472,13 +474,14 @@ def account_answers(gateway: str, account: str, name: str) -> bool:
 
 class Batch:
     def __init__(self, root: Path, log_path: Path, fresh: bool = False, blank: bool = False,
-                 output_dir: Path | None = None) -> None:
+                 output_dir: Path | None = None, memory_only: bool = False) -> None:
         self.root = root
         self.output_dir = output_dir
         self.log_path = log_path
         self.env: dict[str, str] = {}
         self.fresh = fresh  # reset each bug's server first: a fresh database and account for every bug
         self.blank = blank  # reset it before every run: the website run and both app runs each start from nothing
+        self.memory_only = memory_only  # website reference plus APK with memory; no alone arm (a rerun of misses)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
 
     def model_lost(self) -> None:
@@ -624,7 +627,7 @@ class Batch:
         self.say(f"{label}: Muse account {used[-1][1]}" + ("" if held else ", not reserved: another test may use it too"))
 
     def repeat(self, slug: str, repeat: int, repeats: int, folder: Path) -> dict:
-        from make_bug_folder import make
+        from make_bug_folder import make, make_memory_only
         from parity.llm_openai import REPORT_MUSE_ISOLATION_FAILED
 
         label = f"{slug}" if repeats == 1 else f"{slug} r{repeat}/{repeats}"
@@ -633,6 +636,8 @@ class Batch:
         stages = [("alone", [*apk, "--memory", "none", "--baseline"]),
                   ("website", ["./web.sh", slug, "--confirm", "1", "--headless"]),
                   ("memory", [*apk, "--memory", "full"])]
+        if self.memory_only:
+            stages = [stage for stage in stages if stage[0] != "alone"]
         runs = {}
         try:
             gateways, used = os.environ.get("PARITY_MUSE_GATEWAYS", "").split(), []
@@ -721,14 +726,23 @@ class Batch:
                         return row_of(slug, None, f"{key} could not launch Android for a task decision", repeat)
                 runs[key] = run
             self.say(f"{label}: writing its folder")
-            summary = make(slug, runs["website"], runs["alone"], runs["memory"], output_dir=self.output_dir,
-                           folder=folder)
+            summary = (make_memory_only(slug, runs["website"], runs["memory"], output_dir=self.output_dir,
+                                        folder=folder) if self.memory_only else
+                       make(slug, runs["website"], runs["alone"], runs["memory"], output_dir=self.output_dir,
+                            folder=folder))
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - one bug's folder must not stop the batch
             # SystemExit too: make_motivation_folder.evidence_folder raises it for a missing run (2026-12-06 this
             # stopped a whole batch after komelia-109's app crashed on launch).
             return row_of(slug, None, f"folder not written: {exc}", repeat)
         row = row_of(slug, summary, repeat=repeat)
         first = row.get("first_signature") or {}
+        if self.memory_only:
+            self.say(f"{label}: memory only, with memory {row['memory']['verdict']} "
+                     f"({row['memory']['steps']} steps, bug {(first.get('memory') or {}).get('step', '-')}, "
+                     f"found {row['memory'].get('found', '-')})"
+                     + {"partial": "; the website run did not finish, the app had what it left",
+                        "none": "; the website run left nothing, the app had no memory"}.get(row.get("website_memory"), ""))
+            return row
         self.say(f"{label}: alone {row['alone']['verdict']} ({row['alone']['steps']} steps, bug "
                  f"{(first.get('alone') or {}).get('step', '-')}), with memory {row['memory']['verdict']} "
                  f"({row['memory']['steps']} steps, bug {(first.get('memory') or {}).get('step', '-')})"
@@ -750,6 +764,8 @@ def main() -> int:
     parser.add_argument("--blank", action="store_true",
                         help="reset the server before every run (website, APK alone, APK with website memory): each starts "
                              "from nothing")
+    parser.add_argument("--memory-only", action="store_true",
+                        help="website reference plus APK with memory only, no alone arm (rerun memory misses)")
     parser.add_argument("--repeats", type=int, default=1,
                         help="run each bug's three runs this many times (each APK-with-memory run uses the website run "
                              "of its own repeat); folders <slug>/repeat-<n>")
@@ -792,7 +808,7 @@ def main() -> int:
     reports = args.output_dir.resolve()
     reports.mkdir(parents=True, exist_ok=True)
     batch = Batch(ROOT, reports / f"long-journeys-{datetime.now():%Y%m%d-%H%M%S}.log",
-                  fresh=args.fresh, blank=args.blank, output_dir=reports)
+                  fresh=args.fresh, blank=args.blank, output_dir=reports, memory_only=args.memory_only)
     rows: list[dict] = []
     # Every bug's first repeat, then every bug's second, ...: a long batch shows every bug after its first pass.
     for repeat, slug in [(repeat, slug) for repeat in range(1, args.repeats + 1) for slug in chosen]:

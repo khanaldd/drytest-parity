@@ -30,6 +30,7 @@ fault fixed on 2026-12-06. Scripted and replayed steps are never checked: they a
 from __future__ import annotations
 
 from collections import Counter, deque
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -39,6 +40,7 @@ WINDOW = 10  # steps looked back on for new screens
 WINDOW_NEW = 3  # at most this many new screens in WINDOW steps is a loop
 QUIET_AFTER_WARNING = 8  # steps without a new screen after the warning before the run is stopped
 NAVIGATION = ("type", "click", "select")  # actions on a control; press, scroll and back act on the screen
+PLAY_WORDS = re.compile(r"\b(?:play|resume playback|watch now)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -94,6 +96,7 @@ class LoopGuard:
         self.refusals = 0
         self.restarts = 0
         self._dead_scrolls: Counter[str] = Counter()  # scrolls in one direction that changed nothing, since progress
+        self._dead_plays = 0  # Play taps that changed nothing, since progress (findroid-406, 2026-12-29)
 
     @staticmethod
     def _key(observation: Observation, action: Action) -> tuple[Any, ...]:
@@ -113,6 +116,14 @@ class LoopGuard:
             return (f"REFUSED, not performed: scroll {action.direction or ''} has twice changed nothing since "
                     "the last new screen. Choose a different kind of step: tap the row or control itself, use "
                     "search or a filter, open the app's menu, or go back and come in another way.")
+        if action.type == "click" and self._dead_plays >= 2:
+            target = observation.element(action.element)
+            if target is not None and PLAY_WORDS.search(target.name or ""):
+                self.refusals += 1
+                return ("REFUSED, not performed: Play has twice changed nothing since the last new screen. "
+                        "Do not tap Play again yet. Try a different way: wait once for loading, use Download "
+                        "or the offline control if the task needs it, seek or open the item menu, or go back "
+                        "and reopen the item. Tap Play again only after the screen or the stored state changes.")
         earlier = self._no_effect.get(self._key(observation, action))
         if earlier is None:
             return None
@@ -144,6 +155,11 @@ class LoopGuard:
             # (the bills screen looked the same), and the run gave up.
             self._no_effect.clear()
             self._dead_scrolls.clear()
+            self._dead_plays = 0
+        if action.type == "click" and not changed:
+            target = before.element(action.element)
+            if target is not None and PLAY_WORDS.search(target.name or ""):
+                self._dead_plays += 1
         if action.type == "scroll" and not changed:
             self._dead_scrolls[action.direction or ""] += 1
         self._recent_new.append(new)
@@ -159,6 +175,7 @@ class LoopGuard:
         """The server's data changed (the step stored something): steps that did nothing may work now."""
         self._no_effect.clear()
         self._dead_scrolls.clear()
+        self._dead_plays = 0
 
     def after_restart(self, step: int) -> None:
         """The app was restarted to leave a loop: start counting again. The screens already seen and the steps that
@@ -166,6 +183,7 @@ class LoopGuard:
         far, the warning and the window of recent steps are cleared, so that the way out gets its own chance."""
         self._recent_new.clear()
         self._dead_scrolls.clear()
+        self._dead_plays = 0
         self._futile.clear()
         self._futile_at_warning.clear()
         self._first_futile.clear()
