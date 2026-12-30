@@ -1,0 +1,254 @@
+"""Proof of a crash bug by fixed taps, without a language model: three fresh tries.
+
+Proven only when, in all three: the app dies with the exception the report is about (its frame is asked for, not just any
+crash), and the same task done in a real browser on the website is stored. The starting state is the dataset's own [[prepare]].
+"""
+import json, pathlib, re, shlex, subprocess, sys, time, tomllib, urllib.request
+from datetime import date, timedelta
+from playwright.sync_api import sync_playwright
+
+BUG = sys.argv[1]
+OUT = pathlib.Path("results/proof") / BUG
+OUT.mkdir(parents=True, exist_ok=True)
+cfg = tomllib.loads(pathlib.Path(f"config/{BUG}/service.toml").read_text(encoding="utf-8"))
+PKG, WEB, API = cfg["android"]["package"], cfg["server"]["web_url"], cfg["server"]["api_url"]
+
+
+def sh(*a, timeout=120):
+    try:
+        p = subprocess.run(a, capture_output=True, text=True, timeout=timeout, errors="replace")
+        return p.returncode, p.stdout + p.stderr
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+
+
+def adb(*a, timeout=120):
+    return sh("adb", *a, timeout=timeout)[1]
+
+
+code, log = sh("bash", "servers.sh", "up", BUG, timeout=1200)
+print("server", code, log[-600:] if code else "up", flush=True)
+if code:
+    sys.exit(2)
+env = dict(line.split("=", 1) for line in pathlib.Path(".parity/servers.env").read_text().splitlines() if "=" in line)
+KEY = "PARITY_" + BUG.upper().replace("-", "_")
+SECRET = {"username": "tester", "password": env[KEY + "_PASSWORD"].strip().strip('"'), "token": env[KEY + "_TOKEN"].strip().strip('"')}
+
+
+def api(method, path, body=None, ok=(200, 201, 202, 204, 404)):
+    headers = {cfg["api"]["auth_header"]: cfg["api"]["auth_value"].format(token=SECRET["token"]), "Accept": "application/json"}
+    data = None
+    if body is not None:
+        data, headers["Content-Type"] = json.dumps(body).encode(), "application/json"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(API + path, data=data, method=method, headers=headers), timeout=60) as r:
+            status, text = r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        status, text = e.code, e.read().decode(errors="replace")
+    print("  api", method, path, status, "" if status < 300 else text[:200], flush=True)
+    return json.loads(text) if text.strip()[:1] in ("[", "{") else None
+
+
+def pick(answer, selector):
+    for part in re.findall(r"\[([^=]+)=([^\]]*)\]|([^.\[\]]+)", selector):
+        answer = next(x for x in answer if str(x.get(part[0])) == part[1]) if part[0] else answer[part[2]]
+    return str(answer)
+
+
+def prepare(tag):
+    names = {"run_tag": tag}
+    for k, v in cfg.get("variables", {}).items():
+        names[k] = v.format(**names)
+    fill = lambda v: v.format(**names) if isinstance(v, str) else v
+    for call in cfg["prepare"]:
+        answer = api(call["method"], fill(call["path"]), {k: fill(v) for k, v in call["body"].items()} if "body" in call else None)
+        for k, selector in call.get("save", {}).items():
+            names[k] = pick(answer, fill(selector))
+    return names
+
+
+def install(url):
+    apk = pathlib.Path("/tmp") / url.rsplit("/", 1)[1]
+    if not apk.exists():
+        urllib.request.urlretrieve(url, apk)
+    adb("uninstall", PKG)
+    for _ in range(4):
+        adb("wait-for-device")
+        code, log = sh("adb", "install", "-r", "-g", str(apk), timeout=300)
+        if not code:
+            return
+        time.sleep(10)
+    sys.exit("install failed: " + log[-300:])
+
+
+def screen(name):
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=60)
+    xml = adb("exec-out", "cat", "/sdcard/ui.xml", timeout=60)
+    (OUT / f"{name}.xml").write_text(xml.replace(SECRET["token"], "TOKEN").replace(SECRET["password"], "PASSWORD"), encoding="utf-8")
+    found = []
+    for node in re.findall(r"<node[^>]*>", xml):
+        get = lambda k: (re.search(rf' {k}="([^"]*)"', node) or ["", ""])[1]
+        b = list(map(int, re.findall(r"\d+", get("bounds"))))
+        if len(b) == 4:
+            found.append((get("text"), get("content-desc"), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, get("class")))
+    return found
+
+
+class Phone:
+    def __init__(self, run):
+        self.run, self.n, self.hits = run, 0, []
+
+    def look(self):
+        self.n += 1
+        return screen(f"{self.run}-{self.n:02d}")
+
+    def place(self, *words, top=False, tries=4, part=False):
+        for _ in range(tries):
+            nodes = self.look()
+            for w in words:
+                hit = [n for n in nodes if w.lower() in (n[0].lower(), n[1].lower()) or part and w.lower() in (n[0] + " " + n[1]).lower()]
+                if hit:
+                    return min(hit, key=lambda n: n[3]) if top else hit[0]
+            if crash_text():
+                return None
+            time.sleep(3)
+        return None
+
+    def tap(self, *words, long=False, must=True, **how):
+        n = self.place(*words, **how)
+        self.hits.append(f"{'long ' if long else ''}{words[0]}: {'ok' if n else 'not found'}")
+        if n:
+            x, y = str(n[2]), str(n[3])
+            adb("shell", "input", *(("swipe", x, y, x, y, "1000") if long else ("tap", x, y)))
+            time.sleep(3)
+        elif must:
+            print("   ", self.run, words, "not on the screen:", [t[0] or t[1] for t in self.look() if t[0] or t[1]][:30], flush=True)
+        return bool(n)
+
+    def text(self, value):
+        for i in range(0, len(value), 20):
+            adb("shell", "input text " + shlex.quote(value[i:i + 20].replace(" ", "%s")))
+            time.sleep(0.6)
+        time.sleep(2)
+
+
+def crash_text():
+    text = adb("logcat", "-b", "crash", "-d", "-v", "brief")
+    return text if "FATAL EXCEPTION" in text and PKG in text else ""
+
+
+def fresh(run):
+    adb("shell", "pm", "clear", PKG)
+    for p in cfg["android"].get("grant", []):
+        adb("shell", "pm", "grant", PKG, p)
+    adb("logcat", "-b", "crash", "-c")
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(10)
+    return Phone(run)
+
+
+def grocy_app(p, names):
+    p.tap("Get started"); p.tap("Own server"); p.tap("Don’t allow", "Don't allow", must=False, tries=1)
+    p.tap("Enter data manually"); p.tap("HTTP", must=False)
+    p.tap("http://", part=True); p.text(cfg["android"]["host"])
+    p.tap("API key"); p.text(SECRET["token"])
+    adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
+    p.tap("Login"); time.sleep(10)
+    p.tap("Consume")
+    p.tap("Consume", long=True, top=True)  # quick mode, which the report's crash log comes from
+    p.tap("Product", top=True); p.text(f"Oats {names['run_tag']}")
+    if not crash_text():
+        adb("shell", "input", "keyevent", "KEYCODE_ENTER"); time.sleep(6)
+        p.look()
+
+
+def grocy_web(page, names):
+    page.goto(WEB + "/login"); page.fill("#username", "tester"); page.fill("#password", SECRET["password"])
+    page.keyboard.press("Enter"); page.wait_for_load_state("networkidle")
+    page.goto(WEB + "/stockoverview"); page.wait_for_load_state("networkidle")
+    page.screenshot(path=str(OUT / f"web-{names['run_tag']}-before.png"))
+    page.locator(f".product-consume-button[data-product-id='{names['oats_id']}']:not(.product-consume-button-spoiled)").first.click(timeout=20000)
+    page.wait_for_timeout(4000)
+    page.screenshot(path=str(OUT / f"web-{names['run_tag']}-after.png"))
+
+
+def grocy_amount(names):
+    return [float(r["amount"]) for r in api("GET", "/api/stock") if r["product"]["name"] == f"Oats {names['run_tag']}"]
+
+
+def fossify_app(p, names):
+    p.tap("New event")
+    p.tap("Event", must=False, tries=2)
+    time.sleep(4)
+    p.look()
+
+
+def fossify_web(page, names):
+    page.goto(WEB + "/index.php/login"); page.fill("#user", "tester"); page.fill("#password", SECRET["password"])
+    page.keyboard.press("Enter"); page.wait_for_timeout(8000)
+    start = int(time.mktime((date.today() + timedelta(days=1)).timetuple())) + 10 * 3600
+    # The website's own "New event" form, opened for that hour; title and calendar are entered in it.
+    page.goto(f"{WEB}/index.php/apps/calendar/timeGridWeek/now/new/full/0/{start}/{start + 3600}"); page.wait_for_timeout(9000)
+    page.keyboard.press("Escape") if page.locator("#firstrunwizard").count() else None
+    page.screenshot(path=str(OUT / f"web-{names['run_tag']}-form.png"))
+    page.get_by_placeholder("Event title").first.fill(f"Dentist {names['run_tag']}")
+    picker = page.locator(".property-select-calendar, .calendar-picker, [class*=calendar-picker]").first
+    if picker.count():
+        picker.click(); page.wait_for_timeout(1500)
+        page.locator(".vs__dropdown-option, [role=option]").filter(has_text=names["calendar"]).first.click(timeout=8000)
+    page.get_by_role("button", name="Save", exact=True).first.click(timeout=15000)
+    page.wait_for_timeout(5000)
+    page.screenshot(path=str(OUT / f"web-{names['run_tag']}-after.png"))
+
+
+def fossify_events(names):
+    return [e["summary"] for e in api("GET", f"/events?calendar={names['calendar']}") or []]
+
+
+KIND = {"grocy-959": (grocy_app, grocy_web, grocy_amount, [3.0], [2.0],
+                      ("NullPointerException", "StockLocation.getLocationName()", "FormDataConsume.getConfirmationText")),
+        "fossify-1030": (fossify_app, fossify_web, fossify_events, [], None, ("NoSuchElementException: List is empty",))}[BUG]
+do_app, do_web, read, start, target, marks = KIND
+
+subprocess.Popen(["emulator", "-avd", "parity", "-no-window", "-no-audio", "-no-boot-anim", "-gpu", "swiftshader_indirect"],
+                 stdout=open(OUT / "emulator.log", "w"), stderr=subprocess.STDOUT)
+for _ in range(200):
+    if adb("shell", "getprop", "sys.boot_completed").strip() == "1":
+        break
+    time.sleep(3)
+time.sleep(20)
+install(cfg["android"]["apk_url"])
+rows = []
+for n in (1, 2, 3):
+    names = prepare(f"p{n}{int(time.time()) % 10000}")
+    row = {"try": n, "start": read(names)}
+    phone = fresh(f"try{n}")
+    do_app(phone, names)
+    trace = crash_text()
+    (OUT / f"try{n}-crash.txt").write_text(trace, encoding="utf-8")
+    row |= {"crash": bool(trace), "the_reports_crash": bool(trace) and all(m in trace for m in marks), "taps": phone.hits, "after_app": read(names)}
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1400, "height": 1000})
+        try:
+            do_web(page, names)
+        except Exception as e:  # noqa: BLE001 - reported, and the stored data decides
+            row["website_error"] = str(e)[:300]
+            page.screenshot(path=str(OUT / f"web-{names['run_tag']}-error.png"))
+        browser.close()
+    row["after_website"] = read(names)
+    row["website_right"] = row["after_website"] == (target if target is not None else [f"Dentist {names['run_tag']}"])
+    row["start_right"] = row["start"] == start and row["after_app"] == start
+    print(json.dumps(row), flush=True)
+    rows.append(row)
+result = {"bug": BUG, "tries": rows, "proven": all(r["the_reports_crash"] and r["website_right"] and r["start_right"] for r in rows)}
+if cfg["android"].get("apk_fixed_url"):
+    install(cfg["android"]["apk_fixed_url"])
+    names = prepare(f"f{int(time.time()) % 10000}")
+    phone = fresh("fixed")
+    do_app(phone, names)
+    texts = [t[0] or t[1] for t in phone.look() if t[0] or t[1]]
+    result["fixed_version"] = {"crash": bool(crash_text()), "taps": phone.hits, "screen": texts[:20]}
+(OUT / "proof.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+print("RESULT", BUG, "PROVEN" if result["proven"] else "NOT PROVEN", json.dumps(result.get("fixed_version")), flush=True)
+sys.exit(0 if result["proven"] else 1)

@@ -1,0 +1,24 @@
+# Bug grocy-959 (Grocy Android #959): grocy 4.5.0, the newest release before the report (2026-01-08). Image pinned by its digest.
+# Published on 127.0.0.1 only; the emulator reaches it at 10.0.2.2:19310.
+services:
+  grocy:
+    image: linuxserver/grocy:4.5.0@sha256:6c3ef882f14c628d17e5630808dd850489a94feed8f127d2dfb0f71900a6e66e
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:19310:80"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${PARITY_TZ:-UTC}
+      PARITY_GROCY_959_PASSWORD: ${PARITY_GROCY_959_PASSWORD:?run ./servers.sh up grocy-959}
+    volumes:
+      - grocy-config:/config
+volumes:
+  grocy-config:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"
+# The labels let ./servers.sh prove that this folder made the server before it resets it.
+networks:
+  default:
+    labels:
+      io.parity.checkout.owner: "${PARITY_CHECKOUT_OWNER:?managed checkout required}"

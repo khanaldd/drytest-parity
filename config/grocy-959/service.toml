@@ -1,0 +1,86 @@
+# Bug grocy-959: Grocy Android #959, the app crashes when a product whose location was deleted is consumed (app 3.8.3)
+# Dataset record: dataset/grocy-959/ (bug.md, bug-report.txt, apk-before.txt).
+# Server: grocy 4.5.0 in Docker (./servers.sh up grocy-959).
+
+name = "grocy-959"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:19310"
+api_url = "http://127.0.0.1:19310"
+health_path = "/api/system/info"
+
+[api]
+auth_header = "GROCY-API-KEY"
+auth_value = "{token}"
+token_env = "PARITY_GROCY_959_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_GROCY_959_PASSWORD"
+
+# The report's starting state: a product in stock whose location is then deleted ("a thing grocy unfortunately allows
+# without an error"). Made new for every run.
+[[prepare]]
+method = "GET"
+path = "/api/objects/quantity_units"
+save = { piece_id = "[name=Piece].id" }
+
+[[prepare]]
+method = "POST"
+path = "/api/objects/locations"
+body = { name = "Cellar {run_tag}" }
+save = { cellar_id = "created_object_id" }
+
+[[prepare]]
+method = "POST"
+path = "/api/objects/products"
+body = { name = "Oats {run_tag}", location_id = "{cellar_id}", qu_id_stock = "{piece_id}", qu_id_purchase = "{piece_id}", qu_id_consume = "{piece_id}", qu_id_price = "{piece_id}" }
+save = { oats_id = "created_object_id" }
+
+[[prepare]]
+method = "POST"
+path = "/api/stock/products/{oats_id}/add"
+body = { amount = 3, best_before_date = "2999-12-31", location_id = "{cellar_id}", transaction_type = "purchase" }
+
+[[prepare]]
+method = "DELETE"
+path = "/api/objects/locations/{cellar_id}"
+
+[[cleanup]]
+method = "DELETE"
+path = "/api/objects/products/{oats_id}"
+
+[web]
+headless = true
+alert_selectors = [".alert", ".toast"]
+
+[android]
+package = "xyz.zedler.patrick.grocy"
+host = "10.0.2.2:19310"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/xyz.zedler.patrick.grocy/Grocy-Android-v3.8.3.apk"
+apk_url = "https://github.com/patzly/grocy-android/releases/download/v3.8.3/Grocy-Android-v3.8.3.apk"
+version_code = 64
+boot_timeout_s = 600
+grant = ["android.permission.ACCESS_LOCAL_NETWORK", "android.permission.POST_NOTIFICATIONS"]
+show_touches = true
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.stock]
+# How much of the product is left.
+path = "/api/stock"
+keep = ["product.name", "amount"]
+tagged_by = "product.name"

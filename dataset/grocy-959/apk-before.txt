@@ -1,0 +1,12 @@
+File:          Grocy-Android-v3.8.3.apk
+URL:           https://github.com/patzly/grocy-android/releases/download/v3.8.3/Grocy-Android-v3.8.3.apk
+Package:       xyz.zedler.patrick.grocy   (read from the file)
+Version:       3.8.3   versionCode 64   (read from the file)
+Target SDK:    36
+Min SDK:       23
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          38731350 bytes
+SHA-256:       9ccfd634283bf03d2ad5f54c14d98d055f95037d0b6ecae129a61dc1190ee8b2 (the same as GitHub's)
+Checked:       2026-12-30, by downloading the file over HTTPS
+Released:      2026-01-02 (https://github.com/patzly/grocy-android/releases/tag/v3.8.3)
+Why this version: the reporter's version. No later version exists: the app is no longer developed, so there is no fixed APK.

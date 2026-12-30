@@ -1,0 +1,68 @@
+Issue: https://github.com/patzly/grocy-android/issues/959
+Title: Crashes when consuming one product without default location
+Opened: 2026-01-08 by rugk. Closed: 2026-12-19.
+
+Body (word for word):
+---
+Logcat: https://gist.github.com/rugk/1cf06150200c287414c1bac7b9dc4ed3
+
+Relevant seems to be this:
+```
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String xyz.zedler.patrick.grocy.model.StockLocation.getLocationName()' on a null object reference
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.form.FormDataConsume.getConfirmationText(FormDataConsume.java:80)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.fragment.ConsumeFragment.focusNextInvalidView(ConsumeFragment.java:50)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.model.ProductGroup$3$$ExternalSyntheticLambda4.onNewMessage(R8$$SyntheticClass:101)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.fragment.TasksFragment$$ExternalSyntheticLambda1.onChanged(R8$$SyntheticClass:15)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.viewmodel.SingleLiveEvent$$ExternalSyntheticLambda0.onChanged(R8$$SyntheticClass:15)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at androidx.lifecycle.LiveData.considerNotify(LiveData.java:30)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at androidx.lifecycle.LiveData.dispatchingValue(LiveData.java:56)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at androidx.lifecycle.LiveData.setValue(LiveData.java:15)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.viewmodel.SingleLiveEvent.setValue(SingleLiveEvent.java:7)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.viewmodel.BaseViewModel.sendEvent(BaseViewModel.java:1)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.viewmodel.ConsumeViewModel$$ExternalSyntheticLambda5.run(R8$$SyntheticClass:506)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.model.StockItem$2$$ExternalSyntheticLambda1.onQueueEmpty(R8$$SyntheticClass:62)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.model.Location$3$$ExternalSyntheticLambda4.onResponse(R8$$SyntheticClass:7)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.model.StockLocation$2$$ExternalSyntheticLambda0.onResponse(R8$$SyntheticClass:45)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.helper.DownloadHelper$$ExternalSyntheticLambda4.onResponse(R8$$SyntheticClass:1)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at xyz.zedler.patrick.grocy.web.CustomStringRequest$$ExternalSyntheticLambda0.onResponse(R8$$SyntheticClass:17)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at com.android.volley.toolbox.StringRequest.deliverResponse(StringRequest.java:11)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at com.android.volley.ExecutorDelivery$ResponseDeliveryRunnable.run(ExecutorDelivery.java:27)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:991)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8934)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:591)
+01-08 19:51:05.539  2362  2362 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:911)
+```
+
+The product in question also shows an error in grocy:
+
+<img width="611" height="112" alt="Image" src="https://github.com/user-attachments/assets/2a202e94-f9be-4e7d-bb66-8e2d1c7e5466" />
+
+## STR
+
+1. Delete the location of an existing product (a thing grocy unfortunately allows without an error)
+2. Try to consume it in this app.
+
+## System
+Version 3.8.3
+xyz.zedler.patrick.grocy
+from F-Droid
+---
+
+Comments (word for word):
+---
+patzly, 2026-12-19:
+Thanks for taking the time to open this!
+
+Grocy Android is no longer being developed. It is being replaced by [Grocy KMP](https://github.com/patzly/grocy-kmp), a new app I built from scratch for Android, Wear OS and the web. It follows Grocy's own web interface much more closely and already covers far more of Grocy than this app ever did. Because of that, I won't add new features or fixes here.
+
+It would help me a lot if you tried the new app before its first release and checked whether everything you need, including what this issue is about, works there:
+
+- Android: the [nightly build APK](https://github.com/patzly/grocy-kmp/releases/tag/nightly), which installs next to your current app
+- Web: [grocy-nightly.patrickzedler.com](https://grocy-nightly.patrickzedler.com/)
+
+If something is missing or doesn't work, please open an issue in [grocy-kmp](https://github.com/patzly/grocy-kmp/issues).
+---
