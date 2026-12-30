@@ -101,21 +101,33 @@ def dump(name):
 
 
 def find(xml, words):
-    # exact text or content-desc first, then contains, then resource-id suffix
+    nodes = []
+    for m in re.finditer(r'<node[^>]*>', xml):
+        n = m.group(0)
+        def attr(k, n=n):
+            mm = re.search(k + r'="([^"]*)"', n)
+            return mm.group(1) if mm else ""
+        bounds = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', attr("bounds"))
+        if not bounds:
+            continue
+        x = (int(bounds.group(1)) + int(bounds.group(3))) // 2
+        y = (int(bounds.group(2)) + int(bounds.group(4))) // 2
+        if x or y:
+            nodes.append((attr("text"), attr("content-desc"), attr("resource-id"),
+                          attr("clickable") == "true", x, y))
     for mode in ("exact", "contains", "id"):
         for w in words:
-            if mode == "exact":
-                pat = r'(?:text|content-desc)="' + re.escape(w) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
-            elif mode == "contains":
-                pat = r'(?:text|content-desc)="[^"]*' + re.escape(w) + r'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
-            else:
-                pat = r'resource-id="[^"]*/' + re.escape(w) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
-            m = re.search(pat, xml, re.I)
-            if m:
-                x = (int(m.group(1)) + int(m.group(3))) // 2
-                y = (int(m.group(2)) + int(m.group(4))) // 2
-                if x or y:
-                    return w, x, y
+            hits = []
+            for text, desc, rid, clickable, x, y in nodes:
+                if mode == "exact" and w.lower() in (text.lower(), desc.lower()):
+                    hits.append((clickable, w, x, y))
+                elif mode == "contains" and (w.lower() in text.lower() or w.lower() in desc.lower()):
+                    hits.append((clickable, w, x, y))
+                elif mode == "id" and rid.lower().endswith("/" + w.lower()):
+                    hits.append((clickable, w, x, y))
+            if hits:
+                hits.sort(key=lambda h: not h[0])
+                return hits[0][1], hits[0][2], hits[0][3]
     return None
 
 
@@ -147,8 +159,9 @@ def run_step(xml, step, trial, idx):
             sh("adb", "shell", "input", "tap", str(x), str(y))
             time.sleep(1)
             if kind == "fieldclear":
-                sh("adb", "shell", "input", "keycombination", "113", "29")  # ctrl+a
-                sh("adb", "shell", "input", "keyevent", "KEYCODE_DEL")
+                sh("adb", "shell", "input", "keyevent", "KEYCODE_MOVE_END")
+                for _ in range(12):
+                    sh("adb", "shell", "input", "keyevent", "KEYCODE_DEL")
             type_text(rest[1])
     elif kind == "key":
         sh("adb", "shell", "input", "keyevent", str(rest[0]))
@@ -402,6 +415,18 @@ def hook_seed(trial):
             HOOK_STATE["grocy"] = grocy_seed("Proof959", 2, "location")
         elif BUG == "grocy-833":
             HOOK_STATE["grocy"] = grocy_seed("Proof833", 6, "unit")
+        elif BUG == "nextcloud-notes-3469":
+            code, text = http("GET", cfg["website_url"] + "/index.php/apps/notes/api/v1/notes",
+                              headers=basic_headers())
+            notes = json.loads(text) if code == 200 else []
+            if not any(n.get("title") == "Parity share note" for n in notes):
+                code, text = http("POST", cfg["website_url"] + "/index.php/apps/notes/api/v1/notes",
+                    {"title": "Parity share note",
+                     "content": "Parity share note\nShare link proof body.",
+                     "category": "", "favorite": False}, basic_headers())
+                print("notes seed create", code, flush=True)
+            else:
+                print("notes seed exists", flush=True)
         elif BUG == "fossify-1030":
             cal = f"calproof{trial}"
             HOOK_STATE["cal"] = cal
@@ -523,6 +548,13 @@ for trial in range(1, 4):
         xml = dump(f"trial{trial}-start.xml")
     hits = []
     for idx, step in enumerate(cfg.get("steps", []), 1):
+        if "isn't responding" in xml or "is not responding" in xml:
+            found = find(xml, ["Wait"])
+            if found:
+                _, x, y = found
+                sh("adb", "shell", "input", "tap", str(x), str(y))
+                time.sleep(6)
+                xml = dump(f"trial{trial}-anr{idx}.xml")
         hit, xml = run_step(xml, step, trial, idx)
         hits.append(hit)
     time.sleep(2)
