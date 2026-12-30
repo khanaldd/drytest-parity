@@ -82,7 +82,7 @@
    ],
    [
     "tap",
-    "Expenses"
+    "Expense Tab 8 of 8"
    ],
    [
     "wait",
@@ -155,7 +155,7 @@
     5
    ]
   ],
-  "blocker": "round 8: tab bar swipe to Expenses, new expense camera; website upload not scripted",
+  "blocker": "round 9: Expense tab exact tap, new expense camera; website upload not scripted",
   "grant": [
    "android.permission.CAMERA"
   ],
@@ -232,9 +232,17 @@
     5
    ],
    [
+    "tap",
+    "Dismiss"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
     "longtapxy",
-    270,
-    600
+    179,
+    1450
    ],
    [
     "wait",
@@ -242,8 +250,8 @@
    ],
    [
     "tapxy",
-    810,
-    600
+    540,
+    1450
    ],
    [
     "wait",
@@ -267,10 +275,10 @@
    ],
    [
     "wait",
-    6
+    8
    ]
   ],
-  "blocker": "round 8: real images pushed to gallery, multi select, confirm; website upload deck_file",
+  "blocker": "round 9: photo grid long tap and second photo tap; website upload deck_file",
   "website_url": "http://127.0.0.1:12400",
   "nextcloud_account": true,
   "exception": "IllegalStateException",
@@ -378,24 +386,29 @@
     4
    ],
    [
+    "wait",
+    15
+   ],
+   [
     "tapxy",
     960,
     2000
    ],
    [
     "wait",
-    4
+    5
    ],
    [
     "tap",
     "Upload",
     "Select file",
     "Browse",
-    "Add document"
+    "Add document",
+    "From file"
    ],
    [
     "wait",
-    4
+    5
    ],
    [
     "tap",
@@ -404,7 +417,7 @@
    ],
    [
     "wait",
-    4
+    5
    ],
    [
     "tap",
@@ -412,10 +425,10 @@
    ],
    [
     "wait",
-    45
+    60
    ]
   ],
-  "blocker": "round 8: 80MB pdf seeded in Download, upload pick; signature scripted",
+  "blocker": "round 9: long wait on Documents, upload pick 80MB pdf; signature scripted",
   "website_url": "http://127.0.0.1:12501",
   "signature_ready": true
  },
@@ -642,7 +655,7 @@
     4
    ]
   ],
-  "blocker": "round 8: Your name filled, compose with To pick, rotate twice; draft signature scripted",
+  "blocker": "round 9: Pixel Launcher ANR closed, account setup, compose rotate; draft signature scripted",
   "website_url": "http://127.0.0.1:16310",
   "grant": [
    "android.permission.READ_CONTACTS"
@@ -673,7 +686,7 @@
    [
     "fieldclear",
     "Site address",
-    "http://{host}"
+    "http://{host}/"
    ],
    [
     "key",
@@ -689,7 +702,7 @@
    ],
    [
     "wait",
-    8
+    20
    ],
    [
     "field",
@@ -737,7 +750,7 @@
     6
    ]
   ],
-  "blocker": "round 8: http site address, login, posts; font size post seed not scripted",
+  "blocker": "round 9: site address with trailing slash, long discovery wait; font size post seed not scripted",
   "website_url": "http://127.0.0.1:12830"
  },
  "readyou-1233": {
@@ -760,14 +773,6 @@
    [
     "wait",
     5
-   ],
-   [
-    "key",
-    "KEYCODE_BACK"
-   ],
-   [
-    "wait",
-    3
    ],
    [
     "tap",
@@ -842,7 +847,7 @@
     6
    ]
   ],
-  "blocker": "round 8: subscribe feed with new group; website add not scripted",
+  "blocker": "round 9: no BACK after Agree, subscribe feed with new group; website add not scripted",
   "website_url": "http://127.0.0.1:12850"
  },
  "nextcloud-news-1147": {
@@ -899,7 +904,7 @@
    ],
    [
     "tap",
-    "Don’t allow",
+    "Don\u2019t allow",
     "Don't allow"
    ],
    [
@@ -945,12 +950,23 @@
     10
    ],
    [
-    "key",
-    "KEYCODE_BACK"
+    "swipe",
+    "up"
    ],
    [
     "wait",
-    3
+    2
+   ],
+   [
+    "tap",
+    "OK",
+    "Ignore",
+    "Continue",
+    "I understand"
+   ],
+   [
+    "wait",
+    4
    ],
    [
     "tap",
@@ -975,10 +991,10 @@
    ],
    [
     "wait",
-    4
+    5
    ]
   ],
-  "blocker": "round 8: BACK past compatibility dialog, stock product row; seed and signature scripted",
+  "blocker": "round 9: scroll compatibility dialog and confirm, stock product row; seed and signature scripted",
   "website_url": "http://127.0.0.1:12303",
   "exception": "QuantityUnit",
   "signature_ready": true
@@ -1031,7 +1047,7 @@
    ],
    [
     "wait",
-    12
+    30
    ],
    [
     "tap",
@@ -1081,7 +1097,7 @@
     6
    ]
   ],
-  "blocker": "round 8: ANR Wait first, token login, add transaction; signature not scripted",
+  "blocker": "round 9: token login with long wait, add transaction; signature not scripted",
   "server_bug": "waterfly-779",
   "website_url": "http://127.0.0.1:16040"
  },
@@ -1157,7 +1173,7 @@
    ]
   ],
   "exception": "Attendee",
-  "blocker": "attendee seed, DAVx5 setup, timezone tap, website edit not scripted",
+  "blocker": "round 9: Pixel Launcher ANR closed; attendee seed, DAVx5 setup, timezone tap, website edit not scripted",
   "website_url": "http://127.0.0.1:9253",
   "grant": [
    "android.permission.POST_NOTIFICATIONS",
@@ -1183,7 +1199,7 @@
    ],
    [
     "tap",
-    "Don’t allow",
+    "Don\u2019t allow",
     "Don't allow"
    ],
    [
@@ -1261,7 +1277,7 @@
    ]
   ],
   "exception": "NullPointerException",
-  "blocker": "round 8: product row tap then consume; seed and signature scripted",
+  "blocker": "PROVEN round 8: crash 3 of 3, website consume, signature separates",
   "website_url": "http://127.0.0.1:12303",
   "signature_ready": true
  },
@@ -1349,10 +1365,11 @@
    ]
   ],
   "exception": "ParseException",
-  "blocker": "round 8: swipe note row for share icon, share link plus; signature scripted",
+  "blocker": "round 9: newer Files app for account, swipe note row share icon, share link plus; signature scripted",
   "website_url": "http://127.0.0.1:17610",
   "nextcloud_account": true,
-  "signature_ready": true
+  "signature_ready": true,
+  "files_apk_url": "https://f-droid.org/archive/com.nextcloud.client_30340190.apk"
  },
  "nextcloud-deck-1953": {
   "package": "it.niedermann.nextcloud.deck",
@@ -1461,10 +1478,46 @@
    [
     "wait",
     5
+   ],
+   [
+    "tap",
+    "Edit description"
+   ],
+   [
+    "wait",
+    3
+   ],
+   [
+    "tap",
+    "Seeded card"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "text",
+    " proof"
+   ],
+   [
+    "key",
+    "KEYCODE_BACK"
+   ],
+   [
+    "wait",
+    2
+   ],
+   [
+    "tap",
+    "Save"
+   ],
+   [
+    "wait",
+    6
    ]
   ],
   "exception": "NoSuchMethodException",
-  "blocker": "round 8: rotate in card and reopen; signature scripted",
+  "blocker": "round 9: open card, edit description, save; signature scripted",
   "website_url": "http://127.0.0.1:12400",
   "nextcloud_account": true,
   "signature_ready": true
@@ -1626,7 +1679,7 @@
    ]
   ],
   "exception": "ClassNotFoundException",
-  "blocker": "round 8: logged in, create recipe; weak fit, website recipe not scripted",
+  "blocker": "round 8: logged in, recipe save 405, no crash on start; weak fit, skipped round 9",
   "website_url": "http://127.0.0.1:9234"
  }
 }

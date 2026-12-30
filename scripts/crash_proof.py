@@ -217,8 +217,8 @@ def setup_nextcloud_account():
     # Same deep link the tool uses (drivers/android_setup.py): Files app signed in,
     # smaller Nextcloud apps then offer that account. Password never printed.
     apk_nc = pathlib.Path("/tmp/nextcloud-files.apk")
-    files_url = "https://f-droid.org/archive/com.nextcloud.client_30340190.apk"
-    if cfg.get("server_bug"):
+    files_url = cfg.get("files_apk_url") or "https://f-droid.org/archive/com.nextcloud.client_30340190.apk"
+    if cfg.get("server_bug") and not cfg.get("files_apk_url"):
         svc = pathlib.Path("config") / cfg["server_bug"] / "service.toml"
         if svc.exists():
             urls = re.findall(r'apk_url = "([^"]*nextcloud[^"]*)"', svc.read_text())
@@ -689,13 +689,13 @@ for trial in range(1, 4):
     time.sleep(8)
     xml = dump(f"trial{trial}-start.xml")
     if "isn't responding" in xml or "is not responding" in xml:
-        hit, xml = run_step(xml, ["tap", "Wait"], trial, 0)
+        hit, xml = run_step(xml, ["tap", "Close app" if "Pixel Launcher" in xml else "Wait"], trial, 0)
         time.sleep(5)
         xml = dump(f"trial{trial}-start.xml")
     hits = []
     for idx, step in enumerate(cfg.get("steps", []), 1):
         if "isn't responding" in xml or "is not responding" in xml:
-            found = find(xml, ["Wait"])
+            found = find(xml, ["Close app" if "Pixel Launcher" in xml else "Wait"])
             if found:
                 _, x, y = found
                 sh("adb", "shell", "input", "tap", str(x), str(y))
