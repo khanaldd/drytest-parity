@@ -11,6 +11,8 @@ OUT = pathlib.Path("results/proof") / CASE
 OUT.mkdir(parents=True, exist_ok=True)
 GH = "https://github.com"
 CASES = {
+    "fossify-34": dict(pkg="org.fossify.calendar", apk=f"{GH}/FossifyOrg/Calendar/releases/download/1.6.1/calendar-11-foss-release.apk", server="fossify-641"),
+    "grocy-831": dict(pkg="xyz.zedler.patrick.grocy", apk=f"{GH}/patzly/grocy-android/releases/download/v3.5.1/Grocy-Android-v3.5.1.apk", server="grocy-778"),
     "jtx-1973": dict(pkg="at.techbee.jtx", apk=f"{GH}/TechbeeAT/jtxBoard/releases/download/v2.12.0/jtxBoard-v2.12.0.apk"),
     "etar-2273": dict(pkg="ws.xsoh.etar", apk="https://f-droid.org/repo/ws.xsoh.etar_58.apk", server="etar-2197"),
     "readyou-1059": dict(pkg="me.ash.reader", apk=f"{GH}/ReadYouApp/ReadYou/releases/download/0.13.1/ReadYou-0.13.1-15b8ba2.apk", server="readyou-398"),
@@ -260,6 +262,8 @@ def talk(p, n):
     p.field(0, "http://10.0.2.2:16350"); p.closed_keyboard(); p.look()
     if not p.tap("Test server connection", tries=2, wait=8):
         key("KEYCODE_ENTER", 8)
+    # Chrome opens for the sign-in and greets its first user.
+    p.tap("Stay signed out", "Use without an account", tries=2, wait=6); p.tap("No thanks", "Got it", tries=2, wait=6)
     p.look()
     p.tap("Log in", wait=8, tries=5)
     p.field(0, "tester"); p.field(1, PASSWORD, enter=True); time.sleep(8)
@@ -268,7 +272,50 @@ def talk(p, n):
     p.tap("Mira Holm", part=True, wait=8, tries=5); p.look()
 
 
-STEPS = {"jtx-1973": (None, jtx), "etar-2273": (etar_prepare, etar), "readyou-1059": (None, readyou), "shiori-48": (shiori_prepare, shiori),
+def fossify_prepare(n):
+    sys.path.insert(0, "src")
+    from parity.drivers.android import Adb
+    from parity.drivers.android_setup import PhoneSetup
+    cal, web = f"cal{n}", "http://127.0.0.1:9255"
+    http("POST", "http://127.0.0.1:9258/calendars", {"name": cal}, {"Authorization": f"Basic {TOKEN}"})
+    day = (datetime.now() + timedelta(days=1)).strftime("%Y%m%d")
+    ics = "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//parity//EN", "BEGIN:VEVENT", f"UID:lunch-{n}", f"DTSTAMP:{day}T000000Z",
+                       f"DTSTART:{day}T170000Z", f"DTEND:{day}T180000Z", f"SUMMARY:Lunch {n}", "ORGANIZER;CN=tester:mailto:tester@example.com",
+                       "ATTENDEE;CN=Alice;PARTSTAT=ACCEPTED:mailto:alice@example.com", "ATTENDEE;CN=Bob;PARTSTAT=NEEDS-ACTION:mailto:bob@example.com",
+                       "END:VEVENT", "END:VCALENDAR", ""])
+    http("PUT", f"{web}/remote.php/dav/calendars/tester/{cal}/lunch-{n}.ics", ics, BASIC, "text/calendar")
+    apk = fetch("https://f-droid.org/archive/at.bitfire.davdroid_405090005.apk", "/tmp/davx5.apk")
+    dav = NS(url="http://10.0.2.2:9255/remote.php/dav/", apk=str(apk), apk_url="", version_code=405090005)
+    PhoneSetup(Adb(serial="", adb_path="adb"), NS(timezone="", caldav=dav, nextcloud=None, package=PKG, adb="adb"), print,
+               calendar=cal, username="tester", password=PASSWORD).start()
+
+
+def fossify(p, n):
+    if not p.tap("Settings", tries=2):
+        p.tap("More options"); p.tap("Settings")
+    p.tap("Allow changing event time zones", part=True, scroll=4)
+    p.tap("CalDAV sync", scroll=6); p.tap(f"cal{n}", part=True, scroll=2); p.tap("OK", wait=5)
+    key("KEYCODE_BACK", 4)
+    p.tap("Search"); p.text(f"Lunch {n}"); time.sleep(3)
+    p.tap(f"Lunch {n}", part=True, last=True, wait=5); p.look()
+    p.closed_keyboard()
+    p.tap("GMT", "New York", "UTC", part=True, scroll=4, wait=6); p.look()
+
+
+def grocy(p, n):
+    p.tap("Get started"); p.tap("Own server"); p.tap("Don’t allow", "Don't allow", tries=1)
+    p.tap("Enter data manually"); p.tap("HTTP", tries=1)
+    p.field(0, "http://10.0.2.2:9250"); p.closed_keyboard(); p.field(1, TOKEN); p.closed_keyboard()
+    p.tap("Login", last=True, wait=12); p.look()
+    if not p.tap("Master data", part=True, scroll=4):
+        p.tap("More options", "Menu", "Open menu"); p.tap("Master data", part=True)
+    p.tap("Locations", part=True, wait=5); p.look()
+    p.tap("Add", "Add location", "New location", part=True, wait=5)
+    p.field(0, f"Cellar {n}"); p.look()
+    p.tap("Save", part=True, wait=6); p.look()
+
+
+STEPS = {"fossify-34": (fossify_prepare, fossify), "grocy-831": (None, grocy), "jtx-1973": (None, jtx), "etar-2273": (etar_prepare, etar), "readyou-1059": (None, readyou), "shiori-48": (shiori_prepare, shiori),
          "nextcloud-talk-5956": (talk_prepare, talk)}[CASE]
 
 def boot():
