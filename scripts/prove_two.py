@@ -205,16 +205,18 @@ def fossify_web(page, names):
         welcome.first.click(timeout=5000); page.wait_for_timeout(1500)
     # The website's own "New event" form, opened for tomorrow at ten; title and calendar are entered in it.
     page.goto(f"{WEB}/index.php/apps/calendar/timeGridWeek/now/new/full/0/{start}/{start + 3600}"); page.wait_for_timeout(8000)
-    title = page.get_by_placeholder("Event title").first
+    title = page.locator("input[placeholder='Event title'], input[placeholder='Title']").first
     if not title.count():
         page.goto(f"{WEB}/index.php/apps/calendar/"); page.wait_for_timeout(6000)
         page.locator("button").filter(has_text="Event").first.click(timeout=10000); page.wait_for_timeout(3000)
     page.screenshot(path=str(OUT / f"web-{names['run_tag']}-form.png"))
     title.fill(f"Dentist {names['run_tag']}")
-    picker = page.locator(".property-select-calendar, .calendar-picker, [class*=calendar-picker]").first
-    if picker.count():
-        picker.click(); page.wait_for_timeout(1500)
-        page.locator(".vs__dropdown-option, [role=option]").filter(has_text=names["calendar"]).first.click(timeout=8000)
+    # The form's own calendar button comes after the list at the left, which names the same calendars.
+    (OUT / f"web-{names['run_tag']}-form.html").write_text(page.content(), encoding="utf-8")
+    page.locator("button").filter(has_text="Personal").last.click(timeout=8000); page.wait_for_timeout(1500)
+    page.screenshot(path=str(OUT / f"web-{names['run_tag']}-calendars.png"))
+    (OUT / f"web-{names['run_tag']}-calendars.html").write_text(page.content(), encoding="utf-8")
+    page.get_by_text(names["calendar"], exact=True).last.click(timeout=8000); page.wait_for_timeout(1500)
     page.get_by_role("button", name="Save", exact=True).first.click(timeout=15000)
     page.wait_for_timeout(5000)
     page.screenshot(path=str(OUT / f"web-{names['run_tag']}-after.png"))
