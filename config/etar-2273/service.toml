@@ -1,0 +1,93 @@
+# Bug etar-2273: Etar #2273, the app closes when a reminder of one's own is added to an event of a CalDAV calendar (app 1.0.58, Nextcloud 35.0.2)
+# Dataset record: dataset/etar-2273/ (bug.md, bug-report.txt, apk-before.txt, apk-after.txt).
+# Server: the one of etar-2197, Nextcloud 35.0.2 with its Calendar (./servers.sh up etar-2273). The probes read it through
+# docker/etar-2273/adapter.py, which also makes each run's calendar and its event.
+
+name = "etar-2273"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12980"
+api_url = "http://127.0.0.1:13980"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_ETAR_2273_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_ETAR_2273_PASSWORD"
+
+[variables]
+calendar = "cal{run_tag}"
+
+# One calendar per run, made through the adapter (MKCALENDAR on the server), removed afterwards.
+[[prepare]]
+method = "POST"
+path = "/calendars"
+body = { name = "{calendar}" }
+
+# The event the reminder is added to: tomorrow from 15:00 to 16:00 UTC, without a reminder.
+[[prepare]]
+method = "POST"
+path = "/events"
+body = { calendar = "{calendar}", summary = "Dentist {run_tag}" }
+
+[[cleanup]]
+method = "DELETE"
+path = "/calendars/{calendar}"
+
+[web]
+headless = true
+alert_selectors = [".toastify"]
+
+[android]
+package = "ws.xsoh.etar"
+host = "10.0.2.2:12980"
+reset = "none"
+serial = ""
+adb = "adb"
+avd = "Big_Phone"
+emulator = "emulator"
+# Before the fix (1.0.58) and after it (1.0.59); the device must hold exactly the version asked for.
+apk = "%LOCALAPPDATA%/parity/apk/bugs/ws.xsoh.etar/ws.xsoh.etar_58.apk"
+apk_url = "https://f-droid.org/repo/ws.xsoh.etar_58.apk"
+version_code = 58
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/ws.xsoh.etar/ws.xsoh.etar_59.apk"
+apk_fixed_url = "https://f-droid.org/repo/ws.xsoh.etar_59.apk"
+version_code_fixed = 59
+boot_timeout_s = 600
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR", "android.permission.READ_CONTACTS", "android.permission.GET_ACCOUNTS", "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"]
+show_touches = true
+
+# Before every app run (not counted as steps or time): DAVx5 is installed fresh, signed in to the test account and given
+# this calendar, so Android's calendar store, which the app reads and writes, is joined with the server.
+[android.caldav]
+url = "http://10.0.2.2:12980/remote.php/dav/"
+calendar = "{calendar}"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/at.bitfire.davdroid/at.bitfire.davdroid_405090005.apk"
+apk_url = "https://f-droid.org/archive/at.bitfire.davdroid_405090005.apk"
+version_code = 405090005
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+refusal_fallback = true
+structured = "json_schema"
+base_url = ""
+
+[limits]
+max_steps = 100                       # long journeys: the same limit for every bug (2026-12-06)
+max_stall = 8                         # steps in a row without effect before a run is stopped (long journeys)
+max_repeats = 3                       # loop guard: uses of one control without a new screen before a warning, as many again before the run stops (tarpit.py)
+decision_retries = 2
+
+[probes.events]
+path = "/events?calendar={calendar}"
+keep = ["summary", "start_date", "start_time", "reminders", "rrule"]
+sort_by = "summary"
+tagged_by = "summary"

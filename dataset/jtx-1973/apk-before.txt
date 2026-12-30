@@ -1,0 +1,12 @@
+File:          jtxBoard-v2.12.0.apk
+URL:           https://github.com/TechbeeAT/jtxBoard/releases/download/v2.12.0/jtxBoard-v2.12.0.apk
+Package:       at.techbee.jtx   (read from the file)
+Version:       2.12.00.ose   versionCode 212000008   (read from the file)
+Target SDK:    35
+Min SDK:       23
+Native code:   'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+Size:          12955230 bytes
+SHA-256:       8e73c762fc97acf7ec549ff34c83f9411b66e4063cb87701b498082e414d6ddd (the same as GitHub's)
+Checked:       2026-12-30, by downloading the file over HTTPS
+Released:      2025-07-25 (https://github.com/TechbeeAT/jtxBoard/releases/tag/v2.12.0)
+Why this version: the reporter's version ("2.12.0"; theirs is the one of Google Play, this the open one of the same release)

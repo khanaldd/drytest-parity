@@ -1,0 +1,11 @@
+File:          ws.xsoh.etar_59.apk
+URL:           https://f-droid.org/repo/ws.xsoh.etar_59.apk
+Package:       ws.xsoh.etar   (read from the file)
+Version:       1.0.59   versionCode 59   (read from the file)
+Target SDK:    37
+Min SDK:       24
+Size:          8790850 bytes
+SHA-256:       afb086407eca4d9a093763b6563fae2e40323605c87c15b31b9cdf473a052a3f
+Checked:       2026-12-30, by downloading the file over HTTPS
+Released:      2026-12-11 (https://github.com/Etar-Group/Etar-Calendar/releases/tag/v1.0.59)
+Why this version: the maintainer: "Should be fixed already. Please try last version 1.0.59"

@@ -29,6 +29,8 @@ def adb(*a, timeout=120):
 code, log = sh("bash", "servers.sh", "up", BUG, timeout=1200)
 print("server", code, log[-600:] if code else "up", flush=True)
 if code:
+    for name in sh("docker", "ps", "-a", "--format", "{{.Names}}")[1].split():
+        print("-----", name, sh("docker", "logs", "--tail", "25", name)[1][-2500:], flush=True)
     sys.exit(2)
 env = dict(line.split("=", 1) for line in pathlib.Path(".parity/servers.env").read_text().splitlines() if "=" in line)
 KEY = "PARITY_" + BUG.upper().replace("-", "_")
@@ -137,10 +139,31 @@ def crash_text():
     return text if "FATAL EXCEPTION" in text and PKG in text else ""
 
 
-def fresh(run):
+def connect(names):
+    """DAVx5 with the test account, by the tool's own setup of the phone, as before every run of the tool."""
+    dav = cfg["android"].get("caldav")
+    if not dav:
+        return
+    sys.path.insert(0, "src")
+    from types import SimpleNamespace as NS
+    from parity.drivers.android import Adb
+    from parity.drivers.android_setup import PhoneSetup
+    apk = pathlib.Path("/tmp/davx5.apk")
+    if not apk.exists():
+        urllib.request.urlretrieve(dav["apk_url"], apk)
+    wanted = NS(url=dav["url"], apk=str(apk), apk_url="", version_code=dav["version_code"])
+    PhoneSetup(Adb(serial="", adb_path="adb"), NS(timezone="", caldav=wanted, nextcloud=None, package=PKG, adb="adb"), print,
+               calendar=dav.get("calendar", "").format(**names), task_lists=tuple(dav.get("task_lists", ())),
+               username="tester", password=SECRET["password"]).start()
+
+
+def fresh(run, names):
     adb("shell", "pm", "clear", PKG)
+    connect(names)
     for p in cfg["android"].get("grant", []):
         adb("shell", "pm", "grant", PKG, p)
+    if "android.permission.SCHEDULE_EXACT_ALARM" in cfg["android"].get("grant", []):
+        adb("shell", "cmd", "appops", "set", PKG, "SCHEDULE_EXACT_ALARM", "allow")
     adb("logcat", "-b", "crash", "-c")
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(10)
@@ -260,7 +283,91 @@ def shiori_web(page, names):
         names["read"] = ["Tides of the harbour"]
 
 
-KIND = {"shiori-48": (shiori_app, shiori_web, lambda names: names.get("read", []), [], ["Tides of the harbour"],
+def scroll_to(p, *words, times=8, **how):
+    for _ in range(times):
+        if p.place(*words, tries=1, **how):
+            return True
+        adb("shell", "input", "swipe", "540", "1500", "540", "700", "500"); time.sleep(2)
+    return False
+
+
+def jtx_app(p, names):
+    p.tap("Tasks"); p.tap("Add Task", "Add task")
+    p.tap("Collection Local", "Local", must=False, tries=2); p.tap("parity1973", part=True, must=False, tries=2)
+    p.tap("Summary"); p.text(f"Lunch {names['run_tag']}")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
+    scroll_to(p, "Show all options"); p.tap("Show all options")
+    scroll_to(p, "Location"); p.tap("Location")
+    for letter in "Joe's cafe":  # one by one, as a person types: the app looks for contacts at each
+        adb("shell", "input text " + shlex.quote(letter.replace(" ", "%s"))); time.sleep(0.7)
+        if crash_text():
+            break
+    time.sleep(4); p.look()
+
+
+def cloud_sign_in(page):
+    page.goto(WEB + "/index.php/login"); page.fill("#user", "tester"); page.fill("#password", SECRET["password"])
+    page.keyboard.press("Enter"); page.wait_for_timeout(8000)
+
+
+def shot(page, names, what):
+    page.screenshot(path=str(OUT / f"web-{names['run_tag']}-{what}.png"))
+    (OUT / f"web-{names['run_tag']}-{what}.html").write_text(page.content(), encoding="utf-8")
+
+
+def jtx_web(page, names):
+    cloud_sign_in(page)
+    page.goto(WEB + "/index.php/apps/tasks/collections/all"); page.wait_for_timeout(6000)
+    box = page.locator("input[placeholder*='parity1973']").first
+    box.fill(f"Lunch {names['run_tag']}"); box.press("Enter"); page.wait_for_timeout(3000)
+    page.get_by_text(f"Lunch {names['run_tag']}").first.click(); page.wait_for_timeout(3000)
+    shot(page, names, "task")
+    page.get_by_text("Set a location").first.click(timeout=8000); page.wait_for_timeout(1000)
+    page.keyboard.type("Joe's cafe"); page.keyboard.press("Enter"); page.wait_for_timeout(4000)
+    shot(page, names, "after")
+
+
+def jtx_read(names):
+    return [task["location"] for task in api("GET", "/tasks") or [] if task["title"] == f"Lunch {names['run_tag']}"]
+
+
+def etar_app(p, names):
+    p.tap("More options"); p.tap("Search"); p.text(f"Dentist {names['run_tag']}")
+    adb("shell", "input", "keyevent", "KEYCODE_ENTER"); time.sleep(4)
+    hits = [n for n in p.look() if f"Dentist {names['run_tag']}" in n[0] + n[1] and "EditText" not in n[4]]
+    p.hits.append(f"the event: {'ok' if hits else 'not found'}")
+    if hits:
+        adb("shell", "input", "tap", str(hits[-1][2]), str(hits[-1][3])); time.sleep(4)
+    scroll_to(p, "Add reminder", part=True, times=4); p.tap("Add reminder", part=True)
+    scroll_to(p, "Custom", part=True, times=4); p.tap("Custom", part=True)
+    p.look()
+    p.tap("OK", "Set", "Done", "Save"); time.sleep(5); p.look()
+
+
+def etar_web(page, names):
+    cloud_sign_in(page)
+    import base64
+    day = date.today() + timedelta(days=1)
+    uid = re.sub(r"\W+", "-", f"Dentist {names['run_tag']}").lower()
+    place = base64.b64encode(f"/remote.php/dav/calendars/tester/{names['calendar']}/{uid}.ics".encode()).decode()
+    page.goto(f"{WEB}/index.php/apps/calendar/timeGridDay/{day}"); page.wait_for_timeout(8000)
+    shot(page, names, "day")
+    page.goto(f"{WEB}/index.php/apps/calendar/timeGridDay/{day}/edit/full/{place}/next"); page.wait_for_timeout(8000)
+    shot(page, names, "form")
+    page.locator("input[placeholder*='eminder'], .property-alarm-new input, [aria-label*='eminder'] input").first.click(timeout=8000)
+    page.wait_for_timeout(1500); shot(page, names, "choices")
+    page.locator("[role=option]").filter(has_text="before").first.click(timeout=8000); page.wait_for_timeout(1500)
+    page.get_by_role("button", name=re.compile("^(Save|Update)$")).first.click(timeout=8000); page.wait_for_timeout(5000)
+    shot(page, names, "after")
+
+
+def etar_read(names):
+    return ["a reminder" if event["reminders"] else "none" for event in api("GET", f"/events?calendar={names['calendar']}") or []]
+
+
+KIND = {"jtx-1973": (jtx_app, jtx_web, jtx_read, [], ["Joe's cafe"], ("Unterminated quote in 'data1 LIKE", "getLocalAddresses")),
+        "etar-2273": (etar_app, etar_web, etar_read, ["none"], ["a reminder"], ("AdapterView.getTag()", "EventInfoFragment.java:607", "showCustomReminderDialog")),
+        "shiori-48": (shiori_app, shiori_web, lambda names: names.get("read", []), [], ["Tides of the harbour"],
                       ("IllegalArgumentException: Navigation destination that matches request", "readable_content")),
         "grocy-959": (grocy_app, grocy_web, grocy_amount, [3.0], [2.0],
                       ("NullPointerException", "StockLocation.getLocationName()", "FormDataConsume.getConfirmationText")),
@@ -290,7 +397,7 @@ rows = []
 for n in (1, 2, 3):
     names = prepare(f"p{n}{int(time.time()) % 10000}")
     row = {"try": n, "start": read(names)}
-    phone = fresh(f"try{n}")
+    phone = fresh(f"try{n}", names)
     do_app(phone, names)
     trace = crash_text()
     (OUT / f"try{n}-crash.txt").write_text(trace, encoding="utf-8")
@@ -313,7 +420,7 @@ result = {"bug": BUG, "tries": rows, "proven": all(r["the_reports_crash"] and r[
 if cfg["android"].get("apk_fixed_url"):
     install(cfg["android"]["apk_fixed_url"])
     names = prepare(f"f{int(time.time()) % 10000}")
-    phone = fresh("fixed")
+    phone = fresh("fixed", names)
     do_app(phone, names)
     texts = [t[0] or t[1] for t in phone.look() if t[0] or t[1]]
     result["fixed_version"] = {"crash": bool(crash_text()), "taps": phone.hits, "screen": texts[:20]}

@@ -1,0 +1,42 @@
+Issue: https://github.com/Etar-Group/Etar-Calendar/issues/2273
+Title: Adding a reminder to an event from a CalDAV calendar crashes the app
+Opened: 2026-12-16 by snappyapple632. Closed: 2026-12-16.
+
+Body (word for word):
+---
+Steps to reproduce:
+1) Download event from CalDAV calendar
+2) Add a reminder to the event
+3) The app crashes
+
+Crash log: 
+```
+type: crash
+osVersion: google/cheetah/cheetah:17/CP4A.261205.008.B2/2026121001:user/release-keys
+flags: dev options enabled
+package: ws.xsoh.etar:58, targetSdk 37
+process: ws.xsoh.etar
+processUptime: 10034 + 368 ms
+installer: com.machiav3lli.fdroid
+
+java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object android.widget.AdapterView.getTag()' on a null object reference
+	at com.android.calendar.EventInfoFragment$4.onItemSelected(EventInfoFragment.java:607)
+	at com.android.calendar.event.EventViewUtils.lambda$showCustomReminderDialog$2(EventViewUtils.java:468)
+	at com.android.calendar.event.EventViewUtils$$ExternalSyntheticLambda2.onClick(D8$$SyntheticClass:0)
+	at androidx.appcompat.app.AlertController$ButtonHandler.handleMessage(AlertController.java:166)
+	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+	at android.os.Handler.dispatchMessage(Handler.java:126)
+	at android.os.Looper.loopOnce(Looper.java:285)
+	at android.os.Looper.loop(Looper.java:390)
+	at android.app.ActivityThread.main(ActivityThread.java:9926)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:950)
+```
+---
+
+Comments (word for word):
+---
+Gitsaibot, 2026-12-16:
+Should be fixed already. Please try last version 1.0.59.
+---

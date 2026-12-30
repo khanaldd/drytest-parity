@@ -37,6 +37,11 @@ def make_account(ctx: SiteContext) -> str:
     status, stored = ctx.http("GET", ctx.base_url.rstrip("/") + "/api/bookmarks", {"X-Session-Id": mine["session"]})
     if status != 200 or not isinstance(stored, dict) or stored.get("bookmarks"):
         raise EnvError(f"Shiori does not start without bookmarks (HTTP {status})")
+    deadline = time.monotonic() + 60
+    while ctx.http("GET", "http://127.0.0.1:13133/health", None)[0] != 200:  # adapter.py serves the articles
+        if time.monotonic() > deadline:
+            raise EnvError("the articles' own server does not answer")
+        time.sleep(1)
     for page in ARTICLES:
         status, answer = ctx.http("POST", ctx.base_url.rstrip("/") + "/api/bookmarks", {"X-Session-Id": mine["session"]},
                                   {"url": f"http://articles.example:8000/{page}", "tags": [], "public": 0, "createArchive": False})

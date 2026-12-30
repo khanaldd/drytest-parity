@@ -1,0 +1,17 @@
+# The goal is the task of the report, without the symptom. In report mode both agents get the bug report (bug-report.txt).
+
+[[journey]]
+id = "add-a-reminder"
+# Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
+blank = true
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The calendar '{calendar}' with the event 'Dentist {run_tag}' of tomorrow is there already: use them, and never make a calendar of your own."
+# What the app's runs are told instead: the phone holds the synced calendar.
+signin_app = "No sign-in is needed: the calendar '{calendar}' of the test server, with the event 'Dentist {run_tag}' of tomorrow, is already synced to the phone. Use them."
+start_path = "/index.php/apps/calendar/"
+goal = "On the website, sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. In the app no sign-in is needed: the calendar '{calendar}' of that server is already synced to the phone. Then add a reminder of 45 minutes before to the event 'Dentist {run_tag}' of tomorrow in the calendar '{calendar}'."
+probes = [
+  { probe = "events", args = { calendar = "{calendar}" } },
+]
+expect = [
+  { probe = "events", path = "0.reminders", equals = "-PT45M" },
+]

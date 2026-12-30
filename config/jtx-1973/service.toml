@@ -1,0 +1,66 @@
+# Bug jtx-1973: jtx Board #1973, the app closes when the place of an entry has an apostrophe (app 2.12.0, Nextcloud 31.0.4)
+# Dataset record: dataset/jtx-1973/ (bug.md, bug-report.txt, apk-before.txt, apk-after.txt).
+# Server: the one of jtx-1583, Nextcloud 31.0.4 with the Tasks app 0.18.1 (./servers.sh up jtx-1973), with a list of its own.
+# jtx Board has no server sign-in: DAVx5 joins its collections with the server, set up before the clock starts.
+
+name = "jtx-1973"
+
+[server]
+kind = "hosted"
+web_url = "http://127.0.0.1:12890"
+api_url = "http://127.0.0.1:13890"
+health_path = "/health"
+
+[api]
+auth_header = "Authorization"
+auth_value = "Basic {token}"
+token_env = "PARITY_JTX_1973_TOKEN"
+
+[account]
+username = "tester"
+password_env = "PARITY_JTX_1973_PASSWORD"
+
+[web]
+headless = true
+alert_selectors = [".toastify"]
+
+[android]
+package = "at.techbee.jtx"
+host = "10.0.2.2:12890"
+reset = "none"
+avd = "Big_Phone"
+apk = "%LOCALAPPDATA%/parity/apk/bugs/at.techbee.jtx/jtxBoard-v2.12.0.apk"
+apk_url = "https://github.com/TechbeeAT/jtxBoard/releases/download/v2.12.0/jtxBoard-v2.12.0.apk"
+version_code = 212000008
+apk_fixed = "%LOCALAPPDATA%/parity/apk/bugs/at.techbee.jtx/jtxBoard-v2.12.1.apk"
+apk_fixed_url = "https://github.com/TechbeeAT/jtxBoard/releases/download/v2.12.1/jtxBoard-v2.12.1.apk"
+version_code_fixed = 212010008
+boot_timeout_s = 600
+# The app looks for addresses among the phone's contacts while a place is typed; without this right it closes for another reason.
+grant = ["android.permission.POST_NOTIFICATIONS", "android.permission.READ_CONTACTS"]
+show_touches = true
+
+[android.caldav]
+url = "http://10.0.2.2:12890/remote.php/dav/"
+task_lists = ["parity1973"]
+apk = "%LOCALAPPDATA%/parity/apk/bugs/at.bitfire.davdroid/at.bitfire.davdroid_405090005.apk"
+apk_url = "https://f-droid.org/archive/at.bitfire.davdroid_405090005.apk"
+version_code = 405090005
+
+[llm]
+provider = "claude"
+model = "claude-opus-5-5"
+effort = "medium"
+max_tokens = 16000
+
+[limits]
+max_steps = 100
+max_stall = 8
+max_repeats = 3
+decision_retries = 2
+
+[probes.tasks]
+# The adapter's list of the tasks (docker/jtx-1973/adapter.py).
+path = "/tasks"
+keep = ["title", "list", "location", "description", "due", "status"]
+sort_by = "title"
