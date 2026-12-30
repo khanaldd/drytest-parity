@@ -140,11 +140,11 @@ class Phone:
                     self.text(value)
                     now = [n for n in self.look() if n.edit]
                     got = now[i].text if len(now) > i else ""
-                    if got == value or not value.startswith("http") and len(got) == len(value):  # a password shows as dots
+                    if got == hide(value) or not value.startswith("http") and len(got) == len(value):  # a password shows as dots; look() hides it too
                         break
                     key("KEYCODE_MOVE_END", 0.5)  # a first letter typed before the field was ready is lost
                     adb("shell", "input", "keyevent", *["KEYCODE_DEL"] * (len(got) + 3)); time.sleep(1)
-                self.note(f"typed into field {i}, {'whole' if len(got) == len(value) else 'NOT WHOLE'}")
+                self.note(f"typed into field {i}, {'whole' if len(got) == len(value) or got == hide(value) else 'NOT WHOLE'}")
                 if enter:
                     key("KEYCODE_ENTER", 4)
                 return True
@@ -293,8 +293,8 @@ def fossify_prepare(n):
 def fossify(p, n):
     if not p.tap("Settings", tries=2):
         p.tap("More options"); p.tap("Settings")
-    p.tap("Allow changing event time zones", part=True, scroll=4)
-    p.tap("CalDAV sync", scroll=6); p.tap(f"cal{n}", part=True, scroll=2); p.tap("OK", wait=5)
+    p.tap("CalDAV sync"); p.tap("Allow", tries=1); p.tap(f"cal{n}", part=True, scroll=2); p.tap("OK", wait=5)
+    p.tap("Allow changing event time zones", part=True, scroll=9)
     key("KEYCODE_BACK", 4)
     p.tap("Search"); p.text(f"Lunch {n}"); time.sleep(3)
     p.tap(f"Lunch {n}", part=True, last=True, wait=5); p.look()
