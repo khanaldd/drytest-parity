@@ -1,16 +1,16 @@
 # All bugs
 
-**97 bugs, all ready to be tested.** Each is one public report of a real user about a real app.
+**99 bugs, all ready to be tested.** Each is one public report of a real user about a real app.
 
 | Group | Bugs |
 |---|---|
-| With a separate proof | 70 |
+| With a separate proof | 72 |
 | Checked by us with the buggy app and the website | 27 |
-| **All** | **97** |
+| **All** | **99** |
 
 A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khanaldd/datasettest-parity) means: the buggy app stored the wrong data 3 of 3 times, the fixed app the right data 3 of 3 times, and the website the right data. One bug of the set, paperless-mobile-303, is route-dependent in that proof. The app files are not here; `apk-before.txt` has the address of each.
 
-## With a separate proof: 70
+## With a separate proof: 72
 
 | Bug | What is reported | Steps in the proof | Ready to run |
 |---|---|---|---|
@@ -22,6 +22,7 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [element-1757](../dataset/element-1757) | Element Android #1757: "<" in replies don't get quoted | 11 | yes |
 | [etar-1686](../dataset/etar-1686) | Offline calendar changed to online calendar when editing yearly recurring all-day event | 27 | yes |
 | [etar-1904](../dataset/etar-1904) | Selecting a date for an event is one day off | 19 floor (23 incl. month nav) | yes |
+| [etar-2273](../dataset/etar-2273) | Adding a reminder to an event from a CalDAV calendar crashes the app | 6 | yes |
 | [findroid-406](../dataset/findroid-406) | Finish watching something offline doesn't remove the progress of the item. | 20 | yes |
 | [fluffychat-3997](../dataset/fluffychat-3997) | Source: https://github.com/krille-chan/fluffychat/issues/3997 opened 2026-11-16 by skillz-xx, closed 2026-12-02, 278 words verbatim captured via GitHub API 2026-12-23 (screening only). | 15 | yes |
 | [fossify-1030](../dataset/fossify-1030) | Calendar app keeps closing when trying to edit an event or add one. | 2 | yes |
@@ -69,6 +70,7 @@ A separate proof (`dataset/<bug>/proof/`, copied unchanged from github.com/khana
 | [qbitcontroller-254](../dataset/qbitcontroller-254) | qBitController #254: "Torrent Content Layout" dropdown menu is broken | 19 | yes |
 | [readyou-398](../dataset/readyou-398) | ReadYou #398: "Mark Feed/Category as Read" buttons do not correctly update articles as read on remote Fever repositories | 12 | yes |
 | [seadroid-901](../dataset/seadroid-901) | Cannot see shared link, it creates everytime a new one | 16 | yes |
+| [shiori-48](../dataset/shiori-48) | Shiori client #48: the app closes when an article is opened | 4 | yes |
 | [shiori-49](../dataset/shiori-49) | Shiori client #49: Archive not being created | 14 | yes |
 | [simplecalendar-571](../dataset/simplecalendar-571) | Event type incorrectly changed when editing | 36 | yes |
 | [squeezer-694](../dataset/squeezer-694) | Squeezer #694: Failed setting up new Alarm Clock | 8 | yes |

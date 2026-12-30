@@ -1,0 +1,50 @@
+Issue: https://github.com/DesarrolloAntonio/Shiori-Android-Client/issues/48
+Title: [BUG] App crashes when article is opened
+Opened: 2024-08-25 by Tauometre. Closed: 2024-12-15.
+
+Body (word for word):
+---
+**Bug Description**
+A clear and concise description of what the bug is.
+--App crashes when article is opened
+
+**Steps to Reproduce**
+Steps to reproduce the behavior:
+1. Go to 'Site where all articles are'
+2. Click on 'any article' 
+3. Scroll down to '....'
+4. See error 'App Crash to Homescreen'
+
+**Expected Behavior**
+A clear and concise description of what you expected to happen.
+-Open the article for viewing
+
+**Screenshots**
+If applicable, add screenshots to help explain your problem.
+
+**Device Information**
+- Brand and Model: [Samsung Galaxy S23 Ultra]
+- Android Version: [Android 14 OneUi 6.1]
+- App Version: [1.35]
+
+**Additional Context**
+Add any other context about the problem here.
+---
+
+Comments (word for word):
+---
+tim-coder, 2024-10-11:
+I'm getting the same error.
+
+tim-coder, 2024-10-12:
+I found that downgrading to 1.21.1 works.
+
+I tried various versions from the Releases page and it appears that it stopped working with my phone at versions 1.3*. The version from the Play store crashes when opening. Versions 1.3* downloaded from the Releases page will open and run, but some features don't work. I.e., selecting bookmarks by tag name. There is likely some bug/incompatibility that shows up differently.
+
+For now, I'm rocking 1.21.1. It would be nice to have the bug fixes and newer features.
+
+My device is a Samsung S24 Ultra, Android 14, One UI 6.1.
+
+fairplay, 2024-12-06:
+Seems resolved in 1.5.0 for me, thanks.
+---

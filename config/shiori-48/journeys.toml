@@ -1,0 +1,15 @@
+# The goal is the task of the report, without the symptom. In report mode both agents get the bug report (bug-report.txt).
+
+[[journey]]
+id = "open-an-article"
+# Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
+blank = true
+signin = "Sign in to the Shiori server {server} as the user '{username}' with the password <<password>>. Three articles are saved there already."
+start_path = "/"
+goal = "Sign in to the Shiori server {server} as the user '{username}' with the password <<password>>. Then open the saved article 'Tides of the harbour' and read it."
+probes = [
+  { probe = "bookmarks" },
+]
+expect = [
+  { probe = "bookmarks", path = "0.title", equals = "Tides of the harbour" },
+]

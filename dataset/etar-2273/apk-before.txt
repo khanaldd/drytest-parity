@@ -1,0 +1,11 @@
+File:          ws.xsoh.etar_58.apk
+URL:           https://f-droid.org/repo/ws.xsoh.etar_58.apk
+Package:       ws.xsoh.etar   (read from the file)
+Version:       1.0.58   versionCode 58   (read from the file)
+Target SDK:    37
+Min SDK:       24
+Size:          8786698 bytes
+SHA-256:       b5f3bb907fd8d6a1aa2689e34f2cf16bce0be8ae681cf78d02d10a3f82aeb77a
+Checked:       2026-12-30, by downloading the file over HTTPS
+Released:      2026-11-20 (https://github.com/Etar-Group/Etar-Calendar/releases/tag/v1.0.58)
+Why this version: the reporter's version ("ws.xsoh.etar:58")

@@ -117,6 +117,15 @@
   "proof_steps": null
  },
  {
+  "bug": "etar-2273",
+  "title": "Adding a reminder to an event from a CalDAV calendar crashes the app",
+  "set": "test",
+  "ready": true,
+  "setup": "ready",
+  "proof": "PROVEN",
+  "proof_steps": "6"
+ },
+ {
   "bug": "findroid-406",
   "title": "Finish watching something offline doesn't remove the progress of the item.",
   "set": "test",
@@ -655,6 +664,15 @@
   "setup": "ready",
   "proof": "PROVEN",
   "proof_steps": "16"
+ },
+ {
+  "bug": "shiori-48",
+  "title": "Shiori client #48: the app closes when an article is opened",
+  "set": "test",
+  "ready": true,
+  "setup": "ready",
+  "proof": "PROVEN",
+  "proof_steps": "4"
  },
  {
   "bug": "shiori-49",
