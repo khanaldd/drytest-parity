@@ -1,8 +1,0 @@
-Issue: https://github.com/patzly/grocy-android/issues/959
-Recorded from the crash candidate crawl, 2026-12-29. The full report text was not copied into this
-repository, so this file holds only the recorded facts. It is not word for word.
-
-Symptom: NullPointerException on StockLocation.getLocationName() in the consume form.
-Steps: delete the location of an existing product, then try to consume it. The app crashes.
-Version: Grocy Android 3.8.3, F-Droid.
-Expected: the consume form opens and the product can be consumed, picking a location if asked.

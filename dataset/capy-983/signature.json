@@ -12,6 +12,14 @@
     ]
    }
   ],
+  "never": [
+   {
+    "click": "mark as read"
+   },
+   {
+    "click": "mark as unread"
+   }
+  ],
   "note": "an article that was read is unread again on the server (the report: items that are viewed again get marked as unread)"
  }
 }

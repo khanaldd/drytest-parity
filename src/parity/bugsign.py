@@ -18,6 +18,8 @@ after: steps the run performed, in this order (each one later than the one befor
 that completes the list on. Empty: from the start.
 after_any: in place of `after`, a list of such lists: a report that names several ways to the bug (Pinkt #335: a bookmark
 marked as read from its menu, by opening it or in its editor). The first list to be completed counts.
+never: steps with which the agent makes this very data itself: once one was performed, the data proves nothing in this run
+(Capy Reader #983: the button "Mark as read" makes a read article unread, 2026-12-30).
   {"click": WORDS}          a click on a control whose name contains WORDS (case and spacing aside)
   {"click_exact": NAME}     a click on a control named exactly NAME
   {"chose": WORDS}          a click on a control whose name contains WORDS, or a typed or chosen text containing them
@@ -62,6 +64,7 @@ class LiveSignature:
     when: tuple[dict[str, Any], ...]
     note: str = ""
     other_ways: tuple[tuple[dict[str, Any], ...], ...] = ()  # the further lists of `after_any`; `after` is the first
+    never: tuple[dict[str, Any], ...] = ()
 
 
 _NO_VALUE = ("empty", "not_empty")  # ops that compare with nothing
@@ -128,10 +131,11 @@ def parse_live(data: Any) -> LiveSignature:
     when = data.get("when")
     if "after_any" in data and ("after" in data or not isinstance(ways, list) or not ways or not all(ways)):
         raise ValueError("'after_any' is a list of lists of rules, none empty, in place of 'after'")
-    for after in ways:
+    never = data.get("never", [])
+    for after in (*ways, never):
         if not isinstance(after, list) or any(not isinstance(rule, dict) or len(set(rule) & set(_STEP_RULES)) != 1
                                               for rule in after):
-            raise ValueError(f"each 'after' rule has one of: {', '.join(_STEP_RULES)}")
+            raise ValueError(f"each 'after' or 'never' rule has one of: {', '.join(_STEP_RULES)}")
         for rule in after:
             if "text" in rule and "type_into" not in rule:
                 raise ValueError("'text' belongs to a 'type_into' rule")
@@ -143,7 +147,7 @@ def parse_live(data: Any) -> LiveSignature:
         raise ValueError("'when' must be a list with at least one condition")
     validate_conditions(when)
     first, *others = (tuple(after) for after in ways)
-    return LiveSignature(first, tuple(when), str(data.get("note", "")), tuple(others))
+    return LiveSignature(first, tuple(when), str(data.get("note", "")), tuple(others), tuple(never))
 
 
 def load_live(root: Path, bug: str) -> LiveSignature | None:
@@ -354,7 +358,7 @@ class BugWatch:
 
     def shows(self, steps: list[Any], state: dict[str, Any]) -> bool:
         gate = gate_step(self.signature, steps)
-        if gate is None:
+        if gate is None or any(_step_matches(rule, step) for rule in self.signature.never for step in map(_view, steps)):
             return False
         gate_state = self._gate_state(gate)
         return all(holds(cond, state, gate_state) for cond in self.signature.when)

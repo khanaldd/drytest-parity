@@ -210,6 +210,22 @@ def test_kashcals_moved_event_counts_only_after_it_was_renamed_and_saved():
     assert watch.shows(renamed, second("Room 1 ab12cd34"))
 
 
+def test_an_article_the_agent_made_unread_itself_is_no_bug():
+    """The memory run of 2026-12-30 pressed "Mark as read" on a read article, which makes it unread, and was said to have
+    found the bug. Turning the pages, as the report does, still counts."""
+    rules = load_live(ROOT, "capy-983")
+    data = {"entries": probe([{"title": "Parity A", "status": "unread", "unread_again": True}])}
+    turned = [step(1, "click", "Parity A"), step(2, "scroll")]
+    pressed = [*turned, step(3, "click", "Mark as read")]
+    assert BugWatch(rules, {}, settle_s=0).after_step(turned, data)
+    assert BugWatch(rules, {}, settle_s=0).after_step(pressed, data) is None
+    assert BugWatch(rules, {}, settle_s=0).after_step([*pressed, step(4, "scroll")], data) is None
+    missed = [*turned, step(3, "click", "Mark as read", error="not on the screen")]
+    assert BugWatch(rules, {}, settle_s=0).after_step(missed, data)
+    with pytest.raises(ValueError):
+        parse_live({"never": [{"tap": "x"}], "when": [{"probe": "entries", "count": 0}]})
+
+
 def test_the_after_steps_must_come_in_order_on_distinct_steps():
     sig = parse_live({"after": [{"click": "save playlist"}, {"click": "save"}], "when": [{"probe": "p", "count": 0}]})
     # The server form's SAVE before the menu item does not count (ultrasonic-528, 2026-12-10: a bogus match at step 8).
