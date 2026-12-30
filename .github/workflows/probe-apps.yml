@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        bug: ${{ fromJSON('["jtx-1973","etar-2273","readyou-1059","shiori-48","nextcloud-talk-5956"]') }}
+        bug: ${{ fromJSON('["etar-2273","readyou-1059","shiori-48"]') }}
     env:
       BUG: ${{ matrix.bug }}
       PARITY_AVD: parity

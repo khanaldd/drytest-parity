@@ -134,7 +134,15 @@ class Phone:
             fields = [n for n in self.look() if n.edit]
             if len(fields) > i:
                 adb("shell", "input", "tap", str(fields[i].x), str(fields[i].y)); time.sleep(1.5)
-                self.text(value); self.note(f"typed into field {i}")
+                for _ in range(3):
+                    self.text(value)
+                    now = [n for n in self.look() if n.edit]
+                    got = now[i].text if len(now) > i else ""
+                    if got == value or not value.startswith("http") and len(got) == len(value):  # a password shows as dots
+                        break
+                    key("KEYCODE_MOVE_END", 0.5)  # a first letter typed before the field was ready is lost
+                    adb("shell", "input", "keyevent", *["KEYCODE_DEL"] * (len(got) + 3)); time.sleep(1)
+                self.note(f"typed into field {i}, {'whole' if len(got) == len(value) else 'NOT WHOLE'}")
                 if enter:
                     key("KEYCODE_ENTER", 4)
                 return True
@@ -150,6 +158,13 @@ class Phone:
     def closed_keyboard(self):
         if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
             key("KEYCODE_BACK")
+
+
+def grant():
+    """What the install allowed and clearing the app took away again: no permission question lies over a screen."""
+    asked = adb("shell", "dumpsys", "package", PKG).split("requested permissions:")[-1].split("install permissions:")[0]
+    for name in sorted(set(re.findall(r"android\.permission\.[A-Z_]+", asked))):
+        adb("shell", "pm", "grant", PKG, name)
 
 
 def launch(wait=9):
@@ -277,6 +292,7 @@ for t in (1, 2):
         adb("shell", "pm", "clear", PKG)
         if STEPS[0]:
             STEPS[0](n)
+        grant()
         adb("logcat", "-b", "all", "-c")
         launch()
         phone = Phone(f"try{t}")
