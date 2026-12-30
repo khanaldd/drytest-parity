@@ -45,6 +45,11 @@ def load_secrets():
 
 SECRETS = load_secrets()
 
+def type_text(value):
+    # Quoted shell form so special characters in passwords survive adb input.
+    import shlex
+    sh("adb", "shell", "input text " + shlex.quote(fill(value).replace(" ", "%s")))
+
 def fill(value):
     out_v = str(value)
     for k, v in SECRETS.items():
@@ -133,7 +138,7 @@ def run_step(xml, step, trial, idx):
         hit = f"{rest[0]},{rest[1]}"
     elif kind == "text":
         # adb input text: spaces as %s
-        sh("adb", "shell", "input", "text", fill(rest[0]).replace(" ", "%s"))
+        type_text(rest[0])
         hit = "text"
     elif kind == "field":
         found = find(xml, [str(rest[0])]) if rest[0] else None
@@ -141,7 +146,7 @@ def run_step(xml, step, trial, idx):
             hit, x, y = found
             sh("adb", "shell", "input", "tap", str(x), str(y))
             time.sleep(1)
-            sh("adb", "shell", "input", "text", fill(rest[1]).replace(" ", "%s"))
+            type_text(rest[1])
     elif kind == "key":
         sh("adb", "shell", "input", "keyevent", str(rest[0]))
         hit = str(rest[0])
@@ -210,7 +215,13 @@ def setup_nextcloud_account():
 if cfg.get("nextcloud_account"):
     setup_nextcloud_account()
 sh("adb", "uninstall", cfg["package"])
-code, log = sh("adb", "install", "-r", "-g", str(apk), timeout=300)
+for attempt in range(4):
+    sh("adb", "wait-for-device", timeout=120)
+    code, log = sh("adb", "install", "-r", "-g", str(apk), timeout=300)
+    if not code:
+        break
+    print("install retry", attempt, log[-160:], flush=True)
+    time.sleep(10)
 if code:
     finish(2, f"BLOCKED install {log[-300:]}")
 

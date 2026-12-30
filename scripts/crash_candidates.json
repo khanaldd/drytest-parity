@@ -32,14 +32,27 @@
     "{email}"
    ],
    [
-    "field",
-    "Password",
+    "tapxy",
+    540,
+    1058
+   ],
+   [
+    "text",
     "{password}"
+   ],
+   [
+    "key",
+    "KEYCODE_BACK"
+   ],
+   [
+    "wait",
+    2
    ],
    [
     "tap",
     "Login",
-    "Log in"
+    "Log in",
+    "Sign in"
    ],
    [
     "wait",
@@ -115,7 +128,7 @@
   "nextcloud_account": true
  },
  "paperless-433": {
-  "package": "com.paperless_app.paperless_mobile",
+  "package": "de.astubenbord.paperless_mobile",
   "apk_url": "https://github.com/astubenbord/paperless-mobile/releases/download/v3.2.1/app-x86_64-release.apk",
   "server_bug": "paperless-mobile-303",
   "steps": [
@@ -181,8 +194,34 @@
    ],
    [
     "tap",
-    "Next",
-    "Continue"
+    "Next"
+   ],
+   [
+    "tap",
+    "Configure manually"
+   ],
+   [
+    "wait",
+    4
+   ],
+   [
+    "field",
+    "Server",
+    "10.0.2.2"
+   ],
+   [
+    "tap",
+    "SSL/TLS"
+   ],
+   [
+    "tap",
+    "None",
+    "No encryption"
+   ],
+   [
+    "field",
+    "Port",
+    "16313"
    ],
    [
     "field",
@@ -191,9 +230,7 @@
    ],
    [
     "tap",
-    "Next",
-    "Continue",
-    "Manual setup"
+    "Next"
    ],
    [
     "wait",
@@ -228,6 +265,10 @@
   "apk_url": "https://github.com/wordpress-mobile/WordPress-Android/releases/download/16.3/wpandroid-16.3-universal.apk",
   "server_bug": "wordpress-11040",
   "steps": [
+   [
+    "tap",
+    "Allow"
+   ],
    [
     "wait",
     4
@@ -292,6 +333,14 @@
    ],
    [
     "wait",
+    3
+   ],
+   [
+    "tap",
+    "Agree"
+   ],
+   [
+    "wait",
     4
    ],
    [
@@ -299,7 +348,8 @@
     "Add",
     "Add account",
     "Sign in",
-    "Get started"
+    "Get started",
+    "Next"
    ],
    [
     "tap",
@@ -348,7 +398,7 @@
    ],
    [
     "field",
-    "Server",
+    "Nextcloud root address",
     "{server}"
    ],
    [
@@ -363,8 +413,7 @@
    ],
    [
     "tap",
-    "Login",
-    "Log in"
+    "Sign in"
    ],
    [
     "wait",
@@ -384,10 +433,16 @@
    ],
    [
     "tap",
-    "Own server",
-    "Use own server",
-    "Self-hosted",
-    "Server"
+    "Own server"
+   ],
+   [
+    "tap",
+    "Don\u2019t allow",
+    "Don't allow"
+   ],
+   [
+    "wait",
+    3
    ],
    [
     "field",
@@ -455,8 +510,11 @@
   "steps": [
    [
     "tap",
-    "New Event",
-    "New event"
+    "New Event"
+   ],
+   [
+    "tap",
+    "Event"
    ],
    [
     "wait",
@@ -478,10 +536,16 @@
    ],
    [
     "tap",
-    "Own server",
-    "Use own server",
-    "Self-hosted",
-    "Server"
+    "Own server"
+   ],
+   [
+    "tap",
+    "Don\u2019t allow",
+    "Don't allow"
+   ],
+   [
+    "wait",
+    3
    ],
    [
     "field",
@@ -611,6 +675,10 @@
     "New Event"
    ],
    [
+    "tap",
+    "Event"
+   ],
+   [
     "wait",
     4
    ]
@@ -624,12 +692,17 @@
   "server_bug": "nccookbook-118",
   "steps": [
    [
+    "field",
+    "Nextcloud root address",
+    "{server}"
+   ],
+   [
     "tap",
     "Sign in"
    ],
    [
     "wait",
-    5
+    6
    ],
    [
     "tap",
