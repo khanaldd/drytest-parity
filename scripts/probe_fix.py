@@ -91,6 +91,7 @@ elif BUG == "fossify-641":
 elif BUG == "lespas-105":
     d = app.make_driver("web", "/", signed_out=True)
     d.open()
+    d._page.on("response", lambda r: print("RESULT", r.request.method, r.status, r.url[-90:], flush=True) if r.request.method in ("PUT", "MKCOL", "SEARCH") else None)
     do(d, "type", "account name|username", "tester", "textbox", wait=0)
     do(d, "type", "^password", password, "textbox", wait=0)
     do(d, "click", "^log in$", role="button", wait=6)
@@ -105,6 +106,19 @@ elif BUG == "lespas-105":
     do(d, "click", "^add$", role="button", wait=15)
     show("uploaded", d.observe()); d._page.screenshot(path=str(OUT / "uploaded.png"))
     print("RESULT upload failures:", d.app_log().count("Failed uploading"), flush=True)
+    import urllib.request
+    def stored():
+        print("RESULT stored:", urllib.request.urlopen("http://127.0.0.1:13405/pictures").read().decode()[:700], flush=True)
+    stored()
+    print("RESULT log:", d.app_log()[-1500:].replace("\n", " / "), flush=True)
+    do(d, "click", "close modal", wait=2)
+    do(d, "click", "add photos", wait=8)
+    show("picker-again", d.observe()); d._page.screenshot(path=str(OUT / "picker-again.png"))
+    print("RESULT picker empty after reopening:", "no photos or videos yet" in " ".join(d._page.locator("[role=dialog]").all_inner_texts()), flush=True)
+    d._page.reload(); time.sleep(5)
+    do(d, "click", "add photos", wait=8)
+    show("picker-reloaded", d.observe()); d._page.screenshot(path=str(OUT / "picker-reloaded.png"))
+    print("RESULT picker empty after a reload:", "no photos or videos yet" in " ".join(d._page.locator("[role=dialog]").all_inner_texts()), flush=True)
     d.close()
 else:
     app.prepare_device()
