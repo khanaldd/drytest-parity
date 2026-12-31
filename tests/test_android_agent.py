@@ -869,6 +869,32 @@ def test_a_name_sign_gets_a_real_key_so_that_the_app_lists_the_names(text):
     assert ("Mira Holm" in shown) == ("@" in text)
 
 
+def test_the_agent_is_told_of_the_list_and_an_old_text_is_cleared_first():
+    link = Members()
+    link.value = "@Mira Holm"
+    assert _write(link, "@Mira")[0] == ["", "@Mir", "a"]  # Element lists no names for a text that replaces another one
+    driver, _ = linked(Members())
+    driver._adb.shell = lambda command, **kw: setattr(driver._link, "listing", True) or ""
+    driver._press_last("a")
+    assert 'opened a list: "Mira Holm"' in driver.left_app
+    driver, _ = linked(Members())
+    driver._press_last("m", "Hi @Mira Holm")
+    assert "the first name alone" in driver.left_app
+
+
+def test_a_keyboard_that_opens_again_after_a_text_is_closed_before_the_screen_is_read():
+    """Paperless Mobile hid "Test connection" that way (paperless-mobile-120, 2026-12-31)."""
+    driver, _ = linked(FakeLink())
+    keys, shown = [], [True]
+    driver._link.where = lambda: (f"{PKG}/.Main", shown[0])
+    driver._key = lambda code: keys.append(code) or shown.__setitem__(0, False)
+    driver.observe()
+    assert keys == []  # it was not closed by the tool: a person's way to a list under a search field
+    driver._keyboard_closed = True
+    driver.observe()
+    assert keys == [4] and not driver._keyboard_closed
+
+
 def test_a_lost_key_is_made_good_and_other_texts_go_in_at_once(clock):
     link = Members()
     link.key_works = False

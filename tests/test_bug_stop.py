@@ -345,6 +345,67 @@ def test_the_run_ends_when_the_stored_data_shows_the_bug():
     assert "reported bug" in result.message and any("ENDED BY THE TOOL after step 2" in line for line in lines)
 
 
+class Crashing(FakeDriver):
+    """Its app closes with a crash whenever the title is saved."""
+
+    def __init__(self):
+        super().__init__(crash_on_save=True)
+        self.opened = 0
+
+    def reopen_after_crash(self):
+        self.opened += 1
+        self.crashed = False
+
+
+def _crash_run(watched, saves=1, stored=()):
+    driver, told = Crashing(), []
+    sig = parse_live({"after": [{"click_exact": "Save"}], "when": [{"probe": "items", "count": 1}]})
+    before = {"items": probe([])}
+    agent = Agent([a for turn in range(saves) for a in (Action("type", "title", element=0, text=f"Title {turn}"), Action("click", "save", element=1))]
+                  + [Action("done", "finish", reason="saved")])
+    ask = agent.next_action
+    agent.next_action = lambda ctx: told.append(ctx.feedback) or ask(ctx)
+    stats = {}
+    result = run_steps(driver=driver, policy=agent, goal="save the title Title 0, Title 1, Title 2, Title 3", hints=[], log=lambda _: None,
+                       limits=Limits(max_steps=10, max_stall=5, decision_retries=0), stats=stats,
+                       watch=DataWatch(lambda: {"items": probe(list(stored))}, before),
+                       bug_watch=BugWatch(sig, before, settle_s=0) if watched else None)
+    return result, driver, told, stats
+
+
+def test_a_crash_the_report_is_not_about_does_not_end_the_run():
+    """Read You closed on the way out of a new account in three of four runs (readyou-398, 2026-12-31)."""
+    result, driver, told, stats = _crash_run(True)
+    assert result.status == COMPLETED and driver.opened == stats["other_crashes"] == 1
+    assert "opened again" in told[2] and "go on with the report" in told[2]
+
+
+@pytest.mark.parametrize("stored, asked", [([], 1), ([{"title": "Other"}], 0)])
+def test_done_with_nothing_on_the_server_is_questioned_once(stored, asked):
+    """The order of woocommerce-13399 was filled in, the switch looked at, and the order never created (2026-12-31)."""
+    driver, told = FakeDriver(), []
+    driver.platform = "android"
+    sig = parse_live({"after": [{"click_exact": "Save"}], "when": [{"probe": "items", "count": 5}]})
+    before = {"items": probe([])}
+    agent = Agent([Action("type", "title", element=0, text="Hello")])
+    ask = agent.next_action
+    agent.next_action = lambda ctx: told.append(ctx.feedback) or ask(ctx)
+    result = run_steps(driver=driver, policy=agent, goal="save the title Hello", hints=[], log=lambda _: None, free_values=True,
+                       limits=Limits(max_steps=10, max_stall=5, decision_retries=0), watch=DataWatch(lambda: {"items": probe(stored)}, before),
+                       bug_watch=BugWatch(sig, before, settle_s=0))
+    assert result.status == COMPLETED and sum("holds nothing new" in f for f in told) == asked
+    assert len(result.steps) == 3 + asked  # the text, done with the question about the report, done
+
+
+def test_a_crash_ends_the_run_of_a_crash_bug_a_third_time_and_with_the_bug_shown():
+    result, driver, _, _ = _crash_run(False)
+    assert result.status == "crashed" and driver.opened == 0  # a crash bug has no rule on stored data
+    result, driver, _, _ = _crash_run(True, saves=4)
+    assert result.status == "crashed" and driver.opened == 2 and len(result.steps) == 6
+    result, driver, _, _ = _crash_run(True, stored=[{"title": "x"}])
+    assert result.status == "crashed" and result.bug_step == 2 and driver.opened == 0
+
+
 def test_no_bug_no_stop():
     driver = FakeDriver()
     sig = parse_live({"after": [{"click_exact": "Save"}], "when": [{"probe": "items", "count": 0}]})

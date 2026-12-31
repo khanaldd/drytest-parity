@@ -428,6 +428,8 @@ FILE_PICKERS = ("com.android.documentsui", "com.google.android.documentsui",
                 # Android's question which app shall choose the file. With one such app on the phone it passes by unseen, and a
                 # screen read in that moment ended the run (Talk 14.1, nextcloud-talk-2280, 2026-12-24).
                 "com.android.intentresolver")
+# Apps that the file picker offers beside the phone's own files; the files of a test are never there.
+FILE_SOURCES = ("com.google.android.apps.docs", "com.google.android.apps.photos")
 # The windows in which an app without a sign-in of its own (Nextcloud Deck) is given the account of another app: Android's list of
 # accounts and the other app's question whether to allow it. Only these two, and only for a site whose settings name that app.
 NEXTCLOUD = "com.nextcloud.client"
@@ -504,6 +506,7 @@ class AndroidDriver:
         self.agent_note = ""  # why the helper is not in use
         self.renewed = 0  # times a helper that had stopped was started again
         self._renew = False
+        self._keyboard_closed = False  # after a text, until the next reading of the screen
         self.said = ""  # the short message (toast) the app showed after the last step
         self._words = ScreenWords()  # reads the words drawn on controls that have no label
         self.brought = 0  # controls out of view that were scrolled to before the step
@@ -608,6 +611,14 @@ class AndroidDriver:
         stays. Unlike the start of a journey it clears nothing."""
         self._adb.shell(f"am force-stop {self._package}")
         self._adb.shell("input keyevent KEYCODE_HOME", check=False)
+        self._launch_clean()
+        self._sleep(2.0)
+        self._ensure_app_in_front()
+
+    def reopen_after_crash(self) -> None:
+        """Start the app again after a crash. The crash is taken out of the phone's crash list, so that only a new one counts."""
+        self._adb.run("logcat", "-b", "crash", "-c", check=False)
+        self._isolation_failed = False  # the home screen in front was the crash, not a way out of the app
         self._launch_clean()
         self._sleep(2.0)
         self._ensure_app_in_front()
@@ -980,7 +991,11 @@ class AndroidDriver:
         "Preview" beside a file in Android's file picker asks that. It ended a run of lespas-40 after 93 steps
         (2026-12-30). Nothing outside the app was opened yet. The question which app shall choose a file for the tested
         app is part of the task and stays (FILE_PICKERS)."""
-        asks = r"android/\S*\b(?:Resolver|Chooser)Activity\w*" + ("" if self._files or self._file_window else r"|com\.android\.intentresolver/\S+")
+        if (self._files or self._file_window) and location.partition("/")[0] in FILE_SOURCES:
+            asks = re.escape(location)  # "Drive" in the side list of the file picker (paperless-mobile-120, 2026-12-31)
+        else:
+            asks = r"android/\S*\b(?:Resolver|Chooser)Activity\w*" + (
+                "" if self._files or self._file_window else r"|com\.android\.intentresolver/\S+")
         if not self._isolated or self._isolation_failed or self._returns >= REOPENS or not re.fullmatch(asks, location):
             return False
         self._sleep(0.5)
@@ -989,8 +1004,8 @@ class AndroidDriver:
         self._returns += 1
         self._key(4)
         self._sleep(0.5)
-        self.left_app = ("That made Android ask which other app shall open it. The question is closed without an answer: nothing "
-                         "outside the app belongs to this task, use another control")
+        self.left_app = ("That led to another app of the phone. It is closed, and nothing was chosen there: nothing outside the app "
+                         "belongs to this task, use another control")
         return True
 
     def _opener(self, what: str) -> str:
@@ -1212,9 +1227,25 @@ class AndroidDriver:
     def observe(self) -> Observation:
         """The settled screen, with places to tap where it lists nothing (android_look.with_spots)."""
         observation = self._with_labels(self._observe_screen())
+        if self._keyboard_came_back():
+            observation = self._with_labels(self._observe_screen())
         if observation.elements and (observation.text or len(observation.elements) > 3):
             return observation
         return with_spots(observation, self._screen_size())
+
+    def _keyboard_came_back(self) -> bool:
+        """Whether the keyboard, closed after a text, was open again when the screen was read; it is closed once more then.
+
+        Paperless Mobile opened it again by itself now and then: "Test connection" was missing from the list, or the tap
+        meant for it went to the keyboard (paperless-mobile-120, 2026-12-31)."""
+        closed, self._keyboard_closed = self._keyboard_closed, False
+        if not closed or not self._link:
+            return False
+        try:
+            return self._link.where()[1] and self._hide_keyboard()
+        except LinkError as exc:
+            self._drop_agent(exc)
+            return False
 
     def _observe_screen(self) -> Observation:
         """Use a fresh idle dump for settled app screens. Recheck unstable or incomplete screens."""
@@ -1650,16 +1681,19 @@ class AndroidDriver:
         looked = False
         try:
             for attempt in range(10):
-                _, target, _ = self._locate(element)
+                held, target, _ = self._locate(element)
                 if attempt == 3 and target is not None and target.bounds is not None and not target.focused:
                     self._tap_again(target)  # the first tap only closed a list of suggestions that lay over the form
                     continue
                 if target is not None and target.bounds is not None and target.focused:
                     self._check_input()
                     try:
+                        if last and held:
+                            self._link.set_text(target.bounds, "")  # type: ignore[union-attr]
+                            self._sleep(0.3)  # Element lists no names for a text that replaces another one
                         self._link.set_text(target.bounds, text[:-1] if last else text)  # type: ignore[union-attr]
                         if last:
-                            self._press_last(last)
+                            self._press_last(last, text)
                         break
                     except Refused as exc:
                         # A sheet slides up with the keyboard: the field has moved since it was located.
@@ -1711,18 +1745,25 @@ class AndroidDriver:
         self._left = shown
         return False
 
-    def _press_last(self, letter: str) -> None:
+    def _press_last(self, letter: str, text: str = "") -> None:
         """Press the last letter of a text with a name sign in it, and give the app a moment to show its list."""
-        def listed() -> int:
+        def listed() -> list[str]:
             shown = self._read(self._link.observe(100, 150, 600))  # type: ignore[union-attr]
-            return sum(e.role != "textbox" for e in shown.elements)
+            return [e.name for e in shown.elements if e.role != "textbox"]
 
         before = listed()
         self._check_input()
         self._adb.shell("input text " + quote_for_device_shell(encode_input_text(letter)))
         end = time.monotonic() + SUGGESTIONS_WAIT_S
-        while listed() <= before and time.monotonic() < end:
+        while len(now := listed()) <= len(before) and time.monotonic() < end:
             self._sleep(0.2)
+        new = [name for name in dict.fromkeys(now) if name and now.count(name) > before.count(name)][:5]
+        if len(now) > len(before) and new:
+            self.left_app = ("While you typed, the app opened a list: " + ", ".join(f'"{name}"' for name in new) + ". The typed letters "
+                             "alone are plain text; to refer to an entry, tap it in the list")
+        elif re.search(r"@\w+ \w", text):
+            self.left_app = ("The app opened no list of names for this text. Most apps list a person only for the first letters of the name: "
+                             "type @ and the first name alone, then tap the person in the list")
 
     def _replace_text(self, delete_count: int, text: str, element: Any = None, keys: bool = False) -> None:
         if delete_count > 0:
@@ -1999,7 +2040,7 @@ class AndroidDriver:
         not one of them is left."""
         words = " ".join(text.split()).casefold()
         if not self._link or len(words) < 2 or not _SEARCH_FIELD.search(element.name):
-            self._hide_keyboard()
+            self._keyboard_closed = self._hide_keyboard()
             return
         try:
             end = time.monotonic() + SUGGESTIONS_WAIT_S

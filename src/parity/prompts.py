@@ -51,7 +51,9 @@ application offers no way to reach the goal; the test accepts it only after it h
 circles, and "reason" must say what blocked you.
 - A dialog or a sheet can be taller than the screen: when its buttons are not in view, scroll inside it. After you \
 filled a form and no control saves it, look for a required field you left empty and for icon buttons without a label: \
-the control that saves can be one, and a control's name does not always say what it does.
+the control that saves can be one, and a control's name does not always say what it does. A dialog with a text field and \
+no button at all is confirmed with Enter in that field: type its text once more with submit true. An error shown beside a field often stays after you \
+corrected the field, until the form is sent again: correct each field once, then send the form.
 - The EXACT STEPS block, when present, comes from a run of the same task on this service's website: the parts \
 of the task in order, each with what the website did (its own words), the way it got there and its exact \
 values. Do only the part marked NOW, with exactly its values; a part marked DONE is already done, so never \

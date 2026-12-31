@@ -39,7 +39,7 @@ from .models import Action
 from .runmemory import RunMemory, controls_of, find_control, merge_notes, screen_key
 from .secretvalues import MARKER
 from .tarpit import LoopGuard
-from .stopping import DataWatch
+from .stopping import DataWatch, website_change
 from .trail import MAX_AUTOPILOT_STREAK, Edge, TrailSession, resolve_control, resolve_text
 
 # A value typed into the same field of the app this many times is not typed again: a saving step is done once and
@@ -82,6 +82,13 @@ REPORT_CHECK = ("NOT ACCEPTED yet; this is asked once in every run. Read the rep
                 "the report names, do it now, also if you reached the same end another way. If something you entered has not been saved yet, save it "
                 "now. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
                 "and do not repair it. If all that is so, say done again.")
+
+# Asked once more, in both app runs of a report on stored data, when the server holds nothing new at all. With GPT-6 Luna 12 of 198
+# app runs ended so: a form filled in or a file chosen, and never saved (2026-12-31).
+NOTHING_STORED = ("NOT ACCEPTED yet; this is asked once. The test read the server: it holds nothing new or changed since this run began. "
+                  "A result that is only seen on the screen does not count. If the report's steps create, change, save, upload or send "
+                  "something, finish that now with the control that stores it. If you have done that already and the application "
+                  "stored nothing, say done again.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
                    "another control, another screen, or the app's menu. The tool ends the run by itself when the "
@@ -157,6 +164,9 @@ def _entry(observation: Observation, action: Any) -> tuple[str, str, bool] | Non
 
 MAX_RESTARTS = 2  # app restarts to leave a loop, per run, before the run is ended as stuck
 
+MAX_REOPENED = 2  # how often an app is opened again after a crash that is not the reported bug
+CRASHED_ELSEWHERE = ("The app closed by itself (a crash) and was opened again. You are at the app's start screen; what was saved is still "
+                     "there, an unsaved form is not. This crash is not the reported problem: go on with the report.")
 RESTARTED = ("The app was closed and started again, because the run was going round in circles. You are at the app's "
              "start screen; what you stored on the server is still there. The controls marked 'tried' led nowhere: "
              "start the part that comes now from the memory, in a part of the app you have not tried.")
@@ -249,13 +259,16 @@ def _hidden(observation: Observation, hide: Callable[[str], str] | None) -> Obse
                                text_beyond=hide(observation.text_beyond))
 
 
-def _observe_or_crash(driver: Any, steps: list[StepRecord]) -> Any:
-    """The screen after a step. When it cannot be read because the app crashed, that is said, with the steps so far."""
+def _observe_or_crash(driver: Any, steps: list[StepRecord], reopen: Callable[[str], bool] | None = None) -> Any:
+    """The screen after a step. When it cannot be read because the app crashed, the app is opened again (`reopen`), or that is
+    said, with the steps so far."""
     try:
         return driver.observe()
     except EnvError as exc:
         crash = driver.crash_report()
         if crash:
+            if reopen is not None and reopen(crash):
+                return driver.observe()
             raise AppCrashed(crash, steps) from exc
         raise
 
@@ -451,11 +464,33 @@ def _run_steps(
     # given the run memory still teaches the next ones); shown only with run_memory.
     runmem = RunMemory(mask) if (run_memory or trail is not None) else None
     done_refusals = 0
-    report_checked = False
+    report_checked = stored_checked = False
     form_refusals = 0  # times done is held back on an unsaved or untouched new form
     if runmem is not None:
         runmem.seen(observation)
     typed: dict[tuple[str, str, bool], list[int]] = {}  # (field, value, with Enter) -> the steps that typed it (app runs)
+
+    crashes, crash_note = 0, ""
+
+    def reopen(crash: str) -> bool:
+        """The app closed with a crash that is not the reported bug: open it again, as its user would. False: end the run.
+
+        Only for a report about stored data. Read You 0.12 crashes on some of the ways out of a new account, which its report
+        is not about, and three of four app runs ended there after 10 to 20 steps (readyou-398, 2026-12-31)."""
+        nonlocal crashes, crash_note
+        again = getattr(driver, "reopen_after_crash", None)
+        if bug_watch is None or again is None or crashes >= MAX_REOPENED:
+            return False
+        again()
+        crashes += 1
+        stats["other_crashes"] = crashes
+        typed.clear()  # an unsaved form is gone
+        if guard is not None:
+            guard.after_restart(len(steps))
+        crash_note = CRASHED_ELSEWHERE
+        what = next((line.strip() for line in crash.splitlines() if "Exception" in line or "Error" in line and "FATAL" not in line), "")
+        log(f"  the app crashed, not the reported bug: opened again ({crashes} of at most {MAX_REOPENED}). {what[:200]}")
+        return True
 
     def recover(reason: str) -> bool:
         """Start the app again instead of ending the run, up to max_restarts times. False: end the run."""
@@ -671,6 +706,19 @@ def _run_steps(
                 recorder.after_action(step, decide_s, 0.0)
             continue
 
+        if (action.type == "done" and not stored_checked and bug_watch is not None and isinstance(watch, DataWatch)
+                and driver.platform == "android" and len(steps) + 1 < limits.max_steps):
+            now = watch.read_now()
+            if now is not None and not website_change(watch.before, now):
+                stored_checked = True
+                step.error = feedback = NOTHING_STORED
+                step.changed = False
+                steps.append(step)
+                log(f"  step {step.index}: done is not accepted yet: nothing is stored on the server, the agent is told so once")
+                if recorder is not None:
+                    recorder.after_action(step, decide_s, 0.0)
+                continue
+
         if (action.type == "done" and guard is not None and agent_progress is not None and replan is not None
                 and done_refusals < MAX_DONE_REFUSALS
                 and agent_progress.done < len(getattr(agent_progress, "parts", ()))):
@@ -761,7 +809,7 @@ def _run_steps(
             log(f"  step {step.index} failed: {exc}")
             if known_action is not None:
                 known.drove(None)
-            observation = _observe_or_crash(driver, steps)
+            observation = _observe_or_crash(driver, steps, reopen)
             if guard is not None and not by_test:
                 guard.record(step.index, before, action, observation, False)
             elif guard is not None:
@@ -769,7 +817,7 @@ def _run_steps(
             if runmem is not None:
                 runmem.record(step.index, before, action, observation, False, failed=True)
         else:
-            new_observation = _observe_or_crash(driver, [*steps, step])
+            new_observation = _observe_or_crash(driver, [*steps, step], reopen)
             if known_action is not None:
                 new_observation = known.settle(driver.observe, new_observation)
             step.changed = new_observation.fingerprint() != observation.fingerprint()
@@ -805,6 +853,11 @@ def _run_steps(
                 # A toast is in no window's text and gone in two seconds: the agent never knew of it.
                 feedback += f' The application showed this message for a moment: "{hide(said) if hide is not None else said}"'
                 log(f"    the application showed for a moment: {hide(said) if hide is not None else said}")
+            left = getattr(driver, "left_app", "")
+            if isinstance(left, str) and left:  # Back, a web page or another app: the driver went back to the app
+                left = hide(left) if hide is not None else left
+                feedback += f" {left}."
+                log(f"    the agent is told: {left}")
             if known_action is not None:
                 stats["known_steps"] = stats.get("known_steps", 0) + 1
                 if not known.drove(new_observation):
@@ -891,9 +944,13 @@ def _run_steps(
                 log(f"  milestone reached after step {step.index}: {reached}")
             verified = milestone_watch.complete(state_now)
         crash = driver.crash_report()
-        if crash:
+        if crash and (bug_end is not None or not reopen(crash)):
             return LoopResult(CRASHED, "the app under test crashed", steps, crash,
                               bug_step=step.index if bug_end is not None else None)
+        if crash:
+            observation = _observe_or_crash(driver, steps, reopen)
+        if crash_note:
+            feedback, crash_note, stall = crash_note, "", 0
         if verified:
             log(f"  ENDED BY THE TOOL after step {step.index}: every milestone is reached and the success check holds")
             return LoopResult(COMPLETED, f"ended by the tool after step {step.index}: every milestone of the task is "

@@ -1343,6 +1343,8 @@ def run_journey(
                     + (f"; trail steps that did not hold {loop_stats['trail_failed']}"
                        if loop_stats.get("trail_failed") else ""))
             run.versions["restarts"] = str(loop_stats.get("restarts", 0))
+            if loop_stats.get("other_crashes"):
+                run.versions["other_crashes"] = str(loop_stats["other_crashes"])  # crashes the report is not about
             if trail is not None:
                 # What the run started with and what it taught: the analysis of an experiment tells a warm run from a
                 # cold one and counts the cost of the runs that taught a way beside the runs that replayed one.

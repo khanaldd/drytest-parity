@@ -387,6 +387,7 @@ def test_the_apps_of_the_run_before_are_stopped():
 
 @pytest.mark.parametrize("question, files, closed", [
     ("android/com.android.internal.app.ResolverActivity", True, True), ("com.android.intentresolver/.ChooserActivity", False, True),
+    ("com.google.android.apps.docs/.app.GetContentActivity", True, True), ("com.google.android.apps.docs/.app.GetContentActivity", False, False),
     ("com.android.intentresolver/.ChooserActivity", True, False), ("android/.accounts.ChooseTypeAndAccountActivity", True, False)])
 def test_the_question_which_other_app_shall_open_something_is_closed(question, files, closed):
     driver = driver_with(FakeAdb(dumps=[APP_XML]))
@@ -395,6 +396,6 @@ def test_the_question_which_other_app_shall_open_something_is_closed(question, f
     keys = []
     driver._location, driver._key = (lambda: question), keys.append
     assert driver._close_app_choice(question) is closed
-    assert keys == ([4] if closed else []) and ("without an answer" in driver.left_app) is closed
+    assert keys == ([4] if closed else []) and ("nothing was chosen" in driver.left_app) is closed
     driver._location = lambda: PKG + "/.Main"  # Android went on by itself: no Back in the app
     assert driver._close_app_choice(question) is closed and len(keys) == closed
