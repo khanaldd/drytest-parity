@@ -97,24 +97,24 @@ else:
     show("home", d.observe())
     do(d, "click", "^rooms", wait=3)
     do(d, "click", "harbour crew", wait=5)
-    real = d._hide_keyboard_after
-    for turn in (1, 2):
-        d._hide_keyboard_after = lambda *a: None
-        do(d, "type", "message", f"Hi @Mir{'a' * turn if turn == 1 else ''}", "textbox", wait=2)
-        show(f"{turn}-a-keyboard-open", d.observe()); windows(f"{turn}-a-keyboard-open")
-        d._key(4); time.sleep(2)
-        print("   keyboard now open:", d._link.where() if d._link else "?")
-        show(f"{turn}-b-after-back", d.observe()); windows(f"{turn}-b-after-back")
-        do(d, "click", "message", role="textbox", wait=2)
-        show(f"{turn}-c-field-tapped-again", d.observe()); windows(f"{turn}-c-field-tapped-again")
-        d._hide_keyboard_after = real
-        do(d, "type", "message", f"Hi @M", "textbox", wait=2)
-        show(f"{turn}-d-as-the-tool-does-it", d.observe()); windows(f"{turn}-d-as-the-tool-does-it")
-    # the way a person types: letter by letter
     d._hide_keyboard_after = lambda *a: None
-    do(d, "type", "message", "Hi ", "textbox", wait=1)
-    for letter in "@Mira":
-        d._adb.shell(f"input text '{letter}'"); time.sleep(0.5)
-    time.sleep(2)
-    show("3-letter-by-letter", d.observe()); windows("3-letter-by-letter")
+    rows = lambda: sorted(e.name for e in d.observe().elements if "mira" in e.name.lower() and e.role != "textbox")
+    # the text at once but for its last letter, which is a key press; then what closing the keyboard does to the list
+    for n, (start, letter, how) in enumerate([("Hi @Mir", "a", "back"), ("Hi ", "@", "back"), ("Hi @Mira Hol", "m", "back"), ("Hi @Mir", "a", "choose")]):
+        do(d, "type", "message", start, "textbox", wait=1)
+        print(n, repr(start), "at once:", rows(), flush=True)
+        began = time.time()
+        d._adb.shell(f"input text '{letter}'")
+        while "Mira Holm" not in rows() and time.time() - began < 5:
+            time.sleep(0.1)
+        print(n, "after the key", repr(letter), ":", rows(), f"{time.time() - began:.2f} s, keyboard", d._link.where()[1], flush=True)
+        d._adb.run_bytes("exec-out", "true")
+        if how == "back":
+            d._key(4); time.sleep(1.5)
+            print(n, "after Back:", rows(), "keyboard", d._link.where(), flush=True)
+            show(f"{n}-after-back", d.observe())
+        else:
+            obs = d.observe()
+            d.act(Action("click", "choose", element=next(e.id for e in obs.elements if e.name == "Mira Holm")), obs); time.sleep(2)
+            show(f"{n}-chosen", d.observe()); windows(f"{n}-chosen")
     d.close()
