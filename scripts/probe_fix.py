@@ -261,6 +261,10 @@ elif BUG in WAY:
         d.act(Action(kind, "replay", element=hits[nth].id if role else None, text=text, submit=submit), obs)
         print("did", n, kind, name[:50], flush=True); time.sleep(1.5)
 
+    if BUG == "lespas-105":  # the page of the server is read at once now: no tap on the web view, no Enter before the password
+        way = WAY[BUG]; WAY[BUG] = way[:4] + [way[5], way[8], way[9]] + way[10:]
+    if BUG == "paperless-mobile-120":
+        WAY[BUG].append(["click", "button", "Upload a document from this device", 0, None])
     for n, (kind, role, name, nth, text) in enumerate(WAY[BUG], 1):
         step(n, kind, role, name, nth, text)
     shot("replayed")
