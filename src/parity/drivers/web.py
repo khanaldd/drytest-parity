@@ -526,6 +526,16 @@ def picture_signature_png(png: bytes) -> str:
             samples += bytes((r >> 4, g >> 4, b >> 4))
     return hashlib.sha256(bytes(samples)).hexdigest()[:16]
 
+# Whether the input that takes the keys now is this field, or lies over it (Flutter's own input).
+_TYPES_HERE_JS = """(el) => {
+  const at = document.activeElement;
+  if (!at || !/^(INPUT|TEXTAREA)$/.test(at.tagName)) return false;
+  const own = el.getBoundingClientRect(), its = at.getBoundingClientRect();
+  const x = own.x + own.width / 2, y = own.y + own.height / 2;
+  return at === el || (its.left <= x && x <= its.right && its.top <= y && y <= its.bottom);
+}"""
+
+
 class WebDriver:
     platform = "web"
     # Boxes the page paints itself, as last read: element id -> page or frame, place among the boxes, spot in the row.
@@ -910,15 +920,17 @@ class WebDriver:
         Flutter lists its fields for assistive programs, and typing goes to one input of its own, which it moves to the
         field that has the focus a moment later. A text put in before that landed in the field used last: KitchenOwl's
         password was added to the user name, and the right password was refused (kitchenowl-759, 2026-12-30). So the
-        last field is left first, and the text waits for the input of this one."""
-        if not page.evaluate("() => !!document.querySelector('flutter-view, flt-glass-pane')"):
+        last field is left first, and the text waits until the input is at this one. Flutter's own input can be listed
+        too, under the field it serves: it takes a text as any field does, and cannot be clicked."""
+        if not page.evaluate("() => !!document.querySelector('flutter-view, flt-glass-pane')") or locator.evaluate(
+                "(el) => el.classList.contains('flt-text-editing')"):
             return False
         page.evaluate("() => { const at = document.activeElement; if (at && at !== document.body) at.blur(); }")
         page.wait_for_timeout(200)
         locator.click()
         for _ in range(20):
             page.wait_for_timeout(100)
-            if page.evaluate("() => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')"):
+            if locator.evaluate(_TYPES_HERE_JS):
                 break
         else:
             return False

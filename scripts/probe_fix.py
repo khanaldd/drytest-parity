@@ -72,7 +72,7 @@ elif BUG == "kitchenowl-759":
         obs = d.observe()
         if any("accessibility" in e.name.lower() for e in obs.elements):
             do(d, "click", "accessibility")
-        do(d, "type", "^Username$", "tester", "textbox", wait=1)
+        do(d, "type", "^Username$", "tester", "textbox", last=bool(turn % 2), wait=1)
         do(d, "type", "^Password$", password, "textbox", wait=1)
         do(d, "click", "^login$", role="button", wait=6)
         obs = d.observe(); show(f"{turn}-signed-in", obs)
