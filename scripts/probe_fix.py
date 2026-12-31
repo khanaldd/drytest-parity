@@ -120,6 +120,132 @@ elif BUG == "lespas-105":
     show("picker-reloaded", d.observe()); d._page.screenshot(path=str(OUT / "picker-reloaded.png"))
     print("RESULT picker empty after a reload:", "no photos or videos yet" in " ".join(d._page.locator("[role=dialog]").all_inner_texts()), flush=True)
     d.close()
+elif BUG in ("waterfly-413", "waterfly-779"):
+    d = app.make_driver("web", "/", signed_out=True)
+    d.open(); show("login", d.observe())
+    do(d, "type", "mail", "tester@example.test", "textbox", wait=0)
+    do(d, "type", "password", password, "textbox", wait=0)
+    do(d, "click", "^sign in$", role="button", wait=5)
+    show("home", d.observe())
+    d._page.goto(app.service.server.url + "/transactions/create/withdrawal"); time.sleep(6)
+    obs = d.observe(); show("form", obs); d._page.screenshot(path=str(OUT / "form.png"))
+    print("RESULT tour over the form:", d._page.locator(".introjs-overlay").count(), any(e.name == "Skip" for e in obs.elements), flush=True)
+    d.close()
+elif BUG == "openhab-3530":
+    d = app.make_driver("web", app.service.web.start_path, signed_out=True)
+    d.open(); time.sleep(5)
+    show("start", d.observe()); d._page.screenshot(path=str(OUT / "start.png"))
+    do(d, "click", "^Parity$", wait=4)
+    obs = d.observe(); show("sitemap", obs)
+    print("RESULT sitemap opened without an account:", "Test Item" in obs.text + " ".join(e.name for e in obs.elements), flush=True)
+    d.close()
+elif BUG == "woocommerce-13399":
+    d = app.make_driver("web", "/", signed_out=True)
+    d.open()
+    d._page.goto(app.service.server.url + "/wp-login.php"); time.sleep(2)
+    do(d, "type", "username", "tester", "textbox", wait=0)
+    do(d, "type", "^password", password, "textbox", wait=0)
+    do(d, "click", "^log in$", role="button", wait=5)
+    d._page.goto(app.service.server.url + "/wp-admin/admin.php?page=wc-orders&action=new"); time.sleep(5)
+    show("order", d.observe())
+    do(d, "type", "customer_user", "Mara", "textbox", wait=4)
+    obs = d.observe(); show("typed", obs); d._page.screenshot(path=str(OUT / "typed.png"))
+    print("RESULT customer found:", any("Mara" in e.name and e.role == "option" for e in obs.elements), [(e.role, e.name) for e in obs.elements if "Mara" in e.name + (e.value or "")], flush=True)
+    d.close()
+elif BUG == "thunderbird-11348":
+    d = app.make_driver("web", "/", signed_out=True)
+    d.open()
+    do(d, "type", "username", "tester@example.test", "textbox", wait=0)
+    do(d, "type", "^password", password, "textbox", wait=0)
+    do(d, "click", "^login$", role="button", wait=5)
+    for name in ("^To$", "^$"):
+        do(d, "click", "^compose$", wait=5)
+        print("LINES", [e.describe() for e in d.observe().elements if e.role == "combobox"], flush=True)
+        do(d, "type", name, "tester@example.test", "combobox", wait=2)
+        do(d, "type", "^subject$", "x1", "textbox", wait=1)
+        obs = d.observe(); show("typed" + str(len(name)), obs); d._page.screenshot(path=str(OUT / f"typed{len(name)}.png"))
+        print("RESULT recipient after typing into", name, d._page.evaluate("() => [document.querySelector('#_to').value, [...document.querySelectorAll('.recipient .email, .recipient .name')].map(e => e.textContent)]"), flush=True)
+        d._page.on("dialog", lambda x: x.accept())
+        d._page.goto(app.service.server.url); time.sleep(3)
+    d.close()
+elif BUG in ("piwigo-166", "paperless-mobile-120", "readyou-398"):
+    from parity.drivers.android_agent import LinkError
+    app.prepare_device()
+    d = app.make_driver("android", "/", signed_out=True)
+    d.clear_app_data()
+    d.isolate(setup=True, combined=True)
+    d.open()
+    print("helper", d.use_agent(), d.agent_note, flush=True)
+    time.sleep(4)
+
+    def shot(name):
+        (OUT / f"{name}.png").write_bytes(d._adb.run_bytes("exec-out", "screencap", "-p", timeout=60))
+
+    def check(name, wanted):
+        """What the field really holds, against what was typed; a hidden text is told by its length only."""
+        for e in d.observe().elements:
+            if e.role == "textbox":
+                value = e.value or ""
+                print("  field", repr(e.name[:40]), "holds the text:", wanted in value, "length", len(value), "wanted", len(wanted), flush=True)
+
+    show("start", d.observe())
+    if BUG == "paperless-mobile-120":
+        for turn in range(4):
+            obs = d.observe()
+            if any(e.role == "textbox" for e in obs.elements): break
+            hits = [e for e in obs.elements if re.search("skip|next|start|login|connect|done|continue", e.name, re.I)] or list(obs.elements)
+            d.act(Action("click", "on", element=hits[-1].id), obs); time.sleep(3); show(f"on-{turn}", d.observe())
+        for turn in range(4):
+            do(d, "type", ".*", "http://10.0.2.2:12908", "textbox", wait=1)
+            if turn % 2:  # the keyboard opens again after the screen was read, as it did in the run
+                obs = d.observe()
+                field = next(e for e in obs.elements if e.role == "textbox")
+                box = field.bounds
+                d._link.tap((box[0] + box[2]) // 2, (box[1] + box[3]) // 2); time.sleep(2)
+            else:
+                obs = d.observe()
+            print("  keyboard shows before the tap:", d._link.where()[1], flush=True)
+            hits = [e for e in obs.elements if re.search("test connection|continue", e.name, re.I)]
+            d.act(Action("click", "test", element=hits[0].id), obs); time.sleep(4)
+            now = d.observe(); show(f"tested-{turn}", now); shot(f"tested-{turn}")
+            values = [e.value for e in now.elements if e.role == "textbox"]
+            print("RESULT", turn, "address unchanged:", all("12908" in (v or "") and "," not in (v or "") for v in values), values, flush=True)
+    elif BUG == "piwigo-166":
+        for turn, address in enumerate(("10.0.2.2:17450", "http://10.0.2.2:17450")):
+            obs = d.observe()
+            fields = [e.id for e in obs.elements if e.role == "textbox"]
+            for i, text in enumerate((address, "tester", password)):
+                obs = d.observe(); boxes = [e for e in obs.elements if e.role == "textbox"]
+                d.act(Action("type", "field", element=boxes[i].id, text=text), obs); time.sleep(1.5)
+                print("  typed field", i, d.typed_check, flush=True)
+            check("password", password)
+            obs = d.observe(); show(f"filled-{turn}", obs); shot(f"filled-{turn}")
+            boxes = [e for e in obs.elements if e.role == "textbox"]
+            eye = [e for e in obs.elements if e.role != "textbox" and e.bounds and boxes[2].bounds[1] - 40 <= (e.bounds[1] + e.bounds[3]) // 2 <= boxes[2].bounds[3] + 40]
+            print("  beside the password:", [(e.role, e.name) for e in eye], flush=True)
+            if eye:
+                d.act(Action("click", "eye", element=eye[-1].id), obs); time.sleep(1.5); check("shown", password)
+            do(d, "click", "^login$", wait=6)
+            show(f"login-{turn}", d.observe()); shot(f"login-{turn}")
+            obs = d.observe()
+            if any(e.name == "OK" for e in obs.elements): do(d, "click", "^OK$", wait=2)
+            else: break
+        print("RESULT signed in:", not any(e.role == "textbox" for e in d.observe().elements), flush=True)
+        print("SERVER", subprocess.run("docker logs $(docker ps -qf name=piwigo-166 | head -1) 2>&1 | tail -15", shell=True, capture_output=True, text=True).stdout[-1800:], flush=True)
+    else:
+        for turn in range(9):
+            obs = d.observe(); show(f"way-{turn}", obs)
+            hit = next((e for w in ("^fever", "add accounts", "^accounts", "^settings$", "agree|accept|continue|start|got it|ok", "allow") for e in obs.elements if re.search(w, e.name, re.I)), None)
+            if any(e.role == "textbox" for e in obs.elements) or hit is None: break
+            d.act(Action("click", "on", element=hit.id), obs); time.sleep(3)
+        for i, text in enumerate(("http://10.0.2.2:12850/api/fever.php", "tester", password)):
+            obs = d.observe(); boxes = [e for e in obs.elements if e.role == "textbox"]
+            d.act(Action("type", "field", element=boxes[i].id, text=text), obs); time.sleep(1.5)
+        show("filled", d.observe())
+        do(d, "click", "^add$", wait=12)
+        show("added", d.observe()); shot("added")
+        print("RESULT account added:", not any(e.role == "textbox" for e in d.observe().elements), flush=True)
+    d.close()
 else:
     app.prepare_device()
     d = app.make_driver("android", "/", signed_out=True)

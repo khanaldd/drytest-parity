@@ -399,6 +399,7 @@ _WHEEL_FIELD = "numberpicker input"  # the name android_parse gives android:id/n
 UNCHANGED_WAIT_S = 0.9  # how long a screen may take to show the first answer to a tap
 TAPPED_WAIT_S = 2.5  # the same after a tap on a button or a row: an app can ask its server first and show no sign of it (WooCommerce's
 # customer list). In 5 of 12 cases a "no visible effect" was followed by a wait that did show the answer (218 runs, 2026-12-24).
+KEYBOARD_TOP = 0.62  # the keyboard, with its row of suggestions, begins about here (part of the height)
 KEYBOARD_GONE_S = 3.0  # how long it may take to close; an app that draws all the time is slow
 KEYBOARD_WAIT_S = 1.5  # how long the keyboard may take to open after a tap on a field
 ENTER_WAIT_S = 1.5  # how long an app may take to show something new after a text was confirmed with Enter
@@ -1280,6 +1281,7 @@ class AndroidDriver:
                 # dark area around the dialog and closed it (Waterfly III's date input, 2026-12-06).
                 if self._link:
                     element, observation = self._where_now(element, observation)
+                    element, observation = self._from_under_the_keyboard(element, observation)
                 if self._link and element.role in ("textbox", "switch", "checkbox") and observation.can_scroll:
                     element, observation = self._into_view(element, observation)
                 if action.type == "type" and element.several and (action.text or "").strip():
@@ -1418,6 +1420,23 @@ class AndroidDriver:
             last = same[nth].bounds
             self._sleep(0.1)
         return found
+
+    def _from_under_the_keyboard(self, element: Any, observation: Observation) -> tuple[Any, Observation]:
+        """A control in the lower part of the screen while the keyboard shows: the keyboard is closed first.
+
+        A keyboard can open again after the tool has closed it and looked at the screen. The tap on "Test connection" then
+        pressed the comma, the server address was wrong from there on, and the run never signed in (paperless-mobile-120,
+        2026-12-31). A control above the keyboard is tapped as it is: a list of suggestions may need the keyboard."""
+        middle = (element.bounds[1] + element.bounds[3]) // 2
+        if element.focused or middle < self._screen_size()[1] * KEYBOARD_TOP:
+            return element, observation
+        try:
+            if not self._link.where()[1] or not self._hide_keyboard():  # type: ignore[union-attr]
+                return element, observation
+        except (LinkError, Refused) as exc:
+            self._drop_agent(exc)
+            return element, observation
+        return self._where_now(element, observation)
 
     def _bring(self, element: Any, observation: Observation) -> tuple[Any, Observation]:
         """A control of this screen that is out of view, scrolled to first, as a browser does before it clicks."""

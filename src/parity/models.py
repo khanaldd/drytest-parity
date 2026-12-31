@@ -111,6 +111,8 @@ class UiElement:
             parts.append("options=" + json.dumps(list(self.options), ensure_ascii=False))
         if self.role == "slider" and "select" in self.actions:
             parts.append("(select with text = the place on it, from 0% at its start to 100% at its end)")
+        if self.role == "combobox" and "type" in self.actions:  # Roundcube's recipients were clicked twelve times, never typed
+            parts.append("(takes a text)")
         if not self.enabled:
             parts.append("(disabled)")
         if self.several:

@@ -6,6 +6,8 @@ id = "mark-old-articles-read"
 # Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
 blank = true
 signin = "Sign in to the FreshRSS server {server} as the user '{username}' with the password <<password>>. Its feed 'Harbour News' with seven unread articles is there already."
+# The app reaches FreshRSS over the Fever API only, which has an address of its own; no screen of the app tells it.
+signin_app = "Sign in to the FreshRSS server {server} as the user '{username}' with the password <<password>>. The app connects over the Fever API, at the address {server}/api/fever.php. Its feed 'Harbour News' with seven unread articles is there already."
 start_path = "/"
 goal = "Sign in to the FreshRSS server {server} as the user '{username}' with the password <<password>>. Its feed 'Harbour News' with seven unread articles is there already. Then open the feed 'Harbour News' and mark its articles that are older than seven days as read."
 probes = [
