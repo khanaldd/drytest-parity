@@ -454,3 +454,17 @@ def test_the_calendar_adapter_compares_moments_across_time_zones(monkeypatch):
     assert kept(":20261230T150000Z", ";TZID=America/New_York:20261230T100000") == "yes"
     assert kept(":20261230T150000Z", ";TZID=America/New_York:20261230T110000") == "no"
     assert kept(";VALUE=DATE:20261230", ";VALUE=DATE:20261230") == ""
+
+
+@pytest.mark.parametrize("status, report, found", [
+    ("crashed", "FATAL EXCEPTION: main\njava.util.NoSuchElementException: List is empty.", True),
+    ("crashed", "FATAL EXCEPTION: main\njava.lang.OutOfMemoryError", False), ("completed", None, False)])
+def test_a_crash_bug_is_found_by_its_own_crash_only(tmp_path, status, report, found):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from make_bug_folder import crash_point
+    from parity.bugsign import load_crash
+    run = RunRecord("j", "android", "g", {}, "llm", status=status, crash=report, started_at="2026-12-30T10:00:00+00:00",
+                    finished_at="2026-12-30T10:00:16+00:00", steps=[StepRecord(n, "", {}, None, "") for n in (1, 2)])
+    point = crash_point(run, tmp_path, load_crash(ROOT, "fossify-1030"))
+    assert point == ({"step": 2, "seconds": 16.0, "tokens": None} if found else None)
+    assert load_crash(ROOT, "capy-983") == ()

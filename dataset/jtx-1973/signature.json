@@ -1,0 +1,6 @@
+{
+ "crash": [
+  "IllegalArgumentException",
+  "Unterminated quote"
+ ]
+}

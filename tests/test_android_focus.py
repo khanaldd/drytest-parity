@@ -383,3 +383,18 @@ def test_the_apps_of_the_run_before_are_stopped():
     said = []
     stop_apps(SimpleNamespace(shell=lambda text, check=True: said.append(text) or "package:a.b\r\npackage:c.d_e\n"))
     assert said == ["pm list packages -3", "am force-stop a.b", "am force-stop c.d_e"]
+
+
+@pytest.mark.parametrize("question, files, closed", [
+    ("android/com.android.internal.app.ResolverActivity", True, True), ("com.android.intentresolver/.ChooserActivity", False, True),
+    ("com.android.intentresolver/.ChooserActivity", True, False), ("android/.accounts.ChooseTypeAndAccountActivity", True, False)])
+def test_the_question_which_other_app_shall_open_something_is_closed(question, files, closed):
+    driver = driver_with(FakeAdb(dumps=[APP_XML]))
+    driver._files = files
+    driver.isolate(setup=False)
+    keys = []
+    driver._location, driver._key = (lambda: question), keys.append
+    assert driver._close_app_choice(question) is closed
+    assert keys == ([4] if closed else []) and ("without an answer" in driver.left_app) is closed
+    driver._location = lambda: PKG + "/.Main"  # Android went on by itself: no Back in the app
+    assert driver._close_app_choice(question) is closed and len(keys) == closed

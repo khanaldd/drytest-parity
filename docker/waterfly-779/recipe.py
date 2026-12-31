@@ -14,6 +14,9 @@ _PHP = (
     r"$repo = app(FireflyIII\Repositories\User\UserRepositoryInterface::class);"
     r"$u = $repo->store(['email' => '{email}', 'role' => 'owner']);"
     r"$u->password = Illuminate\Support\Facades\Hash::make('{password}'); $u->save();"
+    # The tour of each page counts as seen: it lies over the form of a new transaction, which is not part of the report.
+    r"config(['cache.default' => 'array']);"  # this script runs as root: its cache files would be closed to the website
+    r"foreach (array_keys(config('intro')) as $page) { app('preferences')->setForUser($u, 'shown_demo_' . $page, true); }"
     r"echo 'PARITY_KEY=' . $u->createToken('parity')->accessToken;"
 )
 

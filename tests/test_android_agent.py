@@ -827,3 +827,106 @@ def test_a_keyboard_that_back_does_not_close_is_never_swiped_across(clock, arrow
     assert link.sent[0][:2] == ("key", 4) and len([s for s in link.sent if s[0] == "key"]) == 1 and link.sent[1][0] == "tap"
     swipe = next(s for s in link.sent if s[0] == "swipe")
     assert link.keyboard is not arrow and (swipe[2] > 2400 * 0.6 if arrow else max(swipe[2], swipe[4]) < 2400 * 0.6)
+
+
+class Members(FakeLink):
+    """A message field that lists the members of the room for an "@", but only when a key is pressed (Element 1.1)."""
+
+    listing, key_works = False, True
+
+    def xml(self):
+        return super().xml().replace("</hierarchy>", node(
+            "android.view.View", "[40,900][1040,1040]", text="Mira Holm", clickable=True) + "</hierarchy>") if self.listing else super().xml()
+
+    def set_text(self, bounds, text):
+        super().set_text(bounds, text)
+        self.listing = False
+
+
+def _write(link, text):
+    driver, _ = linked(link)
+    shell = driver._adb.shell
+
+    def pressed(command, **kw):
+        if command.startswith("input text "):
+            link.sent.append(("letter", command.split()[-1].strip("'")))
+            if link.key_works:
+                link.value += link.sent[-1][1]
+                link.listing = "@" in link.value
+        return shell(command, **kw)
+
+    driver._adb.shell = pressed
+    obs = driver.observe()
+    driver.act(Action("type", "write", element=next(e.id for e in obs.elements if e.role == "textbox"), text=text), obs)
+    assert driver.typed_check in ("verified", "shown_differently") and link.value == text
+    return [s[-1] for s in link.sent if s[0] in ("set", "letter")], [e.name for e in driver.observe().elements]
+
+
+@pytest.mark.parametrize("text", ["Hi @Mira", "@", "Ship it #harbour"])
+def test_a_name_sign_gets_a_real_key_so_that_the_app_lists_the_names(text):
+    typed, shown = _write(Members(), text)
+    assert typed == [text[:-1], text[-1]]
+    assert ("Mira Holm" in shown) == ("@" in text)
+
+
+def test_a_lost_key_is_made_good_and_other_texts_go_in_at_once(clock):
+    link = Members()
+    link.key_works = False
+    assert _write(link, "Hi @Mira")[0] == ["Hi @Mir", "a", "Hi @Mira"]
+    for text in ("tester@example.test", "10:30", "Hi @Mira ", "@a\nb", "Hi @Zo\u00eb"):
+        assert _write(Members(), text)[0] == [text]
+
+
+class UnderKeyboard(FakeLink):
+    """A form whose button is at the bottom, where the keyboard lies when it has opened again."""
+
+    keyboard, top = True, 2200
+
+    def xml(self):
+        return hierarchy(node("android.widget.FrameLayout", "[0,0][1080,2400]", children=node(
+            "android.widget.EditText", NAME, text=self.value, hint="Name", focusable=True, focused=True)
+            + node("android.widget.Button", f"[40,{self.top}][400,{self.top + 100}]", text="Test connection", clickable=True)))
+
+    def where(self):
+        return f"{PKG}/.Main", self.keyboard
+
+    def tap(self, x, y):
+        self.sent.append(("comma" if self.keyboard and y > 1500 else "tap", x, y))
+
+    def key(self, code):
+        self.sent.append(("key", code))
+        self.keyboard = self.keyboard and code != 4
+
+
+@pytest.mark.parametrize("top, sent", [(2200, [("key", 4), ("tap", 220, 2250)]), (900, [("tap", 220, 950)])])
+def test_a_control_under_the_keyboard_is_tapped_after_the_keyboard_is_closed(top, sent):
+    link = UnderKeyboard()
+    link.top = top
+    driver, _ = linked(link)
+    obs = driver.observe()
+    driver.act(Action("click", "test", element=next(e.id for e in obs.elements if e.name == "Test connection")), obs)
+    assert link.sent == sent
+
+
+def sign_in_form(*fields, top=300, button="Login"):
+    """A form as Piwigo draws it: a field has only its grey text as a name, and none once it is filled."""
+    return hierarchy(node("android.widget.FrameLayout", "[0,0][1080,2400]", children="".join(
+        node("android.widget.EditText", f"[40,{top + 160 * i}][1040,{top + 120 + 160 * i}]", text=text, hint="" if text else hint, focusable=True)
+        for i, (hint, text) in enumerate(fields)) + node("android.widget.Button", "[40,1640][1040,1760]", text=button, clickable=True)))
+
+
+def test_a_filled_field_keeps_telling_what_it_said_while_it_was_empty():
+    link = FakeLink()
+    driver, _ = linked(link)
+    screen = [("example.piwigo.com", ""), ("Username", ""), ("Password", "")]
+    link.xml = lambda: sign_in_form(*screen)
+    driver.observe()
+    screen[0] = ("example.piwigo.com", "10.0.2.2")
+    driver.observe()
+    screen[1] = ("Username", "tester")
+    link.xml = lambda: sign_in_form(*screen, top=100)  # the keyboard has moved the form up
+    server, user, password = [e for e in driver.observe().elements if e.role == "textbox"]
+    assert server.name == user.name == "text field" and password.name == "Password"
+    assert 'empty, it said "example.piwigo.com"' in server.describe() and 'empty, it said "Username"' in user.describe()
+    link.xml = lambda: sign_in_form(("", "Lunch"), ("", "Noon"), ("", "Cafe"), button="Save event")  # another form
+    assert not [e for e in driver.observe().elements if "it said" in e.where]

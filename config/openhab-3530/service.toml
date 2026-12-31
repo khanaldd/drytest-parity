@@ -23,6 +23,7 @@ password_env = "PARITY_OPENHAB_3530_PASSWORD"
 
 [web]
 headless = true
+start_path = "/basicui/app"
 
 [android]
 package = "org.openhab.habdroid"

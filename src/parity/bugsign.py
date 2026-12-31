@@ -165,6 +165,17 @@ def load_live(root: Path, bug: str) -> LiveSignature | None:
         return None
 
 
+def load_crash(root: Path, bug: str) -> tuple[str, ...]:
+    """What the crash report of a crash bug holds ("crash" in its signature file); () for the bugs that store wrong data.
+    An app that closes for another reason has not shown the reported bug."""
+    try:
+        data = json.loads((root / "dataset" / bug / "signature.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ()
+    words = data.get("crash") if isinstance(data, dict) else None
+    return tuple(words) if isinstance(words, list) and all(isinstance(word, str) and word for word in words) else ()
+
+
 def _norm(text: Any) -> str:
     return " ".join(str(text or "").split()).casefold()
 

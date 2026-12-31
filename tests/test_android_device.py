@@ -666,6 +666,30 @@ def test_notifications_do_not_pop_up_over_the_app():
     assert device.calls.count(put) == 1  # already off the second time
 
 
+def test_the_play_store_does_not_update_the_phone_during_a_test():
+    # An update of Google's services closed the tested app at the start of six runs (2026-12-30).
+    off = "shell pm disable-user --user 0 com.android.vending"
+
+    class Store(FakeDevice):
+        enabled = True
+
+        def __call__(self, command, capture_output=True, timeout=None):
+            joined = " ".join(command)
+            if joined.endswith("pm list packages -e com.android.vending"):
+                return reply("package:com.android.vending\n" if self.enabled else "")
+            if joined.endswith(off):
+                self.enabled = False
+            return super().__call__(command, capture_output, timeout)
+
+    device = Store(animations="0")
+    preparer(device, replace(BASE, apk="app.apk"))[0].prepare()
+    preparer(device, replace(BASE, apk="app.apk"))[0].prepare()
+    assert device.calls.count(off) == 1
+    device = Store(animations="0")
+    preparer(device, replace(BASE, apk=""))[0].prepare()  # this app comes from the store
+    assert off not in device.calls
+
+
 # ----- a fresh copy of the app for every run -----
 
 

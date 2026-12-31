@@ -92,6 +92,10 @@ def test_the_journeys_own_token_count_is_read_from_the_log():
            "10:20:00  [android] new-product-buy  LLM use: 50 calls, 123,279 tokens in, 2,474 out; no price set\n")
     assert bug_folder.llm_use(log, "new-product-buy") == (50, 123279, 2474)
     assert bug_folder.llm_use(log, "other") is None
+    # A phone that failed and was restarted: the attempt before it does not count, for tokens as for steps and seconds.
+    failed = ("09:59:00  [android] new-product-buy  LLM use: 2 calls, 5,428 tokens in, 138 out; no price set\n"
+              "09:59:00  [android] new-product-buy  the device failed; restarting it and trying once more\n")
+    assert bug_folder.llm_use(failed + log, "new-product-buy") == (50, 123279, 2474)
 
 
 def test_saved_data_is_shown_short():

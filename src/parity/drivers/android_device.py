@@ -36,6 +36,7 @@ from ..errors import EnvError
 from ..runs import host_name
 from .android import Adb
 
+STORE = "com.android.vending"
 OLD_APP_NOTICE_OFF = "debug.wm.disable_deprecated_target_sdk_dialog"
 ANIMATION_SCALES = ("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
 # -no-snapshot: boot from scratch and never save or restore the automatic "quick boot" snapshot.
@@ -217,6 +218,7 @@ class DevicePreparer:
         self._no_full_screen_notice()
         self._no_old_app_notice()
         self._no_pop_ups()
+        self._no_store_updates()
         report = DeviceReport(
             serial=serial,
             started_emulator=started,
@@ -434,6 +436,7 @@ class DevicePreparer:
                 f"{package} is not installed, and this device has no Play Store. Use an emulator image "
                 "with Google Play, or set [android] apk in service.toml to the app's APK file"
             )
+        self._adb.shell(f"pm enable {STORE}", check=False)  # an earlier run may have switched it off
         self._adb.shell(f"am start -a android.intent.action.VIEW -d market://details?id={package} "
                         "-p com.android.vending", check=False)
         self._log(f"  {package} is not installed. Its Play Store page is now open on the emulator:")
@@ -482,6 +485,13 @@ class DevicePreparer:
         # clock, not on the arm. Notifications still arrive and are in the notification shade as before.
         if self._adb.shell("settings get global heads_up_notifications_enabled", check=False).strip() != "0":
             self._adb.shell("settings put global heads_up_notifications_enabled 0")
+
+    def _no_store_updates(self) -> None:
+        # The Play Store of a new phone updates Google's own services in its first minutes. Android then closes every app
+        # that uses them, the tested one too: six of the 198 app runs of 2026-12-30 found the home screen in front after
+        # two or three steps and began again. The store is switched off, as in a phone's settings; it stays installed.
+        if self._android.apk and "package:" + STORE in self._adb.shell(f"pm list packages -e {STORE}", check=False).split():
+            self._adb.shell(f"pm disable-user --user 0 {STORE}", check=False)
 
     def _animations_off(self) -> tuple[str, ...]:
         changed = []

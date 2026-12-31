@@ -797,7 +797,7 @@ def main() -> int:
         sys.path.insert(0, str(ROOT / "src"))
         from parity.config import load_config
         from parity.errors import ConfigError
-        from parity.bugsign import load_live
+        from parity.bugsign import load_crash, load_live
         from parity.report_task import load_report
         scored = []
         manual = []
@@ -806,7 +806,7 @@ def main() -> int:
                 if case_mode(ROOT, slug) == "report":
                     load_report(ROOT, slug)
                 load_config(ROOT / "config" / slug)
-                if load_live(ROOT, slug) is None:
+                if load_live(ROOT, slug) is None and not load_crash(ROOT, slug):
                     manual.append(slug)
                 else:
                     scored.append(slug)

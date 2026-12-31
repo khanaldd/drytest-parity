@@ -393,10 +393,13 @@ RENEWALS = 10  # so often a phone helper that stopped is started again in one ru
 TYPE_CHUNK = 48  # characters per `input text` call
 _SEARCH_FIELD = re.compile(r"\b(?:search|find|look up)", re.I)
 SUGGESTIONS_WAIT_S = 1.5  # for the list under a search field, which asks the server first
+# A sign that opens a list of names or tags while it is typed ("Hi @Mira", "#ship"), and a last letter that is one key.
+_NAME_SIGN = re.compile(r"(?:^|\s)[@#][^\n]*(?<=[!-~])\Z")
 _WHEEL_FIELD = "numberpicker input"  # the name android_parse gives android:id/numberpicker_input, Android's own
 UNCHANGED_WAIT_S = 0.9  # how long a screen may take to show the first answer to a tap
 TAPPED_WAIT_S = 2.5  # the same after a tap on a button or a row: an app can ask its server first and show no sign of it (WooCommerce's
 # customer list). In 5 of 12 cases a "no visible effect" was followed by a wait that did show the answer (218 runs, 2026-12-24).
+KEYBOARD_TOP = 0.62  # the keyboard, with its row of suggestions, begins about here (part of the height)
 KEYBOARD_GONE_S = 3.0  # how long it may take to close; an app that draws all the time is slow
 KEYBOARD_WAIT_S = 1.5  # how long the keyboard may take to open after a tap on a field
 ENTER_WAIT_S = 1.5  # how long an app may take to show something new after a text was confirmed with Enter
@@ -464,6 +467,7 @@ class AndroidDriver:
         self._package = package
         self.typed_check = ""
         self._elsewhere: str | None = None  # another field that had the focus at the last read of the typed one
+        self._labels: list[tuple] = []  # the names of the text fields of the last screens (_with_labels)
         self._names_before: set[str] = set()  # the text fields' names on the screen the last text was typed on
         self.not_responding_in_a_row = 0
         self.not_responding = 0  # times Android's "isn't responding" dialog of the tested app was answered with Wait
@@ -970,6 +974,25 @@ class AndroidDriver:
                          "browser is closed and the app is in front again: use another control")
         return True
 
+    def _close_app_choice(self, location: str) -> bool:
+        """Android asks which other app shall open something: close the question with Back, without an answer.
+
+        "Preview" beside a file in Android's file picker asks that. It ended a run of lespas-40 after 93 steps
+        (2026-12-30). Nothing outside the app was opened yet. The question which app shall choose a file for the tested
+        app is part of the task and stays (FILE_PICKERS)."""
+        asks = r"android/\S*\b(?:Resolver|Chooser)Activity\w*" + ("" if self._files or self._file_window else r"|com\.android\.intentresolver/\S+")
+        if not self._isolated or self._isolation_failed or self._returns >= REOPENS or not re.fullmatch(asks, location):
+            return False
+        self._sleep(0.5)
+        if self._location() != location:
+            return True  # it passed by: with one such app on the phone Android goes on by itself
+        self._returns += 1
+        self._key(4)
+        self._sleep(0.5)
+        self.left_app = ("That made Android ask which other app shall open it. The question is closed without an answer: nothing "
+                         "outside the app belongs to this task, use another control")
+        return True
+
     def _opener(self, what: str) -> str:
         """The package Android opens this with, or ''."""
         found = self._adb.shell(f"cmd package resolve-activity --brief -a android.intent.action.VIEW {what}", check=False)
@@ -1056,6 +1079,32 @@ class AndroidDriver:
             observation = with_text_parts(observation, reading.parts)
         return with_beyond(observation, reading.beyond) if reading.beyond else observation
 
+    def _with_labels(self, observation: Observation) -> Observation:
+        """A filled field without a name, with a remark of what it said while it was empty.
+
+        Many apps name a field only by the grey text in it, which is gone with the first letter: Piwigo's sign-in was then
+        three times "text field", and an agent put the server address into the password (piwigo-166, 2026-12-30; 34 of the
+        99 bugs show such fields). The fields are the same when the screen has as many of them, at the same place across,
+        and mostly the same other controls. The names stay as they were, so nothing else changes."""
+        boxes = [e for e in observation.elements if e.role == "textbox" and e.bounds and not e.beyond]
+        if not boxes:
+            return observation
+        across = (observation.location, *((e.bounds[0], e.bounds[2]) for e in boxes))
+        others = {e.name for e in observation.elements if e.role != "textbox" and e.name}
+        names = [e.name for e in boxes]
+        for place, around, before in reversed(self._labels):
+            if (place == across and others and len(others & around) >= 0.6 * max(len(others), len(around))
+                    and all(old == new or NAMELESS in (old, new) or e.value for old, new, e in zip(before, names, boxes))):
+                names = [old if new == NAMELESS else new for old, new in zip(before, names)]
+                self._labels.remove((place, around, before))
+                break
+        if any(name != NAMELESS for name in names):
+            self._labels = [*self._labels[-11:], (across, others, names)]
+        said = {e.id: name for e, name in zip(boxes, names) if e.name == NAMELESS and e.value and name not in (NAMELESS, "")}
+        return dataclasses.replace(observation, elements=type(observation.elements)(
+            dataclasses.replace(e, where="; ".join(x for x in (f'empty, it said "{said[e.id]}"', e.where) if x)) if e.id in said else e
+            for e in observation.elements)) if said else observation
+
     def _with_words(self, observation: Observation) -> Observation:
         """The words drawn on controls that have no label in the screen's text (android_look.with_words)."""
         if not self._words.works or not (controls := wordless(observation, self._screen_size())):
@@ -1112,7 +1161,8 @@ class AndroidDriver:
             if owner == self._package and words.strip():
                 self.said = " ".join(words.split())[:200]
             if (self._reopen_after_back(observation.location, observation.title)
-                    or self._return_from_browser(observation.location, observation.title)):
+                    or self._return_from_browser(observation.location, observation.title)
+                    or self._close_app_choice(observation.location)):
                 start, previous = time.monotonic(), None
                 continue
             self._check_owner(observation.location, observation.title, permission_click=True)
@@ -1161,7 +1211,7 @@ class AndroidDriver:
 
     def observe(self) -> Observation:
         """The settled screen, with places to tap where it lists nothing (android_look.with_spots)."""
-        observation = self._observe_screen()
+        observation = self._with_labels(self._observe_screen())
         if observation.elements and (observation.text or len(observation.elements) > 3):
             return observation
         return with_spots(observation, self._screen_size())
@@ -1189,7 +1239,8 @@ class AndroidDriver:
                 continue
             observation = parse_hierarchy(xml, self._package, self._location())
             if (self._reopen_after_back(observation.location, observation.title)
-                    or self._return_from_browser(observation.location, observation.title)):
+                    or self._return_from_browser(observation.location, observation.title)
+                    or self._close_app_choice(observation.location)):
                 previous = None
                 deadline = time.monotonic() + self._settle_timeout_s
                 continue
@@ -1278,6 +1329,7 @@ class AndroidDriver:
                 # dark area around the dialog and closed it (Waterfly III's date input, 2026-12-06).
                 if self._link:
                     element, observation = self._where_now(element, observation)
+                    element, observation = self._from_under_the_keyboard(element, observation)
                 if self._link and element.role in ("textbox", "switch", "checkbox") and observation.can_scroll:
                     element, observation = self._into_view(element, observation)
                 if action.type == "type" and element.several and (action.text or "").strip():
@@ -1416,6 +1468,23 @@ class AndroidDriver:
             last = same[nth].bounds
             self._sleep(0.1)
         return found
+
+    def _from_under_the_keyboard(self, element: Any, observation: Observation) -> tuple[Any, Observation]:
+        """A control in the lower part of the screen while the keyboard shows: the keyboard is closed first.
+
+        A keyboard can open again after the tool has closed it and looked at the screen. The tap on "Test connection" then
+        pressed the comma, the server address was wrong from there on, and the run never signed in (paperless-mobile-120,
+        2026-12-31). A control above the keyboard is tapped as it is: a list of suggestions may need the keyboard."""
+        middle = (element.bounds[1] + element.bounds[3]) // 2
+        if element.focused or middle < self._screen_size()[1] * KEYBOARD_TOP:
+            return element, observation
+        try:
+            if not self._link.where()[1] or not self._hide_keyboard():  # type: ignore[union-attr]
+                return element, observation
+        except (LinkError, Refused) as exc:
+            self._drop_agent(exc)
+            return element, observation
+        return self._where_now(element, observation)
 
     def _bring(self, element: Any, observation: Observation) -> tuple[Any, Observation]:
         """A control of this screen that is out of view, scrolled to first, as a browser does before it clicks."""
@@ -1575,6 +1644,9 @@ class AndroidDriver:
         self._left: str | None = None
         if element.role != "textbox":
             return False
+        # An app lists the people for an "@" only when a key is pressed, not for a text that is put in at once: Element's
+        # list of members never opened, in both app runs (element-1506, 2026-12-30). The last letter is such a key then.
+        last = text[-1:] if _NAME_SIGN.search(text) else ""
         looked = False
         try:
             for attempt in range(10):
@@ -1585,7 +1657,9 @@ class AndroidDriver:
                 if target is not None and target.bounds is not None and target.focused:
                     self._check_input()
                     try:
-                        self._link.set_text(target.bounds, text)  # type: ignore[union-attr]
+                        self._link.set_text(target.bounds, text[:-1] if last else text)  # type: ignore[union-attr]
+                        if last:
+                            self._press_last(last)
                         break
                     except Refused as exc:
                         # A sheet slides up with the keyboard: the field has moved since it was located.
@@ -1611,6 +1685,20 @@ class AndroidDriver:
                 self.typed_check = "verified"
                 return True
             self._sleep(0.1)
+        if last and shown is not None and not (shown and set(shown) <= {"•", "*"} and len(shown) == len(text)):
+            # The key was lost or went to another place in the text: the whole text at once, as for any other.
+            try:
+                if target is not None and target.bounds is not None:
+                    self._link.set_text(target.bounds, text)  # type: ignore[union-attr]
+                    shown, target, other = self._locate(element)
+            except Refused:
+                pass
+            except LinkError as exc:
+                self._drop_agent(exc)
+                return False
+            if shown == text:
+                self.typed_check = "verified"
+                return True
         if shown is None:
             self.typed_check = "unknown"  # Android says the field took it, and it cannot be read
             return True
@@ -1622,6 +1710,19 @@ class AndroidDriver:
             return True
         self._left = shown
         return False
+
+    def _press_last(self, letter: str) -> None:
+        """Press the last letter of a text with a name sign in it, and give the app a moment to show its list."""
+        def listed() -> int:
+            shown = self._read(self._link.observe(100, 150, 600))  # type: ignore[union-attr]
+            return sum(e.role != "textbox" for e in shown.elements)
+
+        before = listed()
+        self._check_input()
+        self._adb.shell("input text " + quote_for_device_shell(encode_input_text(letter)))
+        end = time.monotonic() + SUGGESTIONS_WAIT_S
+        while listed() <= before and time.monotonic() < end:
+            self._sleep(0.2)
 
     def _replace_text(self, delete_count: int, text: str, element: Any = None, keys: bool = False) -> None:
         if delete_count > 0:
