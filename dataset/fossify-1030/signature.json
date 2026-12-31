@@ -1,0 +1,6 @@
+{
+ "crash": [
+  "NoSuchElementException",
+  "List is empty"
+ ]
+}

@@ -428,6 +428,8 @@ FILE_PICKERS = ("com.android.documentsui", "com.google.android.documentsui",
                 # Android's question which app shall choose the file. With one such app on the phone it passes by unseen, and a
                 # screen read in that moment ended the run (Talk 14.1, nextcloud-talk-2280, 2026-12-24).
                 "com.android.intentresolver")
+# Apps that the file picker offers beside the phone's own files; the files of a test are never there.
+FILE_SOURCES = ("com.google.android.apps.docs", "com.google.android.apps.photos")
 # The windows in which an app without a sign-in of its own (Nextcloud Deck) is given the account of another app: Android's list of
 # accounts and the other app's question whether to allow it. Only these two, and only for a site whose settings name that app.
 NEXTCLOUD = "com.nextcloud.client"
@@ -608,6 +610,14 @@ class AndroidDriver:
         stays. Unlike the start of a journey it clears nothing."""
         self._adb.shell(f"am force-stop {self._package}")
         self._adb.shell("input keyevent KEYCODE_HOME", check=False)
+        self._launch_clean()
+        self._sleep(2.0)
+        self._ensure_app_in_front()
+
+    def reopen_after_crash(self) -> None:
+        """Start the app again after a crash. The crash is taken out of the phone's crash list, so that only a new one counts."""
+        self._adb.run("logcat", "-b", "crash", "-c", check=False)
+        self._isolation_failed = False  # the home screen in front was the crash, not a way out of the app
         self._launch_clean()
         self._sleep(2.0)
         self._ensure_app_in_front()
@@ -980,7 +990,11 @@ class AndroidDriver:
         "Preview" beside a file in Android's file picker asks that. It ended a run of lespas-40 after 93 steps
         (2026-12-30). Nothing outside the app was opened yet. The question which app shall choose a file for the tested
         app is part of the task and stays (FILE_PICKERS)."""
-        asks = r"android/\S*\b(?:Resolver|Chooser)Activity\w*" + ("" if self._files or self._file_window else r"|com\.android\.intentresolver/\S+")
+        if (self._files or self._file_window) and location.partition("/")[0] in FILE_SOURCES:
+            asks = re.escape(location)  # "Drive" in the side list of the file picker (paperless-mobile-120, 2026-12-31)
+        else:
+            asks = r"android/\S*\b(?:Resolver|Chooser)Activity\w*" + (
+                "" if self._files or self._file_window else r"|com\.android\.intentresolver/\S+")
         if not self._isolated or self._isolation_failed or self._returns >= REOPENS or not re.fullmatch(asks, location):
             return False
         self._sleep(0.5)
@@ -989,8 +1003,8 @@ class AndroidDriver:
         self._returns += 1
         self._key(4)
         self._sleep(0.5)
-        self.left_app = ("That made Android ask which other app shall open it. The question is closed without an answer: nothing "
-                         "outside the app belongs to this task, use another control")
+        self.left_app = ("That led to another app of the phone. It is closed, and nothing was chosen there: nothing outside the app "
+                         "belongs to this task, use another control")
         return True
 
     def _opener(self, what: str) -> str:
@@ -1650,13 +1664,16 @@ class AndroidDriver:
         looked = False
         try:
             for attempt in range(10):
-                _, target, _ = self._locate(element)
+                held, target, _ = self._locate(element)
                 if attempt == 3 and target is not None and target.bounds is not None and not target.focused:
                     self._tap_again(target)  # the first tap only closed a list of suggestions that lay over the form
                     continue
                 if target is not None and target.bounds is not None and target.focused:
                     self._check_input()
                     try:
+                        if last and held:
+                            self._link.set_text(target.bounds, "")  # type: ignore[union-attr]
+                            self._sleep(0.3)  # Element lists no names for a text that replaces another one
                         self._link.set_text(target.bounds, text[:-1] if last else text)  # type: ignore[union-attr]
                         if last:
                             self._press_last(last)
@@ -1713,16 +1730,20 @@ class AndroidDriver:
 
     def _press_last(self, letter: str) -> None:
         """Press the last letter of a text with a name sign in it, and give the app a moment to show its list."""
-        def listed() -> int:
+        def listed() -> list[str]:
             shown = self._read(self._link.observe(100, 150, 600))  # type: ignore[union-attr]
-            return sum(e.role != "textbox" for e in shown.elements)
+            return [e.name for e in shown.elements if e.role != "textbox"]
 
         before = listed()
         self._check_input()
         self._adb.shell("input text " + quote_for_device_shell(encode_input_text(letter)))
         end = time.monotonic() + SUGGESTIONS_WAIT_S
-        while listed() <= before and time.monotonic() < end:
+        while len(now := listed()) <= len(before) and time.monotonic() < end:
             self._sleep(0.2)
+        new = [name for name in dict.fromkeys(now) if name and now.count(name) > before.count(name)][:5]
+        if len(now) > len(before) and new:
+            self.left_app = ("While you typed, the app opened a list: " + ", ".join(f'"{name}"' for name in new) + ". The typed letters "
+                             "alone are plain text; to refer to an entry, tap it in the list")
 
     def _replace_text(self, delete_count: int, text: str, element: Any = None, keys: bool = False) -> None:
         if delete_count > 0:

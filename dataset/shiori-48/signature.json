@@ -1,0 +1,6 @@
+{
+ "crash": [
+  "IllegalArgumentException",
+  "readable_content"
+ ]
+}

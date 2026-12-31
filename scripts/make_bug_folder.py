@@ -36,9 +36,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_motivation_folder import build_folder, evidence_folder, step_times  # noqa: E402
 
 from parity.drivers.android_device import expand_path
-from parity.bugsign import LiveSignature, first_match, load_live
+from parity.bugsign import LiveSignature, first_match, load_crash, load_live
 from parity.compare import compare
-from parity.models import RunRecord
+from parity.models import CRASHED, RunRecord
 from parity.state import diff_states
 from run_experiment import load_signature, target_found
 from parity.journey_report import STATUS_WORDS, RunView, load_run  # noqa: E402
@@ -46,6 +46,7 @@ from parity.journey_report import STATUS_WORDS, RunView, load_run  # noqa: E402
 DATASET = ROOT / "dataset"
 KEEP = ("bug.md", "app.txt", "apk.txt", "apk-before.txt", "apk-after.txt", "bug-report.txt", "journey.txt")
 _USE = re.compile(r"\[(?:web|android)\] (\S+)  LLM use: (\d+) calls, ([\d,]+) tokens in, ([\d,]+) out")
+_AGAIN = "the device failed; restarting it and trying once more"
 _REPLAY_SAME = "replay without the LLM stored the same differing data again"
 _REPLAY_OTHER = "replay without the LLM stored other data"
 COLUMNS = (("website", "Website"), ("alone", "APK alone"), ("memory", "APK with website memory"))
@@ -117,7 +118,11 @@ def checkpoint_steps(run: RunView, evidence: Path, rules: list[str]) -> list[int
 
 
 def llm_use(log: str, journey: str) -> tuple[int, int, int] | None:
-    """(calls, tokens in, tokens out) of the journey's own LLM use in a run log (the first 'LLM use' line)."""
+    """(calls, tokens in, tokens out) of the journey's own LLM use in a run log (the first 'LLM use' line).
+
+    After a failure of the phone the journey starts again from nothing, and only that attempt counts, as for its steps and
+    seconds: seven of the 198 app runs of 2026-12-30 had the tokens of the two or three calls before the failure."""
+    log = log.rsplit(_AGAIN, 1)[-1]
     for match in _USE.finditer(log):
         if match.group(1) == journey:
             return int(match.group(2)), int(match.group(3).replace(",", "")), int(match.group(4).replace(",", ""))
@@ -361,8 +366,22 @@ def bug_point(run: RunRecord, folder: Path, live: LiveSignature) -> dict | None:
     if index is None and run.versions.get("bug_shown_at"):
         # Seen by the tool's reading after the run's last step (bug_wait_s: the data reached the server later).
         index, late = int(run.versions["bug_shown_at"]), run.versions.get("bug_shown_s")
-    if index is None:
+    return None if index is None else _point(run, folder, index, late)
+
+
+def crash_point(run: RunRecord, folder: Path, words: tuple[str, ...]) -> dict | None:
+    """The step at which the app closed with the reported crash; None: it did not, or it closed with another one."""
+    if run.status != CRASHED or not run.steps or not all(word in (run.crash or "") for word in words):
         return None
+    point = _point(run, folder, run.steps[-1].index, None)
+    if point["seconds"] is None and run.started_at and run.finished_at:  # the screen after the crash was never read
+        elapsed = datetime.fromisoformat(run.finished_at) - datetime.fromisoformat(run.started_at)
+        point["seconds"] = round(elapsed.total_seconds(), 2)
+    return point
+
+
+def _point(run: RunRecord, folder: Path, index: int, late: str | None) -> dict:
+    """A step of a run with the seconds and the tokens from the run's start to it."""
     entry: dict = {}
     timing_file = folder / "steps.jsonl"
     if timing_file.is_file():
@@ -465,6 +484,7 @@ def make(slug: str, website_run: str, alone_run: str, memory_run: str, journey: 
     # Report mode: the agents chose their own values, so the bug is found by the live rules on each APK run's own
     # data (the rules that end the run there), not by a difference from the website's values.
     live = load_live(ROOT, slug) if ref.versions.get("task") == "report" else None
+    crash = load_crash(ROOT, slug)
     findings = {}
     points: dict[str, dict | None] = {}
     for key in ("alone", "memory"):
@@ -474,8 +494,9 @@ def make(slug: str, website_run: str, alone_run: str, memory_run: str, journey: 
         summary["runs"][key]["verdict"] = verdict.kind
         # Final probe values can retain the signature even if the agent subsequently exhausted its steps.
         kind = "STATE_MISMATCH" if verdict.kind == "TARGET_INCOMPLETE" and verdict.differences else verdict.kind
-        if live is not None:
-            points[key] = bug_point(records[key], evidence[key], live)
+        if live is not None or crash:
+            points[key] = (crash_point(records[key], evidence[key], crash) if crash else
+                           bug_point(records[key], evidence[key], live))
             findings[key] = "yes" if points[key] else "no"
         elif signature is None:
             findings[key] = "unconfirmed"
@@ -483,8 +504,8 @@ def make(slug: str, website_run: str, alone_run: str, memory_run: str, journey: 
             findings[key] = "no"
         else:
             findings[key] = target_found(kind, verdict.to_dict()["differences"], signature, records[key].to_dict()["steps"])
-    summary["bug_rule"] = "live" if live is not None else ("reference" if signature else "none")
-    summary["first_signature"] = points if live is not None else {
+    summary["bug_rule"] = "crash" if crash else "live" if live is not None else ("reference" if signature else "none")
+    summary["first_signature"] = points if live is not None or crash else {
         key: first_signature(ref, records[key], evidence[key], signature)
         if findings[key] == "yes" and signature else None for key in ("alone", "memory")}
     summary["target_found"] = findings
@@ -573,8 +594,10 @@ def make_memory_only(slug: str, website_run: str, memory_run: str, journey: str 
     signature = load_signature(ROOT, slug)
     live = load_live(ROOT, slug) if ref.versions.get("task") == "report" else None
     kind = "STATE_MISMATCH" if verdict.kind == "TARGET_INCOMPLETE" and verdict.differences else verdict.kind
-    point = bug_point(record, evidence["memory"], live) if live is not None else None
-    if live is not None:
+    crash = load_crash(ROOT, slug)
+    point = (crash_point(record, evidence["memory"], crash) if crash else
+             bug_point(record, evidence["memory"], live) if live is not None else None)
+    if live is not None or crash:
         found = "yes" if point else "no"
     elif signature is None:
         found = "unconfirmed"
@@ -582,11 +605,11 @@ def make_memory_only(slug: str, website_run: str, memory_run: str, journey: str 
         found = "no"
     else:
         found = target_found(kind, verdict.to_dict()["differences"], signature, record.to_dict()["steps"])
-    first = point if live is not None else (
+    first = point if live is not None or crash else (
         first_signature(ref, record, evidence["memory"], signature) if found == "yes" and signature else None)
     summary = {"slug": slug, "journey": journey, "memory_only": True,
                "protocol": "report" if ref.versions.get("task") == "report" else "goal",
-               "bug_rule": "live" if live is not None else ("reference" if signature else "none"),
+               "bug_rule": "crash" if crash else "live" if live is not None else ("reference" if signature else "none"),
                "runs": {}, "journey_cost": {}, "llm_use": {},
                "target_found": {"memory": found}, "first_signature": {"memory": first}}
     for key, run in (("website", website_run), ("memory", memory_run)):

@@ -157,6 +157,9 @@ def _entry(observation: Observation, action: Any) -> tuple[str, str, bool] | Non
 
 MAX_RESTARTS = 2  # app restarts to leave a loop, per run, before the run is ended as stuck
 
+MAX_REOPENED = 2  # how often an app is opened again after a crash that is not the reported bug
+CRASHED_ELSEWHERE = ("The app closed by itself (a crash) and was opened again. You are at the app's start screen; what was saved is still "
+                     "there, an unsaved form is not. This crash is not the reported problem: go on with the report.")
 RESTARTED = ("The app was closed and started again, because the run was going round in circles. You are at the app's "
              "start screen; what you stored on the server is still there. The controls marked 'tried' led nowhere: "
              "start the part that comes now from the memory, in a part of the app you have not tried.")
@@ -249,13 +252,16 @@ def _hidden(observation: Observation, hide: Callable[[str], str] | None) -> Obse
                                text_beyond=hide(observation.text_beyond))
 
 
-def _observe_or_crash(driver: Any, steps: list[StepRecord]) -> Any:
-    """The screen after a step. When it cannot be read because the app crashed, that is said, with the steps so far."""
+def _observe_or_crash(driver: Any, steps: list[StepRecord], reopen: Callable[[str], bool]) -> Any:
+    """The screen after a step. When it cannot be read because the app crashed, the app is opened again (`reopen`), or that is
+    said, with the steps so far."""
     try:
         return driver.observe()
     except EnvError as exc:
         crash = driver.crash_report()
         if crash:
+            if reopen(crash):
+                return driver.observe()
             raise AppCrashed(crash, steps) from exc
         raise
 
@@ -456,6 +462,26 @@ def _run_steps(
     if runmem is not None:
         runmem.seen(observation)
     typed: dict[tuple[str, str, bool], list[int]] = {}  # (field, value, with Enter) -> the steps that typed it (app runs)
+
+    crashes, crash_note = 0, ""
+
+    def reopen(crash: str) -> bool:
+        """The app closed with a crash that is not the reported bug: open it again, as its user would. False: end the run.
+
+        Only for a report about stored data. Read You 0.12 crashes on some of the ways out of a new account, which its report
+        is not about, and three of four app runs ended there after 10 to 20 steps (readyou-398, 2026-12-31)."""
+        nonlocal crashes, crash_note
+        again = getattr(driver, "reopen_after_crash", None)
+        if bug_watch is None or again is None or crashes >= MAX_REOPENED:
+            return False
+        again()
+        crashes += 1
+        stats["other_crashes"] = crashes
+        typed.clear()  # an unsaved form is gone
+        crash_note = CRASHED_ELSEWHERE
+        what = next((line.strip() for line in crash.splitlines() if "Exception" in line or "Error" in line and "FATAL" not in line), "")
+        log(f"  the app crashed, not the reported bug: opened again ({crashes} of at most {MAX_REOPENED}). {what[:200]}")
+        return True
 
     def recover(reason: str) -> bool:
         """Start the app again instead of ending the run, up to max_restarts times. False: end the run."""
@@ -761,7 +787,7 @@ def _run_steps(
             log(f"  step {step.index} failed: {exc}")
             if known_action is not None:
                 known.drove(None)
-            observation = _observe_or_crash(driver, steps)
+            observation = _observe_or_crash(driver, steps, reopen)
             if guard is not None and not by_test:
                 guard.record(step.index, before, action, observation, False)
             elif guard is not None:
@@ -769,7 +795,7 @@ def _run_steps(
             if runmem is not None:
                 runmem.record(step.index, before, action, observation, False, failed=True)
         else:
-            new_observation = _observe_or_crash(driver, [*steps, step])
+            new_observation = _observe_or_crash(driver, [*steps, step], reopen)
             if known_action is not None:
                 new_observation = known.settle(driver.observe, new_observation)
             step.changed = new_observation.fingerprint() != observation.fingerprint()
@@ -805,6 +831,11 @@ def _run_steps(
                 # A toast is in no window's text and gone in two seconds: the agent never knew of it.
                 feedback += f' The application showed this message for a moment: "{hide(said) if hide is not None else said}"'
                 log(f"    the application showed for a moment: {hide(said) if hide is not None else said}")
+            left = getattr(driver, "left_app", "")
+            if isinstance(left, str) and left:  # Back, a web page or another app: the driver went back to the app
+                left = hide(left) if hide is not None else left
+                feedback += f" {left}."
+                log(f"    the agent is told: {left}")
             if known_action is not None:
                 stats["known_steps"] = stats.get("known_steps", 0) + 1
                 if not known.drove(new_observation):
@@ -891,9 +922,13 @@ def _run_steps(
                 log(f"  milestone reached after step {step.index}: {reached}")
             verified = milestone_watch.complete(state_now)
         crash = driver.crash_report()
-        if crash:
+        if crash and (bug_end is not None or not reopen(crash)):
             return LoopResult(CRASHED, "the app under test crashed", steps, crash,
                               bug_step=step.index if bug_end is not None else None)
+        if crash:
+            observation = _observe_or_crash(driver, steps, reopen)
+        if crash_note:
+            feedback, crash_note, stall = crash_note, "", 0
         if verified:
             log(f"  ENDED BY THE TOOL after step {step.index}: every milestone is reached and the success check holds")
             return LoopResult(COMPLETED, f"ended by the tool after step {step.index}: every milestone of the task is "

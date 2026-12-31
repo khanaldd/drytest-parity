@@ -25,6 +25,8 @@ def _account(ctx: SiteContext) -> str:
         _occ(ctx, "app:enable", "calendar")
         if " - calendar:" not in _occ(ctx, "app:list"):
             raise EnvError("the Calendar app could not be enabled")
+    # Nextcloud's welcome window opens over the page at an account's first sign-in: onboarding, not part of the task.
+    _occ(ctx, "app:disable", "firstrunwizard")
     return base64.b64encode(f"{ctx.username}:{ctx.password}".encode()).decode()
 
 

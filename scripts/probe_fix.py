@@ -14,6 +14,7 @@ from parity.dotenv import load_env_file
 from parity.models import Action
 from parity.orchestrator import App
 
+WAY = json.loads(r'''{"lespas-105": [["click", "clickable", "https://", 0, null], ["type", "textbox", "host", 0, "10.0.2.2:12405"], ["press", null, "", 0, "Enter"], ["click", "button", "Log in", 0, null], ["click", "clickable", "webview", 0, null], ["type", "textbox", "Account name or email", 0, "tester"], ["press", null, "", 0, "Enter"], ["click", "clickable", "Back to login", 0, null], ["type", "textbox", "Password", 0, "<<password>>"], ["click", "button", "Log in", 0, null], ["click", "button", "Grant access", 0, null], ["click", "button", "SET", 0, null], ["click", "button", "Add photos", 0, null], ["click", "clickable", "Photo taken on Jan 28, 2023 12:00 PM", 0, null], ["click", "clickable", "Photo taken on Jan 28, 2023 12:00 PM", 1, null], ["click", "clickable", "Photo taken on Jan 28, 2023 12:00 PM", 0, null], ["click", "clickable", "Photo taken on Jan 28, 2023 12:00 PM", 0, null], ["click", "clickable", "Photo taken on Jan 28, 2023 12:00 PM", 0, null], ["click", "clickable", "Done", 0, null], ["click", "clickable", "Create new album", 0, null], ["type", "textbox", "name textinputedittext", 0, "Album 1fda9e82"]], "readyou-398": [["click", "clickable", "Agree", 0, null], ["click", "clickable", "Settings", 0, null], ["click", "clickable", "Accounts Local, FreshRSS", 0, null], ["click", "clickable", "Add accounts Local, Services, Self-Hosted", 0, null], ["click", "clickable", "Fever Deprecated. Not recommended.", 0, null], ["type", "textbox", "text field", 0, "http://10.0.2.2:12850/api/fever.php"], ["type", "textbox", "Username", 0, "tester"], ["type", "textbox", "Password", 0, "<<password>>"], ["click", "clickable", "Add", 0, null], ["click", "clickable", "", 0, null], ["click", "clickable", "Back", 0, null]], "paperless-mobile-120": [["type", "textbox", "Server Address", 0, "http://10.0.2.2:12908"], ["click", "button", "Test connection", 0, null], ["click", "button", "Continue", 0, null], ["type", "textbox", "Username", 0, "tester"], ["type", "textbox", "Password", 0, "<<password>>"], ["click", "button", "Sign In", 0, null], ["click", "button", "Next", 0, null], ["click", "button", "Next", 0, null], ["click", "button", "Done", 0, null], ["click", "clickable", "Scanner Tab 2 of 4", 0, null]]}''')
 root = pathlib.Path.cwd()
 load_env_file(servers_env_file(root))
 app = App(root, load_config(root / "config" / BUG), _log)
@@ -168,7 +169,7 @@ elif BUG == "thunderbird-11348":
         d._page.on("dialog", lambda x: x.accept())
         d._page.goto(app.service.server.url); time.sleep(3)
     d.close()
-elif BUG in ("piwigo-166", "paperless-mobile-120", "readyou-398"):
+elif BUG in ("piwigo-166",):
     from parity.drivers.android_agent import LinkError
     app.prepare_device()
     d = app.make_driver("android", "/", signed_out=True)
@@ -239,6 +240,54 @@ elif BUG in ("piwigo-166", "paperless-mobile-120", "readyou-398"):
         show("added", d.observe()); shot("added")
         print("RESULT account added:", not any(e.role == "textbox" for e in d.observe().elements), flush=True)
     d.close()
+elif BUG in WAY:
+    app.prepare_device()
+    d = app.make_driver("android", "/", signed_out=True)
+    d.clear_app_data(); d.isolate(setup=False, combined=True); d.open()
+    print("helper", d.use_agent(), d.agent_note, flush=True)
+
+    def shot(name):
+        (OUT / f"{name}.png").write_bytes(d._adb.run_bytes("exec-out", "screencap", "-p", timeout=60))
+
+    def step(n, kind, role, name, nth, text, submit=False):
+        for turn in range(10):
+            obs = d.observe()
+            hits = [e for e in obs.elements if e.role == role and (e.name or "") == name]
+            if role is None or len(hits) > nth: break
+            time.sleep(1.5)
+        if role is not None and len(hits) <= nth:
+            show(f"{n}-missing", obs); shot(f"{n}-missing"); print("RESULT step", n, "not found:", name, flush=True); d.close(); raise SystemExit(1)
+        text = password if text == "<<password>>" else text
+        d.act(Action(kind, "replay", element=hits[nth].id if role else None, text=text, submit=submit), obs)
+        print("did", n, kind, name[:50], flush=True); time.sleep(1.5)
+
+    for n, (kind, role, name, nth, text) in enumerate(WAY[BUG], 1):
+        step(n, kind, role, name, nth, text)
+    shot("replayed")
+    if BUG == "lespas-105":
+        show("dialog", d.observe())
+        step("enter", "type", "textbox", "name textinputedittext", 0, "Album x1", True)
+        time.sleep(8); show("after-enter", d.observe()); shot("after-enter")
+        print("RESULT dialog confirmed with Enter:", not any("textinput" in e.name for e in d.observe().elements), flush=True)
+    elif BUG == "readyou-398":
+        time.sleep(4); crash = d.crash_report()
+        print("RESULT crashed:", bool(crash), flush=True)
+        if crash:
+            d.reopen_after_crash(); time.sleep(3)
+        obs = d.observe(); show("opened", obs); shot("opened")
+        print("RESULT app open again:", obs.location, "crash left:", bool(d.crash_report()), flush=True)
+        time.sleep(25); show("later", d.observe()); shot("later")
+    else:
+        show("picker", d.observe())
+        step("menu", "click", "button", next((e.name for e in d.observe().elements if e.role == "button" and re.search("root|menu|drawer", e.name, re.I)), ""), 0, None)
+        obs = d.observe(); show("drawer", obs); shot("drawer")
+        drive = [e for e in obs.elements if "drive" in e.name.lower()]
+        print("RESULT drive in the list:", [(e.role, e.name) for e in drive], flush=True)
+        if drive:
+            d.act(Action("click", "drive", element=drive[-1].id), obs); time.sleep(2)
+            obs = d.observe(); show("after-drive", obs); shot("after-drive")
+            print("RESULT after Drive:", obs.location, "| told:", d.left_app, flush=True)
+    d.close()
 else:
     app.prepare_device()
     d = app.make_driver("android", "/", signed_out=True)
@@ -272,6 +321,9 @@ else:
     do(d, "click", "^rooms", wait=3)
     do(d, "click", "harbour crew", wait=5)
     # the tool as it is now: an "@" typed by the agent, the name chosen from the list, the message sent
+    for text in ("@Mira Holm", "@Mira", "@Mira Holm", "@Mir"):
+        do(d, "type", "message", text, "textbox", wait=1)
+        print("RESULT typed", repr(text), "list shown:", sum(e.name == "Mira Holm" for e in d.observe().elements), d.typed_check, "| told:", d.left_app, flush=True)
     do(d, "type", "message", "Hi @Mira", "textbox", wait=1)
     obs = d.observe(); show("typed", obs)
     print("RESULT list shown:", any(e.name == "Mira Holm" for e in obs.elements), d.typed_check, flush=True)
