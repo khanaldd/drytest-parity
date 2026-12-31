@@ -467,6 +467,7 @@ class AndroidDriver:
         self._package = package
         self.typed_check = ""
         self._elsewhere: str | None = None  # another field that had the focus at the last read of the typed one
+        self._labels: list[tuple] = []  # the names of the text fields of the last screens (_with_labels)
         self._names_before: set[str] = set()  # the text fields' names on the screen the last text was typed on
         self.not_responding_in_a_row = 0
         self.not_responding = 0  # times Android's "isn't responding" dialog of the tested app was answered with Wait
@@ -973,6 +974,25 @@ class AndroidDriver:
                          "browser is closed and the app is in front again: use another control")
         return True
 
+    def _close_app_choice(self, location: str) -> bool:
+        """Android asks which other app shall open something: close the question with Back, without an answer.
+
+        "Preview" beside a file in Android's file picker asks that. It ended a run of lespas-40 after 93 steps
+        (2026-12-30). Nothing outside the app was opened yet. The question which app shall choose a file for the tested
+        app is part of the task and stays (FILE_PICKERS)."""
+        asks = r"android/\S*\b(?:Resolver|Chooser)Activity\w*" + ("" if self._files or self._file_window else r"|com\.android\.intentresolver/\S+")
+        if not self._isolated or self._isolation_failed or self._returns >= REOPENS or not re.fullmatch(asks, location):
+            return False
+        self._sleep(0.5)
+        if self._location() != location:
+            return True  # it passed by: with one such app on the phone Android goes on by itself
+        self._returns += 1
+        self._key(4)
+        self._sleep(0.5)
+        self.left_app = ("That made Android ask which other app shall open it. The question is closed without an answer: nothing "
+                         "outside the app belongs to this task, use another control")
+        return True
+
     def _opener(self, what: str) -> str:
         """The package Android opens this with, or ''."""
         found = self._adb.shell(f"cmd package resolve-activity --brief -a android.intent.action.VIEW {what}", check=False)
@@ -1059,6 +1079,32 @@ class AndroidDriver:
             observation = with_text_parts(observation, reading.parts)
         return with_beyond(observation, reading.beyond) if reading.beyond else observation
 
+    def _with_labels(self, observation: Observation) -> Observation:
+        """A filled field without a name, with a remark of what it said while it was empty.
+
+        Many apps name a field only by the grey text in it, which is gone with the first letter: Piwigo's sign-in was then
+        three times "text field", and an agent put the server address into the password (piwigo-166, 2026-12-30; 34 of the
+        99 bugs show such fields). The fields are the same when the screen has as many of them, at the same place across,
+        and mostly the same other controls. The names stay as they were, so nothing else changes."""
+        boxes = [e for e in observation.elements if e.role == "textbox" and e.bounds and not e.beyond]
+        if not boxes:
+            return observation
+        across = (observation.location, *((e.bounds[0], e.bounds[2]) for e in boxes))
+        others = {e.name for e in observation.elements if e.role != "textbox" and e.name}
+        names = [e.name for e in boxes]
+        for place, around, before in reversed(self._labels):
+            if (place == across and others and len(others & around) >= 0.6 * max(len(others), len(around))
+                    and all(old == new or NAMELESS in (old, new) or e.value for old, new, e in zip(before, names, boxes))):
+                names = [old if new == NAMELESS else new for old, new in zip(before, names)]
+                self._labels.remove((place, around, before))
+                break
+        if any(name != NAMELESS for name in names):
+            self._labels = [*self._labels[-11:], (across, others, names)]
+        said = {e.id: name for e, name in zip(boxes, names) if e.name == NAMELESS and e.value and name not in (NAMELESS, "")}
+        return dataclasses.replace(observation, elements=type(observation.elements)(
+            dataclasses.replace(e, where="; ".join(x for x in (f'empty, it said "{said[e.id]}"', e.where) if x)) if e.id in said else e
+            for e in observation.elements)) if said else observation
+
     def _with_words(self, observation: Observation) -> Observation:
         """The words drawn on controls that have no label in the screen's text (android_look.with_words)."""
         if not self._words.works or not (controls := wordless(observation, self._screen_size())):
@@ -1115,7 +1161,8 @@ class AndroidDriver:
             if owner == self._package and words.strip():
                 self.said = " ".join(words.split())[:200]
             if (self._reopen_after_back(observation.location, observation.title)
-                    or self._return_from_browser(observation.location, observation.title)):
+                    or self._return_from_browser(observation.location, observation.title)
+                    or self._close_app_choice(observation.location)):
                 start, previous = time.monotonic(), None
                 continue
             self._check_owner(observation.location, observation.title, permission_click=True)
@@ -1164,7 +1211,7 @@ class AndroidDriver:
 
     def observe(self) -> Observation:
         """The settled screen, with places to tap where it lists nothing (android_look.with_spots)."""
-        observation = self._observe_screen()
+        observation = self._with_labels(self._observe_screen())
         if observation.elements and (observation.text or len(observation.elements) > 3):
             return observation
         return with_spots(observation, self._screen_size())
@@ -1192,7 +1239,8 @@ class AndroidDriver:
                 continue
             observation = parse_hierarchy(xml, self._package, self._location())
             if (self._reopen_after_back(observation.location, observation.title)
-                    or self._return_from_browser(observation.location, observation.title)):
+                    or self._return_from_browser(observation.location, observation.title)
+                    or self._close_app_choice(observation.location)):
                 previous = None
                 deadline = time.monotonic() + self._settle_timeout_s
                 continue

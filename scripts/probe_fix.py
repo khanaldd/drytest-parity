@@ -176,6 +176,7 @@ elif BUG in ("piwigo-166", "paperless-mobile-120", "readyou-398"):
     d.isolate(setup=True, combined=True)
     d.open()
     print("helper", d.use_agent(), d.agent_note, flush=True)
+    print("RESULT store switched off:", "vending" not in d._adb.shell("pm list packages -e com.android.vending", check=False), flush=True)
     time.sleep(4)
 
     def shot(name):
@@ -193,6 +194,7 @@ elif BUG in ("piwigo-166", "paperless-mobile-120", "readyou-398"):
         for turn in range(4):
             obs = d.observe()
             if any(e.role == "textbox" for e in obs.elements): break
+            print("  way", [(e.role, e.name) for e in obs.elements], flush=True)
             hits = [e for e in obs.elements if re.search("skip|next|start|login|connect|done|continue", e.name, re.I)] or list(obs.elements)
             d.act(Action("click", "on", element=hits[-1].id), obs); time.sleep(3); show(f"on-{turn}", d.observe())
         for turn in range(4):
@@ -206,30 +208,21 @@ elif BUG in ("piwigo-166", "paperless-mobile-120", "readyou-398"):
                 obs = d.observe()
             print("  keyboard shows before the tap:", d._link.where()[1], flush=True)
             hits = [e for e in obs.elements if re.search("test connection|continue", e.name, re.I)]
+            print("  before", turn, [(e.role, e.name, e.value, e.bounds) for e in obs.elements], flush=True); shot(f"before-{turn}")
+            if not hits: continue
             d.act(Action("click", "test", element=hits[0].id), obs); time.sleep(4)
             now = d.observe(); show(f"tested-{turn}", now); shot(f"tested-{turn}")
             values = [e.value for e in now.elements if e.role == "textbox"]
             print("RESULT", turn, "address unchanged:", all("12908" in (v or "") and "," not in (v or "") for v in values), values, flush=True)
     elif BUG == "piwigo-166":
-        for turn, address in enumerate(("10.0.2.2:17450", "http://10.0.2.2:17450")):
-            obs = d.observe()
-            fields = [e.id for e in obs.elements if e.role == "textbox"]
-            for i, text in enumerate((address, "tester", password)):
-                obs = d.observe(); boxes = [e for e in obs.elements if e.role == "textbox"]
-                d.act(Action("type", "field", element=boxes[i].id, text=text), obs); time.sleep(1.5)
-                print("  typed field", i, d.typed_check, flush=True)
-            check("password", password)
-            obs = d.observe(); show(f"filled-{turn}", obs); shot(f"filled-{turn}")
-            boxes = [e for e in obs.elements if e.role == "textbox"]
-            eye = [e for e in obs.elements if e.role != "textbox" and e.bounds and boxes[2].bounds[1] - 40 <= (e.bounds[1] + e.bounds[3]) // 2 <= boxes[2].bounds[3] + 40]
-            print("  beside the password:", [(e.role, e.name) for e in eye], flush=True)
-            if eye:
-                d.act(Action("click", "eye", element=eye[-1].id), obs); time.sleep(1.5); check("shown", password)
-            do(d, "click", "^login$", wait=6)
-            show(f"login-{turn}", d.observe()); shot(f"login-{turn}")
-            obs = d.observe()
-            if any(e.name == "OK" for e in obs.elements): do(d, "click", "^OK$", wait=2)
-            else: break
+        for i, text in enumerate(("10.0.2.2:17450", "tester", password)):
+            obs = d.observe(); boxes = [e for e in obs.elements if e.role == "textbox"]
+            d.act(Action("type", "field", element=boxes[i].id, text=text), obs); time.sleep(1.5)
+        do(d, "click", "https:// http", wait=2)
+        obs = d.observe(); shot("filled")
+        print("LINES", [e.describe() for e in obs.elements if e.role == "textbox" or "http" in e.name], flush=True)
+        do(d, "click", "^login$", wait=8)
+        show("login", d.observe()); shot("login")
         print("RESULT signed in:", not any(e.role == "textbox" for e in d.observe().elements), flush=True)
         print("SERVER", subprocess.run("docker logs $(docker ps -qf name=piwigo-166 | head -1) 2>&1 | tail -15", shell=True, capture_output=True, text=True).stdout[-1800:], flush=True)
     else:
