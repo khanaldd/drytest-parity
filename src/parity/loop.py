@@ -39,7 +39,7 @@ from .models import Action
 from .runmemory import RunMemory, controls_of, find_control, merge_notes, screen_key
 from .secretvalues import MARKER
 from .tarpit import LoopGuard
-from .stopping import DataWatch
+from .stopping import DataWatch, website_change
 from .trail import MAX_AUTOPILOT_STREAK, Edge, TrailSession, resolve_control, resolve_text
 
 # A value typed into the same field of the app this many times is not typed again: a saving step is done once and
@@ -82,6 +82,13 @@ REPORT_CHECK = ("NOT ACCEPTED yet; this is asked once in every run. Read the rep
                 "the report names, do it now, also if you reached the same end another way. If something you entered has not been saved yet, save it "
                 "now. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
                 "and do not repair it. If all that is so, say done again.")
+
+# Asked once more, in both app runs of a report on stored data, when the server holds nothing new at all. With GPT-6 Luna 12 of 198
+# app runs ended so: a form filled in or a file chosen, and never saved (2026-12-31).
+NOTHING_STORED = ("NOT ACCEPTED yet; this is asked once. The test read the server: it holds nothing new or changed since this run began. "
+                  "A result that is only seen on the screen does not count. If the report's steps create, change, save, upload or send "
+                  "something, finish that now with the control that stores it. If you have done that already and the application "
+                  "stored nothing, say done again.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
                    "another control, another screen, or the app's menu. The tool ends the run by itself when the "
@@ -252,7 +259,7 @@ def _hidden(observation: Observation, hide: Callable[[str], str] | None) -> Obse
                                text_beyond=hide(observation.text_beyond))
 
 
-def _observe_or_crash(driver: Any, steps: list[StepRecord], reopen: Callable[[str], bool]) -> Any:
+def _observe_or_crash(driver: Any, steps: list[StepRecord], reopen: Callable[[str], bool] | None = None) -> Any:
     """The screen after a step. When it cannot be read because the app crashed, the app is opened again (`reopen`), or that is
     said, with the steps so far."""
     try:
@@ -260,7 +267,7 @@ def _observe_or_crash(driver: Any, steps: list[StepRecord], reopen: Callable[[st
     except EnvError as exc:
         crash = driver.crash_report()
         if crash:
-            if reopen(crash):
+            if reopen is not None and reopen(crash):
                 return driver.observe()
             raise AppCrashed(crash, steps) from exc
         raise
@@ -457,7 +464,7 @@ def _run_steps(
     # given the run memory still teaches the next ones); shown only with run_memory.
     runmem = RunMemory(mask) if (run_memory or trail is not None) else None
     done_refusals = 0
-    report_checked = False
+    report_checked = stored_checked = False
     form_refusals = 0  # times done is held back on an unsaved or untouched new form
     if runmem is not None:
         runmem.seen(observation)
@@ -478,6 +485,8 @@ def _run_steps(
         crashes += 1
         stats["other_crashes"] = crashes
         typed.clear()  # an unsaved form is gone
+        if guard is not None:
+            guard.after_restart(len(steps))
         crash_note = CRASHED_ELSEWHERE
         what = next((line.strip() for line in crash.splitlines() if "Exception" in line or "Error" in line and "FATAL" not in line), "")
         log(f"  the app crashed, not the reported bug: opened again ({crashes} of at most {MAX_REOPENED}). {what[:200]}")
@@ -696,6 +705,19 @@ def _run_steps(
             if recorder is not None:
                 recorder.after_action(step, decide_s, 0.0)
             continue
+
+        if (action.type == "done" and not stored_checked and bug_watch is not None and isinstance(watch, DataWatch)
+                and driver.platform == "android" and len(steps) + 1 < limits.max_steps):
+            now = watch.read_now()
+            if now is not None and not website_change(watch.before, now):
+                stored_checked = True
+                step.error = feedback = NOTHING_STORED
+                step.changed = False
+                steps.append(step)
+                log(f"  step {step.index}: done is not accepted yet: nothing is stored on the server, the agent is told so once")
+                if recorder is not None:
+                    recorder.after_action(step, decide_s, 0.0)
+                continue
 
         if (action.type == "done" and guard is not None and agent_progress is not None and replan is not None
                 and done_refusals < MAX_DONE_REFUSALS

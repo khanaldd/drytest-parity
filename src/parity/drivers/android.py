@@ -506,6 +506,7 @@ class AndroidDriver:
         self.agent_note = ""  # why the helper is not in use
         self.renewed = 0  # times a helper that had stopped was started again
         self._renew = False
+        self._keyboard_closed = False  # after a text, until the next reading of the screen
         self.said = ""  # the short message (toast) the app showed after the last step
         self._words = ScreenWords()  # reads the words drawn on controls that have no label
         self.brought = 0  # controls out of view that were scrolled to before the step
@@ -1226,9 +1227,25 @@ class AndroidDriver:
     def observe(self) -> Observation:
         """The settled screen, with places to tap where it lists nothing (android_look.with_spots)."""
         observation = self._with_labels(self._observe_screen())
+        if self._keyboard_came_back():
+            observation = self._with_labels(self._observe_screen())
         if observation.elements and (observation.text or len(observation.elements) > 3):
             return observation
         return with_spots(observation, self._screen_size())
+
+    def _keyboard_came_back(self) -> bool:
+        """Whether the keyboard, closed after a text, was open again when the screen was read; it is closed once more then.
+
+        Paperless Mobile opened it again by itself now and then: "Test connection" was missing from the list, or the tap
+        meant for it went to the keyboard (paperless-mobile-120, 2026-12-31)."""
+        closed, self._keyboard_closed = self._keyboard_closed, False
+        if not closed or not self._link:
+            return False
+        try:
+            return self._link.where()[1] and self._hide_keyboard()
+        except LinkError as exc:
+            self._drop_agent(exc)
+            return False
 
     def _observe_screen(self) -> Observation:
         """Use a fresh idle dump for settled app screens. Recheck unstable or incomplete screens."""
@@ -1676,7 +1693,7 @@ class AndroidDriver:
                             self._sleep(0.3)  # Element lists no names for a text that replaces another one
                         self._link.set_text(target.bounds, text[:-1] if last else text)  # type: ignore[union-attr]
                         if last:
-                            self._press_last(last)
+                            self._press_last(last, text)
                         break
                     except Refused as exc:
                         # A sheet slides up with the keyboard: the field has moved since it was located.
@@ -1728,7 +1745,7 @@ class AndroidDriver:
         self._left = shown
         return False
 
-    def _press_last(self, letter: str) -> None:
+    def _press_last(self, letter: str, text: str = "") -> None:
         """Press the last letter of a text with a name sign in it, and give the app a moment to show its list."""
         def listed() -> list[str]:
             shown = self._read(self._link.observe(100, 150, 600))  # type: ignore[union-attr]
@@ -1744,6 +1761,9 @@ class AndroidDriver:
         if len(now) > len(before) and new:
             self.left_app = ("While you typed, the app opened a list: " + ", ".join(f'"{name}"' for name in new) + ". The typed letters "
                              "alone are plain text; to refer to an entry, tap it in the list")
+        elif re.search(r"@\w+ \w", text):
+            self.left_app = ("The app opened no list of names for this text. Most apps list a person only for the first letters of the name: "
+                             "type @ and the first name alone, then tap the person in the list")
 
     def _replace_text(self, delete_count: int, text: str, element: Any = None, keys: bool = False) -> None:
         if delete_count > 0:
@@ -2020,7 +2040,7 @@ class AndroidDriver:
         not one of them is left."""
         words = " ".join(text.split()).casefold()
         if not self._link or len(words) < 2 or not _SEARCH_FIELD.search(element.name):
-            self._hide_keyboard()
+            self._keyboard_closed = self._hide_keyboard()
             return
         try:
             end = time.monotonic() + SUGGESTIONS_WAIT_S

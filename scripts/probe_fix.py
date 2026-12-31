@@ -89,7 +89,7 @@ elif BUG == "fossify-641":
     obs = d.observe(); show("calendar", obs); d._page.screenshot(path=str(OUT / "calendar.png"))
     print("RESULT welcome window gone:", "puts you in control" not in obs.text, flush=True)
     d.close()
-elif BUG == "lespas-105":
+elif BUG == "lespas-105-web":
     d = app.make_driver("web", "/", signed_out=True)
     d.open()
     d._page.on("response", lambda r: print("RESULT", r.request.method, r.status, r.url[-90:], flush=True) if r.request.method in ("PUT", "MKCOL", "SEARCH") else None)
@@ -256,7 +256,7 @@ elif BUG in WAY:
             if role is None or len(hits) > nth: break
             time.sleep(1.5)
         if role is not None and len(hits) <= nth:
-            show(f"{n}-missing", obs); shot(f"{n}-missing"); print("RESULT step", n, "not found:", name, flush=True); d.close(); raise SystemExit(1)
+            print("keyboard", d._link and d._link.where(), flush=True); show(f"{n}-missing", obs); shot(f"{n}-missing"); print("RESULT step", n, "not found:", name, flush=True); d.close(); raise SystemExit(1)
         text = password if text == "<<password>>" else text
         d.act(Action(kind, "replay", element=hits[nth].id if role else None, text=text, submit=submit), obs)
         print("did", n, kind, name[:50], flush=True); time.sleep(1.5)
@@ -321,7 +321,7 @@ else:
     do(d, "click", "^rooms", wait=3)
     do(d, "click", "harbour crew", wait=5)
     # the tool as it is now: an "@" typed by the agent, the name chosen from the list, the message sent
-    for text in ("@Mira Holm", "@Mira", "@Mira Holm", "@Mir"):
+    for text in ("@Mira Holm", "@Mira"):
         do(d, "type", "message", text, "textbox", wait=1)
         print("RESULT typed", repr(text), "list shown:", sum(e.name == "Mira Holm" for e in d.observe().elements), d.typed_check, "| told:", d.left_app, flush=True)
     do(d, "type", "message", "Hi @Mira", "textbox", wait=1)
