@@ -393,6 +393,8 @@ RENEWALS = 10  # so often a phone helper that stopped is started again in one ru
 TYPE_CHUNK = 48  # characters per `input text` call
 _SEARCH_FIELD = re.compile(r"\b(?:search|find|look up)", re.I)
 SUGGESTIONS_WAIT_S = 1.5  # for the list under a search field, which asks the server first
+# A sign that opens a list of names or tags while it is typed ("Hi @Mira", "#ship"), and a last letter that is one key.
+_NAME_SIGN = re.compile(r"(?:^|\s)[@#][^\n]*(?<=[!-~])\Z")
 _WHEEL_FIELD = "numberpicker input"  # the name android_parse gives android:id/numberpicker_input, Android's own
 UNCHANGED_WAIT_S = 0.9  # how long a screen may take to show the first answer to a tap
 TAPPED_WAIT_S = 2.5  # the same after a tap on a button or a row: an app can ask its server first and show no sign of it (WooCommerce's
@@ -1575,6 +1577,9 @@ class AndroidDriver:
         self._left: str | None = None
         if element.role != "textbox":
             return False
+        # An app lists the people for an "@" only when a key is pressed, not for a text that is put in at once: Element's
+        # list of members never opened, in both app runs (element-1506, 2026-12-30). The last letter is such a key then.
+        last = text[-1:] if _NAME_SIGN.search(text) else ""
         looked = False
         try:
             for attempt in range(10):
@@ -1585,7 +1590,9 @@ class AndroidDriver:
                 if target is not None and target.bounds is not None and target.focused:
                     self._check_input()
                     try:
-                        self._link.set_text(target.bounds, text)  # type: ignore[union-attr]
+                        self._link.set_text(target.bounds, text[:-1] if last else text)  # type: ignore[union-attr]
+                        if last:
+                            self._press_last(last)
                         break
                     except Refused as exc:
                         # A sheet slides up with the keyboard: the field has moved since it was located.
@@ -1611,6 +1618,20 @@ class AndroidDriver:
                 self.typed_check = "verified"
                 return True
             self._sleep(0.1)
+        if last and shown is not None and not (shown and set(shown) <= {"•", "*"} and len(shown) == len(text)):
+            # The key was lost or went to another place in the text: the whole text at once, as for any other.
+            try:
+                if target is not None and target.bounds is not None:
+                    self._link.set_text(target.bounds, text)  # type: ignore[union-attr]
+                    shown, target, other = self._locate(element)
+            except Refused:
+                pass
+            except LinkError as exc:
+                self._drop_agent(exc)
+                return False
+            if shown == text:
+                self.typed_check = "verified"
+                return True
         if shown is None:
             self.typed_check = "unknown"  # Android says the field took it, and it cannot be read
             return True
@@ -1622,6 +1643,19 @@ class AndroidDriver:
             return True
         self._left = shown
         return False
+
+    def _press_last(self, letter: str) -> None:
+        """Press the last letter of a text with a name sign in it, and give the app a moment to show its list."""
+        def listed() -> int:
+            shown = self._read(self._link.observe(100, 150, 600))  # type: ignore[union-attr]
+            return sum(e.role != "textbox" for e in shown.elements)
+
+        before = listed()
+        self._check_input()
+        self._adb.shell("input text " + quote_for_device_shell(encode_input_text(letter)))
+        end = time.monotonic() + SUGGESTIONS_WAIT_S
+        while listed() <= before and time.monotonic() < end:
+            self._sleep(0.2)
 
     def _replace_text(self, delete_count: int, text: str, element: Any = None, keys: bool = False) -> None:
         if delete_count > 0:

@@ -17,7 +17,9 @@ def _occ(ctx: SiteContext, *args: str) -> str:
 
 def _account(ctx: SiteContext) -> str:
     # The image has copied the sample files into the account while it installed Nextcloud.
-    ctx.compose("exec", "-T", "-u", "www-data", "nextcloud", "sh", "-c", f"rm -rf /var/www/html/data/{ctx.username}/files/*")
+    # The folder Photos stays, as in every new account: the website puts uploaded pictures there, and each upload failed without it.
+    ctx.compose("exec", "-T", "-u", "www-data", "nextcloud", "sh", "-c",
+                f"rm -rf /var/www/html/data/{ctx.username}/files/* && mkdir /var/www/html/data/{ctx.username}/files/Photos")
     _occ(ctx, "files:scan", ctx.username)
     # Nextcloud's welcome window opens over the page at an account's first sign-in: onboarding, not part of the task.
     _occ(ctx, "app:disable", "firstrunwizard")

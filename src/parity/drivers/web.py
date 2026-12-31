@@ -361,10 +361,19 @@ _COLLECT_JS = r"""
 
   const alertQuery = ['[role="alert"]', '[role="status"]', '[aria-live="polite"]',
     '[aria-live="assertive"]'].concat(alertSelectors).join(', ');
+  // An open dialog marks all the rest of the page aria-hidden, a message that is drawn over it included: BeeCount said
+  // "Please select a ledger from the top first" and the agent was told that nothing had happened (beecount-574,
+  // 2026-12-30). Such a message counts while it is what the eye sees at its place; one behind the dialog does not.
+  const over = (el) => {
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || cs.visibility === 'hidden' || el.getAttribute('aria-hidden') === 'true') return false;
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return !!hit && el.contains(hit);
+  };
   // Spread, not Array.from(new Set(...)): some sites replace Array.from (qBittorrent's MooTools wraps a Set in an
   // array instead of converting it), which turned this list into [Set].
   const alerts = [...new Set(Array.prototype.slice.call(all(alertQuery))
-    .filter(visible).map((e) => cut(norm(e.innerText), 300)).filter(Boolean))];
+    .filter((e) => visible(e) || over(e)).map((e) => cut(norm(e.innerText), 300)).filter(Boolean))];
   const headings = Array.from(all('h1, h2, h3'))
     .filter(visible).map((e) => cut(norm(e.innerText), 120)).filter(Boolean).slice(0, 12);
   const main = document.querySelector('main, [role="main"]') || document.body;
@@ -839,17 +848,19 @@ class WebDriver:
                 elif action.type == "long_press":
                     locator.click(delay=900)
                 elif action.type == "type":
-                    locator.fill(action.text or "")
+                    drawn = self._type_on_canvas(page, locator, action.text or "")
+                    if not drawn:
+                        locator.fill(action.text or "")
                     if action.text:
                         # fill() sets the value without a key press, so a list of suggestions that opens on a
                         # key (Grocy's product field, 2026-12-07: nothing appeared, the website run lost 20
                         # steps) stays shut. End moves only the cursor, as the last key of typing would.
                         try:
-                            locator.press("End", timeout=2000)
+                            (page.keyboard.press("End") if drawn else locator.press("End", timeout=2000))
                         except self._pw_error:
                             pass  # the field went away (the value submitted a form): the text is in
                     if action.submit:
-                        locator.press("Enter")
+                        (page.keyboard.press("Enter") if drawn else locator.press("Enter"))
                 else:
                     locator.select_option(label=action.text)
             elif action.type == "press":
@@ -892,6 +903,32 @@ class WebDriver:
         page.wait_for_timeout(250)
         if self._outside:
             self._not_followed(page, where)
+
+    def _type_on_canvas(self, page: Any, locator: Any, text: str) -> bool:
+        """Type into a field of a website that Flutter draws; False on every other website.
+
+        Flutter lists its fields for assistive programs, and typing goes to one input of its own, which it moves to the
+        field that has the focus a moment later. A text put in before that landed in the field used last: KitchenOwl's
+        password was added to the user name, and the right password was refused (kitchenowl-759, 2026-12-30). So the
+        last field is left first, and the text waits for the input of this one."""
+        if not page.evaluate("() => !!document.querySelector('flutter-view, flt-glass-pane')"):
+            return False
+        page.evaluate("() => { const at = document.activeElement; if (at && at !== document.body) at.blur(); }")
+        page.wait_for_timeout(200)
+        locator.click()
+        for _ in range(20):
+            page.wait_for_timeout(100)
+            if page.evaluate("() => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')"):
+                break
+        else:
+            return False
+        page.wait_for_timeout(200)
+        page.keyboard.press("Control+A")
+        if text:
+            page.keyboard.insert_text(text)
+        else:
+            page.keyboard.press("Delete")
+        return True
 
     def _not_followed(self, page: Any, where: str) -> None:
         leaving = urlsplit(self._outside[-1]).netloc or self._outside[-1]

@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        bug: ${{ fromJSON('["element-1506"]') }}
+        bug: ${{ fromJSON('["beecount-574","element-1506","kitchenowl-759","fossify-641","lespas-105"]') }}
     env:
       BUG: ${{ matrix.bug }}
       PARITY_AVD: parity

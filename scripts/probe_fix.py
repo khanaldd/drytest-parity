@@ -65,6 +65,47 @@ if BUG == "beecount-574":
         d._page.screenshot(path=str(OUT / f"after-{i}.png"))
         time.sleep(1)
     d.close()
+elif BUG == "kitchenowl-759":
+    for turn in range(3):
+        d = app.make_driver("web", "/", signed_out=True)
+        d.open(); time.sleep(5)
+        obs = d.observe()
+        if any("accessibility" in e.name.lower() for e in obs.elements):
+            do(d, "click", "accessibility")
+        do(d, "type", "^Username$", "tester", "textbox", wait=1)
+        do(d, "type", "^Password$", password, "textbox", wait=1)
+        do(d, "click", "^login$", role="button", wait=6)
+        obs = d.observe(); show(f"{turn}-signed-in", obs)
+        print("RESULT", turn, "signed in:", "/signin" not in obs.location and "Wrong" not in obs.text, flush=True)
+        d.close()
+elif BUG == "fossify-641":
+    d = app.make_driver("web", "/", signed_out=True)
+    d.open()
+    do(d, "type", "account name", "tester", "textbox", wait=0)
+    do(d, "type", "^password", password, "textbox", wait=0)
+    do(d, "click", "^log in$", role="button", wait=6)
+    do(d, "click", "^calendar$", role="link", wait=8)
+    obs = d.observe(); show("calendar", obs); d._page.screenshot(path=str(OUT / "calendar.png"))
+    print("RESULT welcome window gone:", "puts you in control" not in obs.text, flush=True)
+    d.close()
+elif BUG == "lespas-105":
+    d = app.make_driver("web", "/", signed_out=True)
+    d.open()
+    do(d, "type", "account name|username", "tester", "textbox", wait=0)
+    do(d, "type", "^password", password, "textbox", wait=0)
+    do(d, "click", "^log in$", role="button", wait=6)
+    d._page.goto(app.service.server.url + "/apps/photos/albums"); time.sleep(5)
+    show("albums", d.observe())
+    do(d, "click", "new album|create", wait=3)
+    do(d, "type", ".*(name|title).*", "Album x1", "textbox", wait=1)
+    do(d, "click", "add photos|create", role="button", last=True, wait=5)
+    show("album", d.observe())
+    if not any(e.name.startswith("Add to") for e in d.observe().elements):
+        do(d, "click", "add photos", wait=4)
+    do(d, "click", "^add$", role="button", wait=15)
+    show("uploaded", d.observe()); d._page.screenshot(path=str(OUT / "uploaded.png"))
+    print("RESULT upload failures:", d.app_log().count("Failed uploading"), flush=True)
+    d.close()
 else:
     app.prepare_device()
     d = app.make_driver("android", "/", signed_out=True)
@@ -97,24 +138,12 @@ else:
     show("home", d.observe())
     do(d, "click", "^rooms", wait=3)
     do(d, "click", "harbour crew", wait=5)
-    d._hide_keyboard_after = lambda *a: None
-    rows = lambda: sorted(e.name for e in d.observe().elements if "mira" in e.name.lower() and e.role != "textbox")
-    # the text at once but for its last letter, which is a key press; then what closing the keyboard does to the list
-    for n, (start, letter, how) in enumerate([("Hi @Mir", "a", "back"), ("Hi ", "@", "back"), ("Hi @Mira Hol", "m", "back"), ("Hi @Mir", "a", "choose")]):
-        do(d, "type", "message", start, "textbox", wait=1)
-        print(n, repr(start), "at once:", rows(), flush=True)
-        began = time.time()
-        d._adb.shell(f"input text '{letter}'")
-        while "Mira Holm" not in rows() and time.time() - began < 5:
-            time.sleep(0.1)
-        print(n, "after the key", repr(letter), ":", rows(), f"{time.time() - began:.2f} s, keyboard", d._link.where()[1], flush=True)
-        d._adb.run_bytes("exec-out", "true")
-        if how == "back":
-            d._key(4); time.sleep(1.5)
-            print(n, "after Back:", rows(), "keyboard", d._link.where(), flush=True)
-            show(f"{n}-after-back", d.observe())
-        else:
-            obs = d.observe()
-            d.act(Action("click", "choose", element=next(e.id for e in obs.elements if e.name == "Mira Holm")), obs); time.sleep(2)
-            show(f"{n}-chosen", d.observe()); windows(f"{n}-chosen")
+    # the tool as it is now: an "@" typed by the agent, the name chosen from the list, the message sent
+    do(d, "type", "message", "Hi @Mira", "textbox", wait=1)
+    obs = d.observe(); show("typed", obs)
+    print("RESULT list shown:", any(e.name == "Mira Holm" for e in obs.elements), d.typed_check, flush=True)
+    do(d, "click", "^Mira Holm$", wait=1)
+    show("chosen", d.observe())
+    do(d, "click", "^send$", role="button", wait=4)
+    show("sent", d.observe())
     d.close()
