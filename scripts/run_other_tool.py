@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -36,14 +37,28 @@ def outcome(results: Path, bug: str, run: str) -> dict:
     crash, live = load_crash(ROOT, bug), load_live(ROOT, bug)
     point = crash_point(record, folder, crash) if crash else bug_point(record, folder, live) if live else None
     said = record.versions
+    look = point is None and live is not None and not crash and data_alone(record, folder, live)
     seconds = (datetime.fromisoformat(record.finished_at) - datetime.fromisoformat(record.started_at)).total_seconds()
     used = record.usage
-    return {"run": run, "status": record.status, "message": record.message, "found": point is not None, "at": point,
+    return {"run": run, "status": record.status, "message": record.message, "found": point is not None, "at": point, "look_by_hand": look,
             "steps": len(record.steps), "seconds": round(seconds, 1),
             "tokens": int(used.get("input_tokens", 0)) + int(used.get("output_tokens", 0)), "calls": int(used.get("calls", 0)),
             "failed_steps": sum(1 for step in record.steps if step.error),
             "sign_in": {key: said[f"sign_in_{key}"] for key in ("status", "steps", "s", "tokens") if f"sign_in_{key}" in said},
             "bug_shown_before_tool": said.get("bug_shown_before_tool") == "1"}
+
+
+def data_alone(record, folder: Path, live) -> bool:
+    """Whether the stored data shows the bug without the steps that the rule asks for. The rule knows those steps by the names our
+    driver gives the controls; if a tool's record should lack one, its run has to be looked at by hand."""
+    from parity.bugsign import BugWatch
+
+    states = [(step, folder / "steps" / f"step-{step.index:02d}-state.json") for step in record.steps]
+    states = [(step, json.loads(path.read_text(encoding="utf-8"))) for step, path in states if path.is_file()]
+    bare = replace(live, after=(), other_ways=(), never=(),
+                   others=tuple(replace(rule, after=(), other_ways=(), never=()) for rule in live.others))
+    watch = BugWatch(bare, record.state_before or {}, settle_s=0)
+    return any(watch.after_step([step], state) is not None for step, state in states)
 
 
 def one_run(batch: Batch, bug: str, results: Path, phase: str, label: str) -> dict:
@@ -126,7 +141,7 @@ def main() -> int:
     print(f"RESULT {args.bug} {args.tool}: " + (
         f"bug shown at step {at.get('step')}, {at.get('seconds')} s, {at.get('tokens')} tokens" if made["found"] else
         f"bug not shown in {made['steps']} steps, {made['seconds']} s, {made['tokens']} tokens")
-        + f" ({made['status']}: {made['message'][:200]})")
+        + (" LOOK BY HAND: the data shows it" if made["look_by_hand"] else "") + f" ({made['status']}: {made['message'][:200]})")
     return 0
 
 

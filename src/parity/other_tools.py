@@ -22,6 +22,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ElementTree
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
@@ -70,12 +71,37 @@ def task_text(report: str, signin: str) -> str:
     return f"{report}\n\nSETUP: {notes}"
 
 
+_WINDOW_TYPES = {"2": "TYPE_INPUT_METHOD", "4": "TYPE_ACCESSIBILITY_OVERLAY", "6": "TYPE_MAGNIFICATION_OVERLAY"}
+
+
+def as_windows(xml: str) -> str:
+    """A dump of uiautomator2, which both tools read the screen with, in the form of our own driver's dump of all windows. It
+    lists the windows side by side, the status bar first: read as one tree, that strip was taken for the whole screen and every
+    control of the app lay outside it (first trial, 2027-01-01)."""
+    try:
+        root = ElementTree.fromstring(xml)
+    except ElementTree.ParseError:
+        return xml
+    if root.tag != "hierarchy" or not any(node.get("window-type") for node in root):
+        return xml
+    made = ElementTree.Element("displays")
+    for number, node in enumerate(root):
+        kind = node.get("window-type", "")
+        window = ElementTree.SubElement(made, "window", {
+            "id": str(number), "type": _WINDOW_TYPES.get(kind, kind), "layer": node.get("window-layer", "0"),
+            "bounds": node.get("bounds", "")})
+        ElementTree.SubElement(window, "hierarchy").append(node)
+    return ElementTree.tostring(made, encoding="unicode")
+
+
 def target_of(xml: str, package: str, x: Any, y: Any, kind: str, fallback: str = "") -> dict[str, Any] | None:
     """The control at a place of the screen, named as our own driver names it: the bug rules ask for these names."""
     if x is None or y is None:
         return None
+    if re.fullmatch(r"\[\d+,\d+\]\[\d+,\d+\]", fallback):
+        fallback = ""  # a place is no name
     try:
-        elements = parse_hierarchy(xml, package).elements
+        elements = parse_hierarchy(as_windows(xml), package).elements
     except EnvError:
         elements = ()
     there = [e for e in elements if e.bounds and e.bounds[0] <= x <= e.bounds[2] and e.bounds[1] <= y <= e.bounds[3]]

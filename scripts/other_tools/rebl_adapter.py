@@ -66,6 +66,17 @@ def handle(command, device, elements, package):
     return status
 
 
+_convert, said = reproduction.convert_message_to_command_list, []
+
+
+def convert(message):
+    """What ReBL says about the bug ends its run, whether it is 'success' or 'fail'."""
+    commands = _convert(message)
+    said[:] = [command for command in commands[:1] if isinstance(command, dict) and command.get("result")]
+    return commands
+
+
+reproduction.convert_message_to_command_list = convert
 reproduction.handle_command = handle
 reproduction.check_crash = lambda *args: bug_validation.check_crash(args[3] if len(args) > 1 else args[0])
 
@@ -76,6 +87,6 @@ report = f"{folder}{os.environ['PARITY_PACKAGE']}_issue.txt"
 shutil.copy(os.environ["PARITY_TASK_FILE"], report)
 try:
     reproduction.main(os.environ["PARITY_SERIAL"].removeprefix("emulator-"), report)
-    claim("ReBL says that the bug was reproduced")
+    claim(f"ReBL says: {said[0]}" if said else "ReBL saw a crash or an error message")
 except Stop as stop:
     print(f"stopped by the test: {stop}")

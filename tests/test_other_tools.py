@@ -66,6 +66,28 @@ def test_the_control_is_named_as_our_driver_names_it():
     assert target_of("not xml", "app", 1, 1, "click", "Save")["name"] == "Save"
 
 
+def test_the_status_bar_is_not_taken_for_the_screen():
+    """ReBL's first trial: uiautomator2 lists the status bar first, and every control of the app was left without our name."""
+    inner = XML.replace('<hierarchy rotation="0">', "").replace("</hierarchy>", "").replace('class="android.widget.FrameLayout"',
+                                                                                    'window-type="1" window-layer="0" class="android.widget.FrameLayout"', 1)
+    dump = ("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"0\"><node window-type=\"3\" window-layer=\"1\" "
+            'class="android.widget.FrameLayout" package="com.android.systemui" bounds="[0,0][1080,63]"/>' + inner + "</hierarchy>")
+    assert target_of(dump, "app", 100, 450, "click", "app:id/save")["name"] == "Save"
+    assert target_of(dump, "app", 100, 200, "type", "[0,100][1080,300]")["name"] == "Title"
+
+
+def test_a_bug_in_the_data_that_the_step_rule_misses_is_told(tmp_path):
+    from run_other_tool import data_alone
+    one = host(tmp_path, **watched([{"notes": {"data": [{"title": ""}]}}]))
+    live = one.bug_watch.signature
+    try:
+        post(one.url + "/step", dict(type="back", xml=XML))
+    finally:
+        one.close()
+    record = type("Record", (), {"steps": one.steps, "state_before": {"notes": {"data": []}}})
+    assert one.bug_step is None and data_alone(record, tmp_path, live)
+
+
 def test_every_tool_gets_the_whole_sign_in_text_and_the_report():
     signin = "Sign in to the server http://10.0.2.2:1 as 'tester' with the password <<password>>. The list 'A' is there."
     text = task_text("THE REPORT", signin)
