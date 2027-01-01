@@ -343,13 +343,15 @@ def start_tool(tool: str, phase: str, host: ToolHost, *, task_file: Path, serial
 
 
 def _end(process: subprocess.Popen) -> None:
-    if process.poll() is not None:
-        return
-    if os.name == "nt":
+    """Stop the tool, and the servers of its own that it may have left behind: they are in its process group."""
+    if os.name != "nt":
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):  # nothing of the group is left
+            pass
+    if process.poll() is None:
         process.kill()
-    else:
-        os.killpg(process.pid, signal.SIGKILL)
-    process.wait(timeout=30)
+        process.wait(timeout=30)
 
 
 def follow(host: ToolHost, process: subprocess.Popen, limit_s: float, output: Path, pause_s: float = 1.0,

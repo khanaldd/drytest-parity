@@ -26,7 +26,7 @@ else
   touch source/.env # it insists on the file; the settings come from the adapter
   $pip install "torch>=2.4" "torchvision>=0.19" --index-url https://download.pytorch.org/whl/cpu
   grep -vE '^(torch|torchvision|torchaudio|opencv-contrib-python-headless)([>=]|$)' source/requirements.txt > wanted.txt
-  $pip install -r wanted.txt opencv-contrib-python-headless
+  $pip install -r wanted.txt opencv-contrib-python-headless openai # its list leaves openai out
   venv/bin/python - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download("google/siglip-so400m-patch14-384", ignore_patterns=["*.msgpack", "*.h5", "*.bin"])

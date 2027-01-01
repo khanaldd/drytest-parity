@@ -65,7 +65,11 @@ def one_run(batch: Batch, bug: str, results: Path, phase: str, label: str) -> di
         if MODEL_LOST.search(output) or phone_lost(output) or (ends and ends[-1].startswith("journey ended: env_error")):
             last = (ends[-1] if ends else "the phone or the model was lost")[:300]
             continue
-        return outcome(results, bug, run)
+        made = outcome(results, bug, run)
+        if made["status"] == "policy_error" and not made["steps"]:  # it never began: a fault of the setup, not a result
+            last = made["message"][:300]
+            continue
+        return made
     return {"problem": last}
 
 
