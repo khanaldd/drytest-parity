@@ -54,6 +54,10 @@ def execute(action, device_controller, screen_elements=None, screen_size=None):
     told, action.text = action.text, fill(action.text)
     taken, inside = taken + 1, True
     try:
+        if kind == "type" and not device_controller.u2d.is_input_ime_installed():
+            # It types through the keyboard of its library ("adb broadcasts the input"). The library brings that keyboard onto the
+            # phone only after a first try another way, and clearing a field that other way fails on newer Android versions.
+            device_controller.u2d.set_input_ime(True)
         result = _execute(action, device_controller, screen_elements, screen_size)
     except Exception as exc:
         doing.done(error=f"{type(exc).__name__}: {exc}")
@@ -169,9 +173,11 @@ servers = []
 try:
     servers.append(server("utils.embedding_pipeline", 8765, 20))
     if phase == "explore":
+        from utils.memory import load_memory
+        load_memory([])  # one picture goes through its model: a fault there shows now, not after an hour of exploring
         explore()
     else:
-        servers.append(server("utils.retrieval", 8769, 10))
+        servers.append(server("utils.retrieval", 8769, 30))
         test()
 except Stop as stop:
     print(f"stopped by the test: {stop}")

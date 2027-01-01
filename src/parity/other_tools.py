@@ -39,6 +39,7 @@ SIGN_IN_STEPS = 50
 SETTLE_S = 1.5  # after an action, before the stored data is read
 IDLE_CALLS = 150  # so many replies of the model without one action: the tool goes round in its own loop
 TIME_LIMIT_S = {"test": 90 * 60, "explore": 150 * 60}
+SLOW_TEST_S = {"gui-explorer": 180 * 60}  # it compares every control of a screen as a picture, here without a graphics card
 RETRY_S = (5, 10, 20, 40, 60)
 SIGN_IN_GOAL = (
     "Connect the application to its account with the details in the sign-in information, and nothing else. Also finish the pages "
@@ -448,7 +449,8 @@ def run_other_tool(*, app: Any, tool: str, phase: str, policy: ToolPolicy, drive
         started(spent)
         process = start_tool(tool, phase, host, task_file=task_file, serial=app.service.android.serial or "emulator-5554",
                              folder=folder)
-        return follow(host, process, TIME_LIMIT_S[phase], folder / "tool-output.txt")
+        limit = SLOW_TEST_S.get(tool, TIME_LIMIT_S[phase]) if phase == "test" else TIME_LIMIT_S[phase]
+        return follow(host, process, limit, folder / "tool-output.txt")
     finally:
         if process is not None:
             _end(process)
