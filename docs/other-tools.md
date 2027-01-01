@@ -41,7 +41,8 @@ Our own agent and ReasoningBank sign in themselves, and those steps are counted.
 - **ScenGen** tests an app by a task in plain words: the bug report is that task, the account facts are its "extra-info". It looks
   at screenshots only and ends by itself when it takes the task for done or cannot correct itself. It is a testing tool, not one
   for bug reports: call it *ScenGen, adapted to our setting*. Its published code does not draw the numbers of the controls that
-  its prompts ask the model for; they are switched on. What else is changed stands at the top of `scengen_adapter.py`. Of its
+  its prompts ask the model for; they are switched on. It also looks for blank boxes in a picture of another size than its boxes and so deletes most
+  controls; it gets the right size. What else is changed stands at the top of `scengen_adapter.py`. Of its
   libraries, paddlepaddle 2.4.2 is offered no more; 2.6.2 is used, with the same text model.
 - **ReasoningBank** is a memory method for an agent, not a tool for apps. Our agent runs as in "app alone", and the memory items
   are made with its prompts from the same recorded website run that "app with memory" was given

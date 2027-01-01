@@ -4,9 +4,9 @@ Its loop, prompts, picture reading, choice of controls, own checks and actions a
 ("description"), the facts about the account are its "extra-info". Changed from here, because it cannot run without:
 the address of the language model; the app and the task, which come from the test instead of its conf.json; a colour its settings
 leave out (for a picture nothing uses); the numbers on the marked screen, which its prompts speak of and its published code does
-not draw; the question which app is in front, whose answer newer Android versions give elsewhere; and the start of the app, which
-brings back the one that is open instead of opening a second one. Its text reader is loaded once, not four models again for every
-screen: it is the one of the four that it asks for, so it reads the same.
+not draw; the size of the picture in which it looks for blank boxes; the question which app is in front, whose answer newer Android
+versions give elsewhere; and the start of the app, which brings back the one that is open instead of opening a second one. Its text
+reader is loaded once, not four models again for every screen: it is the one of the four that it asks for, so it reads the same.
 """
 import os
 import re
@@ -56,11 +56,31 @@ def numbers():
     merging.show_elements = show_elements
 
 
+def blank_boxes():
+    """It deletes boxes that hold nothing. The boxes are in the measure of its shrunk screen, but it cuts them out of the full
+    picture: on a phone of 2400 lines it looks at another place and deletes most controls (first trial, 43 shapes became 1). It
+    gets the picture in the size its boxes are measured in."""
+    import cv2
+    import testbot.uied.detect_merge.merge as merging
+    from testbot.uied.detect import WidgetDetector
+
+    remove, height = merging.remove_fragments, WidgetDetector().resize_length
+
+    def remove_fragments(elements, img_path):
+        screen = cv2.imread(img_path)
+        small = os.path.join("merge", "shrunk.png")
+        cv2.imwrite(small, cv2.resize(screen, (int(height * screen.shape[1] / screen.shape[0]), height)))
+        return remove(elements, small)
+
+    merging.remove_fragments = remove_fragments
+
+
 from testbot.uied.CONFIG_UIED import Config  # noqa: E402
 
 Config.COLOR = {}
 text_reader()
 numbers()
+blank_boxes()
 if sys.argv[1:] == ["prepare"]:  # setup.sh: the models are fetched, and every part can be loaded
     import testbot.core  # noqa: F401
     sys.exit()
