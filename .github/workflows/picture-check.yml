@@ -1,0 +1,15 @@
+name: picture-check
+on:
+  push:
+    branches: [picture-check]
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/picture_check.py
+        env:
+          K: ${{ secrets.LLM_API_KEY }}
