@@ -7,6 +7,7 @@ that changes (goal, history, screen) goes in the user message.
 from __future__ import annotations
 
 import re
+from datetime import date
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -32,13 +33,13 @@ anything extra: the test compares the application's stored data afterwards, so a
 extra change is reported as a difference.
 - Do the task in this application only. Do not switch to another app or a web \
 browser to do it, and do not guess passwords or other values the goal does not give you.
-- Move lists and turn pages with "scroll". Use "press" when the application is operated with keys, for example a \
+- Move lists and turn pages with "scroll": "down" shows what comes further below or later (also the details under a photo), "up" goes back to what is above, and can close an open photo or sheet. Use "press" when the application is operated with keys, for example a \
 website's reader that turns its page with ArrowRight or PageDown; most phone apps do not react to keys, so swipe there \
 first. It presses the key on whatever is focused and takes no element.
 - To swipe one row of a list to the left or right (to mark it, archive it or remove it), use "scroll" with that \
 direction and put the words the row begins with into "text": the finger then pushes this row to that side. Without \
 "text" the swipe goes over the middle of the screen and turns a page.
-- "type" replaces the whole content of a text field. Set submit to true only when \
+- "type" replaces the whole content of a text field. To add to what a field holds, begin the text with exactly what it holds: only the rest is then typed. Set submit to true only when \
 pressing Enter is the right way to confirm, for example in a search box or in a field that turns each entry into an \
 item of its own (guests, tags): typing and Enter are then one step, not two.
 - If the last step failed, had no visible effect, or the LAST RESULT says REFUSED or NOT ACCEPTED, that step \
@@ -100,6 +101,9 @@ _REPORT_REPLACEMENTS = (
      "there. Where none is given, type a short ordinary value of your own (a name, a number, a date). Never make up a "
      "password, a server address or another secret: those come from the SIGN-IN block only. Whatever you create with a "
      "name or title ends with the code that the GOAL names, so that the test can find it."),
+    ('Use it only if the screen shows that the application is signed out (a login form, "not logged in", a server address to '
+     'enter); then sign in and carry on with the GOAL. Never use it otherwise.',
+     "Once the application is connected to that account, do not use it again."),
     # A report ends where its failure shows. Told to do a save again after an error message, the agents of sweep B
     # (2026-12-10) saved again and again on the buggy APKs until the loop guard stopped them: most of those runs ended
     # unfinished, and an unfinished run is not compared.
@@ -133,6 +137,17 @@ _REPORT_BULLETS = (
      "one. The report decides what has to be done and in which way: follow it where the block differs, and still do a "
      "reported step that the block leaves out. When testing a default or automatic change, "
      "leave that field untouched and observe what the application does. Never correct a discrepancy to match the website.\n"
+     # What the failed runs of 2026-12-31 had in common: 53 logs read.
+     "- What the report's steps need and the application does not have yet (a record to work on, a member, a list) is part of the "
+     "task: after one look for it, make a simple one. If the report edits, opens or copies something, save it first, leave it "
+     "and open it again. When the application says that something else is needed first, do that.\n"
+     "- Before you save a new record, read which account, calendar, list or storage its form shows: it has to be the one of the "
+     "SIGN-IN block, not the phone's own, unless the report is about which one the application takes by itself: then leave it.\n"
+     "- When a list that should have content is empty after the sign-in, load it once (a refresh or synchronise control, or scroll "
+     "up at its top) before you look elsewhere.\n"
+     "- When the report names a gesture (scrolls, swipes, holds), use that gesture, not a button with the same result. When a "
+     "record's own menu lacks the action the report names, go back to the list and hold the record there (long_press).\n"
+     "- A date in the report is as old as the report: where it says future, past or tomorrow, count from TODAY.\n"
      "- Look for a mode or an option on the very screen it is for first, and in the application's settings only if it is not "
      "there, unless the report says that it is in the settings.\n"
      "- Make a record, fill a field or change a setting only if the report needs it or the application asks for it. If the "
@@ -258,6 +273,8 @@ def history_lines(history: list[Any]) -> list[str]:
             outcome = "typed (a password box looks the same afterwards)"
         else:
             outcome = "no visible effect"
+        if step.said:
+            outcome += f"; the application showed: {step.said[:110]}"
         lines.append(f"{step.index}. {step.describe()} -> {outcome}")
     return lines
 
@@ -269,6 +286,7 @@ def build_user_prompt(ctx: DecisionContext) -> str:
         ctx.goal,
         "",
         f"PLATFORM: {ctx.platform}",
+        *([f"TODAY: {date.today():%A %Y-%m-%d}"] if ctx.goal.startswith("BUG REPORT (") else []),
         (f"STEP {ctx.step_index + 1}" if ctx.max_steps is None else
          f"STEP {ctx.step_index + 1} of at most {ctx.max_steps}"),
     ]
@@ -291,7 +309,11 @@ def build_user_prompt(ctx: DecisionContext) -> str:
         # The memory's lines, already headed and numbered (guide.Guide.prompt_lines).
         parts += ["", *ctx.hints]
     if ctx.signin:
-        parts += ["", "SIGN-IN (only if the application shows it is signed out)", ctx.signin]
+        # KashCal never says that it is signed out: its run made the event in the phone's own calendar (kashcal-363, 2026-12-31).
+        heading = ("SIGN-IN (connect the application to this first, unless it shows that it already is)"
+                   if ctx.goal.startswith("BUG REPORT (") and ctx.platform == "android" else
+                   "SIGN-IN (only if the application shows it is signed out)")
+        parts += ["", heading, ctx.signin]
     parts += ["", "STEPS SO FAR"]
     if ctx.history:
         parts += history_lines(ctx.history)

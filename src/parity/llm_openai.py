@@ -250,12 +250,18 @@ class OpenAIStyleClient:
         return (APP_CONTENT_IMAGE_TRANSPORT_READY and os.getenv("PARITY_OPENAI_IMAGE_INPUT") == "1"
                 and not getattr(self, "_image_rejected", False))
 
-    def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None) -> str:
+    @property
+    def supports_picture(self) -> bool:
+        """The small picture of a test screen (picture.py); off for good once the service has refused one."""
+        return not self._settings.sidechat and not getattr(self, "_image_rejected", False)
+
+    def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None, detail: str = "") -> str:
         import base64
 
         from .android_model_context import MAX_IMAGE_BYTES
 
-        image = image if (self.supports_image_input and image and len(image) <= MAX_IMAGE_BYTES) else None
+        image = image if ((self.supports_picture if detail else self.supports_image_input) and image
+                          and len(image) <= MAX_IMAGE_BYTES) else None
         openai = self._openai
         settings = self._settings
         if self._report_isolated and self._chat.started and not self._chat.report_session:
@@ -277,7 +283,10 @@ class OpenAIStyleClient:
         if image is not None:
             messages[1]["content"] = [
                 {"type": "text", "text": user},
-                {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(image).decode("ascii")}},
+                {"type": "image_url", "image_url": {
+                    "url": f"data:image/{'png' if image.startswith(bytes([0x89])) else 'jpeg'};base64,"
+                           + base64.b64encode(image).decode("ascii"),
+                    **({"detail": detail} if detail else {})}},
             ]
         while True:
             request: dict[str, Any] = {"model": settings.model, "messages": messages}
@@ -321,7 +330,7 @@ class OpenAIStyleClient:
                 response = self._reply(request)
                 break
             except (ConfigError, PolicyError) as exc:
-                if image is not None:
+                if image is not None and not detail:
                     raise type(exc)("image transport request failed") from None
                 raise
             except openai.BadRequestError as exc:
@@ -341,7 +350,7 @@ class OpenAIStyleClient:
                 hint = " (it may not accept PARITY_LLM_REASONING; try removing it)" if settings.reasoning else ""
                 raise PolicyError(f"'{settings.provider}' rejected the request{hint}: {exc.message}") from exc
             except openai.APIStatusError as exc:
-                if image is not None:
+                if image is not None and not detail:
                     raise PolicyError(f"image request failed (HTTP {exc.status_code})") from None
                 raise PolicyError(f"'{settings.provider}' API error {exc.status_code}: {exc.message}") from exc
 

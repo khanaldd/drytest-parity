@@ -110,6 +110,8 @@ class DecisionContext:
     app_screens: str = ""  # with it: the app's screens this run has seen, right before the current one
     synthetic_android_capture: Callable[[], bytes | None] | None = field(default=None, repr=False)
     android_context_sanitize: Callable[[str], str] = field(default=str, repr=False)
+    picture: Callable[[], bytes | None] | None = field(default=None, repr=False)  # the screen as a small JPEG (picture.py)
+    look_closely: bool = False  # the last step was of no use: the finer picture
 
 
 class Policy(Protocol):
@@ -289,6 +291,13 @@ def validate_action(action: Action, observation: Observation) -> None:
         raise ValueError("'fail' needs a reason")
 
 
+PICTURE_NOTE = (
+    "\n\nThe attached picture is this same screen. Act by the numbers of the list; take from the picture what the list cannot "
+    "say: what an icon without a name shows, which control is greyed out, what is marked red or as required, what is selected, "
+    "what a drawn area such as a calendar or a chart holds. Where a control's name and its icon disagree, believe the icon. "
+    "When the picture shows something that is not in the list, scroll, search or open another view to reach it.")
+
+
 class LLMPolicy:
     """Asks an LLM for each step and accepts only decisions that pass the rules."""
 
@@ -332,6 +341,12 @@ class LLMPolicy:
                 if (candidate and candidate.startswith(b"\x89PNG\r\n\x1a\n")
                         and len(candidate) <= MAX_IMAGE_BYTES):
                     png = candidate
+        picture = None
+        if png is None and ctx.picture is not None and getattr(self._client, "supports_picture", False):
+            picture = ctx.picture()
+            if picture:
+                base_prompt += PICTURE_NOTE
+        detail = "high" if ctx.look_closely else "low"
         problem: str | None = None
         reply_head = ""
         self.last_exchange = []
@@ -361,9 +376,13 @@ class LLMPolicy:
                     )
             if png is not None:
                 raw = self._client.decide(self.system_prompt, prompt, schema, image=png)
+            elif picture:
+                raw = self._client.decide(self.system_prompt, prompt, schema, image=picture, detail=detail)
             else:
                 raw = self._client.decide(self.system_prompt, prompt, schema)
             attempt: dict[str, Any] = {"prompt": prompt, "reply": raw}
+            if picture:
+                attempt["picture"] = f"{detail}, {len(picture)} bytes"
             if png is not None or context_bytes:
                 attempt.update(xml_context_bytes=context_bytes, screenshot_bytes=len(png or b""))
             self.last_exchange.append(attempt)

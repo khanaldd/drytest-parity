@@ -1027,6 +1027,10 @@ class WebDriver:
         except self._pw_error:
             pass  # navigation in progress: the overlay went with the old page
 
+    def picture_allowed(self) -> bool:
+        """The browser shows the test's own server and nothing else (picture.py)."""
+        return self._page is not None
+
     def screenshot(self, path: Path) -> None:
         if self._page is not None:
             self._page.screenshot(path=str(path))

@@ -1,0 +1,35 @@
+{
+ "live": {
+  "after": [],
+  "when": [
+   {
+    "probe": "playlist",
+    "item": [
+     {
+      "field": "name",
+      "op": "==",
+      "value": "Road"
+     },
+     {
+      "field": "count",
+      "op": ">=",
+      "value": 6
+     },
+     {
+      "field": "songs",
+      "op": "!=",
+      "value": [
+       "Song 1",
+       "Song 2",
+       "Song 3",
+       "Song 4",
+       "Song 5",
+       "Song 6"
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "the sync added the two missing songs to Road, and the playlist is not in the order of Library.xml (the report: songs found on a later run go to the end)"
+ }
+}

@@ -324,6 +324,9 @@ class LongForm(FakeLink):
             raise Refused("the application does not bring it into view")
         self.down = self.comes
 
+    def swipe(self, x1, y1, x2, y2, ms):
+        self.sent.append(("swipe", y1 - y2))
+
 
 def press_save(link):
     driver, _ = linked(link)
@@ -953,6 +956,6 @@ def test_a_filled_field_keeps_telling_what_it_said_while_it_was_empty():
     link.xml = lambda: sign_in_form(*screen, top=100)  # the keyboard has moved the form up
     server, user, password = [e for e in driver.observe().elements if e.role == "textbox"]
     assert server.name == user.name == "text field" and password.name == "Password"
-    assert 'empty, it said "example.piwigo.com"' in server.describe() and 'empty, it said "Username"' in user.describe()
+    assert 'when it was empty it said "example.piwigo.com"' in server.describe() and 'when it was empty it said "Username"' in user.describe()
     link.xml = lambda: sign_in_form(("", "Lunch"), ("", "Noon"), ("", "Cafe"), button="Save event")  # another form
     assert not [e for e in driver.observe().elements if "it said" in e.where]

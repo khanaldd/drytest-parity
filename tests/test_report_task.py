@@ -99,23 +99,26 @@ def test_the_task_mode_comes_from_the_environment(monkeypatch):
         task_mode()
 
 
-def test_the_report_prompt_differs_from_the_normal_one_in_four_lines_seven_rules_and_drops_the_notes_rule(monkeypatch):
+def test_the_report_prompt_differs_from_the_normal_one_in_five_lines_twelve_rules_and_drops_the_notes_rule(monkeypatch):
     normal, reported = SYSTEM_PROMPT.splitlines(), SYSTEM_PROMPT_REPORT.splitlines()
     # Report mode gives no notes beside the elements and no RUN MEMORY block, so that rule is left out (2026-12-10).
     notes = [index for index, line in enumerate(normal) if line.startswith("- Some elements end with a note")]
     # Seven rules of its own, for both app runs and the website: a mode is looked for on its own screen first (2026-12-23),
     # nothing is made or set that the report does not need, a sign-in is finished first, the report's pause is kept,
-    # the server comes first, a field keeps its form, and what the application damaged stays so (2026-12-29).
+    # the server comes first, a field keeps its form, and what the application damaged stays so (2026-12-29). Five more came from
+    # the failed runs of 2026-12-31: what is missing is made, the account of a new record, an empty list, gestures, dates.
     own = [index for index, line in enumerate(reported) if line.startswith((
         "- Look for a mode or an option on the very screen", "- Make a record, fill a field or change a setting only if",
         "- After signing in, read the next screens", "- When the report says that something happens by itself",
-        "- When the SIGN-IN block has a server", "- When a field holds more than", "- When the application itself damages"))]
-    assert len(notes) == 1 and len(own) == 7 and len(normal) + 6 == len(reported)
+        "- When the SIGN-IN block has a server", "- When a field holds more than", "- When the application itself damages",
+        "- What the report's steps need", "- Before you save a new record", "- When a list that should have content",
+        "- When the report names a gesture", "- A date in the report"))]
+    assert len(notes) == 1 and len(own) == 12 and len(normal) + 11 == len(reported)
     del normal[notes[0]]
     for index in reversed(own):
         del reported[index]
     changed = [index for index, (a, b) in enumerate(zip(normal, reported, strict=True)) if a != b]
-    assert len(changed) == 4
+    assert len(changed) == 5 and "Once the application is connected to that account" in reported[changed[4]]
     assert "reproduce what the bug report under GOAL describes" in reported[changed[0]]
     assert "ordinary value of your own" in reported[changed[1]] and "Never make up a password" in reported[changed[1]]
     # A report ends where its failure shows: the agent does not save again and again after the reported error.
@@ -303,7 +306,8 @@ def test_a_blank_journey_in_report_mode_gets_the_report_and_the_sign_in_only(tmp
         assert not_given not in ctx.goal  # neither the journey's task and values nor the report's header and comments
     server = "http://10.0.2.2:9213" if platform == "android" else "http://127.0.0.1:9213"
     assert ctx.signin == (f"Connect to the qBittorrent server {server} as the user 'tester' with the password "
-                          "<<password>> (if the app asks for a name for the server, call it 'Home').")
+                          "<<password>> (if the app asks for a name for the server, call it 'Home')."
+                          + (" (In a form with parts: host 10.0.2.2, port 9213, http without TLS.)" if platform == "android" else ""))
     assert run.versions["task"] == "report"
 
 

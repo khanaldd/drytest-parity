@@ -102,6 +102,9 @@ def same_place(one: tuple[frozenset, frozenset], other: tuple[frozenset, frozens
     return len(one[1] & other[1]) >= SAME_PLACE * len(one[1] | other[1])
 
 
+SAME_TAPS = 8  # so many uses of one control in 16 steps, and the agent is told
+
+
 class LoopGuard:
     def __init__(self, max_repeats: int = 3) -> None:
         if max_repeats < 2:
@@ -114,6 +117,8 @@ class LoopGuard:
         self._futile_at_warning: Counter[tuple[str, str, int | str]] = Counter()
         self._first_futile: dict[tuple[str, str, int | str], int] = {}
         self._attempts: list[Attempt] = []
+        self._recent_taps: deque[Any] = deque(maxlen=16)
+        self._told_often = -SAME_TAPS
         self._last_new = 0
         self._new_since_warning = 0
         self.loop_began: int | None = None  # the first step of the loop, once it is warned about
@@ -182,11 +187,28 @@ class LoopGuard:
                 "on this same screen and nothing changed, so it would do nothing again. Choose a different step: "
                 "another control, another way to the goal, or fail if the task cannot be done in this app.")
 
+    def often(self, step: int) -> str:
+        """A word on a control that is pressed again and again, or ''.
+
+        A plus or a switch makes a "new" screen with every tap: kitshn-352 raised the servings 80 times without one warning
+        (2026-12-31). It is only told, not stopped: Waterfly's "Previous month" was rightly pressed 35 times."""
+        tapped = self._recent_taps[-1] if self._recent_taps else None
+        if tapped is None or self._recent_taps.count(tapped) < SAME_TAPS or step - self._told_often < SAME_TAPS:
+            return ""
+        self._told_often = step
+        return (f" You have used this control {self._recent_taps.count(tapped)} times in the last {len(self._recent_taps)} steps. If the value "
+                "is where the task needs it, leave it and go on; if it is far away, look for a field that takes it typed; if it only "
+                "goes back and forth, this is not the way.")
+
+    def has_seen(self, observation: Observation) -> bool:
+        return observation.fingerprint() in self._seen
+
     def record(self, step: int, before: Observation, action: Action, after: Observation, changed: bool) -> None:
         """Note what one performed (or failed) step did."""
         self._seen.add(before.fingerprint())
         reached = after.fingerprint()
         new = reached not in self._seen
+        self._recent_taps.append(control_of(before, action) if action.type == "click" else None)
         self._seen.add(reached)
         if self._last_new == 0:
             self._last_new = step  # the start counts as progress
@@ -204,6 +226,12 @@ class LoopGuard:
             # Date at 43, 44, 62; 2026-12-30). A dead count clears when that control later changes the
             # screen, when stored state changes, or, for a single dead tap, after DEAD_DECAY_STEPS.
         self._note_dead(step, before, action, changed)
+        if changed and action.type in ("type", "select"):
+            # A form that now holds something else can answer a button that did nothing before: Send was refused six times after
+            # the missing recipient and subject had been filled in (thunderbird-11348, 2026-12-31).
+            self._dead_clicks.clear()
+            self._dead_click_at.clear()
+            self._no_effect.clear()
         if action.type == "scroll" and not changed:
             self._dead_scrolls[action.direction or ""] += 1
         self._recent_new.append(new)
@@ -256,6 +284,7 @@ class LoopGuard:
         did nothing on a screen stay known (the same screen is still the same screen), but the repeats counted so
         far, the warning and the window of recent steps are cleared, so that the way out gets its own chance."""
         self._recent_new.clear()
+        self._recent_taps.clear()
         self._dead_scrolls.clear()
         self._dead_clicks.clear()
         self._dead_click_at.clear()

@@ -57,7 +57,7 @@ _LINES = {"type": "array", "items": {"type": "string"}}
 SCHEMA = {"type": "object", "properties": {kind: _LINES for kind in KINDS}, "required": list(KINDS),
           "additionalProperties": False}
 HEADING = "WEBSITE MEMORY (what a website run of this same report found out, on a server with the same contents as yours):"
-TITLES = {"there": "Already there on the server (the app shows it once it is signed in), so do not make it, set it or open it to check:",
+TITLES = {"there": "Already there on the server (the app shows it once it is signed in and has loaded its data), so do not make it, set it or open it to check:",
           "do": "What it takes (what another one needs comes first):",
           "leave": "Leave as the app offers it, do not open it:",
           "course": "To steer by in the reported part (the app may have it in another place):"}

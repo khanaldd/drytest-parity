@@ -8,9 +8,10 @@
   "when": [
    {
     "probe": "copies",
-    "count": 0
+    "not_grown": true
    }
   ],
-  "note": "'Keep both' was chosen for the copy and the server has no second file (the report: the copy ends with an error)"
+  "note": "'Keep both' was chosen for the copy and the server holds no more files than before it (the report: the copy ends with an error)",
+  "hold_s": 15
  }
 }

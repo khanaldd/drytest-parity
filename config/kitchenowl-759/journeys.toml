@@ -19,7 +19,7 @@ goal = "Enter the server address 'http://10.0.2.2:9305', then sign in with the u
 id = "recipe-planner-date"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to the KitchenOwl server {server} as the user '{username}' with the password <<password>>. Use the household 'Test household', which is already there (the list can take a moment to load)."
+signin = "Sign in to the KitchenOwl server {server} as the user '{username}' with the password <<password>>. Use the household 'Test household', which is already there (the list can take a moment to load). Make a recipe first; where a day is picked for the meal plan, pick the day 2 days from today."
 start_path = "/"
 goal = "Sign in to the KitchenOwl server {server} as the user '{username}' with the password <<password>>. Use the household 'Test household', which is already there (the list can take a moment to load). Then create a recipe named 'Pasta {run_tag}' with the description 'Weeknight pasta' for 4 servings, with the ingredient 'Tomatoes', 400 g. Then add 'Pasta {run_tag}' to the meal planner for the date 2 days from today."
 probes = [
