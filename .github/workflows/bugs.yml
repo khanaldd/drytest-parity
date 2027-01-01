@@ -4,6 +4,7 @@
 #   memory  website reference plus APK + memory only, no alone arm (rerun memory misses; queue it behind a chain)
 #           its key is the secret MUSE_GATEWAY_API_KEY)
 # A push to a branch try-<bug>, or try-unchecked, starts the check; one to run-<bug>, or run-ready, the runs.
+#   rebl, gui-explorer, reasoningbank   another published tool instead of our own runs (docs/other-tools.md)
 #   api     one small request to the paid model (llm: claude or api): do the key and the model name work?
 #   muse    can GitHub reach the Muse accounts, and does each one answer? (or a push to muse-check)
 # Tailscale lets only this workflow of the branch try-grocy-758 in. There the first line of the pushed commit's message says
@@ -18,7 +19,7 @@ on:
         default: grocy-758
       mode:
         type: choice
-        options: [check, full, memory, muse, api]
+        options: [check, full, memory, rebl, gui-explorer, reasoningbank, muse, api]
         default: check
       llm:
         description: "The language model: muse (our Muse server); claude (Anthropic's API, paid, secret ANTHROPIC_API_KEY); api (another service, paid, secret LLM_API_KEY)"
@@ -110,7 +111,7 @@ jobs:
           if unknown or not bugs:
               raise SystemExit(f"::error::no such bug with its setup files: {' '.join(unknown) or asked[0]}")
           at_once = max(1, min(20, int(os.environ["AT_ONCE"])))
-          group = at_once if os.environ["MODE"] in ("full", "memory") else len(bugs)
+          group = at_once if os.environ["MODE"] != "check" else len(bugs)
           print("rest=" + " ".join(bugs[group:]))
           print("bugs=" + json.dumps(bugs[:group]))
           print("mode=" + os.environ["MODE"])
@@ -178,6 +179,7 @@ jobs:
   bug:
     permissions:
       contents: read
+      actions: read # reasoningbank: the recorded website runs
       id-token: write
     needs: plan
     name: ${{ matrix.bug }} (${{ needs.plan.outputs.mode }})
@@ -231,15 +233,31 @@ jobs:
         timeout-minutes: 40
         run: bash scripts/actions_check.sh "$BUG"
       - name: Connect Tailscale
-        if: inputs.llm != 'claude' && inputs.llm != 'api' && (needs.plan.outputs.mode == 'full' || needs.plan.outputs.mode == 'memory')
+        if: inputs.llm != 'claude' && inputs.llm != 'api' && needs.plan.outputs.mode != 'check'
         uses: tailscale/github-action@v4
         with:
           oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
           audience: ${{ vars.TS_AUDIENCE }}
           tags: tag:github-muse
-      - name: Three runs
-        if: needs.plan.outputs.mode == 'full' || needs.plan.outputs.mode == 'memory'
+      - name: The other tool
+        if: contains(fromJSON('["rebl","gui-explorer","reasoningbank"]'), needs.plan.outputs.mode)
         env:
+          GH_TOKEN: ${{ github.token }}
+          TOOL: ${{ needs.plan.outputs.mode }}
+          PARITY_TOOL_HOME: /home/runner/other-tool
+        run: |
+          bash scripts/other_tools/setup.sh "$TOOL"
+          echo "PARITY_TOOL_HOME=$PARITY_TOOL_HOME" >> "$GITHUB_ENV"
+          if [ "$TOOL" = reasoningbank ]; then
+            id=$(jq -er --arg bug "$BUG" '.[$bug]' scripts/other_tools/website-runs.json)
+            for try in 1 2 3; do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/recorded.zip" && break; [ "$try" = 3 ] && exit 1; sleep 10; done
+            unzip -q "$RUNNER_TEMP/recorded.zip" -d "$RUNNER_TEMP/recorded"
+          fi
+          df -h / | tail -1
+      - name: Runs
+        if: needs.plan.outputs.mode != 'check'
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
           LLM: ${{ inputs.llm }}
           MODEL: ${{ inputs.model }}
           API_URL: ${{ inputs.api_url }}
@@ -267,15 +285,20 @@ jobs:
           [ -n "$key" ] || { echo "::error::the secret $name is not set"; exit 1; }
           unset key API_KEY CLAUDE_KEY MUSE_KEY; export PARITY_MUSE_GATEWAYS
           extra=""; [ "${{ needs.plan.outputs.mode }}" = memory ] && extra="--memory-only"
-          code=0; .venv/bin/python scripts/run_long_journeys.py "$BUG" --blank $extra --output-dir results/actions > >(tee results/said.txt) 2>&1 || code=$?
-          sleep 1; line=$(grep -E "alone .* steps.*with memory|memory only, with memory" results/said.txt | tail -1 || true)
-          used=$(grep -rhoE "LLM total for run[0-9]+: [0-9,]+ calls, [0-9,]+ tokens in, [0-9,]+ out" results/actions --include='long-journeys-*.log' | tr -d , | awk '{c+=$5; i+=$7; o+=$10} END {if (c) printf "%d calls, %d tokens in, %d out", c, i, o}' || true)
+          case "$MODE" in
+            rebl|gui-explorer) set -- scripts/run_other_tool.py "$MODE" "$BUG" ;;
+            reasoningbank) set -- scripts/run_other_tool.py "$MODE" "$BUG" --recorded "$RUNNER_TEMP/recorded" ;;
+            *) set -- scripts/run_long_journeys.py "$BUG" --blank $extra ;;
+          esac
+          code=0; .venv/bin/python "$@" --output-dir results/actions > >(tee results/said.txt) 2>&1 || code=$?
+          sleep 1; line=$(grep -E "alone .* steps.*with memory|memory only, with memory|^RESULT [^ ]+ [^ ]+: bug" results/said.txt | tail -1 || true)
+          used=$(grep -rhoE "LLM total for run[0-9]+: [0-9,]+ calls, [0-9,]+ tokens in, [0-9,]+ out" results/actions --include='long-journeys-*.log' --include='other-tool-*.log' | tr -d , | awk '{c+=$5; i+=$7; o+=$10} END {if (c) printf "%d calls, %d tokens in, %d out", c, i, o}' || true)
           [ -z "$used" ] || echo "::notice title=model use::$PARITY_LLM_MODEL: $used"
           if [ -n "$line" ]; then echo "::notice title=result::$line"
           else echo "::error title=no result::$(tail -n 6 results/said.txt | cut -c1-300 | awk '{printf "%s%%0A", $0}')"; [ "$code" != 0 ] || code=1; fi
           exit "$code"
       - name: Take the model's key out of what is kept
-        if: always() && (needs.plan.outputs.mode == 'full' || needs.plan.outputs.mode == 'memory')
+        if: always() && needs.plan.outputs.mode != 'check'
         env:
           MUSE_KEY: ${{ secrets.MUSE_GATEWAY_API_KEY }}
           CLAUDE_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

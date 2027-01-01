@@ -599,6 +599,13 @@ class AndroidDriver:
                 self.agent_note = str(exc)[:200]
         return self._link is not None
 
+    def hand_over(self) -> None:
+        """Another tool works the phone from here on (other_tools.py): only one program may use Android's UI automation."""
+        link, self._link = self._link, None
+        if link is not None:
+            link.stop()
+        self.agent_note = "the phone was handed to another tool"
+
     def _drop_agent(self, reason: object) -> None:
         # Only one program may use Android's UI automation: the helper has to be gone before `uiautomator dump` runs.
         link, self._link = self._link, None

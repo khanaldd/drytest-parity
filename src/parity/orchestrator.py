@@ -77,6 +77,7 @@ from .stopping import DataWatch, reference_parts, website_change
 from .mailbox import Mailbox, MailboxSettings
 from .memory import MemoryStore
 from .models import COMPLETED, CRASHED, ENV_ERROR, EXPECT_FAILED, POLICY_ERROR, UNSTABLE, RunRecord
+from .other_tools import ToolPolicy, chosen_tool, run_other_tool
 from .policy import LLMPolicy, Policy, ScriptedPolicy
 from .report_task import load_report, report_file, report_goal, task_mode
 from .replay import fill_script, replay_script
@@ -1092,7 +1093,8 @@ def run_journey(
         if (pilot_mode or long_goal) and journey.signin:
             signin = render(journey.signin_for(platform), variables, f"journey '{journey.id}' sign-in")
     # A replay brings its own fixed steps, built with this run's values.
-    policy = (make_policy(variables) if make_policy is not None
+    tool, tool_phase = chosen_tool() if platform == "android" and report_mode else ("", "")
+    policy = (ToolPolicy(tool, app.llm_settings().model) if tool else make_policy(variables) if make_policy is not None
               else app.make_policy(policy_kind, journey.id, platform, variables))
     tag = f"[{platform}] {journey.id}"
     memory_goal = "" if report_mode else goal  # the memory is left whole when the goal holds none of its values
@@ -1317,7 +1319,20 @@ def run_journey(
                 known = KnownWay(known_steps, run_tag, app.redact, whole)
                 run.versions["known_way"] = known_note
                 app.log(f"{tag}  known way: {known_note}")
-            result = run_steps(
+            if tool:
+                def tool_started(spent: dict[str, Any]) -> None:
+                    run.started_at = _now()  # the sign-in before it is the test's work, not the tool's
+                    run.versions.update(tool=tool, tool_phase=tool_phase, sign_in_status=str(spent["status"]),
+                                        sign_in_steps=str(spent["steps"]), sign_in_s=str(spent["seconds"]),
+                                        sign_in_tokens=str(spent["tokens"]))
+                    if spent.get("bug_shown"):
+                        run.versions["bug_shown_before_tool"] = "1"
+            result = run_other_tool(
+                app=app, tool=tool, phase=tool_phase, policy=policy, driver=driver, report=goal, signin=signin,
+                folder=evidence.folder, recorder=evidence, log=lambda message: app.log(f"{tag}  {message}"),
+                fill=app.secret_values(started).fill, watch=watch, bug_watch=bug_watch, started=tool_started,
+                failed=SIGN_IN_FAILED,
+            ) if tool else run_steps(
                 driver=driver, policy=policy, goal=goal, hints=hints, limits=app.service.limits,
                 log=lambda message: app.log(f"{tag}  {message}"), recorder=evidence,
                 fill=app.secret_values(started).fill,

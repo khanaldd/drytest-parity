@@ -111,6 +111,32 @@ class Evidence:
         except OSError as exc:
             self._note(f"step {step.index}: {exc}")
 
+    def append(self, name: str, line: str) -> None:
+        """One more line of a file that grows during the run."""
+        try:
+            with (self.folder / name).open("ab") as handle:
+                handle.write(self._redact(line).encode("utf-8") + b"\n")
+        except OSError as exc:
+            self._note(f"{name}: {exc}")
+
+    def _shoot(self, index: int, driver: Any) -> None:
+        if self._screenshots:
+            try:
+                self._steps_dir.mkdir(exist_ok=True)
+                driver.screenshot(self.picture(index))
+            except Exception as exc:  # noqa: BLE001 - a screenshot must never stop a journey
+                self._note(f"step {index} screenshot: {exc}")
+
+    def tool_start(self, driver: Any) -> None:
+        """Another tool begins (other_tools.py): the screen it finds."""
+        self._shoot(1, driver)
+
+    def tool_step(self, step: StepRecord, decide_s: float, act_s: float, usage: dict[str, int], driver: Any) -> None:
+        """An action of another tool, known once it is done; the picture after it is the one before the next."""
+        self._usage = dict(usage)
+        self.after_action(step, decide_s, act_s)
+        self._shoot(step.index + 1, driver)
+
     def decision_failed(self, index: int, policy: Any, message: str) -> None:
         """The policy could not produce a valid step: keep what the model said."""
         self._llm(f"step-{index:02d}", policy, failure=message)
