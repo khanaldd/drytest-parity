@@ -4,4 +4,4 @@ Website:      Jellyfin's own web page
 API:          http://127.0.0.1:16130; the probes read it with the token of a sign-in of their own
 Account:      tester, the server's first user, made by docker/findroid-406/recipe.py
 Domain:       films (client of Jellyfin)
-Site:         config/findroid-406 (built 2026-12-28; journey watch-offline), port 16130; the emulator reaches it at 10.0.2.2:16130
+Site:         config/findroid-406 (built 2026-12-28; journey watch-offline), port 16130; the emulator reaches it at 127.0.0.1:16130 (adb reverse): Android's download program may not use 10.0.2.2

@@ -8,10 +8,12 @@
     "click": "save"
    },
    {
-    "type_into": "title"
+    "type_into": "title",
+    "not_since": "(tester)"
    },
    {
-    "click": "save"
+    "click": "save",
+    "not_since": "(tester)"
    }
   ],
   "when": [
@@ -20,6 +22,7 @@
     "count": 1
    }
   ],
-  "note": "two events were saved and the server's calendar holds one (the report: the second goes to the Local calendar)"
+  "note": "two events were saved and the server's calendar holds one (the report: the second goes to the Local calendar)",
+  "hold_s": 100
  }
 }

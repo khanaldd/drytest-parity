@@ -24,7 +24,8 @@ never: steps with which the agent makes this very data itself: once one was perf
   {"click_exact": NAME}     a click on a control named exactly NAME
   {"chose": WORDS}          a click on a control whose name contains WORDS, or a typed or chosen text containing them
   {"type_into": WORDS}      a text typed into a field whose name contains WORDS ("number": true: a number other than 0;
-                            "text": REGEX: a text in which REGEX is found, capitals aside)
+                            "text": REGEX: a text in which REGEX is found, capitals aside; "whole": true: not one that was
+                            typed on behind what the field held)
 when: every condition holds on the data read after the step:
   {"probe": P, "count": N}               the probe lists N entries
   {"probe": P, "count_at_least": N}
@@ -32,6 +33,10 @@ when: every condition holds on the data read after the step:
   {"probe": P, "values": KEY, "test": TEST, "more_than_at_gate": true}
       the values of KEY over all entries (a list key such as "bills.*.comment" counts each of its values) that pass
       TEST are more than when `after` was completed (without more_than_at_gate: there is at least one)
+  {"probe": P, "not_grown": true}        the probe lists no more entries than before the step that completed `after`
+hold_s: the data must go on showing the bug for this long, for a rule on something that is missing: the client may still be
+sending it (Fossify #1019: an event needs about 80 s, and one run was counted 5 s after the save, 2026-12-31).
+or: a list of further complete rules ({"after", "when", ...}), for a bug that the report's steps reach in another order.
 TEST: {"field": KEY, "op": OP, "value": V}, OP one of == != >= > <= < empty not_empty contains not_contains matches
 not_matches ("values" conditions give no "field").
 
@@ -44,7 +49,7 @@ import json
 import re
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -55,7 +60,7 @@ SETTLE_S = 3.0  # the data is read once more after this long before a run is end
 
 _STEP_RULES = ("click", "click_exact", "chose", "type_into")
 _OPS = ("==", "!=", ">=", ">", "<=", "<", "empty", "not_empty", "contains", "not_contains", "matches", "not_matches", "in",
-        "same_items", "on_day")
+        "same_items", "on_day", "days_from_today")
 
 
 @dataclass(frozen=True)
@@ -65,6 +70,8 @@ class LiveSignature:
     note: str = ""
     other_ways: tuple[tuple[dict[str, Any], ...], ...] = ()  # the further lists of `after_any`; `after` is the first
     never: tuple[dict[str, Any], ...] = ()
+    hold_s: int = 0
+    others: tuple["LiveSignature", ...] = ()  # the rules under "or"
 
 
 _NO_VALUE = ("empty", "not_empty")  # ops that compare with nothing
@@ -101,12 +108,14 @@ def validate_conditions(conds: Any, probes: set[str] | None = None) -> None:
             raise ValueError("each condition names its probe")
         if probes is not None and cond["probe"] not in probes:
             raise ValueError(f"unknown probe '{cond['probe']}' (the site has: {', '.join(sorted(probes))})")
-        unknown = set(cond) - {"probe", "count", "count_at_least", "item", "values", "test", "more_than_at_gate"}
+        unknown = set(cond) - {"probe", "count", "count_at_least", "item", "values", "test", "more_than_at_gate", "not_grown"}
         if unknown:
             raise ValueError(f"unknown condition fields {sorted(unknown)}")
-        kinds = {"count", "count_at_least", "item", "values"} & set(cond)
+        kinds = {"count", "count_at_least", "item", "values", "not_grown"} & set(cond)
         if len(kinds) != 1:
-            raise ValueError("each condition has one of: count, count_at_least, item, values")
+            raise ValueError("each condition has one of: count, count_at_least, item, values, not_grown")
+        if cond.get("not_grown", True) is not True:
+            raise ValueError("'not_grown' is true")
         for key in ("count", "count_at_least"):
             if key in cond and (isinstance(cond[key], bool) or not isinstance(cond[key], int) or cond[key] < 0):
                 raise ValueError(f"'{key}' is a whole number of entries, not {cond[key]!r}")
@@ -147,7 +156,14 @@ def parse_live(data: Any) -> LiveSignature:
         raise ValueError("'when' must be a list with at least one condition")
     validate_conditions(when)
     first, *others = (tuple(after) for after in ways)
-    return LiveSignature(first, tuple(when), str(data.get("note", "")), tuple(others), tuple(never))
+    hold_s = data.get("hold_s", 0)
+    if isinstance(hold_s, bool) or not isinstance(hold_s, int) or not 0 <= hold_s <= 300:
+        raise ValueError("'hold_s' is a number of seconds up to 300")
+    further = data.get("or", [])
+    if not isinstance(further, list) or any(isinstance(rule, dict) and "or" in rule for rule in further):
+        raise ValueError("'or' is a list of further rules without an 'or' of their own")
+    return LiveSignature(first, tuple(when), str(data.get("note", "")), tuple(others), tuple(never), hold_s,
+                         tuple(parse_live(rule) for rule in further))
 
 
 def load_live(root: Path, bug: str) -> LiveSignature | None:
@@ -203,6 +219,8 @@ def _step_matches(rule: dict[str, Any], step: dict[str, Any]) -> bool:
         return (kind == "click" and words in name) or (kind in ("type", "select") and words in _norm(text))
     if kind != "type" or not text or _norm(rule["type_into"]) not in name:
         return False
+    if rule.get("whole") and action.get("added"):
+        return False
     if rule.get("text") and not re.search(rule["text"], text, re.IGNORECASE):
         return False
     if rule.get("number"):
@@ -217,29 +235,30 @@ def gate_step(signature: LiveSignature, steps: list[Any]) -> int | None:
     """The number of the step that completed `after` or, of several ways (`after_any`), the first one to be complete;
     None while none is."""
     done = [step for step in (_way_done(way, steps) for way in (signature.after, *signature.other_ways)) if step is not None]
+    done += [step for step in (gate_step(rule, steps) for rule in signature.others) if step is not None]
     return min(done, default=None)
 
 
 def _way_done(after: tuple[dict[str, Any], ...], steps: list[Any]) -> int | None:
     """The number of the step that completed `after` (0 when it is empty), or None while it is not complete.
 
-    A rule with "not_since": WORDS matches only if no performed click on a control named with WORDS came after the
+    A rule with "not_since": WORDS (or a list of such) matches only if no performed click on a control named with WORDS came after the
     step that matched the rule before it (Invoice Ninja: the product is picked while the Tasks tab is still open)."""
     if not after:
         return 0
-    wanted = 0
-    blocked = False
+    reached = [False] * len(after)  # a step completed the list up to this rule
+    blocked = [False] * len(after)  # a "not_since" click came after the step that completed the rule before
     for step in map(_view, steps):
-        rule = after[wanted]
-        if rule.get("not_since") and _step_matches({"click": rule["not_since"]}, step):
-            blocked = True
-        if not blocked and _step_matches(rule, step):
-            wanted += 1
-            blocked = False
-            if wanted == len(after):
-                return int(step["index"])
-        elif blocked and wanted > 0 and _step_matches(after[wanted - 1], step):
-            blocked = False  # the rule before matched again: count from here
+        for at, rule in enumerate(after):
+            since = rule.get("not_since") or []
+            if any(_step_matches({"click": words}, step) for words in ([since] if isinstance(since, str) else since)):
+                blocked[at] = True
+        for at in reversed(range(len(after))):  # from the last rule on: one step completes one rule only
+            if (at == 0 or reached[at - 1]) and not blocked[at] and _step_matches(after[at], step):
+                if at + 1 == len(after):
+                    return int(step["index"])
+                reached[at] = True
+                blocked[at + 1] = False  # counted from here
     return None
 
 
@@ -287,6 +306,8 @@ def passes(value: Any, op: str, wanted: Any = None) -> bool:
     if op == "same_items":  # a list with exactly these entries, in any order
         return (isinstance(value, list) and isinstance(wanted, list)
                 and sorted(map(str, value)) == sorted(map(str, wanted)))
+    if op == "days_from_today":  # a stored date or moment so many days after today (before it: a negative number)
+        return (date.today() + timedelta(days=int(wanted))).isoformat() in days_of(value)
     if op == "on_day":  # a stored date or moment that falls on this day
         return str(wanted) in days_of(value)
     a, b = _number(value), _number(wanted)
@@ -331,10 +352,13 @@ def _count_values(state: dict[str, Any], cond: dict[str, Any]) -> int | None:
     return total
 
 
-def holds(cond: dict[str, Any], state: dict[str, Any], gate_state: dict[str, Any]) -> bool:
+def holds(cond: dict[str, Any], state: dict[str, Any], gate_state: dict[str, Any], earlier: dict[str, Any] | None = None) -> bool:
     entries = _entries(state, cond["probe"])
     if entries is None:
         return False
+    if cond.get("not_grown"):
+        had = _entries(earlier or {}, cond["probe"])
+        return had is not None and len(entries) <= len(had)
     if "count" in cond:
         return len(entries) == int(cond["count"])
     if "count_at_least" in cond:
@@ -362,17 +386,22 @@ class BugWatch:
         self._states: dict[int, dict[str, Any]] = {0: before}
         self.settle_s = settle_s
         self._sleep = sleep
+        self.held_s = 0.0  # spent on hold_s: the tool's time, not the agent's
 
     def _gate_state(self, gate: int) -> dict[str, Any]:
         known = [index for index in self._states if index <= gate]
         return self._states[max(known)] if known else {}
 
     def shows(self, steps: list[Any], state: dict[str, Any]) -> bool:
-        gate = gate_step(self.signature, steps)
-        if gate is None or any(_step_matches(rule, step) for rule in self.signature.never for step in map(_view, steps)):
+        return any(self._shows(rule, steps, state) for rule in (self.signature, *self.signature.others))
+
+    def _shows(self, signature: LiveSignature, steps: list[Any], state: dict[str, Any]) -> bool:
+        gate = gate_step(replace(signature, others=()), steps)
+        if gate is None or any(_step_matches(rule, step) for rule in signature.never for step in map(_view, steps)):
             return False
         gate_state = self._gate_state(gate)
-        return all(holds(cond, state, gate_state) for cond in self.signature.when)
+        earlier = self._gate_state(gate - 1) if gate > 0 else gate_state
+        return all(holds(cond, state, gate_state, earlier) for cond in signature.when)
 
     def after_step(self, steps: list[Any], state: dict[str, Any]) -> str | None:
         index = int(_view(steps[-1])["index"]) if steps else 0
@@ -384,7 +413,18 @@ class BugWatch:
         if self.settle_s > 0:
             self._sleep(self.settle_s)
         again = read()
-        return again is not None and self.shows(steps, again)
+        if again is None or not self.shows(steps, again):
+            return False
+        start = time.monotonic()
+        try:
+            while self.settle_s > 0 and time.monotonic() - start < self.signature.hold_s:
+                self._sleep(5.0)
+                again = read()
+                if again is not None and not self.shows(steps, again):
+                    return False
+            return True
+        finally:
+            self.held_s += time.monotonic() - start
 
 
 def first_match(signature: LiveSignature, steps: list[dict[str, Any]], states: dict[int, dict[str, Any]],
@@ -392,6 +432,13 @@ def first_match(signature: LiveSignature, steps: list[dict[str, Any]], states: d
     """After the run: the first step whose stored data (steps/step-NN-state.json) shows the bug, as the live watch
     would have seen it. Steps without a reading are not looked at, as in the run."""
     watch = BugWatch(signature, before, settle_s=0)
+    if signature.hold_s:  # a rule on something missing: what came in late takes it back
+        last = [n for n, step in enumerate(steps) if states.get(int(step["index"])) is not None]
+        for n in last:
+            watch.after_step(steps[: n + 1], states[int(steps[n]["index"])])
+        if not last or not watch.shows(steps, states[int(steps[last[-1]]["index"])]):
+            return None
+        watch = BugWatch(signature, before, settle_s=0)
     for number, step in enumerate(steps):
         state = states.get(int(step["index"]))
         if state is None:

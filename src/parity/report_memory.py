@@ -45,7 +45,7 @@ _CLOCK = re.compile(r"\d{1,2}:\d\d(?::\d\d)?(?: ?[ap]\.?m\.?)?|\d{1,2} ?[ap]\.?m
 _DAY = re.compile(r"\d{4}-\d\d-\d\d(?:T[\d:]+)?|\d{1,2}[/. -](?:\d{1,2}|[a-z]{3,9})[/. -]\d{2,4}", re.I)
 _PRESSED = re.compile(r"^(?:press|click|tap|submit|confirm)\b", re.I)
 IDLE_WINDOW, IDLE_LIMIT = 15, 10  # steps looked back on, and how many of them may lead nowhere new
-_END = {"there is more below": "top", "this is the end, there is nothing more below": "bottom"}  # android_parse.py's words
+_END = {"there is more below": "top", "the app says that there is nothing more below (a reader or a feed can still go on)": "bottom"}  # android_parse.py's words
 SEEN_WHOLE = ("You have scrolled this screen from one end to the other, so you have seen all of it. If what you look for was not there, the "
               "app does not have it here: do not scroll this screen again, go on with the next step of the report without it.")
 SET_ASIDE = ("The website's other notes did not help here and are set aside: go by the report alone. Do its next step with what "

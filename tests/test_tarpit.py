@@ -65,7 +65,7 @@ def test_a_field_that_keeps_showing_old_values_is_warned_about_then_stopped():
     assert result.status == STUCK and len(result.steps) == 8 and driver.typed == 8
     assert "since step 3" in result.message and "warning at step 5" in result.message
     warning = agent.feedbacks[5]
-    assert warning.startswith("The step was performed and the screen changed. LOOP WARNING:")
+    assert warning.startswith("The step was performed and the screen changed.") and " LOOP WARNING:" in warning
     assert 'textbox "minute" 3 times' in warning and 'step 3: type "30" into textbox "Minute"' in warning
     assert sum("LOOP WARNING" in f for f in agent.feedbacks) == 1  # warned once
     assert any("loop warning after step 5" in line for line in lines) and any("STOPPED" in line for line in lines)
@@ -114,6 +114,7 @@ def test_the_same_button_that_reaches_new_screens_every_time_is_progress_not_a_l
     result, _ = run(Calendar(), agent)
     assert result.status == COMPLETED and len(result.steps) == 36
     assert not any("LOOP WARNING" in f for f in agent.feedbacks)
+    assert sum("You have used this control" in f for f in agent.feedbacks) == 4  # told now and then, never stopped
 
 
 def test_fixed_steps_are_never_refused_or_stopped():

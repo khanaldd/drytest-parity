@@ -5,7 +5,7 @@
 id = "edit-a-playlist"
 # Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
 blank = true
-signin = "Sign in to the music server {server} as the user '{username}' with the password <<password>>."
+signin = "Sign in to the music server {server} as the user '{username}' with the password <<password>>. It holds one album with four tracks and no playlist."
 start_path = "/"
 goal = "Sign in to the music server {server} as the user '{username}' with the password <<password>>. Then create a playlist with several tracks, change it with the menu of the playlist in the list of playlists, and save it."
 probes = [

@@ -17,7 +17,7 @@ goal = """Enter the server address 'http://10.0.2.2:9251'. Then enter the person
 id = "add-withdrawal-with-bill"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to the Firefly III server {server} with the email '{email}' and the password <<password>> (if the app asks for an access token instead, use <<token>>)."
+signin = "Sign in to the Firefly III server {server} with the email '{email}' and the password <<password>> (if the app asks for an access token instead, use <<token>>). The accounts 'Checking' and 'Grocery Store' and the bill 'Electricity' are there already."
 start_path = "/"
 goal = "Sign in to the Firefly III server {server} with the email '{email}' and the password <<password>> (if the app asks for an access token instead, use <<token>>). Then record a withdrawal of 12.50 from the account 'Checking' to 'Grocery Store', described as 'Electricity bill {run_tag}', and assign it to the bill 'Electricity'. Search for the bill by name in the bill dialog."
 probes = [

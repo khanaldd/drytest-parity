@@ -3,10 +3,6 @@
   "when": [
    {
     "probe": "shares",
-    "count": 1
-   },
-   {
-    "probe": "shares",
     "item": [
      {
       "field": "limit",
@@ -17,10 +13,19 @@
       "field": "downloaded",
       "op": "==",
       "value": 0
+     },
+     {
+      "field": "label",
+      "op": "not_empty"
      }
     ]
    }
   ],
-  "note": "the link share was changed and its count of downloads went from 2 back to 0, with the limit still 5 (the report: the download limit changes no matter what)"
+  "note": "the link share was changed and its count of downloads went from 2 back to 0, with the limit still 5 (the report: the download limit changes no matter what)",
+  "never": [
+   {
+    "click": "delete link"
+   }
+  ]
  }
 }

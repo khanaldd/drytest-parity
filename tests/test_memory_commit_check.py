@@ -265,7 +265,7 @@ def test_a_screen_scrolled_from_end_to_end_is_said_to_be_seen():
     def at(n, where):
         return replace(page(n), location="/settings", scroll=where)
     top, middle, end = at(1, "there is more below"), at(2, "there is more above and below"), at(
-        3, "this is the end, there is nothing more below")
+        3, "the app says that there is nothing more below (a reader or a feed can still go on)")
     g = ReportGuide([], [], report="the report", operations=[], sheet=SHEET)
     down = Action("scroll", "look", direction="down")
     g.observed(top, down, middle)

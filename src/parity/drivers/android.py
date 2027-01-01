@@ -419,6 +419,20 @@ PLACE_WAIT_S = 3.5  # how long a tapped page may take to answer
 JOINED_LINES = 3  # a control with so many lines and no parts can be several rows that the app reports as one
 MOVING_READS = 10  # how often the place of a control that is still moving is read before it is tapped
 REOPENS = 3  # how often a run may leave the app with Back and have it opened again
+def crash_text(log: str, package: str) -> str:
+    """The app's latest crash from its first line on. The first lines name the exception; the last 40 of a deep stack do not
+    (shiori-48: both runs of 2026-12-31 crashed as reported and counted as not found)."""
+    lines = log.strip().splitlines()
+    starts = [n for n, line in enumerate(lines) if "FATAL EXCEPTION" in line or line.rstrip().endswith("*** ***")]
+    ends = [*starts[1:], len(lines)] if starts else []
+    own = [lines[start:end] for start, end in zip(starts, ends, strict=True) if package in "\n".join(lines[start:end])]
+    if not own:
+        return "\n".join(lines[-40:])
+    crash = own[-1]
+    causes = [line for line in crash[60:] if "Caused by:" in line]
+    return "\n".join([*crash[:60], *causes])
+
+
 FILE_KINDS = ("application/pdf", "image/jpeg", "video/mp4", "audio/mpeg", "text/plain")  # whose viewers are asked for
 # Android's own windows to choose a file. A picture has a second one, the photo picker: its own app on new versions, a part of the
 # media store before. Moe Memos opens it, and both app runs ended there after seven good steps (2026-12-23).
@@ -470,6 +484,10 @@ class AndroidDriver:
         self.typed_check = ""
         self._elsewhere: str | None = None  # another field that had the focus at the last read of the typed one
         self._labels: list[tuple] = []  # the names of the text fields of the last screens (_with_labels)
+        self._order_before: tuple[int, int] | None = None  # which of how many text fields is typed into
+        self._typing = ""  # the text being typed
+        self._grey: set[str] = set()  # grey words that fields without a name add to their text (_without_grey)
+        self.added = False  # the last text was typed on behind what the field held
         self._names_before: set[str] = set()  # the text fields' names on the screen the last text was typed on
         self.not_responding_in_a_row = 0
         self.not_responding = 0  # times Android's "isn't responding" dialog of the tested app was answered with Wait
@@ -1101,6 +1119,11 @@ class AndroidDriver:
         three times "text field", and an agent put the server address into the password (piwigo-166, 2026-12-30; 34 of the
         99 bugs show such fields). The fields are the same when the screen has as many of them, at the same place across,
         and mostly the same other controls. The names stay as they were, so nothing else changes."""
+        if self._grey:
+            observation = dataclasses.replace(observation, elements=type(observation.elements)(
+                dataclasses.replace(e, value=self._without_grey(e.value), where="; ".join(
+                    x for x in (e.where, f'empty, it says "{e.value}"' if e.value in self._grey else "") if x))
+                if e.role == "textbox" and e.name == NAMELESS and e.value else e for e in observation.elements))
         boxes = [e for e in observation.elements if e.role == "textbox" and e.bounds and not e.beyond]
         if not boxes:
             return observation
@@ -1117,7 +1140,7 @@ class AndroidDriver:
             self._labels = [*self._labels[-11:], (across, others, names)]
         said = {e.id: name for e, name in zip(boxes, names) if e.name == NAMELESS and e.value and name not in (NAMELESS, "")}
         return dataclasses.replace(observation, elements=type(observation.elements)(
-            dataclasses.replace(e, where="; ".join(x for x in (f'empty, it said "{said[e.id]}"', e.where) if x)) if e.id in said else e
+            dataclasses.replace(e, where="; ".join(x for x in (f'when it was empty it said "{said[e.id]}"', e.where) if x)) if e.id in said else e
             for e in observation.elements)) if said else observation
 
     def _with_words(self, observation: Observation) -> Observation:
@@ -1363,6 +1386,10 @@ class AndroidDriver:
                     element, observation = self._from_under_the_keyboard(element, observation)
                 if self._link and element.role in ("textbox", "switch", "checkbox") and observation.can_scroll:
                     element, observation = self._into_view(element, observation)
+                self._typing, self._order_before, self.added = action.text or "", None, False
+                fields = [e.id for e in observation.elements if e.role == "textbox" and not e.beyond]
+                if action.type == "type" and element.id in fields:
+                    self._order_before = (fields.index(element.id), len(fields))
                 if action.type == "type" and element.several and (action.text or "").strip():
                     self._add_entries(element, action.text or "", observation)
                     return
@@ -1380,7 +1407,8 @@ class AndroidDriver:
                 # until Enter: Fossify Calendar went to December 24 with "30" typed, Grocy saved the old due day after
                 # 22 steps of typing it again (2026-12-22).
                 enter = action.submit or element.name == _WHEEL_FIELD
-                if action.type == "type" and self._link and self._type_direct(element, action.text or ""):
+                if action.type == "type" and self._link and (self._type_on(element, action.text or "")
+                                                              or self._type_direct(element, action.text or "")):
                     if enter:
                         self._check_input()
                         self._key(66)
@@ -1439,7 +1467,7 @@ class AndroidDriver:
                     start, end = (far, near) if action.direction == "right" else (near, far)
                     self._swipe(start, y, end, y)
                 else:
-                    self._swipe_page(action.direction or "down", closed)
+                    self._swipe_page(action.direction or "down", closed, observation)
             elif action.type == "press":
                 code = PRESS_KEYS.get(action.text or "")
                 if code is None:
@@ -1458,6 +1486,7 @@ class AndroidDriver:
                 self._went_back = True
             elif action.type == "wait":
                 self._sleep(1.0)
+                self._still_shows(observation, 4.0)  # returns as soon as something changes
             else:
                 raise ActionError(f"action '{action.type}' cannot be executed on Android")
         except EnvError as exc:
@@ -1531,7 +1560,17 @@ class AndroidDriver:
             self._drop_agent(exc)
             raise ActionError(f"'{element.name}' is out of view: {way}") from exc
         moved = self._observe_agent()
-        now = [e for e in moved.elements if not e.beyond and (e.role, e.name) == (element.role, element.name)] if moved else []
+
+        def found(seen: Any) -> list[Any]:
+            return [e for e in seen.elements if not e.beyond and (e.role, e.name) == (element.role, element.name)] if seen else []
+
+        now = found(moved)
+        if moved and not now:  # brought to the edge, where the app's own bar covers it
+            width, height = self._screen_size()
+            start, end = (0.4, 0.6) if element.beyond == "up" else (0.6, 0.4)
+            self._swipe(width // 2, int(height * start), width // 2, int(height * end))
+            moved = self._observe_agent()
+            now = found(moved)
         if len(now) != 1:
             raise ActionError(f"the screen was scrolled to '{element.name}', but it is not clear which control that is now: "
                               "look at the screen again" if now else f"'{element.name}' did not come into view: {way}")
@@ -1627,11 +1666,17 @@ class AndroidDriver:
                 return True
         return False
 
-    def _swipe_page(self, way: str, whole: bool = True) -> None:
+    def _swipe_page(self, way: str, whole: bool = True, observation: Observation | None = None) -> None:
         """Move the page up or down with the finger, across the middle of the screen. Not `whole`: above an open keyboard."""
         width, height = self._screen_size()
         x = width // 2
         top, bottom = (int(height * 0.3), int(height * 0.7)) if whole else (int(height * 0.2), int(height * 0.54))
+        if whole and way == "up" and observation is not None:
+            # A sheet that begins lower down: a finger that starts above it closes it (vicu-98: three unsaved tasks, 2026-12-31).
+            edges = [e.bounds[1] for e in observation.elements if e.bounds and not e.beyond and e.bounds[3] - e.bounds[1] < height / 2]
+            if edges and min(edges) > top:
+                top = min(int(min(edges) + height * 0.05), int(height * 0.6))
+                bottom = int(height * 0.9)
         start, end = (bottom, top) if way == "down" else (top, bottom)
         self._swipe(x, start, x, end)
 
@@ -1665,6 +1710,47 @@ class AndroidDriver:
                 self._sleep(0.1)
         except (LinkError, Refused) as exc:
             self._drop_agent(exc)
+
+    def _without_grey(self, text: str, element: Any = None) -> str:
+        """A field's text without the grey words of the empty field.
+
+        Some Flutter apps give a field's text as "what was typed, grey words" and name neither. Piwigo's agents took the grey
+        words for rubbish behind the address and spent 61 and 85 steps on removing it (piwigo-139, 2026-12-31). They are known
+        as such once a text was typed into a field that said them, and it then reads "text, words"."""
+        said = element.value if element is not None and element.name == NAMELESS else ""
+        typed, _, rest = text.rpartition(", ")
+
+        def grey(words: str) -> bool:  # Piwigo adds its own "https://" and "/" to the words, in one state and not in another
+            return bool(typed) and words in rest and len(rest) <= len(words) + 12
+
+        if said and grey(said) and self._typing.startswith(typed):
+            self._grey.add(said)
+        if text in self._grey:
+            return ""
+        return typed if any(grey(words) for words in self._grey) else text
+
+    def _type_on(self, element: Any, text: str) -> bool:
+        """Type only what is new, when a text begins with what the field already holds.
+
+        Putting in the whole text anew turns what is more than letters into letters: a mention in a chat became plain text, and
+        the run counted as having met the bug that does just that (nextcloud-talk-5420, 2026-12-31). False: the field is to be
+        filled in the usual way."""
+        if element.role != "textbox" or len(element.value.strip()) < 3 or not text.startswith(element.value.strip()):
+            return False
+        held, target, other = self._locate(element)
+        if not held or target is None or not target.focused or other or text == held or not text.startswith(held):
+            return False
+        self._check_input()
+        self._adb.shell(f"input keycombination {KEY_CTRL_LEFT} 123", check=False)  # to the end of the text
+        try:
+            self._replace_text(0, text[len(held):], element)
+        except ActionError:
+            return False
+        self._sleep(0.3)
+        if self._locate(element)[0] != text:
+            return False
+        self.typed_check, self.added = "verified", True
+        return True
 
     def _type_direct(self, element: Any, text: str) -> bool:
         """Put a text into the field in one go, through the action Android offers for it, and read it back.
@@ -1867,7 +1953,13 @@ class AndroidDriver:
             # such text was reported as unread. Same place, no name of its own, and the old name is nowhere.
             # The keyboard can have moved it by then (a dialog's only field).
             same = [e for e in boxes if e.name == NAMELESS and (e.bounds == element.bounds or len(boxes) == 1)]
-        target = next((e for e in same if e.bounds == element.bounds), None)
+        target = None
+        if element.name == NAMELESS and self._order_before and self._order_before[1] == len(boxes) > 1 and boxes[self._order_before[0]] in same:
+            # Fields without names keep their order when the keyboard pushes the form up, not their places: the address went
+            # into the password (piwigo-166, 2026-12-31).
+            target = boxes[self._order_before[0]]
+        if target is None:
+            target = next((e for e in same if e.bounds == element.bounds), None)
         if target is None:
             covering = sorted((e for e in same if overlap(e) > 0.5), key=overlap, reverse=True)
             target = covering[0] if covering else None
@@ -1887,6 +1979,7 @@ class AndroidDriver:
             if node.get("bounds") == wanted and node.get("class", "").endswith(_FIELD_CLASSES):
                 text = node.get("text", "")
                 # An empty field reports its hint as its text on some Android versions.
+                text = self._without_grey(text, element)
                 return ("" if text and text == node.get("hint") else text), target, other
         return None, target, other
 
@@ -2101,7 +2194,7 @@ class AndroidDriver:
         # Java names the exception; a crash in native code (SIGSEGV in a library) leaves ">>> package <<<" instead
         # (BeeCount, 2026-12-25: the run was called an environment error).
         if ("FATAL EXCEPTION" in log and self._package in log) or f">>> {self._package} <<<" in log:
-            return "\n".join(log.strip().splitlines()[-40:])
+            return crash_text(log, self._package)
         return None
 
     def _on_the_picture(self, element: Any, observation: Observation, x: int, y: int) -> tuple[int, int]:
@@ -2153,6 +2246,20 @@ class AndroidDriver:
         if not data.startswith(b"\x89PNG"):
             raise ActionError("the device returned no PNG screenshot")
         path.write_bytes(data)
+
+    def picture_allowed(self) -> bool:
+        """Only the test's own emulator may be shown to the model (picture.py), never a person's phone."""
+        # Without a serial in the site's settings adb takes the one phone there is: asked for its name, not guessed. On GitHub
+        # no picture was sent at all until this was seen (2027-01-01).
+        serial = str(getattr(self._adb, "_serial", "") or "")
+        try:
+            return (serial or str(self._adb.run("get-serialno", check=False)).strip()).startswith("emulator-")
+        except EnvError:
+            return False
+
+    def finish_picture(self) -> None:
+        if self._link:
+            self._link.finish_shot()
 
     def red_fields(self, observation: Observation) -> list[str]:
         """The fields the app marks in red now: what it refuses, where only the colour says so (android_look.py)."""
