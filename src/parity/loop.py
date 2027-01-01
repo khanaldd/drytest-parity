@@ -163,6 +163,32 @@ def _clearing(observation: Observation, steps: list[StepRecord]) -> dict[int, st
             if not e.name.strip() and (observation.location, e.where) in known}
 
 
+_PLACE = re.compile(r"(\d+)% across, (\d+)% down")
+_PROGRESS = re.compile(r"(?<![\d.,])\d{1,3} ?%|\b\d+ ?(?:/|of) ?\d+\b")
+
+
+def _page_turners(observation: Observation) -> dict[int, str]:
+    """Two buttons without a name at the left and the right edge of one line at the bottom: previous and next page, as in a
+    wizard or a reader. In eight runs of four wger bugs the right one was on the screen, in three also named in the loop
+    warning, and the page was closed each time instead (2027-01-01). Only what such a pair usually is, both app runs alike, and only
+    where the screen shows how far one is: a picture editor turns the picture with such a pair."""
+    left, right = {}, {}
+    if not _PROGRESS.search(" | ".join([observation.text, *(e.name for e in observation.elements)])):
+        return {}
+    for e in observation.elements:
+        spot = _PLACE.search(e.where)
+        if e.role != "button" or e.name.strip() not in ("", NAMELESS) or e.beyond or spot is None or int(spot[2]) < 80:
+            continue
+        if int(spot[1]) <= 12 or int(spot[1]) >= 88:
+            (left if int(spot[1]) <= 12 else right)[int(spot[2])] = e.id
+    notes = {}
+    for down, one in left.items():
+        if (other := next((number for at, number in right.items() if abs(at - down) <= 1), None)) is not None:
+            notes[one] = "one of a pair at both edges: usually the previous page"
+            notes[other] = "one of a pair at both edges: usually the next page"
+    return notes
+
+
 def _unknown_icon(observation: Observation, steps: list[StepRecord]) -> bool:
     """Whether the screen has a control without a name that this run has not used: only the finer picture shows what it is. With
     the coarse one the X beside Paperless Mobile's address was still taken for "go on" (paperless-mobile-303, 2027-01-01)."""
@@ -170,14 +196,37 @@ def _unknown_icon(observation: Observation, steps: list[StepRecord]) -> bool:
     return any(not e.name.strip() and not e.beyond and e.role != "textbox" and e.where not in used for e in observation.elements)
 
 
-def _untried(observation: Observation, steps: list[StepRecord]) -> str:
+def _untried(observation: Observation, steps: list[StepRecord], most: int = 10) -> str:
     """The controls of this screen that no step has used, for the loop warning. In 11 of 13 runs that went round in circles
     the control they needed was on the screen and never pressed, mostly an icon without a name (2026-12-31)."""
     used = {(s.target["role"], s.target["name"].strip().casefold(), s.target.get("where", "")) for s in steps if s.target}
     left = [e for e in observation.elements if e.enabled and "click" in e.actions and e.role != "textbox"
             and (e.role, e.name.strip().casefold(), e.where if e.name.strip() in ("", NAMELESS) else "") not in used]
     left.sort(key=lambda e: bool(e.beyond))
-    return "; ".join(e.describe()[:110] for e in left[:10])
+    return "; ".join(e.describe()[:110] for e in left[:most])
+
+
+def _untried_before(passed: list[tuple[int, Observation]], now: Observation, steps: list[StepRecord], since: int) -> str:
+    """The same for the other screens the loop goes through. At the warning the agent has often just left the page with the
+    control it needs: in eight runs of four wger bugs the arrow to the next page of a workout was never named, and the page was
+    opened and closed again until the run was stopped (2027-01-01)."""
+    texts, here = [], place_of(now)
+    places: list[tuple[int, Observation, int]] = []  # last step there, the screen, how often
+    for index, seen in passed:
+        if index < since or same_place(place_of(seen), here):
+            continue
+        at = next((k for k, (_, other, _n) in enumerate(places) if same_place(place_of(other), place_of(seen))), None)
+        if at is None:
+            places.append((index, seen, 1))
+        else:
+            places[at] = (index, seen, places[at][2] + 1)
+    # A screen with an unused icon without a name first: a control with a name was seen and passed over.
+    for index, seen, _ in sorted(places, key=lambda p: ('""' not in _untried(p[1], steps, 6), -p[2], -p[0])):
+        left = _untried(seen, steps, 6)
+        if left and len(texts) < 2:
+            name = " ".join(seen.text.split())[:60]
+            texts.append(f"on the screen of step {index}" + (f' ("{name}")' if name else "") + f": {left}")
+    return "; ".join(texts)
 
 
 SWIPED_AWAY = (" Nothing of the earlier screen is left: if a form, a sheet or a photo was open, this swipe closed it, and what was not "
@@ -507,6 +556,7 @@ def _run_steps(
         from .journey_loop import run_v2
         return run_v2(driver, policy, goal, limits, log, recorder, fill, signin, hide, watch, milestone_watch)
     steps: list[StepRecord] = []
+    passed: list[tuple[int, Observation]] = []  # every screen the agent decided on, with its step
     restarts = 0
     autopilot_streak = 0
     boundary = max(agent_progress.done if agent_progress is not None else 0, watch.done if watch is not None else 0)
@@ -612,10 +662,11 @@ def _run_steps(
                                     run_tag)
                        if trail is not None and watch is not None else {})
         notes = merge_notes(runmem.notes(observation) if runmem is not None and run_memory else {},
-                            marks(observation) if marks is not None else {}, trail_notes, _clearing(observation, steps))
+                            marks(observation) if marks is not None else {}, trail_notes, _clearing(observation, steps), _page_turners(observation))
         if hide is not None:
             notes = {element: hide(note) for element, note in notes.items()}
         shown = _hidden(observation, hide)
+        passed.append((index, shown))
         ctx = DecisionContext(
             goal=goal,
             platform=driver.platform,
@@ -1101,6 +1152,8 @@ def _run_steps(
             untried = _untried(observation, steps)
             feedback = f"{feedback} {text}" + (f" On this screen you have not used yet: {untried}." if untried else "") + (
                 f" {replanned}" if replanned else "")
+            if earlier := _untried_before(passed, observation, steps, guard.loop_began):
+                feedback += f" Screens you went through and controls there that you have not used yet (numbers as they were then): {earlier}."
             log(f"  loop warning after step {step.index}: the agent is told what it has tried since step "
                 f"{guard.loop_began} and to change its approach" + (", and what the memory says is next"
                                                                       if replanned else ""))

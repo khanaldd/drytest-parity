@@ -132,6 +132,30 @@ def test_the_loop_warning_names_what_was_not_used_yet():
     assert "Members" in left and "Open" not in left
 
 
+def test_a_pair_of_unnamed_buttons_at_the_bottom_edges_is_told_as_page_turners():
+    def notes(*spots, text="25%, Bench Press"):
+        return loop._page_turners(Observation(platform="android", location="a", title="t", text=text, elements=tuple(
+            UiElement(id=n, role="button", name="", actions=("click",), where=f"no label; x, {a}% across, {d}% down") for n, (a, d) in enumerate(spots))))
+    told = notes((6, 5), (94, 5), (6, 95), (94, 95))
+    assert set(told) == {2, 3} and "previous" in told[2] and "next" in told[3]
+    assert notes((6, 95), (94, 95), text="Free | 16:9 | 3:2") == {}
+    assert notes((94, 95)) == {} == notes((6, 95), (50, 95)) == notes((6, 84), (94, 95))
+
+
+def test_the_loop_warning_also_names_controls_of_the_screens_passed():
+    # wger: the page with the unnamed arrow was opened and closed again until the run was stopped, in eight runs (2027-01-01).
+    def icon(number, where):
+        return UiElement(id=number, role="button", name="", actions=("click",), where=where)
+    routine = page("Full body", "Show menu")
+    workout = Observation(platform="android", location="a", title="t", text="Bench Press how to do it", elements=(
+        icon(0, "no label; top left"), icon(1, "no label; bottom right"), element(2, "button", "25%, Bench Press")))
+    closed = StepRecord(index=2, intent="", action={"type": "click"}, target={"role": "button", "name": "", "where": "no label; top left"}, location="a")
+    passed = [(1, routine), (2, workout), (3, routine), (4, workout), (5, routine)]
+    told = loop._untried_before(passed, routine, [closed], 1)
+    assert "bottom right" in told and "top left" not in told and "step 4" in told and "Show menu" not in told
+    assert loop._untried_before(passed, routine, [closed], 5) == ""
+
+
 def test_a_button_that_did_nothing_is_allowed_again_after_the_form_was_filled():
     # thunderbird-11348: Send was refused six times after the recipient had been filled in.
     guard, form = LoopGuard(), page("Send", "To")
