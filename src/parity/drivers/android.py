@@ -1779,7 +1779,11 @@ class AndroidDriver:
         self._check_input()
         self._adb.shell(f"input keycombination {KEY_CTRL_LEFT} 123", check=False)  # to the end of the text
         try:
-            self._replace_text(0, text[len(held):], element)
+            if text[len(held):].strip():
+                self._replace_text(0, text[len(held):], element)
+            else:  # _replace_text takes no text of spaces alone; the field was then emptied after all
+                for _ in text[len(held):]:
+                    self._adb.shell("input keyevent 62")
         except ActionError:
             return False
         self._sleep(0.3)

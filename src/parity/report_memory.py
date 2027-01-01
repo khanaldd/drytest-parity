@@ -43,6 +43,7 @@ _SEARCHED = re.compile(r"^(?:search|find|filter|look ?up)\b", re.I)
 _WHEN = re.compile(r"\b(?:hours?|minutes?|seconds?|days?|months?|years?|dates?|times?|duration|start|end|due)\b", re.I)
 _CLOCK = re.compile(r"\d{1,2}:\d\d(?::\d\d)?(?: ?[ap]\.?m\.?)?|\d{1,2} ?[ap]\.?m\.?", re.I)
 _DAY = re.compile(r"\d{4}-\d\d-\d\d(?:T[\d:]+)?|\d{1,2}[/. -](?:\d{1,2}|[a-z]{3,9})[/. -]\d{2,4}", re.I)
+_RENAMES = re.compile(r"\b(?:renam\w*|new name|(?:name|title)\b[^.;]*\bchanged?|changed? to)\b", re.I)
 _PRESSED = re.compile(r"^(?:press|click|tap|submit|confirm)\b", re.I)
 IDLE_WINDOW, IDLE_LIMIT = 15, 10  # steps looked back on, and how many of them may lead nowhere new
 _END = {"there is more below": "top", "the app says that there is nothing more below (a reader or a feed can still go on)": "bottom"}  # android_parse.py's words
@@ -713,7 +714,8 @@ class ReportGuide:
         into a form that saved are part of its memory: they are shown exactly, with their field names, so the
         app run enters the same values in the same count and container. Nothing here says what should come
         out: these are inputs, not results."""
-        lines, seen = [], set()
+        lines, seen, names = [], set(), set()
+        renames = any(_RENAMES.search(line) for line in self.sheet or ())
         for op in self.operations or ():
             entries, part_seen = [], set()
             for field, value in op.exact or op.fields:
@@ -724,6 +726,12 @@ class ReportGuide:
                         or _AUTH.search(field) or _INJECT.search(f"{field} {value}") or _SECRET.search(value)):
                     continue
                 part_seen.add(key)
+                bare = value.strip(" ._-~#*!")
+                if bare != value.strip() and bare in names and not renames:
+                    # An earlier name with a mark on it is the website's stand-in for an action it lacks (a folder is hidden by
+                    # a dot before its name). The app refused that name; its own Hide was found 30 steps later (lespas-40, 2027-01-01).
+                    continue
+                names.add(value.strip())
                 shape = " (one entry, newline inside it)" if "\n" in value or "\r" in value else ""
                 entries.append(f"{_label(field)} {_value(value)}{shape}")
             for value in op.choices:
