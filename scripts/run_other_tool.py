@@ -1,6 +1,6 @@
 """One bug with another published tool, under the conditions of our own runs (docs/other-tools.md).
 
-  run_other_tool.py <rebl|gui-explorer|reasoningbank> <bug> --output-dir results/actions [--recorded <folder>]
+  run_other_tool.py <rebl|gui-explorer|scengen|reasoningbank> <bug> --output-dir results/actions [--recorded <folder>]
 
 Each run starts on a server that is reset and with the app as newly installed. tool-result.json has the outcome by the same bug
 rule as ours, with the steps, seconds and tokens up to it, and apart from them what went before: the sign-in, GUI-explorer's
@@ -21,7 +21,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts"), str(ROOT / "scripts" /
 
 from run_long_journeys import JOURNEY_RESULT, MODEL_LOST, Batch, case_mode, phone_lost, run_folder  # noqa: E402
 
-TOOLS = ("rebl", "gui-explorer", "reasoningbank")
+TOOLS = ("rebl", "gui-explorer", "scengen", "reasoningbank")
 RUN_S = {"explore": 4 * 3600, "test": 3 * 3600}
 ATTEMPTS = 2
 

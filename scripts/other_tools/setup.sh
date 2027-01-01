@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# setup.sh <rebl|gui-explorer|reasoningbank>: the tool's own code at a fixed version, from its authors' page, and a Python of its
-# own. None of it is kept in this repository (ReBL names no licence). The place is $PARITY_TOOL_HOME.
+# setup.sh <rebl|gui-explorer|scengen|reasoningbank>: the tool's own code at a fixed version, from its authors'
+# page, and a Python of its own. None of it is kept in this repository (ReBL names no licence). The place is $PARITY_TOOL_HOME.
 set -euo pipefail
-tool="$1"; home="${PARITY_TOOL_HOME:?the folder for the tool}"
+tool="$1"; home="${PARITY_TOOL_HOME:?the folder for the tool}"; here="$(cd "$(dirname "$0")" && pwd)"
 case "$tool" in
   rebl) url=https://github.com/datareviewtest/ReBL.git commit=8c9ce57ff445261a0c40cecb7bb0fb7c17ea2b13 ;;
   gui-explorer) url=https://github.com/JiuTian-VL/GUI-explorer.git commit=01338e8ccc1c21d9897642ba197c6ac177e90118 ;;
+  scengen) url=https://github.com/TASIRGroup/ScenGen.git commit=17cb3384d12d63a9bd7f0f09ec47d33f570e1fac ;;
   reasoningbank) url=https://github.com/google-research/reasoning-bank.git commit=ed80611788292ea739f1effd31f16c53823b8a0d ;;
   *) echo "unknown tool: $tool"; exit 2 ;;
 esac
@@ -17,6 +18,18 @@ if [ ! -d source ]; then
 fi
 [ "$(git -C source rev-parse HEAD)" = "$commit" ]
 [ "$tool" != reasoningbank ] || exit 0 # only its prompts are used
+if [ "$tool" = scengen ]; then
+  # Its requirements.txt, with two changes: paddlepaddle 2.4.2 is offered no more, 2.6.2 is the oldest 2.x that is (it only runs
+  # the text model, which stays the same); httpx and numpy from the time of the others, which newer ones break.
+  python3 -m venv uv; uv/bin/pip --quiet --disable-pip-version-check install uv
+  uv/bin/uv venv --quiet --python 3.9 venv
+  uv/bin/uv pip install --quiet --python venv/bin/python "openai==1.1.1" "paddlepaddle==2.6.2" "paddleocr==2.7.0.3" \
+    "opencv-python==4.6.0.66" "opencv-contrib-python==4.6.0.66" "httpx<0.28" "numpy<1.24" setuptools "uiautomator2>=3.2.5,<4"
+  ldconfig -p | grep -q libGL.so.1 || sudo apt-get install -yq libgl1 >/dev/null
+  PARITY_TOOL_SOURCE="$home/source" PARITY_SERIAL="" PARITY_PACKAGE="" OPENAI_API_KEY=none \
+    venv/bin/python "$here/scengen_adapter.py" prepare > prepare.txt 2>&1 || { tail -c 3000 prepare.txt; exit 1; }
+  exit 0
+fi
 python3 -m venv venv
 pip="venv/bin/pip --quiet --disable-pip-version-check"
 if [ "$tool" = rebl ]; then

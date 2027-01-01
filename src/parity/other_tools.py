@@ -1,4 +1,4 @@
-"""Another research tool (ReBL, GUI-explorer) in place of our agent, for a fair comparison (docs/other-tools.md).
+"""Another research tool (ReBL, GUI-explorer, ScenGen) in place of our agent, for a fair comparison (docs/other-tools.md).
 
 What our test gives every tool is the same: the server with its data, the app as newly installed, the sign-in facts of the
 config, the bug report. These tools have no way to be told an account, so our agent signs the app in first, with nothing but
@@ -33,7 +33,7 @@ from .loop import MAX_REOPENED, LoopResult, run_steps
 from .models import COMPLETED, CRASHED, POLICY_ERROR, STEP_LIMIT, StepRecord
 from .stopping import DataWatch
 
-TOOLS = ("rebl", "gui-explorer")
+TOOLS = ("rebl", "gui-explorer", "scengen")
 PHASES = ("test", "explore")  # explore: GUI-explorer learns the app first, without the report and without a check for the bug
 SIGN_IN_STEPS = 50
 SETTLE_S = 1.5  # after an action, before the stored data is read

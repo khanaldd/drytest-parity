@@ -227,3 +227,15 @@ def test_every_ready_bug_has_its_recorded_website_run():
     runs = json.loads((ROOT / "scripts" / "other_tools" / "website-runs.json").read_text(encoding="utf-8"))
     assert len(runs) == 99 and all(isinstance(number, int) for number in runs.values())
     assert all((ROOT / "config" / bug).is_dir() for bug in runs)
+
+
+def test_every_tool_is_connected_everywhere():
+    import run_other_tool
+    from parity.other_tools import TOOLS
+
+    workflow = (ROOT / ".github/workflows/bugs.yml").read_text(encoding="utf-8")
+    setup = (ROOT / "scripts/other_tools/setup.sh").read_text(encoding="utf-8")
+    assert set(run_other_tool.TOOLS) == {*TOOLS, "reasoningbank"}
+    for tool in TOOLS:
+        compile((ROOT / f"scripts/other_tools/{tool.replace('-', '_')}_adapter.py").read_text(encoding="utf-8"), tool, "exec")
+        assert f"  {tool}) url=" in setup and f'"{tool}"' in workflow and workflow.count(tool) >= 4

@@ -1,11 +1,12 @@
 # Other published tools under the same conditions
 
-Three tools are run on the same bugs as our own agent, with the same language model:
+Four tools are connected, to be run on the same bugs as our own agent, with the same language model:
 
 | Tool | Paper | Its code |
 |---|---|---|
 | ReBL | ISSTA 2024, 10.1145/3650212.3680341 | github.com/datareviewtest/ReBL at 8c9ce57 |
 | GUI-explorer | ACL 2025, 10.18653/v1/2025.acl-long.282 | github.com/JiuTian-VL/GUI-explorer at 01338e8 |
+| ScenGen | TOSEM 2026, 10.1145/3816025 | github.com/TASIRGroup/ScenGen at 17cb338 |
 | ReasoningBank | ICLR 2026 | github.com/google-research/reasoning-bank at ed80611 |
 
 `scripts/other_tools/setup.sh` fetches the code from its authors. Nothing of it is kept here.
@@ -22,11 +23,11 @@ Three tools are run on the same bugs as our own agent, with the same language mo
 
 ## Who signs in
 
-ReBL and GUI-explorer expect an app that is ready to use. Our agent signs the app in with the config's sign-in text and nothing
+ReBL, GUI-explorer and ScenGen expect an app that is ready to use. Our agent signs the app in with the config's sign-in text and nothing
 else: it is not shown the report. That part is recorded apart (`sign_in`) and counted for no tool. Then our phone helper is
 stopped and the tool works alone: its own prompts, its own reading of the screen, its own actions.
 
-Our own agent and ReasoningBank sign in themselves, and those steps are counted. So compare ReBL and GUI-explorer with our runs
+Our own agent and ReasoningBank sign in themselves, and those steps are counted. So compare ReBL, GUI-explorer and ScenGen with our runs
 **from the end of the sign-in on**.
 
 ## Each tool
@@ -37,6 +38,11 @@ Our own agent and ReasoningBank sign in themselves, and those steps are counted.
   server and the app are reset and it gets the report. The cost of the exploration is recorded apart (`exploration`), like that
   of our website run. Its picture search runs on the processor, which makes it slower than on a graphics card: compare its
   seconds with care.
+- **ScenGen** tests an app by a task in plain words: the bug report is that task, the account facts are its "extra-info". It looks
+  at screenshots only and ends by itself when it takes the task for done or cannot correct itself. It is a testing tool, not one
+  for bug reports: call it *ScenGen, adapted to our setting*. Its published code does not draw the numbers of the controls that
+  its prompts ask the model for; they are switched on. What else is changed stands at the top of `scengen_adapter.py`. Of its
+  libraries, paddlepaddle 2.4.2 is offered no more; 2.6.2 is used, with the same text model.
 - **ReasoningBank** is a memory method for an agent, not a tool for apps. Our agent runs as in "app alone", and the memory items
   are made with its prompts from the same recorded website run that "app with memory" was given
   (`scripts/other_tools/website-runs.json`). Call it *ReasoningBank, adapted to our setting*. The cost of making the items is
@@ -44,4 +50,4 @@ Our own agent and ReasoningBank sign in themselves, and those steps are counted.
 
 ## Run
 
-Actions, workflow *bugs*, mode `rebl`, `gui-explorer` or `reasoningbank`. The outcome is in `tool-result.json` of the artifact.
+Actions, workflow *bugs*, mode `rebl`, `gui-explorer`, `scengen` or `reasoningbank`. The outcome is in `tool-result.json` of the artifact.

@@ -4,7 +4,7 @@
 #   memory  website reference plus APK + memory only, no alone arm (rerun memory misses; queue it behind a chain)
 #           its key is the secret MUSE_GATEWAY_API_KEY)
 # A push to a branch try-<bug>, or try-unchecked, starts the check; one to run-<bug>, or run-ready, the runs.
-#   rebl, gui-explorer, reasoningbank   another published tool instead of our own runs (docs/other-tools.md)
+#   rebl, gui-explorer, scengen, reasoningbank   another published tool instead of our own runs (docs/other-tools.md)
 #   api     one small request to the paid model (llm: claude or api): do the key and the model name work?
 #   muse    can GitHub reach the Muse accounts, and does each one answer? (or a push to muse-check)
 # Tailscale lets only this workflow of the branch try-grocy-758 in. There the first line of the pushed commit's message says
@@ -19,7 +19,7 @@ on:
         default: grocy-758
       mode:
         type: choice
-        options: [check, full, memory, rebl, gui-explorer, reasoningbank, muse, api]
+        options: [check, full, memory, rebl, gui-explorer, scengen, reasoningbank, muse, api]
         default: check
       llm:
         description: "The language model: muse (our Muse server); claude (Anthropic's API, paid, secret ANTHROPIC_API_KEY); api (another service, paid, secret LLM_API_KEY)"
@@ -240,7 +240,7 @@ jobs:
           audience: ${{ vars.TS_AUDIENCE }}
           tags: tag:github-muse
       - name: The other tool
-        if: contains(fromJSON('["rebl","gui-explorer","reasoningbank"]'), needs.plan.outputs.mode)
+        if: contains(fromJSON('["rebl","gui-explorer","scengen","reasoningbank"]'), needs.plan.outputs.mode)
         env:
           GH_TOKEN: ${{ github.token }}
           TOOL: ${{ needs.plan.outputs.mode }}
@@ -286,7 +286,7 @@ jobs:
           unset key API_KEY CLAUDE_KEY MUSE_KEY; export PARITY_MUSE_GATEWAYS
           extra=""; [ "${{ needs.plan.outputs.mode }}" = memory ] && extra="--memory-only"
           case "$MODE" in
-            rebl|gui-explorer) set -- scripts/run_other_tool.py "$MODE" "$BUG" ;;
+            rebl|gui-explorer|scengen) set -- scripts/run_other_tool.py "$MODE" "$BUG" ;;
             reasoningbank) set -- scripts/run_other_tool.py "$MODE" "$BUG" --recorded "$RUNNER_TEMP/recorded" ;;
             *) set -- scripts/run_long_journeys.py "$BUG" --blank $extra ;;
           esac
