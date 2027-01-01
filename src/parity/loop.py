@@ -96,7 +96,8 @@ NOTHING_STORED = ("NOT ACCEPTED yet; this is asked once. The test read the serve
                   "make the record again in the account's. If you have done all that and the application stored nothing, say done again.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
-                   "another control, another screen, or the app's menu. The tool ends the run by itself when the "
+                   "another control, another screen, or the app's menu. If what you miss is a record (a document, an entry, a "
+                   "list), it may not exist yet: make it yourself, then go on. The tool ends the run by itself when the "
                    "task's change has been stored, and also when you go round in circles.")
 
 
@@ -152,6 +153,14 @@ def _emptied(before: Observation, after: Observation) -> str:
         return ""
     return next((old.name for old, new in zip(had, has, strict=True)
                  if old.value.strip() and not new.value.strip() and (new.name.startswith(old.name) or old.name.startswith(new.name))), "")
+
+
+def _clearing(observation: Observation, steps: list[StepRecord]) -> dict[int, str]:
+    """A remark at each control without a name that emptied a field before. Told only once, right after it, both runs typed
+    the address anew and pressed the same X again (paperless-mobile-303, 2027-01-01)."""
+    known = {(s.location, s.target.get("where", "")): s.cleared for s in steps if s.cleared and s.target and not s.target["name"].strip()}
+    return {e.id: f'pressed before: it emptied "{known[observation.location, e.where]}"' for e in observation.elements
+            if not e.name.strip() and (observation.location, e.where) in known}
 
 
 def _unknown_icon(observation: Observation, steps: list[StepRecord]) -> bool:
@@ -603,7 +612,7 @@ def _run_steps(
                                     run_tag)
                        if trail is not None and watch is not None else {})
         notes = merge_notes(runmem.notes(observation) if runmem is not None and run_memory else {},
-                            marks(observation) if marks is not None else {}, trail_notes)
+                            marks(observation) if marks is not None else {}, trail_notes, _clearing(observation, steps))
         if hide is not None:
             notes = {element: hide(note) for element, note in notes.items()}
         shown = _hidden(observation, hide)
@@ -745,7 +754,11 @@ def _run_steps(
                     return LoopResult(STALLED, reason, steps)
             continue
 
-        if action.type == "fail" and guard is not None and guard.warned_at is None:
+        # A warning long ago was about another place: one about the sign-in form let a run give up 14 steps later, at the first
+        # empty list (paperless-mobile-303, 2027-01-01). After one refusal such a run may end.
+        stuck = guard is not None and guard.warned_at is not None and (
+            len(steps) + 1 - guard.warned_at <= 8 or any(s.error == GIVE_UP_REFUSED for s in steps))
+        if action.type == "fail" and guard is not None and not stuck:
             # Giving up is the LLM's guess until the loop guard has seen it go round in circles. Accepted only
             # then (VLAA-GUI: "repetition alone does not establish task infeasibility"; here, without even
             # repetition, nothing does). It costs a step, so the step and stall limits still end such a run.
@@ -925,6 +938,7 @@ def _run_steps(
                                      "over a page, keep to one direction to its end.")
                 elif action.type == "click" and (gone := _emptied(before, new_observation)):
                     step.said = f'the field "{gone}" is empty now'
+                    step.cleared = gone
                     feedback += f' This emptied the field "{gone}": that control clears it, it does not go on.'
                 elif not redrawn and (new := _difference(before, new_observation)):
                     step.said = hide(new) if hide is not None else new

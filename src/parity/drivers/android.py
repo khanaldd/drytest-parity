@@ -1401,7 +1401,10 @@ class AndroidDriver:
                     if action.type == "long_press":
                         self._hold(element, x, y)
                     else:
-                        self._tap(x, y)
+                        if action.type == "click" and self._link:
+                            self._tap_shown(element, x, y)
+                        else:
+                            self._tap(x, y)
                         self._joined = element.bounds if action.type == "click" and element.role in ("button", "clickable") else None
                 # Android's number wheel (a date, a time, a count) shows typed text at once but keeps its old number
                 # until Enter: Fossify Calendar went to December 24 with "30" typed, Grocy saved the old due day after
@@ -1506,7 +1509,25 @@ class AndroidDriver:
         if self._link:
             element, observation = self._where_now(element, observation)
         self._check_input()
-        self._tap(*slider_point(element.bounds, place, self._screen_size()[0]))
+        self._tap_shown(element, *slider_point(element.bounds, place, self._screen_size()[0]))
+
+    def _tap_shown(self, element: Any, x: int, y: int) -> None:
+        """Tap; once more when the control had hidden itself and the tap only brought it back.
+
+        A player hides its controls after a few seconds, while the agent still thinks: nine of ten taps on Findroid's time line
+        did no more than show it again (findroid-406, 2027-01-01)."""
+        hidden = getattr(self, "_gone", False)
+        self._tap(x, y)
+        if not hidden or not self._link:
+            return
+        self._gone = False
+        for _ in range(5):
+            self._sleep(0.15)
+            now = self.peek()
+            if now and any((e.role, e.bounds) == (element.role, element.bounds) for e in now.elements):
+                self._check_input()
+                self._tap(x, y)
+                return
 
     def _where_now(self, element: Any, observation: Observation) -> tuple[Any, Observation]:
         """The control at the place it has at this moment, read again until it stands still.
@@ -1516,11 +1537,17 @@ class AndroidDriver:
         A control that is not found again is tapped where it was, as before."""
         alike = [e.id for e in observation.elements if (e.role, e.name) == (element.role, element.name)]
         nth, last = alike.index(element.id), element.bounds
+        self._gone = False
         found: tuple[Any, Observation] = (element, observation)
         for _ in range(MOVING_READS):
             now = self.peek()
             same = [e for e in now.elements if (e.role, e.name) == (element.role, element.name)] if now else []
             if now is None or len(same) != len(alike) or same[nth].bounds is None:
+                if now and now.elements and not any(e.bounds == element.bounds and e.role == element.role for e in now.elements):
+                    self._sleep(0.1)  # read twice: a screen that is just being drawn may lack a control for a moment
+                    again = self.peek()
+                    self._gone = bool(again and again.elements and again.location == observation.location and not any(
+                        e.bounds == element.bounds and e.role == element.role for e in again.elements))
                 return found
             found = same[nth], now
             if same[nth].bounds == last:
@@ -1733,13 +1760,21 @@ class AndroidDriver:
         """Type only what is new, when a text begins with what the field already holds.
 
         Putting in the whole text anew turns what is more than letters into letters: a mention in a chat became plain text, and
-        the run counted as having met the bug that does just that (nextcloud-talk-5420, 2026-12-31). False: the field is to be
-        filled in the usual way."""
-        if element.role != "textbox" or len(element.value.strip()) < 3 or not text.startswith(element.value.strip()):
+        the run counted as having met the bug that does just that (nextcloud-talk-5420, 2026-12-31). A text that begins with a
+        space goes on behind what is there. False: the field is to be filled in the usual way."""
+        shown, behind = element.value.strip(), text[:1] == " " and bool(text.strip())
+        if element.role != "textbox" or not shown or not (behind or (len(shown) >= 3 and text.startswith(shown))):
             return False
         held, target, other = self._locate(element)
-        if not held or target is None or not target.focused or other or text == held or not text.startswith(held):
+        if not held or not held.strip() or "•" in held or target is None or not target.focused or other or text == held:
             return False
+        if behind:
+            text = held + (text.lstrip(" ") if held.endswith(" ") else text)
+        elif not text.startswith(held):
+            # A space too many at the end of what it holds: "Mira Holm  " for "Mira Holm hello".
+            if not text.startswith(held.rstrip() + " "):
+                return False
+            text = held + text[len(held.rstrip()):].lstrip(" ")
         self._check_input()
         self._adb.shell(f"input keycombination {KEY_CTRL_LEFT} 123", check=False)  # to the end of the text
         try:

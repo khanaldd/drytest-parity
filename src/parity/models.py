@@ -276,6 +276,7 @@ class StepRecord:
     # saving steps become the parts of the exact memory (guide.py).
     stored: dict[str, int | None] | None = None
     said: str = ""  # what the application itself answered (a message shown for a moment, a new line on the same screen)
+    cleared: str = ""  # the field that this tap emptied
     # Who chose the step: "llm", or "memory" when the test performed it from a trail of an earlier run (trail.py),
     # without asking the LLM.
     source: str = "llm"

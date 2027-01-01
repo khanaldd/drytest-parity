@@ -516,8 +516,10 @@ def parse_hierarchy(xml_text: str, app_package: str, location: str = "") -> Obse
                 actionable = True
                 role = "option" if row else _role(node)
                 name, value = _name_and_value(node, role)
-                if not name and role in _BOXES:
-                    words = _cut(_line_beside(node, box, parents), _MAX_NAME)
+                # Findroid's "Offline Mode" was the switch "switchWidget", its name in the code (findroid-406, 2027-01-01).
+                coded = role in _BOXES and bool(name) and not _own_label(node) and not _descendant_labels(node)
+                if (not name or coded) and role in _BOXES:
+                    words = _cut(_line_beside(node, box, parents), _MAX_NAME) or name
                     if not any(e.name == words and e.role in _BOXES and e.bounds != box for e in elements):
                         name = words  # a second one with the same words keeps its place as its only mark
                 # Two nodes with the same role, label and rectangle are one control to the user and to a tap (a

@@ -33,7 +33,7 @@ when: every condition holds on the data read after the step:
   {"probe": P, "values": KEY, "test": TEST, "more_than_at_gate": true}
       the values of KEY over all entries (a list key such as "bills.*.comment" counts each of its values) that pass
       TEST are more than when `after` was completed (without more_than_at_gate: there is at least one)
-  {"probe": P, "not_grown": true}        the probe lists no more entries than before the step that completed `after`
+  {"probe": P, "not_grown": true}        the probe lists no more entries than before the step that last completed `after`
 hold_s: the data must go on showing the bug for this long, for a rule on something that is missing: the client may still be
 sending it (Fossify #1019: an event needs about 80 s, and one run was counted 5 s after the save, 2026-12-31).
 or: a list of further complete rules ({"after", "when", ...}), for a bug that the report's steps reach in another order.
@@ -396,7 +396,13 @@ class BugWatch:
         return any(self._shows(rule, steps, state) for rule in (self.signature, *self.signature.others))
 
     def _shows(self, signature: LiveSignature, steps: list[Any], state: dict[str, Any]) -> bool:
-        gate = gate_step(replace(signature, others=()), steps)
+        alone = replace(signature, others=())
+        gate = gate_step(alone, steps)
+        if gate and any(cond.get("not_grown") for cond in signature.when):
+            # The step that failed may be a later one: ownCloud's first "Keep both" was for another file and worked, the second
+            # was the reported one (owncloud-4222, 2027-01-01).
+            while (later := gate_step(alone, [s for s in steps if _view(s)["index"] > gate])):
+                gate = later
         if gate is None or any(_step_matches(rule, step) for rule in signature.never for step in map(_view, steps)):
             return False
         gate_state = self._gate_state(gate)

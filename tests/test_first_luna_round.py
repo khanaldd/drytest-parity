@@ -250,3 +250,103 @@ def test_a_picked_product_beside_a_task_line_still_shows_the_invoice_ninja_bug()
     assert shows("Tasks (1) Tab 2 of 2", "Add Items", "Products Tab 1 of 3", "Consultation $100.00", "Add", "Save")
     assert not shows("Tasks Tab 2 of 2", "Add Items", "Dismiss", "Add Line", "Add", "Save")
     assert not shows("Tasks Tab 2 of 2", "Add Items", "Dismiss", "Products Tab 1 of 2", "Add Items", "Add", "Save")
+
+
+def test_a_switch_is_called_by_the_words_of_its_line_not_by_its_name_in_the_code():
+    """Findroid's "Offline Mode" was the switch "switchWidget", and the bug's rule never saw it (findroid-406, 2027-01-01)."""
+    row = node("android.widget.LinearLayout", "[0,300][1080,450]", clickable=True, children=
+               node("android.widget.TextView", "[60,340][600,410]", text="Offline Mode")
+               + node("android.widget.Switch", "[900,330][1040,420]", checkable=True, clickable=True,
+                      rid="dev.app:id/switchWidget"))
+    names = [e.name for e in parse_hierarchy(hierarchy(row), "dev.app").elements if e.role == "switch"]
+    assert names == ["Offline Mode"]
+
+
+def test_a_later_keep_both_that_stores_nothing_shows_the_owncloud_bug():
+    from pathlib import Path
+
+    from parity import bugsign
+
+    rule = bugsign.load_live(Path(__file__).resolve().parents[1], "owncloud-4222")
+
+    def files(*names):
+        return {"copies": {"status": 200, "data": [{"name": n} for n in names]}}
+
+    def keep(n):
+        return {"index": n, "action": {"type": "click"}, "target": {"name": "KEEP BOTH"}}
+
+    watch = bugsign.BugWatch(rule, files(), settle_s=0)
+    assert watch.after_step([keep(1)], files("Example (1).odt")) is None  # another file: the copy was stored
+    assert watch.after_step([keep(1), keep(2)], files("Example (1).odt"))  # the reported one: none came
+
+
+@pytest.mark.parametrize("held,text,result", [
+    ("Mira Holm", " Hello", "Mira Holm Hello"), ("Mira Holm ", " Hello", "Mira Holm Hello"),
+    ("Mira Holm  ", "Mira Holm hello", "Mira Holm  hello"), ("Mira Holm", "Hello", None)])
+def test_a_text_with_a_space_before_it_goes_on_behind_a_mention(held, text, result):
+    """"type" took the mention away each time, so the report's steps could not be done (nextcloud-talk-5420, 2027-01-01)."""
+    from types import SimpleNamespace
+    driver = driver_with(FakeAdb(dumps=[sign_in()]))
+    field, typed = SimpleNamespace(role="textbox", value=held.strip(), focused=True), []
+    driver._check_input = driver._sleep = lambda *_: None
+    driver._adb.shell = lambda *_, **__: ""
+    driver._replace_text = lambda count, words, element: typed.append(words)
+    driver._locate = lambda _: (held + "".join(typed), field, None)
+    assert driver._type_on(field, text) is (result is not None)
+    assert held + "".join(typed) == (result or held)
+
+
+@pytest.mark.parametrize("hides,taps", [(True, 2), (False, 1)])
+def test_a_control_that_had_hidden_itself_is_tapped_again_when_it_is_back(hides, taps):
+    """A player hides its time line while the agent thinks; the tap only brought it back (findroid-406, 2027-01-01)."""
+    line = UiElement(id=0, role="slider", name="00:07", actions=("select",), bounds=(0, 2000, 1080, 2060))
+    shown = Observation(platform="android", location="a", title="t", text="", elements=(line,))
+    bare = Observation(platform="android", location="a", title="t", text="", elements=(
+        UiElement(id=0, role="clickable", name="Show player controls", actions=("click",), bounds=(0, 0, 1080, 2400)),))
+    driver, sent = driver_with(FakeAdb(dumps=[sign_in()])), []
+    driver._link = object()
+    driver._check_input = driver._sleep = lambda *_: None
+    driver._screen_size = lambda: (1080, 2400)
+    driver._tap = lambda x, y: sent.append((x, y))
+    driver.peek = lambda: shown if sent or not hides else bare
+    driver._slide(Action("select", "to the end", element=0, text="100%"), shown)
+    driver._link = None
+    assert len(sent) == taps
+
+
+def test_a_control_that_emptied_a_field_keeps_that_remark():
+    x = UiElement(id=3, role="button", name="", actions=("click",), where="no label; top right")
+    seen = Observation(platform="android", location="a", title="t", text="", elements=(x,))
+    used = StepRecord(index=1, intent="", action={"type": "click"}, target={"role": "button", "name": "", "where": x.where}, location="a")
+    assert loop._clearing(seen, [used]) == {}
+    used.cleared = "Server Address"
+    assert "Server Address" in loop._clearing(seen, [used])[3]
+    assert loop._clearing(Observation(platform="android", location="b", title="t", text="", elements=(x,)), [used]) == {}
+
+
+def test_a_new_tab_that_shows_nothing_is_left_for_the_tab_before():
+    """Paperless's preview of a PDF; the next scroll waited an hour (paperless-mobile-303, 2027-01-01)."""
+    from types import SimpleNamespace
+
+    from parity.drivers.web import WebDriver
+    driver = WebDriver("http://127.0.0.1:1")
+    first, tab = (SimpleNamespace(is_closed=lambda: False, on=lambda *_: None) for _ in range(2))
+    driver._watch = lambda page: None
+    driver._page = first
+    assert not driver._left_dead_tab()
+    driver._on_new_page(tab)
+    assert driver._page is tab and driver._left_dead_tab() and driver._page is first
+    assert "cannot show" in driver._dialogs[-1] and not driver._left_dead_tab()
+
+
+def test_a_second_try_begins_on_a_clean_server(tmp_path):
+    from test_long_journey_scripts import batch
+    runner, order = batch.Batch(tmp_path, tmp_path / "batch.log"), []
+    outputs = iter(["broken", "RESULT"])
+    runner.command = lambda args, timeout_s: (order.append("run"), (0, next(outputs)))[1]
+    runner.stage("x", ["./web.sh", "x"], 10, lambda out: "RESULT" in out, clean=lambda: order.append("reset") or "")
+    assert order == ["run", "reset", "run"]
+    order.clear()
+    runner.command = lambda args, timeout_s: (order.append("run"), (0, "broken"))[1]
+    runner.stage("x", ["./web.sh", "x"], 10, lambda out: False, clean=lambda: "the server could not be reset")
+    assert order == ["run"]

@@ -39,7 +39,7 @@ first. It presses the key on whatever is focused and takes no element.
 - To swipe one row of a list to the left or right (to mark it, archive it or remove it), use "scroll" with that \
 direction and put the words the row begins with into "text": the finger then pushes this row to that side. Without \
 "text" the swipe goes over the middle of the screen and turns a page.
-- "type" replaces the whole content of a text field. To add to what a field holds, begin the text with exactly what it holds: only the rest is then typed. Set submit to true only when \
+- "type" replaces the whole content of a text field. To add to what a field holds, begin the text with exactly what it holds, or with a space: only the rest is then typed, behind it. Set submit to true only when \
 pressing Enter is the right way to confirm, for example in a search box or in a field that turns each entry into an \
 item of its own (guests, tags): typing and Enter are then one step, not two.
 - If the last step failed, had no visible effect, or the LAST RESULT says REFUSED or NOT ACCEPTED, that step \

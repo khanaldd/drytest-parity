@@ -813,8 +813,8 @@ def _parse_service(data: dict[str, Any], where: str) -> ServiceConfig:
     )
     if not 0 <= limits.settle_s <= 120:
         raise ConfigError(f"{w}: settle_s must be between 0 and 120")
-    if not 0 <= limits.bug_wait_s <= 600:
-        raise ConfigError(f"{w}: bug_wait_s must be between 0 and 600")
+    if not 0 <= limits.bug_wait_s <= 900:
+        raise ConfigError(f"{w}: bug_wait_s must be between 0 and 900")
     if not 2 <= limits.max_repeats <= 20:
         raise ConfigError(f"{w}: max_repeats must be between 2 and 20")
     if limits.max_steps < 1 or limits.max_stall < 1 or limits.decision_retries < 0:
