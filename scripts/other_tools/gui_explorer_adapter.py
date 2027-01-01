@@ -107,6 +107,9 @@ def explore():
         return without_pictures(run(self, task, max_rounds=min(max_rounds, limit - taken), **more))
 
     agent_code.GUI_explorer.run = run_capped
+    # It begins without knowledge, and its server would load what is mined only when it is started again: every search of the
+    # exploration finds nothing. Said at once here, instead of after a minute of the processor for each screen.
+    agent_code.retrieval_batch_api = lambda queries, **_: [[] for _ in queries]
     with open("exploration_and_mining.py", encoding="utf-8") as file:
         code = file.read()
     for old, new in (("    auto_exploration(\n        package_name=args", "    until_the_limit(auto_exploration)(\n        package_name=args"),
