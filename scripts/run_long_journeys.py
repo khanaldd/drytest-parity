@@ -59,6 +59,7 @@ PHONE_LOST = re.compile(r"why: the target run failed: (?:adb (?:timed out|\S.* f
 # it had changed the server's data (DATA_CHANGED in orchestrator.py), which cannot be tried again without a reset.
 PHONE_ENDED = re.compile(r"journey ended: env_error \((?:adb (?:timed out|\S.* failed)|no Android device|could not (?:dump|read) the Android UI"
                          r"|the Android device did not finish booting|the first try had already changed the server's data)")
+WEBSITE_RUN_S = 2400  # the longest of 99 took 15 minutes; one whose browser hung held its bug up for an hour (2027-01-01)
 SERVER_ATTEMPTS = 3  # a server that did not start is started again from nothing: some fetch an add-on from the internet as they
 SERVER_PAUSE_S = 90  # are set up, and GitHub was out of reach for a minute (etar-2019, 2026-12-24)
 STAGE_ATTEMPTS = 2  # a stage without any result is run once more (2026-12-06: emulator hangs, adb timeouts)
@@ -531,12 +532,17 @@ class Batch:
             log.write(output + f"\n######## exit {code}\n")
         return code, output
 
-    def stage(self, label: str, args: list[str], timeout_s: int, gave_result, attempts: int = STAGE_ATTEMPTS
-              ) -> tuple[int, str]:
+    def stage(self, label: str, args: list[str], timeout_s: int, gave_result, attempts: int = STAGE_ATTEMPTS,
+              clean=lambda: "") -> tuple[int, str]:
         """Run one stage; a stage that ends without a result (an adb timeout, a crash of the tool, a sign-in that
         stalled) is run again, up to `attempts` times in all. A run that ends with a verdict, whatever it is, is
-        kept: retrying it until it suits would bias the results."""
+        kept: retrying it until it suits would bias the results. `clean` resets the server before such a second try: one website
+        run began with the document that the broken one had uploaded, and told the app it had always been there
+        (paperless-mobile-303, 2027-01-01)."""
         for attempt in range(1, attempts + 1):
+            if attempt > 1 and (problem := clean()):
+                self.say(f"{label}: no second try, {problem}")
+                break
             self.say(label + (f" (attempt {attempt} of {attempts}, the last one gave no result)" if attempt > 1 else ""))
             code, output = self.command(args, timeout_s)
             if gave_result(output):
@@ -666,9 +672,10 @@ class Batch:
                         return row_of(slug, None, problem, repeat)
                 if key == "memory":
                     command = [*command, "--reference-run", runs["website"]]
-                code, output = self.stage(f"{label}: {key}", command, 3600 if key == "website" else 5400,
+                code, output = self.stage(f"{label}: {key}", command, WEBSITE_RUN_S if key == "website" else 5400,
                                           lambda out: REPORT_MUSE_ISOLATION_FAILED in out
-                                          or (run_folder(out) and JOURNEY_RESULT.search(out)))
+                                          or (run_folder(out) and JOURNEY_RESULT.search(out)),
+                                          clean=lambda: self.server(slug, reset=True) if self.blank else "")
                 for _ in range(REROUTES if gateways else 1):
                     if not MODEL_LOST.search(output):
                         break
@@ -681,7 +688,7 @@ class Batch:
                         self.take_account(gateways, used, slug, repeat, f"{label}: {key}")
                     if self.blank and (problem := self.server(slug, reset=True)):
                         return row_of(slug, None, problem, repeat)
-                    code, output = self.stage(f"{label}: {key} again", command, 3600 if key == "website" else 5400,
+                    code, output = self.stage(f"{label}: {key} again", command, WEBSITE_RUN_S if key == "website" else 5400,
                                               lambda _: True, attempts=1)
                 if MODEL_LOST.search(output) and REPORT_MUSE_ISOLATION_FAILED not in output:
                     # Never the arm's result: 28 of 95 bugs got a run of 0 to 23 steps this way (2026-12-29).
@@ -713,7 +720,7 @@ class Batch:
                     self.say(f"{label}: the website run did not finish the report ({run}). Once more on a clean server")
                     if self.blank and (problem := self.server(slug, reset=True)):
                         return row_of(slug, None, problem, repeat)
-                    code, output = self.stage(f"{label}: website again", command, 3600, lambda _: True, attempts=1)
+                    code, output = self.stage(f"{label}: website again", command, WEBSITE_RUN_S, lambda _: True, attempts=1)
                     if REPORT_MUSE_ISOLATION_FAILED in output:
                         return row_of(slug, None, f"{key}: {REPORT_MUSE_ISOLATION_FAILED}", repeat)
                     second, said = run_folder(output), {run: first_said, run_folder(output): output}

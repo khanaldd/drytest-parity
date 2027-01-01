@@ -12,7 +12,7 @@ with Path("/fixtures/Library.xml").open("rb") as source:
     library = plistlib.load(source)
 playlist = library["Playlists"][0]
 titles = [library["Tracks"][str(item["Track ID"])]["Name"] for item in playlist["Playlist Items"]]
-shuffled = [titles[index] for index in (2, 0, 5, 1, 4, 3)]
+shuffled = [titles[index] for index in (0, 1, 3, 5)]  # as an earlier sync left it: two songs were not found then (the report)
 auth = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()
 
 

@@ -191,7 +191,11 @@ def _name_and_value(node: ET.Element, role: str) -> tuple[str, str]:
     if _is_read_only_field(node) and _clean(node.get("hint")):
         return _cut(_clean(node.get("hint")), _MAX_NAME), _cut(_clean(node.get("text")), _MAX_VALUE)
     name = _own_label(node) or _descendant_labels(node) or _resource_tail(node)
-    return _cut(name, _MAX_NAME), ""
+    # A control that only says what it is ("Dropdown menu") and shows what was chosen as a text inside: DHIS2's partner looked
+    # the same before and after it was picked, and the agents picked it again and again (dhis2-58142, 2026-12-31).
+    inner = _descendant_labels(node) if name and not _clean(node.get("text")) and _clean(node.get("content-desc")) else ""
+    shown = inner if inner and len(inner) <= 60 and inner.casefold() not in name.casefold() else ""
+    return _cut(name, _MAX_NAME), shown
 
 
 def _line_beside(node: ET.Element, box: tuple[int, int, int, int], parents: dict[ET.Element, ET.Element]) -> str:
@@ -342,6 +346,18 @@ def _text_beside(box: tuple[int, int, int, int], texts: list[tuple[str, tuple[in
     return "; ".join(parts)
 
 
+def _on_the_line_of(element: UiElement, elements: list[UiElement], texts: list[tuple[str, tuple[int, int, int, int]]]) -> str:
+    """The words nearest to a small control without a name on its own line: the icon beside "Add to meal plan" picks its day,
+    the one beside a project's name opens its members (kitchenowl-759, moneybuster-75, 2026-12-31)."""
+    x1, y1, x2, y2 = element.bounds  # type: ignore[misc]
+    middle = (y1 + y2) / 2
+    near = []
+    for words, box in [*texts, *((e.name, e.bounds) for e in elements if e.name and e.bounds and e.id != element.id)]:
+        if box[1] <= middle <= box[3] and box[3] - box[1] <= 3 * (y2 - y1) and (box[2] <= x1 + 2 or box[0] >= x2 - 2):
+            near.append((min(abs(x1 - box[2]), abs(box[0] - x2)), words))
+    return min(near)[1] if near else ""
+
+
 def _told_apart(elements: list[UiElement], main: set[int], texts: list[tuple[str, tuple[int, int, int, int]]],
                 screen: tuple[int, int, int, int] | None) -> list[UiElement]:
     """The elements, with a remark for each one whose name does not say which one it is.
@@ -360,6 +376,10 @@ def _told_apart(elements: list[UiElement], main: set[int], texts: list[tuple[str
                 remark = _text_beside(e.bounds, texts, controls, screen)
             if not remark and twin:
                 remark = _place(e.bounds, screen)
+        if e.bounds and not e.name and e.role in ("button", "clickable", "checkbox", "switch", "radio"):
+            line = _on_the_line_of(e, elements, texts)
+            if line:
+                remark = f'{e.where or "no label"}; on the line of "{_cut(line, 50)}"'
         if e.bounds and e.id in main:
             remark = "; ".join(x for x in ("" if e.name else "no label", "this screen's main button", _place(e.bounds, screen)) if x)
         told.append(replace(e, where=remark) if remark else e)
@@ -374,7 +394,8 @@ def _hidden_controls(tree: ET.Element, screen: tuple[int, int, int, int] | None)
 
     What is drawn later is known only where Android gives the two branches a different drawing-order. Flutter and
     Compose give 0 to every node: nothing is hidden there. A cover is a control, or a bar: a strip over the whole
-    width, at most a fifth of the screen high, that holds at least two controls.
+    width, at most a fifth of the screen high, that holds at least two controls,
+    or one at the bottom edge (Grocy's bar with only the menu hid "Master data": 7 taps in vain, grocy-596, 2026-12-31).
     """
     if screen is None:
         return set()
@@ -397,7 +418,8 @@ def _hidden_controls(tree: ET.Element, screen: tuple[int, int, int, int] | None)
         covers = [box for _, _, found in branches for box in found]
         box = _bounds(node) if node.tag == "node" else None
         if box is not None and node.get("package", "") not in _IGNORED_PACKAGES:
-            bar = (box[2] - box[0] >= 0.95 * width and box[3] - box[1] <= height / 5 and len(controls) >= 2)
+            bar = (box[2] - box[0] >= 0.95 * width and box[3] - box[1] <= height / 5
+                   and len(controls) >= (1 if box[3] >= screen[3] - height * 0.07 else 2))
             if _is_actionable(node):
                 controls = [*controls, (node, box)]
                 # A long-press or a disabled control does not take a tap for sure.
@@ -494,8 +516,10 @@ def parse_hierarchy(xml_text: str, app_package: str, location: str = "") -> Obse
                 actionable = True
                 role = "option" if row else _role(node)
                 name, value = _name_and_value(node, role)
-                if not name and role in _BOXES:
-                    words = _cut(_line_beside(node, box, parents), _MAX_NAME)
+                # Findroid's "Offline Mode" was the switch "switchWidget", its name in the code (findroid-406, 2027-01-01).
+                coded = role in _BOXES and bool(name) and not _own_label(node) and not _descendant_labels(node)
+                if (not name or coded) and role in _BOXES:
+                    words = _cut(_line_beside(node, box, parents), _MAX_NAME) or name
                     if not any(e.name == words and e.role in _BOXES and e.bounds != box for e in elements):
                         name = words  # a second one with the same words keeps its place as its only mark
                 # Two nodes with the same role, label and rectangle are one control to the user and to a tap (a
@@ -523,6 +547,7 @@ def parse_hierarchy(xml_text: str, app_package: str, location: str = "") -> Obse
                         focused=_flag(node, "focused"),
                         autocomplete=node.get("class", "").endswith("AutoCompleteTextView"),
                         several=node.get("class", "").endswith("MultiAutoCompleteTextView"),
+                        hold=role == "clickable" and bool(name) and _flag(node, "long-clickable"),
                     )
                 )
             elif not inside_actionable:
@@ -532,6 +557,8 @@ def parse_hierarchy(xml_text: str, app_package: str, location: str = "") -> Obse
                 if label and label not in texts:
                     texts.append(label)
         rows = _is_adapter_list(node) and _flag(node, "enabled")
+        if actionable and screen is not None and box is not None and (box[3] - box[1]) > (screen[3] - screen[1]) / 2:
+            actionable = False  # the page itself, not a control of it: its texts are still shown (wger-1149, 2026-12-31)
         for child in node:
             walk(child, inside_actionable or actionable, rows)
 
@@ -631,7 +658,7 @@ def with_beyond(observation: Observation, lines: str) -> Observation:
     scroll = observation.scroll
     if not scroll and (upright := [a for a in areas if not re.search(r"Horizontal|ViewPager", a[2])]):
         # The largest area that goes up and down. One that names neither way is left out: not every app reports them.
-        scroll = {"f": "there is more below", "b": "this is the end, there is nothing more below",
+        scroll = {"f": "there is more below", "b": "the app says that there is nothing more below (a reader or a feed can still go on)",
                   "fb": "there is more above and below"}.get(max(upright)[1], "")
     if len(elements) == len(observation.elements) and not texts and scroll == observation.scroll:
         return observation

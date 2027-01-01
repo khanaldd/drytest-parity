@@ -574,6 +574,7 @@ class WebDriver:
         self._browser: Any = None
         self._context: Any = None
         self._page: Any = None
+        self._before: Any = None  # the tab from which the one shown now was opened
         self._dialogs: list[str] = []
         self._console: list[str] = []  # browser console, page errors and failed requests: app-log.txt
         self._browser_version = ""
@@ -688,7 +689,18 @@ class WebDriver:
     def _on_new_page(self, page: Any) -> None:
         # A link opened a new tab: follow it, as a user would.
         self._watch(page)
-        self._page = page
+        self._before, self._page = self._page, page
+
+    def _left_dead_tab(self) -> bool:
+        """Go back to the tab before, when the new one shows nothing and does not answer: a document (PDF) this browser cannot
+        show. Paperless's preview did so; the next scroll waited an hour, until the whole run was stopped, and the memory of
+        the run after it was wrong (paperless-mobile-303, 2027-01-01)."""
+        before = self._before
+        if before is None or before is self._page or before.is_closed():
+            return False
+        self._before, self._page = None, before
+        self._dialogs.append("The link opened a document in a new tab that this browser cannot show. You are back on the page before it.")
+        return True
 
     def _settle(self) -> None:
         """Wait until the page has loaded and its content has stopped changing."""
@@ -745,7 +757,8 @@ class WebDriver:
                 try:
                     observation = replace(observation, picture=picture_signature_png(self._page.screenshot()))
                 except self._pw_error:
-                    pass
+                    if self._left_dead_tab():
+                        return self.observe()
             return observation
         raise EnvError(f"could not read the page: {_first_line(last_error)}")
 
@@ -1026,6 +1039,10 @@ class WebDriver:
             self._page.evaluate(_OVERLAY_CLEAR_JS, _OVERLAY_ID)
         except self._pw_error:
             pass  # navigation in progress: the overlay went with the old page
+
+    def picture_allowed(self) -> bool:
+        """The browser shows the test's own server and nothing else (picture.py)."""
+        return self._page is not None
 
     def screenshot(self, path: Path) -> None:
         if self._page is not None:

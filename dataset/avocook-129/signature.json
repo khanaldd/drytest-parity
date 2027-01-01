@@ -32,6 +32,42 @@
     ]
    }
   ],
-  "note": "the second ingredient and then the text after the new line were typed, the recipe was saved, and the server holds it without the second ingredient (the report: everything that has been changed in the mean time is lost)"
+  "note": "the second ingredient and then the text after the new line were typed, the recipe was saved, and the server holds it without the second ingredient (the report: everything that has been changed in the mean time is lost)",
+  "or": [
+   {
+    "after": [
+     {
+      "type_into": "step",
+      "text": "ten minutes"
+     },
+     {
+      "click": "save"
+     }
+    ],
+    "hold_s": 10,
+    "when": [
+     {
+      "probe": "recipes",
+      "item": [
+       {
+        "field": "name",
+        "op": "contains",
+        "value": "Onion soup"
+       },
+       {
+        "field": "recipeInstructions",
+        "op": "not_empty"
+       },
+       {
+        "field": "recipeInstructions",
+        "op": "not_contains",
+        "value": "ten minutes"
+       }
+      ]
+     }
+    ],
+    "note": "the text after the new line was typed into the step, the recipe was saved, and the server holds the step without it (the report: everything that has been changed in the mean time is lost)"
+   }
+  ]
  }
 }

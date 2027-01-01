@@ -87,6 +87,7 @@ class UiElement:
     # Top and bottom of a website control on its page (an Android control has `bounds`). Not shown, not in the signature.
     band: tuple[int, int] | None = None
     # A part of a text that can be tapped on its own (android_parse.with_text_parts). Not shown, not in the signature.
+    hold: bool = False  # Android says that it can be pressed and held
     in_text: bool = False
     # Part of a scrolling area of this screen, but outside what is shown of it: the way to scroll to it (down, up, right,
     # left). It has no bounds; the Android driver brings it into view before it acts on it.
@@ -115,6 +116,8 @@ class UiElement:
             parts.append("(takes a text)")
         if not self.enabled:
             parts.append("(disabled)")
+        if self.hold:
+            parts.append("(can be held)")
         if self.several:
             parts.append("(takes several entries: typing adds to them, an empty text clears them)")
         return " ".join(parts)
@@ -272,6 +275,8 @@ class StepRecord:
     # number of entries, or None when it changed otherwise ({} = nothing; None = not read). The website run's
     # saving steps become the parts of the exact memory (guide.py).
     stored: dict[str, int | None] | None = None
+    said: str = ""  # what the application itself answered (a message shown for a moment, a new line on the same screen)
+    cleared: str = ""  # the field that this tap emptied
     # Who chose the step: "llm", or "memory" when the test performed it from a trail of an earlier run (trail.py),
     # without asking the LLM.
     source: str = "llm"

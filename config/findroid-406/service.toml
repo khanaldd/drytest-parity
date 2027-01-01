@@ -26,7 +26,10 @@ headless = true
 
 [android]
 package = "dev.jdtech.jellyfin"
-host = "10.0.2.2:16130"
+# The film comes through Android's own download program, and Android 17 keeps that from 10.0.2.2: it never arrived in any run
+# until 2027-01-01. The phone's own address, led on to this computer, is not closed to it.
+host = "127.0.0.1:16130"
+reverse_ports = [16130]
 reset = "none"
 avd = "Big_Phone"
 apk = "%LOCALAPPDATA%/parity/apk/bugs/dev.jdtech.jellyfin/findroid-v0.12.0-libre-x86_64.apk"
@@ -47,7 +50,7 @@ max_steps = 100
 max_stall = 8
 max_repeats = 3
 decision_retries = 2
-bug_wait_s = 600  # report mode: the server ends the playback that the app left open, and stores its place, some minutes after the sync
+bug_wait_s = 720  # report mode: the server ends the playback that the app left open, and stores its place, some minutes after the sync
 
 [probes.films]
 # The one user, and with him what the server keeps about the one film: watched or not, and the place to go on from (in units of

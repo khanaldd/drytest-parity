@@ -257,7 +257,7 @@ jobs:
           PARITY_MUSE_GATEWAYS=""
           case "$LLM" in # one key only is ever sent, and to one service
             claude) export PARITY_LLM_PROVIDER=claude PARITY_LLM_MODEL="${MODEL:-claude-haiku-5-5}" ANTHROPIC_API_KEY="$CLAUDE_KEY" PARITY_LLM_EFFORT="${REASONING:-medium}"; key="$CLAUDE_KEY" name=ANTHROPIC_API_KEY ;;
-            api) export PARITY_LLM_PROVIDER=compatible PARITY_LLM_MODEL="${MODEL:-anthropic/claude-haiku-5.5}" PARITY_LLM_BASE_URL="$API_URL" PARITY_LLM_API_KEY="$API_KEY" PARITY_LLM_REASONING="$REASONING"; key="$API_KEY" name=LLM_API_KEY ;;
+            api) export PARITY_LLM_PROVIDER=compatible PARITY_LLM_MODEL="${MODEL:-anthropic/claude-haiku-5.5}" PARITY_LLM_BASE_URL="$API_URL" PARITY_LLM_API_KEY="$API_KEY" PARITY_LLM_REASONING="$REASONING" PARITY_PICTURE=1; key="$API_KEY" name=LLM_API_KEY ;;
             *) # Muse: the bugs share all accounts, and each run reserves one (/hold of the harness)
               for port in $MUSE_PORTS; do PARITY_MUSE_GATEWAYS+="http://$MUSE_HOST:$port/v1 "; done
               # each request in a new Muse chat: it carries all that Muse needs

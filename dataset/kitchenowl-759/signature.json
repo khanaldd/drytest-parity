@@ -1,0 +1,23 @@
+{
+ "live": {
+  "after": [],
+  "when": [
+   {
+    "probe": "planner",
+    "item": [
+     {
+      "field": "cooking_date",
+      "op": ">",
+      "value": 0
+     },
+     {
+      "field": "cooking_date",
+      "op": "days_from_today",
+      "value": 1
+     }
+    ]
+   }
+  ],
+  "note": "the recipe was planned for the day 2 days from today, as the sign-in text asks, and the server holds the day before it (the report: added a day earlier than the one selected)"
+ }
+}

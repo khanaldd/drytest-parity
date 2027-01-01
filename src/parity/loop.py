@@ -34,11 +34,12 @@ from .models import (
     Observation,
     StepRecord,
 )
+from .picture import taker as picture_taker
 from .policy import DecisionContext, Policy, validate_action
 from .models import Action
 from .runmemory import RunMemory, controls_of, find_control, merge_notes, screen_key
 from .secretvalues import MARKER
-from .tarpit import LoopGuard
+from .tarpit import LoopGuard, place_of, same_place
 from .stopping import DataWatch, website_change
 from .trail import MAX_AUTOPILOT_STREAK, Edge, TrailSession, resolve_control, resolve_text
 
@@ -47,6 +48,7 @@ from .trail import MAX_AUTOPILOT_STREAK, Edge, TrailSession, resolve_control, re
 # agent's actions repeated earlier ones when only the prompt forbade it). On 2026-12-07 qBitController's agent typed
 # the share ratio and saved it five times, because the app did not keep it (the bug).
 MAX_SAME_ENTRY = 2
+MAX_SAME_ENTRY_UNSAVED = 5  # while nothing has been stored since the first of them: then it is no second save
 
 def value_given(text: str, sources: list[str]) -> bool:
     """Whether a typed text is given to the agent: empty, a hidden-value marker such as <<password>>, or written
@@ -81,17 +83,21 @@ REPORT_CHECK = ("NOT ACCEPTED yet; this is asked once in every run. Read the rep
                 "problem come? If you have not done that very action yet, by the control, tab, list, setting and order "
                 "the report names, do it now, also if you reached the same end another way. If something you entered has not been saved yet, save it "
                 "now. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
-                "and do not repair it. If all that is so, say done again.")
+                "and do not repair it. If the reported problem has not "
+                "shown although you did all this, and the application has a second way to the same function (another menu, its settings), "
+                "do it that way too. If all that is so, say done again.")
 
 # Asked once more, in both app runs of a report on stored data, when the server holds nothing new at all. With GPT-6 Luna 12 of 198
 # app runs ended so: a form filled in or a file chosen, and never saved (2026-12-31).
 NOTHING_STORED = ("NOT ACCEPTED yet; this is asked once. The test read the server: it holds nothing new or changed since this run began. "
                   "A result that is only seen on the screen does not count. If the report's steps create, change, save, upload or send "
-                  "something, finish that now with the control that stores it. If you have done that already and the application "
-                  "stored nothing, say done again.")
+                  "something, finish that now with the control that stores it. If the application is not connected to the account of the "
+                  "SIGN-IN block, or what you saved is in a local calendar, list or storage of the phone, that is why: connect it, or "
+                  "make the record again in the account's. If you have done all that and the application stored nothing, say done again.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
-                   "another control, another screen, or the app's menu. The tool ends the run by itself when the "
+                   "another control, another screen, or the app's menu. If what you miss is a record (a document, an entry, a "
+                   "list), it may not exist yet: make it yourself, then go on. The tool ends the run by itself when the "
                    "task's change has been stored, and also when you go round in circles.")
 
 
@@ -120,6 +126,62 @@ def _opened(before: Observation, after: Observation) -> str:
 WAITED_IN_VAIN = (" That was wait number {n} in a row without a change, so another one will hardly help. Have the application load "
                   "this screen anew: open the same place again from its menu{pull}, or go on another way.")
 PULL = ", or pull its list down (scroll up)"
+def _difference(before: Observation, after: Observation) -> str:
+    """What is new on a screen that is still the same one, in the app's own words; '' on another screen.
+
+    "The screen changed" was all an agent heard when Grocy answered a tap with "Recipe is not on server" at the far end of a
+    long screen, and when a tap only raised the servings by one: one run tapped that plus 80 times (grocy-585, kitshn-352,
+    2026-12-31)."""
+    if before.location != after.location or not same_place(place_of(before), place_of(after)):
+        return ""
+
+    def words(seen: Observation) -> list[str]:
+        found = [part for text in (*seen.messages, *seen.headings, seen.text) for part in text.split(" | ")]
+        found += [f"{e.name}: {e.value}" if e.role == "textbox" and e.value.strip() else e.name for e in seen.elements]
+        return [" ".join(part.split()) for part in found if part.strip()]
+
+    known = {part.casefold() for part in words(before)}
+    new = list(dict.fromkeys(part for part in words(after) if part.casefold() not in known))
+    return "; ".join(f'"{part[:90]}"' for part in new[:4])
+
+
+def _emptied(before: Observation, after: Observation) -> str:
+    """The field that a tap has emptied, or ''. Paperless Mobile's X beside the server address was taken for "go on" and pressed
+    five times in each run, and every time the address was typed again (paperless-mobile-303, 2027-01-01)."""
+    had, has = ([e for e in seen.elements if e.role == "textbox" and not e.beyond] for seen in (before, after))
+    if before.location != after.location or len(had) != len(has):
+        return ""
+    return next((old.name for old, new in zip(had, has, strict=True)
+                 if old.value.strip() and not new.value.strip() and (new.name.startswith(old.name) or old.name.startswith(new.name))), "")
+
+
+def _clearing(observation: Observation, steps: list[StepRecord]) -> dict[int, str]:
+    """A remark at each control without a name that emptied a field before. Told only once, right after it, both runs typed
+    the address anew and pressed the same X again (paperless-mobile-303, 2027-01-01)."""
+    known = {(s.location, s.target.get("where", "")): s.cleared for s in steps if s.cleared and s.target and not s.target["name"].strip()}
+    return {e.id: f'pressed before: it emptied "{known[observation.location, e.where]}"' for e in observation.elements
+            if not e.name.strip() and (observation.location, e.where) in known}
+
+
+def _unknown_icon(observation: Observation, steps: list[StepRecord]) -> bool:
+    """Whether the screen has a control without a name that this run has not used: only the finer picture shows what it is. With
+    the coarse one the X beside Paperless Mobile's address was still taken for "go on" (paperless-mobile-303, 2027-01-01)."""
+    used = {s.target.get("where", "") for s in steps if s.target and not s.target["name"].strip()}
+    return any(not e.name.strip() and not e.beyond and e.role != "textbox" and e.where not in used for e in observation.elements)
+
+
+def _untried(observation: Observation, steps: list[StepRecord]) -> str:
+    """The controls of this screen that no step has used, for the loop warning. In 11 of 13 runs that went round in circles
+    the control they needed was on the screen and never pressed, mostly an icon without a name (2026-12-31)."""
+    used = {(s.target["role"], s.target["name"].strip().casefold(), s.target.get("where", "")) for s in steps if s.target}
+    left = [e for e in observation.elements if e.enabled and "click" in e.actions and e.role != "textbox"
+            and (e.role, e.name.strip().casefold(), e.where if e.name.strip() in ("", NAMELESS) else "") not in used]
+    left.sort(key=lambda e: bool(e.beyond))
+    return "; ".join(e.describe()[:110] for e in left[:10])
+
+
+SWIPED_AWAY = (" Nothing of the earlier screen is left: if a form, a sheet or a photo was open, this swipe closed it, and what was not "
+               "saved is gone.")
 REDRAWN = "The step was performed. The control now looks different (another picture or colour); nothing else changed."
 
 
@@ -168,8 +230,9 @@ MAX_REOPENED = 2  # how often an app is opened again after a crash that is not t
 CRASHED_ELSEWHERE = ("The app closed by itself (a crash) and was opened again. You are at the app's start screen; what was saved is still "
                      "there, an unsaved form is not. This crash is not the reported problem: go on with the report.")
 RESTARTED = ("The app was closed and started again, because the run was going round in circles. You are at the app's "
-             "start screen; what you stored on the server is still there. The controls marked 'tried' led nowhere: "
-             "start the part that comes now from the memory, in a part of the app you have not tried.")
+             "start screen; what you stored on the server is still there, a form that was not saved is gone: do not look for what it "
+             "held, make it anew. If a sign-in was refused before, check first that you are signed in. Start again with the first "
+             "reported step that is not done yet, and go another way than before.")
 
 
 class _NoExchange:
@@ -333,7 +396,7 @@ def _unsaved_form(observation, steps) -> str:
     if not save:
         return ""
     cancel = any(_CANCEL_WORDS.search(n) for n in names)
-    entered = opened_new = False
+    entered = opened_new = picked = False
     for step in reversed(steps):
         kind = (step.action or {}).get("type")
         if kind in ("done", "fail", "wait"):
@@ -348,10 +411,17 @@ def _unsaved_form(observation, steps) -> str:
                 opened_new = True
             elif cancel:
                 entered = True  # a choice made inside an edit form, not yet saved
+            elif not opened_new:
+                picked = True  # a tap that changed the form after it was opened: an item added, a box ticked
     if entered and cancel:
         return (f"NOT ACCEPTED yet: this form is still open with \"{save}\" showing, and you changed it "
                 "without saving. Tap the save control now, do not tap Cancel, then reopen the record and "
                 "look at it. Then say done again.")
+    if opened_new and picked and not entered:
+        # Invoice Ninja's invoice held the item the report is about, added with taps alone; told that nothing was entered
+        # and to leave without saving, the agent discarded it (invoiceninja-234, 2026-12-31).
+        return (f"NOT ACCEPTED yet: this form is still open with \"{save}\" showing. What you added to it is not saved. If it belongs "
+                "to the report's steps, fill in what the form still asks for and save it, then say done again.")
     if opened_new and not entered:
         return ("NOT ACCEPTED yet: you opened a new form after your last save and entered nothing in it. "
                 "Check the count in your task: if another record or item is still to make, fill this form "
@@ -470,6 +540,7 @@ def _run_steps(
         runmem.seen(observation)
     typed: dict[tuple[str, str, bool], list[int]] = {}  # (field, value, with Enter) -> the steps that typed it (app runs)
 
+    picture = picture_taker(driver)
     crashes, crash_note = 0, ""
 
     def reopen(crash: str) -> bool:
@@ -541,13 +612,14 @@ def _run_steps(
                                     run_tag)
                        if trail is not None and watch is not None else {})
         notes = merge_notes(runmem.notes(observation) if runmem is not None and run_memory else {},
-                            marks(observation) if marks is not None else {}, trail_notes)
+                            marks(observation) if marks is not None else {}, trail_notes, _clearing(observation, steps))
         if hide is not None:
             notes = {element: hide(note) for element, note in notes.items()}
+        shown = _hidden(observation, hide)
         ctx = DecisionContext(
             goal=goal,
             platform=driver.platform,
-            observation=_hidden(observation, hide),
+            observation=shown,
             history=steps,
             hints=current_hints,
             feedback=feedback,
@@ -558,6 +630,9 @@ def _run_steps(
             run_lines=[hide(line) if hide is not None else line
                        for line in [*(runmem.lines() if runmem is not None and run_memory else []),
                                     *(known.lines() if known is not None else [])]],
+            picture=picture if shown == observation else None,  # never a picture of a screen with a secret on it
+            look_closely=(stall > 0 or _unknown_icon(observation, steps)
+                          or (guard is not None and guard.warned_at is not None and index - guard.warned_at <= 5)),
         )
         started = time.monotonic()
         piloted: tuple[int, int, Any] | None = None  # (part, step of its trail, the trail's step) when the test chose
@@ -655,7 +730,11 @@ def _run_steps(
             continue
 
         entry = _entry(observation, action) if guard is not None and driver.platform == "android" else None
-        if entry is not None and len(typed.get(entry, [])) >= MAX_SAME_ENTRY:
+        # The cap is against saving the same thing again. A sign-in form that emptied itself, or a search made again after the
+        # record was made, is no such thing (kitchenowl-759, grocy-758, paperless-mobile-303, 2026-12-31).
+        cap = (MAX_SAME_ENTRY if watch is None or entry is None or entry not in typed
+               or any(s.stored for s in steps[typed[entry][0] - 1:]) else MAX_SAME_ENTRY_UNSAVED)
+        if entry is not None and len(typed.get(entry, [])) >= cap:
             step.error = entry_refused(typed[entry])
             step.changed = False
             steps.append(step)
@@ -675,7 +754,11 @@ def _run_steps(
                     return LoopResult(STALLED, reason, steps)
             continue
 
-        if action.type == "fail" and guard is not None and guard.warned_at is None:
+        # A warning long ago was about another place: one about the sign-in form let a run give up 14 steps later, at the first
+        # empty list (paperless-mobile-303, 2027-01-01). After one refusal such a run may end.
+        stuck = guard is not None and guard.warned_at is not None and (
+            len(steps) + 1 - guard.warned_at <= 8 or any(s.error == GIVE_UP_REFUSED for s in steps))
+        if action.type == "fail" and guard is not None and not stuck:
             # Giving up is the LLM's guess until the loop guard has seen it go round in circles. Accepted only
             # then (VLAA-GUI: "repetition alone does not establish task infeasibility"; here, without even
             # repetition, nothing does). It costs a step, so the step and stall limits still end such a run.
@@ -709,6 +792,12 @@ def _run_steps(
         if (action.type == "done" and not stored_checked and bug_watch is not None and isinstance(watch, DataWatch)
                 and driver.platform == "android" and len(steps) + 1 < limits.max_steps):
             now = watch.read_now()
+            # An app that syncs in the background has not sent it yet: fossify-1019's first event took 80 s, was called "nothing
+            # stored" after 20, and the agent then made the next one by hand in the right calendar (2026-12-31).
+            patience = time.monotonic() + min(limits.bug_wait_s, 90)
+            while now is not None and not website_change(watch.before, now) and time.monotonic() < patience:
+                time.sleep(5)
+                now = watch.read_now()
             if now is not None and not website_change(watch.before, now):
                 stored_checked = True
                 step.error = feedback = NOTHING_STORED
@@ -796,6 +885,8 @@ def _run_steps(
             if fill is not None and action.type == "type" and action.text:
                 performed = dataclasses.replace(action, text=fill(action.text))
             driver.act(performed, observation)
+            if action.type == "type" and getattr(driver, "added", False) is True:
+                step.action["added"] = True  # typed on behind what the field held (bugsign: "whole")
         except ActionError as exc:
             step.error = str(exc)
             step.changed = False
@@ -837,6 +928,21 @@ def _run_steps(
             elif step.changed:
                 stall = 0
                 feedback = REDRAWN if redrawn else "The step was performed and the screen changed."
+                if action.type == "scroll":
+                    left_names = {e.name for e in before.elements if e.name}
+                    if (action.direction in ("up", "down") and left_names and new_observation.elements
+                            and not left_names & {e.name for e in new_observation.elements}):
+                        feedback += SWIPED_AWAY
+                    elif guard is not None and guard.has_seen(new_observation):
+                        feedback += (f" It shows what was seen before this step already. Moving {action.direction} goes on that way; to look "
+                                     "over a page, keep to one direction to its end.")
+                elif action.type == "click" and (gone := _emptied(before, new_observation)):
+                    step.said = f'the field "{gone}" is empty now'
+                    step.cleared = gone
+                    feedback += f' This emptied the field "{gone}": that control clears it, it does not go on.'
+                elif not redrawn and (new := _difference(before, new_observation)):
+                    step.said = hide(new) if hide is not None else new
+                    feedback += f" It is still the same screen; new on it: {step.said}."
             elif _masked(action):
                 feedback = ("The hidden value was typed. A password box shows the same dots before and after, so the "
                             "screen looks unchanged; do not type it again, go on.")
@@ -850,7 +956,9 @@ def _run_steps(
                     log(f"    marked in red on the screen: {marked}")
             said = getattr(driver, "said", "")
             if isinstance(said, str) and said:
-                # A toast is in no window's text and gone in two seconds: the agent never knew of it.
+                # A toast is in no window's text and gone in two seconds: the agent never knew of it. It stays in the list of
+                # steps: one step later MoneyBuster's "at least one activated member is required" was forgotten (2026-12-31).
+                step.said = f'"{hide(said) if hide is not None else said}"'
                 feedback += f' The application showed this message for a moment: "{hide(said) if hide is not None else said}"'
                 log(f"    the application showed for a moment: {hide(said) if hide is not None else said}")
             left = getattr(driver, "left_app", "")
@@ -878,6 +986,7 @@ def _run_steps(
             observation = new_observation
             if guard is not None and not by_test:
                 guard.record(step.index, before, action, new_observation, step.changed or _masked(action))
+                feedback += guard.often(step.index)
             elif guard is not None:
                 guard.record_dead(step.index, before, action, step.changed or _masked(action))
             if runmem is not None:
@@ -989,7 +1098,9 @@ def _run_steps(
                 log(f"  STOPPED: {text}")
                 return LoopResult(STUCK, text, steps)
             replanned = replan() if replan is not None else ""
-            feedback = f"{feedback} {text}" + (f" {replanned}" if replanned else "")
+            untried = _untried(observation, steps)
+            feedback = f"{feedback} {text}" + (f" On this screen you have not used yet: {untried}." if untried else "") + (
+                f" {replanned}" if replanned else "")
             log(f"  loop warning after step {step.index}: the agent is told what it has tried since step "
                 f"{guard.loop_began} and to change its approach" + (", and what the memory says is next"
                                                                       if replanned else ""))

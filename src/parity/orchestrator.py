@@ -922,6 +922,7 @@ def _wait_for_bug(
     it shows the reported bug (bugsign.BugWatch), else None. The reading itself counts too: a calendar's adapter answers
     only after 10 seconds while the event is not there, and 180 seconds became 380 (etar-2019, 2026-12-22)."""
     waited, slept, start = 0, 0, clock()
+    since: int | None = None  # a rule with hold_s: shown from here on
     while waited < limit_s:
         pause = min(_BUG_POLL_S, limit_s - waited)
         sleep(pause)
@@ -932,7 +933,11 @@ def _wait_for_bug(
         except EnvError:
             continue
         if bug_watch.shows(steps, state):
-            return waited
+            since = waited if since is None else since
+            if waited - since >= bug_watch.signature.hold_s:
+                return since
+        else:
+            since = None
     return None
 
 
@@ -1151,6 +1156,11 @@ def run_journey(
         for line in hints:
             app.log(f"{tag}    | {line}")
     app.log(f"{tag}  goal: {goal}")
+    if report_mode and platform == "android" and signin:
+        # Forms that ask for the address in parts: one run left the port the form offered, one typed http:// into the host name
+        # (tremotesf-53, tremotesf-292, 2026-12-31).
+        for host, port in dict.fromkeys(re.findall(r"http://([\w.-]+):(\d+)", signin)):
+            signin += f" (In a form with parts: host {host}, port {port}, http without TLS.)"
     if (report_mode or pilot_mode) and signin:
         app.log(f"{tag}  sign-in given (config): {signin}")
     if guide is not None:
@@ -1327,7 +1337,8 @@ def run_journey(
                 run.versions["bug_shown_by"] = result.steps[-1].source
                 run.versions["bug_shown_at"] = str(result.bug_step)
                 run.versions["bug_shown_s"] = str(round(
-                    (datetime.now(UTC) - datetime.fromisoformat(run.started_at)).total_seconds(), 2))
+                    (datetime.now(UTC) - datetime.fromisoformat(run.started_at)).total_seconds()
+                    - (bug_watch.held_s if bug_watch is not None else 0), 2))
             if report_route is not None:
                 run.versions["guide_decisions"] = str(loop_stats.get("guided", 0) + loop_stats.get("local_used", 0))
                 for key in ("guided", "hints_available", "local_available", "local_used", "local_matched"):

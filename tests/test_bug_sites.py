@@ -98,7 +98,10 @@ def test_a_bug_site_pins_the_server_version_and_its_port(slug):
     assert "latest" not in compose.lower().replace("latest-", ""), "an image tag must not float"
     port = re.search(r":(\d+)$", service.server.web_url).group(1)
     assert f"127.0.0.1:{port}:" in compose, "the published port must be on 127.0.0.1 and match web_url"
-    assert service.android.host == f"10.0.2.2:{port}"
+    if service.android.reverse_ports:  # the phone's own address, led on to this computer (findroid-406: Android's downloads)
+        assert service.android.host == f"127.0.0.1:{port}" and service.android.reverse_ports == (int(port),)
+    else:
+        assert service.android.host == f"10.0.2.2:{port}"
     assert service.server.api_url.endswith(f":{port}") or service.server.api_url.startswith("http")
     load_recipe_files(ROOT)
     assert slug in SITES, f"docker/{slug}/recipe.py does not register the site"
