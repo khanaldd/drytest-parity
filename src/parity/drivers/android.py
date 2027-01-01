@@ -1762,14 +1762,15 @@ class AndroidDriver:
         Putting in the whole text anew turns what is more than letters into letters: a mention in a chat became plain text, and
         the run counted as having met the bug that does just that (nextcloud-talk-5420, 2026-12-31). A text that begins with a
         space goes on behind what is there. False: the field is to be filled in the usual way."""
-        shown, behind = element.value.strip(), text[:1] == " " and bool(text.strip())
+        shown, behind = element.value.strip(), text[:1] == " "
         if element.role != "textbox" or not shown or not (behind or (len(shown) >= 3 and text.startswith(shown))):
             return False
         held, target, other = self._locate(element)
         if not held or not held.strip() or "•" in held or target is None or not target.focused or other or text == held:
             return False
         if behind:
-            text = held + (text.lstrip(" ") if held.endswith(" ") else text)
+            # A space alone is typed as it is: it wiped the mention it was to stand behind (nextcloud-talk-5420, 2027-01-01).
+            text = held + (text.lstrip(" ") if held.endswith(" ") and text.strip() else text)
         elif not text.startswith(held):
             # A space too many at the end of what it holds: "Mira Holm  " for "Mira Holm hello".
             if not text.startswith(held.rstrip() + " "):
@@ -1782,7 +1783,8 @@ class AndroidDriver:
         except ActionError:
             return False
         self._sleep(0.3)
-        if self._locate(element)[0] != text:
+        now = self._locate(element)[0]
+        if now != text and not (behind and not text[len(held):].strip() and now and now.startswith(held.rstrip())):
             return False
         self.typed_check, self.added = "verified", True
         return True

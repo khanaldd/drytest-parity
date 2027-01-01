@@ -282,7 +282,8 @@ def test_a_later_keep_both_that_stores_nothing_shows_the_owncloud_bug():
 
 @pytest.mark.parametrize("held,text,result", [
     ("Mira Holm", " Hello", "Mira Holm Hello"), ("Mira Holm ", " Hello", "Mira Holm Hello"),
-    ("Mira Holm  ", "Mira Holm hello", "Mira Holm  hello"), ("Mira Holm", "Hello", None)])
+    ("Mira Holm  ", "Mira Holm hello", "Mira Holm  hello"), ("Mira Holm", "Hello", None),
+    ("Mira Holm", " ", "Mira Holm "), ("Mira Holm ", " ", "Mira Holm  ")])
 def test_a_text_with_a_space_before_it_goes_on_behind_a_mention(held, text, result):
     """"type" took the mention away each time, so the report's steps could not be done (nextcloud-talk-5420, 2027-01-01)."""
     from types import SimpleNamespace
@@ -294,6 +295,12 @@ def test_a_text_with_a_space_before_it_goes_on_behind_a_mention(held, text, resu
     driver._locate = lambda _: (held + "".join(typed), field, None)
     assert driver._type_on(field, text) is (result is not None)
     assert held + "".join(typed) == (result or held)
+
+
+def test_the_memory_names_the_reports_action_and_not_the_websites_way_round_it():
+    """Les Pas's album was "renamed with a leading dot" on the website; the app refuses that and has Hide (lespas-40, 2027-01-01)."""
+    from parity.report_hints import PROMPT
+    assert "never what the agent did in its place" in PROMPT
 
 
 @pytest.mark.parametrize("hides,taps", [(True, 2), (False, 1)])
