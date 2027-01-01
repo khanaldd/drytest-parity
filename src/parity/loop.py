@@ -144,6 +144,16 @@ def _difference(before: Observation, after: Observation) -> str:
     return "; ".join(f'"{part[:90]}"' for part in new[:4])
 
 
+def _emptied(before: Observation, after: Observation) -> str:
+    """The field that a tap has emptied, or ''. Paperless Mobile's X beside the server address was taken for "go on" and pressed
+    five times in each run, and every time the address was typed again (paperless-mobile-303, 2027-01-01)."""
+    had, has = ([e for e in seen.elements if e.role == "textbox" and not e.beyond] for seen in (before, after))
+    if before.location != after.location or len(had) != len(has):
+        return ""
+    return next((old.name for old, new in zip(had, has, strict=True)
+                 if old.value.strip() and not new.value.strip() and (new.name.startswith(old.name) or old.name.startswith(new.name))), "")
+
+
 def _untried(observation: Observation, steps: list[StepRecord]) -> str:
     """The controls of this screen that no step has used, for the loop warning. In 11 of 13 runs that went round in circles
     the control they needed was on the screen and never pressed, mostly an icon without a name (2026-12-31)."""
@@ -905,6 +915,9 @@ def _run_steps(
                     elif guard is not None and guard.has_seen(new_observation):
                         feedback += (f" It shows what was seen before this step already. Moving {action.direction} goes on that way; to look "
                                      "over a page, keep to one direction to its end.")
+                elif action.type == "click" and (gone := _emptied(before, new_observation)):
+                    step.said = f'the field "{gone}" is empty now'
+                    feedback += f' This emptied the field "{gone}": that control clears it, it does not go on.'
                 elif not redrawn and (new := _difference(before, new_observation)):
                     step.said = hide(new) if hide is not None else new
                     feedback += f" It is still the same screen; new on it: {step.said}."

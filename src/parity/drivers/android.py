@@ -563,8 +563,7 @@ class AndroidDriver:
                 self._adb.shell(f"pm grant {self._package} {permission}")
         # Files that an app has Android download come through a program of its own, which Android 17 keeps from the test's server
         # as well: Findroid's film never arrived, in four runs (findroid-406, 2026-12-31).
-        if "android.permission.ACCESS_LOCAL_NETWORK" in self._grant:
-            self._adb.shell("pm grant com.android.providers.downloads android.permission.ACCESS_LOCAL_NETWORK", check=False)
+        self._adb.shell("pm grant com.android.providers.downloads android.permission.ACCESS_LOCAL_NETWORK", check=False)
         # The home screen behind the app: Back from the app's first screen then leaves to the launcher, not into the
         # app of an earlier test (2026-12-10: Waterfly's and KitchenOwl's agents walked into Komelia and Grocy).
         self._adb.shell("input keyevent KEYCODE_HOME", check=False)
@@ -2251,7 +2250,13 @@ class AndroidDriver:
 
     def picture_allowed(self) -> bool:
         """Only the test's own emulator may be shown to the model (picture.py), never a person's phone."""
-        return str(getattr(self._adb, "_serial", "") or "").startswith("emulator-")
+        # Without a serial in the site's settings adb takes the one phone there is: asked for its name, not guessed. On GitHub
+        # no picture was sent at all until this was seen (2027-01-01).
+        serial = str(getattr(self._adb, "_serial", "") or "")
+        try:
+            return (serial or str(self._adb.run("get-serialno", check=False)).strip()).startswith("emulator-")
+        except EnvError:
+            return False
 
     def finish_picture(self) -> None:
         if self._link:

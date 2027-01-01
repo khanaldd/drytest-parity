@@ -113,6 +113,12 @@ def test_a_form_filled_with_taps_is_not_called_empty():
     assert "entered nothing" in loop._unsaved_form(page("Save", "Add"), steps[:1])
 
 
+def test_a_tap_that_empties_a_field_is_told():
+    def address(value):
+        return Observation(platform="android", location="a", title="t", text="", elements=(element(0, "textbox", "Server", value=value),))
+    assert loop._emptied(address("http://x"), address("")) == "Server" and loop._emptied(address(""), address("")) == ""
+
+
 def test_the_loop_warning_names_what_was_not_used_yet():
     left = loop._untried(page("Open", "Members"), [record(1, "Open")])
     assert "Members" in left and "Open" not in left
@@ -210,3 +216,10 @@ def test_the_picture_is_small_and_taken_only_when_wanted(monkeypatch):
     monkeypatch.setenv("PARITY_PICTURE", "1")
     assert Image.open(io.BytesIO(picture.taker(Phone())())).size == (461, 1024)
     assert picture.taker(FakeDriver()) is None  # a phone that is no emulator is never photographed
+
+
+@pytest.mark.parametrize("serial,allowed", [("emulator-5554", True), ("R58M12ABCDE", False), ("", False)])
+def test_a_phone_without_a_serial_in_the_settings_is_asked_for_it(serial, allowed):
+    driver = driver_with(FakeAdb(dumps=[sign_in()]))
+    driver._adb.run = lambda *args, **_: serial + "\n"
+    assert driver.picture_allowed() is allowed
