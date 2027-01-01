@@ -7,6 +7,7 @@ from test_android import FakeAdb, driver_with, hierarchy, node
 from test_android_labels import screen as labelled
 from test_android_typing import taps, typing
 
+from parity.errors import ActionError
 from parity import loop, picture
 from parity.bugsign import BugWatch, gate_step, parse_live
 from parity.drivers.android import crash_text
@@ -283,18 +284,37 @@ def test_a_later_keep_both_that_stores_nothing_shows_the_owncloud_bug():
 @pytest.mark.parametrize("held,text,result", [
     ("Mira Holm", " Hello", "Mira Holm Hello"), ("Mira Holm ", " Hello", "Mira Holm Hello"),
     ("Mira Holm  ", "Mira Holm hello", "Mira Holm  hello"), ("Mira Holm", "Hello", None),
-    ("Mira Holm", " ", "Mira Holm "), ("Mira Holm ", " ", "Mira Holm  ")])
+    ("Mira Holm", " ", "Mira Holm "), ("Mira Holm ", " ", "Mira Holm  "),
+    ("Mira\u00a0Holm", "Mira Holm hello", "Mira\u00a0Holm hello"), ("Mira\u00a0Holm ", "Mira Holm hello", "Mira\u00a0Holm hello"),
+    ("Mira\u00a0Holm ", "Mira Holm ", "Mira\u00a0Holm "), ("\u200bMira Holm", "Mira Holm hello", "\u200bMira Holm hello")])
 def test_a_text_with_a_space_before_it_goes_on_behind_a_mention(held, text, result):
     """"type" took the mention away each time, so the report's steps could not be done (nextcloud-talk-5420, 2027-01-01)."""
     from types import SimpleNamespace
     driver = driver_with(FakeAdb(dumps=[sign_in()]))
     field, typed = SimpleNamespace(role="textbox", value=held.strip(), focused=True), []
     driver._check_input = driver._sleep = lambda *_: None
-    driver._adb.shell = lambda *_, **__: ""
-    driver._replace_text = lambda count, words, element: typed.append(words)
+    driver._adb.shell = lambda command, **__: typed.append(" ") or "" if command == "input keyevent 62" else ""
+
+    def keys(count, words, element):  # as the real one: no text of spaces alone
+        if not words.strip():
+            raise ActionError("cannot type an empty string")
+        typed.append(words)
+    driver._replace_text = keys
     driver._locate = lambda _: (held + "".join(typed), field, None)
     assert driver._type_on(field, text) is (result is not None)
     assert held + "".join(typed) == (result or held)
+
+
+@pytest.mark.parametrize("sheet,kept", [(["3. hide the first album"], False), (["3. the album, renamed to .Album"], True)])
+def test_a_name_with_only_a_mark_added_is_the_websites_way_and_left_out(sheet, kept):
+    from types import SimpleNamespace
+
+    from parity.report_memory import ReportGuide
+    part = lambda title, value: SimpleNamespace(title=title, exact=(("Folder name", value),), fields=(), choices=(), picks=())  # noqa: E731
+    guide = SimpleNamespace(sheet=sheet, report="hide it", signin="", operations=(part("Make it", "Album a1"), part("Rename it to hide it", ".Album a1")),
+                            _own_moment=lambda *_: False)
+    text = "\n".join(ReportGuide.exact_card(guide))
+    assert '"Album a1"' in text and (".Album a1" in text) is kept and ("to hide it" in text) is kept
 
 
 def test_the_memory_names_the_reports_action_and_not_the_websites_way_round_it():

@@ -21,6 +21,7 @@ import tempfile
 import threading
 import xml.etree.ElementTree as ET
 import time
+import unicodedata
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -38,6 +39,13 @@ from .android_parse import NAMELESS, _bounds, _own_label, parse_hierarchy, with_
 Runner = Callable[..., Any]
 _ACTIVITY = re.compile(r"(?:mResumedActivity|topResumedActivity|mFocusedApp)[^\n]*?\s([\w.]+)/([\w.$]+)")
 _VERSION = re.compile(r"versionName=(\S+)")
+
+
+def _plain(text: str) -> str:
+    """The text as it looks: every kind of space as one plain space, no signs without a width."""
+    return " ".join("".join(c for c in text if unicodedata.category(c) != "Cf").split())
+
+
 _REMOTE_DUMP = "/sdcard/parity_window_dump.xml"
 # `uiautomator dump` refuses a screen that never becomes idle; noidle/NoIdleDump.java reads it anyway.
 _NOT_IDLE = "could not get idle state"
@@ -1763,7 +1771,7 @@ class AndroidDriver:
         the run counted as having met the bug that does just that (nextcloud-talk-5420, 2026-12-31). A text that begins with a
         space goes on behind what is there. False: the field is to be filled in the usual way."""
         shown, behind = element.value.strip(), text[:1] == " "
-        if element.role != "textbox" or not shown or not (behind or (len(shown) >= 3 and text.startswith(shown))):
+        if element.role != "textbox" or not shown or not (behind or (len(shown) >= 3 and _plain(text).startswith(_plain(shown)))):
             return False
         held, target, other = self._locate(element)
         if not held or not held.strip() or "•" in held or target is None or not target.focused or other or text == held:
@@ -1772,19 +1780,29 @@ class AndroidDriver:
             # A space alone is typed as it is: it wiped the mention it was to stand behind (nextcloud-talk-5420, 2027-01-01).
             text = held + (text.lstrip(" ") if held.endswith(" ") and text.strip() else text)
         elif not text.startswith(held):
-            # A space too many at the end of what it holds: "Mira Holm  " for "Mira Holm hello".
-            if not text.startswith(held.rstrip() + " "):
+            # A space too many at the end of what it holds ("Mira Holm  " for "Mira Holm hello"), or signs in it that only look
+            # like the ones typed: a mention's space that does not break. The agent cannot see either, and the whole text was
+            # typed anew over the mention (nextcloud-talk-5420, 2027-01-01).
+            begun = re.match(r"\s+".join(re.escape(word) for word in _plain(held).split()), text)
+            if begun is None:
                 return False
-            text = held + text[len(held.rstrip()):].lstrip(" ")
+            rest = text[begun.end():]
+            text = held + (rest.lstrip(" ") if held[-1:].isspace() else rest)
         self._check_input()
         self._adb.shell(f"input keycombination {KEY_CTRL_LEFT} 123", check=False)  # to the end of the text
         try:
-            self._replace_text(0, text[len(held):], element)
+            if text == held:
+                pass  # it holds all of it already
+            elif text[len(held):].strip():
+                self._replace_text(0, text[len(held):], element)
+            else:  # _replace_text takes no text of spaces alone; the field was then emptied after all
+                for _ in text[len(held):]:
+                    self._adb.shell("input keyevent 62")
         except ActionError:
             return False
         self._sleep(0.3)
         now = self._locate(element)[0]
-        if now != text and not (behind and not text[len(held):].strip() and now and now.startswith(held.rstrip())):
+        if _plain(now or "") != _plain(text):
             return False
         self.typed_check, self.added = "verified", True
         return True
