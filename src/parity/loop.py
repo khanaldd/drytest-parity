@@ -154,6 +154,13 @@ def _emptied(before: Observation, after: Observation) -> str:
                  if old.value.strip() and not new.value.strip() and (new.name.startswith(old.name) or old.name.startswith(new.name))), "")
 
 
+def _unknown_icon(observation: Observation, steps: list[StepRecord]) -> bool:
+    """Whether the screen has a control without a name that this run has not used: only the finer picture shows what it is. With
+    the coarse one the X beside Paperless Mobile's address was still taken for "go on" (paperless-mobile-303, 2027-01-01)."""
+    used = {s.target.get("where", "") for s in steps if s.target and not s.target["name"].strip()}
+    return any(not e.name.strip() and not e.beyond and e.role != "textbox" and e.where not in used for e in observation.elements)
+
+
 def _untried(observation: Observation, steps: list[StepRecord]) -> str:
     """The controls of this screen that no step has used, for the loop warning. In 11 of 13 runs that went round in circles
     the control they needed was on the screen and never pressed, mostly an icon without a name (2026-12-31)."""
@@ -615,7 +622,8 @@ def _run_steps(
                        for line in [*(runmem.lines() if runmem is not None and run_memory else []),
                                     *(known.lines() if known is not None else [])]],
             picture=picture if shown == observation else None,  # never a picture of a screen with a secret on it
-            look_closely=stall > 0 or (guard is not None and guard.warned_at is not None),
+            look_closely=(stall > 0 or _unknown_icon(observation, steps)
+                          or (guard is not None and guard.warned_at is not None and index - guard.warned_at <= 5)),
         )
         started = time.monotonic()
         piloted: tuple[int, int, Any] | None = None  # (part, step of its trail, the trail's step) when the test chose

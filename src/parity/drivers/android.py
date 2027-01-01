@@ -561,9 +561,6 @@ class AndroidDriver:
                 self._adb.shell(f"dumpsys deviceidle whitelist +{self._package}", check=False)
             else:
                 self._adb.shell(f"pm grant {self._package} {permission}")
-        # Files that an app has Android download come through a program of its own, which Android 17 keeps from the test's server
-        # as well: Findroid's film never arrived, in four runs (findroid-406, 2026-12-31).
-        self._adb.shell("pm grant com.android.providers.downloads android.permission.ACCESS_LOCAL_NETWORK", check=False)
         # The home screen behind the app: Back from the app's first screen then leaves to the launcher, not into the
         # app of an earlier test (2026-12-10: Waterfly's and KitchenOwl's agents walked into Komelia and Grocy).
         self._adb.shell("input keyevent KEYCODE_HOME", check=False)
@@ -1721,14 +1718,16 @@ class AndroidDriver:
         words for rubbish behind the address and spent 61 and 85 steps on removing it (piwigo-139, 2026-12-31). They are known
         as such once a text was typed into a field that said them, and it then reads "text, words"."""
         said = element.value if element is not None and element.name == NAMELESS else ""
-        if said and text.endswith(f", {said}") and len(text) > len(said) + 2 and self._typing.startswith(text[:-len(said) - 2]):
+        typed, _, rest = text.rpartition(", ")
+
+        def grey(words: str) -> bool:  # Piwigo adds its own "https://" and "/" to the words, in one state and not in another
+            return bool(typed) and words in rest and len(rest) <= len(words) + 12
+
+        if said and grey(said) and self._typing.startswith(typed):
             self._grey.add(said)
-        for words in self._grey:
-            if text == words:
-                return ""
-            if text.endswith(f", {words}"):
-                return text[:-len(words) - 2]
-        return text
+        if text in self._grey:
+            return ""
+        return typed if any(grey(words) for words in self._grey) else text
 
     def _type_on(self, element: Any, text: str) -> bool:
         """Type only what is new, when a text begins with what the field already holds.

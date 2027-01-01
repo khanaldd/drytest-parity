@@ -163,7 +163,8 @@ _REPORT_BULLETS = (
      "stands there, in the same form, with only that part changed.\n"
      # The run took the entry out that the app had just damaged, and saved a sound record (invninja-719).
      "- When the application itself damages something the way the report says, leave it so: do not repair, remove or enter it "
-     "again. Save it if it can be saved as it is, then you are done.\n"
+     "again. That holds too when it asks once more for something you had entered already: close that question without an "
+     "answer. Save it if it can be saved as it is, then you are done.\n"
      # BeeCount saved the server's address and stayed offline until its entry was tapped; both runs went on and nothing they
      # did reached the server (beecount-574, 2026-12-29).
      "- After signing in, read the next screens before you go on: while the application still says that it is offline, signed "

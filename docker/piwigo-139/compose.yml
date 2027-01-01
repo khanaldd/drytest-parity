@@ -23,6 +23,10 @@ services:
       PUID: "1000"
       PGID: "1000"
       TZ: Europe/Paris
+    # After an upload Piwigo asks itself for the small picture, at the address the phone used (10.0.2.2), which it cannot reach. It
+    # waited over a minute for that, the app was told 504 and sent the tags only after its next start (2027-01-01). Now about 3 s.
+    sysctls:
+      net.ipv4.tcp_syn_retries: 1
     volumes:
       - piwigo-139-config:/config
       - piwigo-139-gallery:/gallery

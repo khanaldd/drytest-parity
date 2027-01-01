@@ -242,23 +242,23 @@ def gate_step(signature: LiveSignature, steps: list[Any]) -> int | None:
 def _way_done(after: tuple[dict[str, Any], ...], steps: list[Any]) -> int | None:
     """The number of the step that completed `after` (0 when it is empty), or None while it is not complete.
 
-    A rule with "not_since": WORDS matches only if no performed click on a control named with WORDS came after the
+    A rule with "not_since": WORDS (or a list of such) matches only if no performed click on a control named with WORDS came after the
     step that matched the rule before it (Invoice Ninja: the product is picked while the Tasks tab is still open)."""
     if not after:
         return 0
-    wanted = 0
-    blocked = False
+    reached = [False] * len(after)  # a step completed the list up to this rule
+    blocked = [False] * len(after)  # a "not_since" click came after the step that completed the rule before
     for step in map(_view, steps):
-        rule = after[wanted]
-        if rule.get("not_since") and _step_matches({"click": rule["not_since"]}, step):
-            blocked = True
-        if not blocked and _step_matches(rule, step):
-            wanted += 1
-            blocked = False
-            if wanted == len(after):
-                return int(step["index"])
-        elif blocked and wanted > 0 and _step_matches(after[wanted - 1], step):
-            blocked = False  # the rule before matched again: count from here
+        for at, rule in enumerate(after):
+            since = rule.get("not_since") or []
+            if any(_step_matches({"click": words}, step) for words in ([since] if isinstance(since, str) else since)):
+                blocked[at] = True
+        for at in reversed(range(len(after))):  # from the last rule on: one step completes one rule only
+            if (at == 0 or reached[at - 1]) and not blocked[at] and _step_matches(after[at], step):
+                if at + 1 == len(after):
+                    return int(step["index"])
+                reached[at] = True
+                blocked[at + 1] = False  # counted from here
     return None
 
 

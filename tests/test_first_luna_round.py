@@ -46,11 +46,11 @@ def test_fields_without_names_keep_their_order_when_the_keyboard_moves_them():
 
 def test_the_grey_words_of_an_empty_field_are_not_its_text():
     driver = driver_with(FakeAdb(dumps=[sign_in()]))
-    empty = UiElement(id=0, role="textbox", name="text field", value="example.com /", actions=("type", "click"))
+    empty = UiElement(id=0, role="textbox", name="text field", value="example.com", actions=("type", "click"))
     driver._typing = "http://10.0.2.2:9"
     assert driver._without_grey("http://10.0.2.2:9, example.com /", empty) == "http://10.0.2.2:9"
     assert driver._without_grey("something, example.com /") == "something"  # known from now on
-    assert driver._without_grey("example.com /") == ""
+    assert driver._without_grey("example.com") == "" and driver._without_grey("x:9, https:// example.com /") == "x:9"
     assert driver._without_grey("Tea, milk", UiElement(id=0, role="textbox", name="text field", value="milk")) == "Tea, milk"
 
 
@@ -117,6 +117,13 @@ def test_a_tap_that_empties_a_field_is_told():
     def address(value):
         return Observation(platform="android", location="a", title="t", text="", elements=(element(0, "textbox", "Server", value=value),))
     assert loop._emptied(address("http://x"), address("")) == "Server" and loop._emptied(address(""), address("")) == ""
+
+
+def test_an_icon_without_a_name_is_looked_at_closely_until_it_was_used():
+    icon = Observation(platform="android", location="a", title="t", text="", elements=(UiElement(
+        id=0, role="button", name="", actions=("click",), where="no label; top right"),))
+    used = StepRecord(index=1, intent="", action={"type": "click"}, target={"role": "button", "name": "", "where": "no label; top right"}, location="a")
+    assert loop._unknown_icon(icon, []) and not loop._unknown_icon(icon, [used]) and not loop._unknown_icon(page("Open"), [])
 
 
 def test_the_loop_warning_names_what_was_not_used_yet():
@@ -223,3 +230,23 @@ def test_a_phone_without_a_serial_in_the_settings_is_asked_for_it(serial, allowe
     driver = driver_with(FakeAdb(dumps=[sign_in()]))
     driver._adb.run = lambda *args, **_: serial + "\n"
     assert driver.picture_allowed() is allowed
+
+
+def test_a_picked_product_beside_a_task_line_still_shows_the_invoice_ninja_bug():
+    """Both runs picked the product on the Tasks tab, saved it as a product line and were not counted: they had added a task
+    line as well (invoiceninja-234, 2027-01-01)."""
+    from pathlib import Path
+
+    from parity import bugsign
+
+    rule = bugsign.load_live(Path(__file__).resolve().parents[1], "invoiceninja-234")
+    stored = {"invoices": {"status": 200, "data": [{"line_items.*.type_id": ["1", "2"]}]}}
+
+    def shows(*names: str) -> bool:
+        steps = [{"index": n, "action": {"type": "click"}, "target": {"name": name}} for n, name in enumerate(names, 1)]
+        return bugsign.BugWatch(rule, {}, settle_s=0).shows(steps, stored)
+
+    assert shows("Tasks Tab 2 of 2", "Add Items", "Consultation $100.00", "Add", "Save")
+    assert shows("Tasks (1) Tab 2 of 2", "Add Items", "Products Tab 1 of 3", "Consultation $100.00", "Add", "Save")
+    assert not shows("Tasks Tab 2 of 2", "Add Items", "Dismiss", "Add Line", "Add", "Save")
+    assert not shows("Tasks Tab 2 of 2", "Add Items", "Dismiss", "Products Tab 1 of 2", "Add Items", "Add", "Save")
