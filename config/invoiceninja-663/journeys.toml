@@ -5,7 +5,7 @@
 id = "expense-not-paid"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. Create a new expense (not a recurring one) with the amount 75. While you fill it in, switch 'Mark paid' on and choose the payment type 'Cash', then switch 'Mark paid' off again and save the expense."
+signin = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>."
 start_path = "/"
 goal = "Sign in to the self-hosted Invoice Ninja server {server} with the email '{email}' and the password <<password>>. Then create a new expense with the amount 75. While you fill it in, switch 'Mark paid' on and choose the payment type 'Cash', then switch 'Mark paid' off again and save the expense."
 probes = [

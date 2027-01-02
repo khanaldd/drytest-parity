@@ -5,8 +5,8 @@
 id = "order-with-one-address"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to the shop's administration {server}/wp-admin as the user '{username}' with the password <<password>>. The customer Mara Quill is there already: her billing address is 10 Mill Road, Dayton, and her shipping address is 77 Harbor Lane, Toledo. An order is stored in the shop only once it is created, so finish by creating it."
-signin_app = "The app opens at the sign-in for the test shop, with the user name '{username}' filled in: the password is <<password>>. The customer Mara Quill is there already: her billing address is 10 Mill Road, Dayton, and her shipping address is 77 Harbor Lane, Toledo. An order is stored in the shop only once it is created, so finish by creating it."
+signin = "Sign in to the shop's administration {server}/wp-admin as the user '{username}' with the password <<password>>. The customer Mara Quill is there already: her billing address is 10 Mill Road, Dayton, and her shipping address is 77 Harbor Lane, Toledo."
+signin_app = "The app opens at the sign-in for the test shop, with the user name '{username}' filled in: the password is <<password>>. The customer Mara Quill is there already: her billing address is 10 Mill Road, Dayton, and her shipping address is 77 Harbor Lane, Toledo."
 start_path = "/wp-admin/"
 goal = "Sign in to the shop's administration {server}/wp-admin as the user '{username}' with the password <<password>>. The customer Mara Quill is there already: her billing address is 10 Mill Road, Dayton, and her shipping address is 77 Harbor Lane, Toledo. Then create a new order for Mara Quill that ships to her billing address instead of her shipping address, and give the billing address the company Quillworks."
 probes = [

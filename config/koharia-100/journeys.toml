@@ -5,7 +5,7 @@
 id = "scroll-into-the-next-volume"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to the Komga server {server} with the e-mail address '{email}' and the password <<password>>. The series 'Seed series' is there with two unread books of 6 pages each. Start with 'Seed volume 1'; the next one is 'Seed volume 2': read it up to its page 4, then leave the reader."
+signin = "Sign in to the Komga server {server} with the e-mail address '{email}' and the password <<password>>. The series 'Seed series' is there with two unread books of 6 pages each, 'Seed volume 1' and then 'Seed volume 2'. A book counts as read into from its page 4 on."
 start_path = "/"
 goal = "Sign in to the Komga server {server} with the e-mail address '{email}' and the password <<password>>. The series 'Seed series' is there with two unread books of 6 pages each. Start with 'Seed volume 1'; the next one is 'Seed volume 2': read it up to its page 4, then leave the reader. Then set the reading mode to Long Strip, read 'Seed volume 1' to its end, scroll on into 'Seed volume 2' up to its page 4, and leave the reader."
 probes = [

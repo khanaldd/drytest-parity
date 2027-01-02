@@ -5,7 +5,7 @@
 id = "type-coordinates"
 # Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
 blank = true
-signin = "Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. A photo without a location, harbour-dusk.jpg, is in the Download folder of this device. Its coordinates are latitude 45.4642 and longitude 9.1900."
+signin = "Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. A photo without a location, harbour-dusk.jpg, is in the Download folder of this device."
 start_path = "/"
 goal = "Sign in to the Immich server {server} with the e-mail address '{email}' and the password <<password>>. A photo without a location, harbour-dusk.jpg, is in the Download folder of this device. Its coordinates are latitude 45.4642 and longitude 9.1900. Then upload that photo, open it, and set its location by typing these coordinates."
 probes = [
