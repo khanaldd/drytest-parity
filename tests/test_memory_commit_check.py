@@ -274,3 +274,17 @@ def test_a_screen_scrolled_from_end_to_end_is_said_to_be_seen():
     assert g(end, False)[:-1] == SHEET and "do not scroll this screen again" in g(end, False)[-1]
     walk(g, [3, 7])
     assert g(page(7), False) == SHEET
+
+
+def test_how_to_go_through_the_report_is_its_own_part_and_stays_for_the_whole_run():
+    # komelia-109, contacts-182 (2027-01-02): the sheet held facts only, and the run stopped before the reported step.
+    way = "Read past the end of the first volume into the second one."
+    kept, refused = clean({"through": [way, "See that the page is stored wrongly as unread."]},
+                          "In continuous mode, read a volume and go on to the next.", [])
+    assert ("through", way) in kept and len(kept) == 1 and len(refused) == 1
+    assert '"through"' in PROMPT
+    sheet = [*SHEET[:-2], TITLES["through"], f"4. {way}", REPORTED, FOOTER]
+    g = ReportGuide([], [], report="the report", operations=OPERATIONS, sheet=sheet)
+    walk(g, [1, 2, 3, 4] + [1, 2, 3] * 4)
+    left = g(page(1), False)
+    assert g.set_aside and f"4. {way}" in left and "3. Complete when that product was bought" not in left and REPORTED not in left

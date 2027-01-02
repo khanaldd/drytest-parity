@@ -657,12 +657,13 @@ class ReportGuide:
         self.again = True
 
     def _facts(self):
-        """The sheet's lines about what is there already, with their numbers, and the note that the others are gone."""
+        """The sheet's lines about what is there already and how to go through the report, with their numbers, and the note that
+        the others are gone."""
         from .report_hints import FOOTER, TITLES
         kept, on = [self.sheet[0]], False
         for line in self.sheet[1:]:
             if not re.match(r"\d+\. ", line):
-                on = line == TITLES["there"]
+                on = line in (TITLES["there"], TITLES["through"])
             if on:
                 kept.append(line)
         return [*kept, SET_ASIDE, *([FOOTER] if len(kept) > 1 else [])]
