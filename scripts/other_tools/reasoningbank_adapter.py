@@ -19,6 +19,7 @@ from bridge import Action, claim, fill as real_text
 
 sys.path[:0] = [os.path.join(os.environ.get("PARITY_TOOL_SOURCE", ""), "WebArena"), str(Path(__file__).resolve().parents[2] / "src")]
 
+from parity.drivers.android import tap_point  # noqa: E402
 from parity.drivers.android_parse import parse_hierarchy  # noqa: E402 - the same reading of a screen as our own agent's
 from parity.models import PRESS_KEYS  # noqa: E402
 from parity.other_tools import as_windows  # noqa: E402
@@ -244,7 +245,7 @@ class Phone:
 
     def __init__(self, device, package, sleep=time.sleep):
         self.device, self.package, self.sleep, self.ids = device, package, sleep, {}
-        self.error, self.messages = "", []
+        self.error, self.messages, self.at = "", [], (0, 0)
 
     def read(self, xml=None):
         for again in range(5):
@@ -289,26 +290,27 @@ class Phone:
     def _find(self, action, bid):
         screen = self.read(action.data["xml"])
         element = screen.elements.get(str(bid))
-        if element is not None and element.bounds and screen.keyboard is not None and self._centre(element)[1] >= screen.keyboard:
+        if element is not None and element.bounds and screen.keyboard is not None and self._point(element, screen)[1] >= screen.keyboard:
             self.device.press("back")  # closes the keyboard, which lies over the element
             self.sleep(0.7)
             screen = self.read()
             element = screen.elements.get(str(bid))
         if element is None or not element.bounds:
             raise ValueError(f'Could not find element with bid "{bid}"')
-        x, y = self._centre(element)
+        self.at = x, y = self._point(element, screen)
         action.data.update(x=x, y=y, name=element.name)
         return element
 
     @staticmethod
-    def _centre(element):
-        x1, y1, x2, y2 = element.bounds
-        return (x1 + x2) // 2, (y1 + y2) // 2
+    def _point(element, screen):
+        """A point of it that no other control covers, as for our own agent: a tap on the middle of what surrounds an open menu
+        would land on the menu. A browser makes sure of this by itself."""
+        return tap_point(element, screen.elements.values())
 
     def _focus(self, element):
         """Only a tap can focus a text field. Anything else would be pressed by it, which a browser's focus does not do."""
         if element.role == "textbox" and not element.focused:
-            self.device.click(*self._centre(element))
+            self.device.click(*self.at)
             self.sleep(0.7)
 
     def _enter(self, element, value):
@@ -327,13 +329,13 @@ class Phone:
         self.messages.append({"role": "assistant", "message": str(text)})
 
     def do_click(self, bid):
-        self._do("click", f"click({bid!r})", lambda e: self.device.click(*self._centre(e)), bid)
+        self._do("click", f"click({bid!r})", lambda _: self.device.click(*self.at), bid)
 
     def do_dblclick(self, bid):
-        self._do("click", f"dblclick({bid!r})", lambda e: self.device.double_click(*self._centre(e)), bid)
+        self._do("click", f"dblclick({bid!r})", lambda _: self.device.double_click(*self.at), bid)
 
     def do_long_click(self, bid):
-        self._do("long_press", f"long_click({bid!r})", lambda e: self.device.long_click(*self._centre(e), 1.0), bid)
+        self._do("long_press", f"long_click({bid!r})", lambda _: self.device.long_click(*self.at, 1.0), bid)
 
     def do_focus(self, bid):
         self._do("click", f"focus({bid!r})", self._focus, bid)
@@ -355,11 +357,12 @@ class Phone:
     def do_drag_and_drop(self, from_bid, to_bid):
         action_raw = f"drag_and_drop({from_bid!r}, {to_bid!r})"
 
-        def act(element):
-            to = self.read().elements.get(str(to_bid))
+        def act(_):
+            screen = self.read()
+            to = screen.elements.get(str(to_bid))
             if to is None or not to.bounds:
                 raise ValueError(f'Could not find element with bid "{to_bid}"')
-            self.device.drag(*self._centre(element), *self._centre(to), 1.0)
+            self.device.drag(*self.at, *self._point(to, screen), 1.0)
         self._do("drag", action_raw, act, from_bid)
 
     def do_scroll(self, delta_x, delta_y):

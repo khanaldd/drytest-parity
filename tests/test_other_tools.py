@@ -279,6 +279,23 @@ def test_reasoningbank_leaves_a_control_alone_that_takes_no_text(tmp_path, adapt
         one.close()
 
 
+def test_reasoningbank_taps_a_control_where_no_other_lies_over_it(tmp_path, adapter):
+    """Grocy-758, trial: "touch outside" was tapped in its middle, on the open menu, which stayed open."""
+    rows = "".join(f'<node class="android.widget.Button" package="app" bounds="[0,{y}][1080,{y + 190}]" text="Row {y}" '
+                   'content-desc="" resource-id="" clickable="true" enabled="true"/>' for y in range(900, 2300, 200))
+    xml = ('<hierarchy rotation="0"><node class="android.widget.FrameLayout" package="app" bounds="[0,0][1080,2400]" text="" content-desc="" '
+           'resource-id="" clickable="false" enabled="true"><node class="android.view.View" package="app" bounds="[0,0][1080,2400]" text="" '
+           f'content-desc="touch outside" resource-id="" clickable="true" enabled="true"/>{rows}</node></hierarchy>')
+    one, device = host(tmp_path, tool="reasoningbank"), Device(xml)
+    try:
+        phone = phone_for(adapter(one), device)
+        phone.run([("click", [next(bid for bid, e in phone.read().elements.items() if e.name == "touch outside")])])
+    finally:
+        one.close()
+    assert phone.error == "" and device.did[0][0] == "click" and device.did[0][2] < 900
+    assert one.steps[0].target["name"] == "touch outside"
+
+
 def test_reasoningbank_ends_with_its_message(tmp_path, adapter):
     one = host(tmp_path, tool="reasoningbank")
     try:
