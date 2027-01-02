@@ -102,13 +102,15 @@ NOTHING_STORED = ("NOT ACCEPTED yet; this is asked once. The test read the serve
 MAX_ATTEMPTS = 5
 ATTEMPT_STEPS = 8  # no new attempt with fewer steps left
 NEXT_ATTEMPT = ("NOT ACCEPTED: every run makes up to {most} attempts at the report, each in another way; this starts attempt {n}. Earlier "
-                "attempts ended with: {ended}. Do not repeat them. Read the report again, word by word, and find what in it you have not done "
-                "exactly so, or what it leaves open. Then change ONE of these and go through the reported action again from its start: "
+                "attempts ended with: {ended}. Do not repeat them. Read the report again, word by word. First leave out what you did that the "
+                "report does not have: a setting you changed on the way, or a change that in the report could not be made. An error that the "
+                "report does not speak of (something missing, overlapping or not valid) is not its problem: enter what the application "
+                "accepts. Then change ONE of these and go through the reported action again from its start: "
                 "the control or gesture (another way the application has to enter the same value or to reach the same function); the order "
                 "(the reported action before other settings are changed, save in between, leave and open again); the record (a new one, or "
-                "one that was there already and has more in it); the value (the very one of the report, in its format); how far it goes (to "
-                "its very end, and on to what a user does next). "
-                "Say in the intent what is different this time.")
+                "one that was there already and has more in it); the value (the report's own if you have not used it, else an everyday one, "
+                "longer or larger, that has the same feature the report speaks of); how far it goes (to its very end, and on to what "
+                "a user does next). Say in the intent what is different this time.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
                    "another control, another screen, or the app's menu. If what you miss is a record (a document, an entry, a "
