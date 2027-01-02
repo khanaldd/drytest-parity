@@ -306,15 +306,18 @@ class Phone:
         return (x1 + x2) // 2, (y1 + y2) // 2
 
     def _focus(self, element):
-        if not element.focused:
+        """Only a tap can focus a text field. Anything else would be pressed by it, which a browser's focus does not do."""
+        if element.role == "textbox" and not element.focused:
             self.device.click(*self._centre(element))
             self.sleep(0.7)
 
     def _enter(self, element, value):
+        if element.role != "textbox":  # refused before anything is touched, as in a browser
+            raise ValueError("Element is not a textbox element")
         self._focus(element)
         field = self.device(focused=True)
-        if not field.exists or not (element.role == "textbox" or "EditText" in (field.info.get("className") or "")):
-            raise ValueError("Element is not a textbox element")
+        if not field.exists:
+            raise ValueError("Element could not be focused")
         field.set_text(real_text(value))
 
     def do_noop(self, wait_ms=1000):

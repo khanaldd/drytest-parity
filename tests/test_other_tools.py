@@ -268,6 +268,17 @@ def test_reasoningbank_acts_on_the_phone_and_every_action_counts(tmp_path, adapt
     assert one.steps[0].action["text"] == "my <<password>>" and one.steps[1].target["name"] == "Save" and one.steps[4].error
 
 
+def test_reasoningbank_leaves_a_control_alone_that_takes_no_text(tmp_path, adapter):
+    """Etar-1686, first trial: a text meant for the search field went to "Collapse", and the refused action closed the search."""
+    one, device = host(tmp_path, tool="reasoningbank"), Device(XML)
+    try:
+        phone = phone_for(adapter(one), device)
+        phone.run([("fill", [list(phone.read().elements)[1], "x"])])
+        assert "not a textbox" in phone.error and device.did == [] and one.steps[0].error
+    finally:
+        one.close()
+
+
 def test_reasoningbank_ends_with_its_message(tmp_path, adapter):
     one = host(tmp_path, tool="reasoningbank")
     try:
