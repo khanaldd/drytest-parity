@@ -329,6 +329,9 @@ class Phone:
         self.sleep(0.3)
         field.set_text(text[:-1])
         self.device.shell("input text " + quote_for_device_shell(encode_input_text(text[-1])))
+        self.sleep(0.7)
+        if field.get_text() != text:  # the key was lost: the whole text at once, as for our own agent
+            field.set_text(text)
 
     def do_noop(self, wait_ms=1000):
         self._do("wait", f"noop({wait_ms})", lambda _: self.sleep(min(float(wait_ms), 10000) / 1000))

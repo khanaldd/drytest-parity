@@ -219,7 +219,7 @@ class Device:
     """What the adapter of ReasoningBank asks of uiautomator2."""
 
     def __init__(self, xml, field="android.widget.EditText"):
-        self.xml, self.field, self.did = xml, field, []
+        self.xml, self.field, self.did, self.shown = xml, field, [], "Hello @mi"
 
     def dump_hierarchy(self):
         return self.xml
@@ -232,7 +232,8 @@ class Device:
 
     def __call__(self, focused):
         return type("Field", (), {"exists": True, "info": {"className": self.field},
-                                  "set_text": lambda _, text: self.did.append(("set_text", text))})()
+                                  "set_text": lambda _, text: self.did.append(("set_text", text)),
+                                  "get_text": lambda _: self.shown})()
 
     def __getattr__(self, name):
         return lambda *values: self.did.append((name, *values))
@@ -306,6 +307,18 @@ def test_reasoningbank_types_the_last_letter_of_a_mention_as_a_key(tmp_path, ada
         one.close()
     assert phone.error == "" and device.did[1:3] == [("set_text", ""), ("set_text", "Hello @m")]
     assert device.did[3][0] == "shell" and device.did[3][1].startswith("input text") and "i" in device.did[3][1][10:]
+    assert len(device.did) == 4  # the field shows the whole text
+
+
+def test_reasoningbank_enters_the_text_again_when_the_key_was_lost(tmp_path, adapter):
+    one, device = host(tmp_path, tool="reasoningbank"), Device(XML)
+    device.shown = "Hello @m"
+    try:
+        phone = phone_for(adapter(one), device)
+        phone.run([("fill", [list(phone.read().elements)[0], "Hello @mi"])])
+    finally:
+        one.close()
+    assert device.did[-1] == ("set_text", "Hello @mi")
 
 
 def test_reasoningbank_ends_with_its_message(tmp_path, adapter):
