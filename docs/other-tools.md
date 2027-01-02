@@ -23,12 +23,11 @@ Four tools are connected, to be run on the same bugs as our own agent, with the 
 
 ## Who signs in
 
-ReBL, GUI-explorer and ScenGen expect an app that is ready to use. Our agent signs the app in with the config's sign-in text and nothing
+The other tools expect an app that is ready to use. Our agent signs the app in with the config's sign-in text and nothing
 else: it is not shown the report. That part is recorded apart (`sign_in`) and counted for no tool. Then our phone helper is
 stopped and the tool works alone: its own prompts, its own reading of the screen, its own actions.
 
-Our own agent and ReasoningBank sign in themselves, and those steps are counted. So compare ReBL, GUI-explorer and ScenGen with our runs
-**from the end of the sign-in on**.
+Our own agent signs in itself, and those steps are counted. So compare the other tools with our runs **from the end of the sign-in on**.
 
 ## Each tool
 
@@ -44,10 +43,20 @@ Our own agent and ReasoningBank sign in themselves, and those steps are counted.
   its prompts ask the model for; they are switched on. It also looks for blank boxes in a picture of another size than its boxes and so deletes most
   controls; it gets the right size. What else is changed stands at the top of `scengen_adapter.py`. Of its
   libraries, paddlepaddle 2.4.2 is offered no more; 2.6.2 is used, with the same text model.
-- **ReasoningBank** is a memory method for an agent, not a tool for apps. Our agent runs as in "app alone", and the memory items
-  are made with its prompts from the same recorded website run that "app with memory" was given
-  (`scripts/other_tools/website-runs.json`). Call it *ReasoningBank, adapted to our setting*. The cost of making the items is
-  recorded apart (`memory`).
+- **ReasoningBank** runs with its authors' own agent (`WebArena/agents/legacy`) and the settings of their `run.py`: its prompt, the
+  screen as text without a picture, its history and error logs, temperature 0.7, six tries for a valid answer, several actions in
+  one answer, the memory items at the end of the system message. A message to the user ends the run. Nothing of our agent is in it.
+  - *Its memory*: a model judges a run, then writes at most three items from it, with its prompts and temperatures. The run is the
+    recorded website run that "app with memory" was given (`scripts/other_tools/website-runs.json`), so both methods learn from the
+    same experience. In the paper the bank grows over the tasks of one website and the nearest earlier task is looked up; here it
+    holds this one run of the same report, so there is nothing to choose from. The cost of making the items is recorded apart (`memory`).
+  - *What had to change for a phone*: the screen is read as for our agent and written in the text form of its library; its actions
+    are done on the phone, without `hover`, `select_option` and `upload_file`, which a phone does not have, and with `long_click`,
+    `go_back` and `open_app`; an open keyboard is closed when it lies over the control; "web" and "browser" are replaced in two
+    prompts. The list is at the top of `reasoningbank_adapter.py`.
+  - *Its limit* is 30 answers in the paper's code; here it is the 100 actions of every tool.
+  - Runs before 2027-01-02 used its memory items in our own agent. They are a test of the memory text alone: do not report
+    them as ReasoningBank.
 
 ## Run
 

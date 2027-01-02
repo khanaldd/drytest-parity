@@ -3,8 +3,8 @@
   bank.py <folder of the recorded result> <bug> <file for the items>
 
 Its steps and prompts are its own (WebArena/, fetched by setup.sh): a model judges the run (autoeval, prompt "text"), then writes
-at most three items from it with the prompt for a success or for a failure, and the items go at the end of the system message
-with its own introduction. Changed: the run is one of our website runs, and the bank holds this one experience, so the search for
+at most three items from it with the prompt for a success or for a failure, at its temperatures (0 and 1). Its own agent puts
+them at the end of its system message (reasoningbank_adapter.py). Changed: the run is one of our website runs, and the bank holds this one experience, so the search for
 the nearest one (top 1) has nothing to choose from."""
 import importlib.util
 import json
@@ -15,10 +15,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-INTRODUCTION = (  # pipeline_memory.py / its agent, word for word
-    "Below are some memory items that I accumulated from past interaction from the environment that may be helpful to solve the "
-    "task. You can use it when you feel it's relevant. In each step, please first explicitly discuss if you want to use each "
-    "memory item or not, and then take action.")
 
 
 def website_run(result: Path, bug: str) -> tuple[Path, dict]:
@@ -64,7 +60,7 @@ def make(result: Path, bug: str, source: Path, ask) -> dict:
     shown = screens(folder)
     pages = "\n\n---\n\n".join(f"[Page state {n}/{len(shown)}]\n{text}" for n, text in enumerate(shown, 1))
     user, system = autoeval.build_text_eval_prompt(pages, record["goal"], record.get("message") or "None", history)
-    judged = ask(system, user, None)
+    judged = ask(system, user, 0.0)
     thoughts = autoeval.extract_content(judged, "Thoughts:") or ""
     success = (autoeval.extract_content(judged, "Status:") or "").replace('"', "").strip().lower() == "success"
     steps = "\n\n".join(f"<think>\n{think}\n</think>\n<action>\n{act}\n</action>" for think, act in zip(thinks, actions))
@@ -72,7 +68,7 @@ def make(result: Path, bug: str, source: Path, ask) -> dict:
             f"The task {'succeeded' if success else 'failed'} because: {thoughts}")
     items = ask(instruction.SUCCESSFUL_SI if success else instruction.FAILED_SI, told, 1.0)
     return {"judged": "success" if success else "failure", "thoughts": thoughts, "website_steps": len(actions),
-            "website_status": record["status"], "items": items, "text": f"{INTRODUCTION}\n\n{items.strip()}\n"}
+            "website_status": record["status"], "items": items.strip()}
 
 
 def main() -> int:
@@ -81,8 +77,8 @@ def main() -> int:
     client = OpenAI(api_key=os.environ["PARITY_LLM_API_KEY"], base_url=os.environ["PARITY_LLM_BASE_URL"], max_retries=5)
     used, begun = {"calls": 0, "tokens": 0}, time.monotonic()
 
-    def ask(system: str, user: str, temperature: float | None) -> str:
-        more = {} if temperature is None else {"temperature": temperature}
+    def ask(system: str, user: str, temperature: float) -> str:
+        more = {"temperature": temperature}
         if os.environ.get("PARITY_LLM_REASONING"):
             more["reasoning_effort"] = os.environ["PARITY_LLM_REASONING"]
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -100,7 +96,7 @@ def main() -> int:
     out = Path(sys.argv[3])
     made = make(Path(sys.argv[1]), sys.argv[2], Path(os.environ["PARITY_TOOL_HOME"]) / "source", ask)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(made.pop("text"), encoding="utf-8")
+    out.write_text(made["items"] + "\n", encoding="utf-8")
     out.with_suffix(".json").write_text(json.dumps({**made, **used, "seconds": round(time.monotonic() - begun, 1)}, indent=2,
                                                    ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"ReasoningBank items for {sys.argv[2]}: judged {made['judged']}, {used['tokens']} tokens")

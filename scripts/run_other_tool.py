@@ -117,8 +117,7 @@ def main() -> int:
                               if k not in ("items", "thoughts")}
         else:
             made["problem"] = f"no memory items: {output.strip().splitlines()[-1:]}"
-    else:
-        batch.env["PARITY_TOOL"] = args.tool
+    batch.env["PARITY_TOOL"] = args.tool
     begun = time.monotonic()
     try:
         if args.tool == "gui-explorer":

@@ -17,7 +17,16 @@ if [ ! -d source ]; then
   git -C source checkout -q FETCH_HEAD
 fi
 [ "$(git -C source rev-parse HEAD)" = "$commit" ]
-[ "$tool" != reasoningbank ] || exit 0 # only its prompts are used
+if [ "$tool" = reasoningbank ]; then
+  # Of its requirements only what its agent loads; no browser.
+  python3 -m venv uv; uv/bin/pip --quiet --disable-pip-version-check install uv
+  uv/bin/uv venv --quiet --python 3.12 venv
+  uv/bin/uv pip install --quiet --python venv/bin/python "browsergym-core==0.14.1" "browsergym-experiments==0.14.1" \
+    "langchain>=0.3.26,<2" "langchain-anthropic>=0.3.19,<2" "langchain-community>=0.3.26,<1" "langchain-openai>=1.1.11,<2" \
+    "openai>=2.26.0,<3" google-genai transformers tiktoken joblib pyyaml "uiautomator2>=3.2.5,<4"
+  PARITY_TOOL_SOURCE="$home/source" venv/bin/python "$here/reasoningbank_adapter.py" prepare > prepare.txt 2>&1 || { tail -c 3000 prepare.txt; exit 1; }
+  exit 0
+fi
 if [ "$tool" = scengen ]; then
   # Its requirements.txt, with two changes: paddlepaddle 2.4.2 is offered no more, 2.6.2 is the oldest 2.x that is (it only runs
   # the text model, which stays the same); httpx and numpy from the time of the others, which newer ones break.

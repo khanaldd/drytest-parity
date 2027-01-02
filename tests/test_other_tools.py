@@ -13,7 +13,6 @@ from parity.bugsign import BugWatch, parse_live
 from parity.evidence import Evidence
 from parity.models import COMPLETED, CRASHED, POLICY_ERROR, STEP_LIMIT
 from parity.other_tools import ToolHost, ToolPolicy, follow, needs_sign_in, target_of, task_text
-from parity.policy import bank_text
 from parity.stopping import DataWatch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -215,12 +214,107 @@ def test_how_a_run_ended(tmp_path):
     assert MODEL_LOST.search(f"journey ended: {result.status} ({result.message})")
 
 
-def test_the_memory_items_go_to_the_end_of_the_system_message(tmp_path, monkeypatch):
-    monkeypatch.delenv("PARITY_BANK_FILE", raising=False)
-    assert bank_text() == ""
-    (tmp_path / "bank.md").write_text("Below are some memory items\n\n# Memory Item 1\n", encoding="utf-8")
-    monkeypatch.setenv("PARITY_BANK_FILE", str(tmp_path / "bank.md"))
-    assert bank_text() == "\n\nBelow are some memory items\n\n# Memory Item 1"
+class Device:
+    """What the adapter of ReasoningBank asks of uiautomator2."""
+
+    def __init__(self, xml, field="android.widget.EditText"):
+        self.xml, self.field, self.did = xml, field, []
+
+    def dump_hierarchy(self):
+        return self.xml
+
+    def app_current(self):
+        return {"package": "app", "activity": ".Main"}
+
+    def window_size(self):
+        return 1080, 2400
+
+    def __call__(self, focused):
+        return type("Field", (), {"exists": True, "info": {"className": self.field},
+                                  "set_text": lambda _, text: self.did.append(("set_text", text))})()
+
+    def __getattr__(self, name):
+        return lambda *values: self.did.append((name, *values))
+
+
+@pytest.fixture
+def adapter(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts" / "other_tools"))
+    import bridge
+    import reasoningbank_adapter
+    yield lambda one: monkeypatch.setattr(bridge, "HOST", one.url) or reasoningbank_adapter
+
+
+def phone_for(module, device):
+    phone = module.Phone(device, "app", lambda _: None)
+    phone.messages = [{"role": "user", "message": "THE REPORT"}]
+    return phone
+
+
+def test_reasoningbank_acts_on_the_phone_and_every_action_counts(tmp_path, adapter):
+    one = host(tmp_path, tool="reasoningbank", fill=lambda text: text.replace("<<password>>", "hidden"))
+    device = Device(XML)
+    try:
+        phone = phone_for(adapter(one), device)
+        title, save = phone.read().elements
+        phone.run([("fill", [title, "my <<password>>"]), ("click", [save]), ("go_back", []), ("open_app", [])])
+        assert phone.error == ""
+        phone.run([("click", ["99"]), ("click", [save])])  # an error leaves out the rest of the answer, and the agent is told
+        assert "Could not find element with bid" in phone.error
+    finally:
+        one.close()
+    assert device.did == [("click", 540, 200), ("set_text", "my hidden"), ("click", 250, 450), ("press", "back"), ("app_start", "app")]
+    assert [step.action["type"] for step in one.steps] == ["type", "click", "back", "open_app", "click"]
+    assert one.steps[0].action["text"] == "my <<password>>" and one.steps[1].target["name"] == "Save" and one.steps[4].error
+
+
+def test_reasoningbank_ends_with_its_message(tmp_path, adapter):
+    one = host(tmp_path, tool="reasoningbank")
+    try:
+        phone = phone_for(adapter(one), Device(XML))
+        phone.run([("send_msg_to_user", ["done"]), ("go_back", [])])
+        assert phone.messages[-1] == {"role": "assistant", "message": "done"} and one.steps == []
+    finally:
+        one.close()
+
+
+def test_reasoningbank_closes_the_keyboard_that_lies_over_a_control(tmp_path, adapter):
+    keys = ('<node window-type="2" class="android.widget.FrameLayout" package="keys" bounds="[0,420][1080,2400]">'
+            '<node class="android.view.View" package="keys" clickable="true" bounds="[0,420][1080,2400]"/></node></hierarchy>')
+    dump = XML.replace('<node class="android.widget.FrameLayout"', '<node window-type="1" class="android.widget.FrameLayout"', 1)
+    device = Device(dump.replace("</hierarchy>", keys))
+    one = host(tmp_path, tool="reasoningbank")
+    try:
+        phone = phone_for(adapter(one), device)
+        phone.run([("click", [next(bid for bid, e in phone.read().elements.items() if e.name == "Save")])])
+    finally:
+        one.close()
+    assert device.did == [("press", "back"), ("click", 250, 450)]
+
+
+def test_reasoningbank_reads_the_screen_in_its_order_and_keeps_the_ids(tmp_path, adapter):
+    one = host(tmp_path, tool="reasoningbank")
+    text = ('<node class="android.widget.TextView" package="app" bounds="[0,310][1080,390]" text="Required" content-desc="" '
+            'resource-id="" clickable="false" enabled="true"/>')
+    xml = XML.replace('<node class="android.widget.Button"', text + '<node class="android.widget.Button"')
+    try:
+        module, ids = adapter(one), {}
+        nodes = module.Screen(xml, "app", ids).tree["nodes"][1:]
+        assert [(n["role"]["value"], n["name"]["value"]) for n in nodes] == [("textbox", "Title"), ("StaticText", "Required"), ("button", "Save")]
+        later = module.Screen(xml.replace("[0,400][500,500]", "[0,900][500,999]"), "app", ids)
+        assert [n.get("browsergym_id") for n in later.tree["nodes"][1:]] == [n.get("browsergym_id") for n in nodes]
+    finally:
+        one.close()
+
+
+def test_reasoningbank_gets_nothing_of_our_own_agent():
+    """The authors' agent, with its settings; only the words for a browser are replaced, and never in the report."""
+    from parity.policy import LLMPolicy
+    code = (ROOT / "scripts/other_tools/reasoningbank_adapter.py").read_text(encoding="utf-8")
+    assert not any(name in code for name in ("REPORT_CHECK", "NOTHING_STORED", "NEXT_ATTEMPT", "parity.loop", "parity.policy", "screenshot("))
+    for setting in ("temperature=0.7", "use_screenshot=False", "use_thinking=True", "use_history=True", "multi_actions=True", "use_memory=False"):
+        assert setting in code
+    assert "PARITY_BANK_FILE" not in Path(sys.modules[LLMPolicy.__module__].__file__).read_text(encoding="utf-8")
 
 
 def test_every_ready_bug_has_its_recorded_website_run():
@@ -235,7 +329,7 @@ def test_every_tool_is_connected_everywhere():
 
     workflow = (ROOT / ".github/workflows/bugs.yml").read_text(encoding="utf-8")
     setup = (ROOT / "scripts/other_tools/setup.sh").read_text(encoding="utf-8")
-    assert set(run_other_tool.TOOLS) == {*TOOLS, "reasoningbank"}
+    assert set(run_other_tool.TOOLS) == set(TOOLS)
     for tool in TOOLS:
         compile((ROOT / f"scripts/other_tools/{tool.replace('-', '_')}_adapter.py").read_text(encoding="utf-8"), tool, "exec")
         assert f"  {tool}) url=" in setup and f'"{tool}"' in workflow and workflow.count(tool) >= 4

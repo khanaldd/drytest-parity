@@ -345,13 +345,6 @@ PICTURE_NOTE = (
     "When the picture shows something that is not in the list, scroll, search or open another view to reach it.")
 
 
-def bank_text() -> str:
-    """ReasoningBank's memory items in place of our website memory (PARITY_BANK_FILE, docs/other-tools.md), at the end of the
-    system message and with its own words, as its code does it. '' in every other run."""
-    name = os.environ.get("PARITY_BANK_FILE", "").strip()
-    return "\n\n" + Path(name).read_text(encoding="utf-8").strip() if name else ""
-
-
 class LLMPolicy:
     """Asks an LLM for each step and accepts only decisions that pass the rules."""
 
@@ -363,7 +356,7 @@ class LLMPolicy:
         self.name = client.name
         self.client = client  # the orchestrator reads the Muse side chat's address from it
         self.rejected: list[str] = []  # every rejected reply, kept for the audit trail
-        self.system_prompt = system_prompt(task_mode()) + bank_text()  # the report mode's prompt when PARITY_TASK=report
+        self.system_prompt = system_prompt(task_mode())  # the report mode's prompt when PARITY_TASK=report
         self.planned: list[Any] = []  # what the latest decision wants done after it (v2)
         self.hint = 0  # the website hint the latest decision works on (report_hints.sheet), 0 for none
         self.thought = ""  # the plan written with the latest decision, at a turning point of the run
