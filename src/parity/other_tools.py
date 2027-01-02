@@ -60,9 +60,15 @@ def needs_sign_in(signin: str) -> bool:
     return bool(signin.strip()) and not re.match(r"\s*no sign-in is needed", signin, re.I)
 
 
+HOW_IT_IS_JUDGED = (  # our own agent knows it from its system message (prompts.py)
+    " The test watches the data that the application stores on its server, and whether the application crashes, not the screen: "
+    "what is entered or changed counts only once it is saved or sent.")
+
+
 def task_text(report: str, signin: str) -> str:
     """What the tool is asked to do: the text our own agents get, the config's facts included."""
     notes = "The application is open on the phone" + (" and connected to its account already." if needs_sign_in(signin) else ".")
+    notes += HOW_IT_IS_JUDGED
     if signin.strip():
         notes += (" These are the facts about the account and the data that are there, as every tool of this comparison gets them: "
                   f"{signin.strip()}")

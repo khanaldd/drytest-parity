@@ -19,7 +19,7 @@ from bridge import Action, claim, fill as real_text
 
 sys.path[:0] = [os.path.join(os.environ.get("PARITY_TOOL_SOURCE", ""), "WebArena"), str(Path(__file__).resolve().parents[2] / "src")]
 
-from parity.drivers.android import tap_point  # noqa: E402
+from parity.drivers.android import _NAME_SIGN, encode_input_text, quote_for_device_shell, tap_point  # noqa: E402
 from parity.drivers.android_parse import parse_hierarchy  # noqa: E402 - the same reading of a screen as our own agent's
 from parity.models import PRESS_KEYS  # noqa: E402
 from parity.other_tools import as_windows  # noqa: E402
@@ -320,7 +320,15 @@ class Phone:
         field = self.device(focused=True)
         if not field.exists:
             raise ValueError("Element could not be focused")
-        field.set_text(real_text(value))
+        text = real_text(value)
+        if not _NAME_SIGN.search(text):
+            return field.set_text(text)
+        # A browser's fill() tells the page that a text was entered. Some apps list the people for an "@" only when a key is
+        # pressed, so the last letter is a key, as for our own agent.
+        field.set_text("")
+        self.sleep(0.3)
+        field.set_text(text[:-1])
+        self.device.shell("input text " + quote_for_device_shell(encode_input_text(text[-1])))
 
     def do_noop(self, wait_ms=1000):
         self._do("wait", f"noop({wait_ms})", lambda _: self.sleep(min(float(wait_ms), 10000) / 1000))

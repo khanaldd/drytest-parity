@@ -16,6 +16,9 @@ Four tools are connected, to be run on the same bugs as our own agent, with the 
 - the bug's server, reset, with the data the report needs; the same phone; the same buggy app, newly installed
 - the bug report with the test notes, word for word as our agents get it
 - the sign-in text of `config/<bug>/journeys.toml`: the address, the account, and what is on the server already
+- the fact that the test reads the stored data and not the screen, so that what is entered has to be saved or sent. Our own agent
+  always knew it; the other tools are told since 2027-01-02 (before, ReasoningBank reproduced etar-1686 on the screen and left
+  without saving)
 - the same language model; a tool's limit on the length of an answer is left out, because this model's thinking counts towards it
 - at most 100 actions (`[limits] max_steps`)
 - the same bug rule (`dataset/<bug>/signature.json`), applied to the stored data or the crash log after every action.

@@ -91,6 +91,7 @@ def test_every_tool_gets_the_whole_sign_in_text_and_the_report():
     signin = "Sign in to the server http://10.0.2.2:1 as 'tester' with the password <<password>>. The list 'A' is there."
     text = task_text("THE REPORT", signin)
     assert text.startswith("THE REPORT") and signin in text and "connected to its account already" in text and "the word itself" in text
+    assert "counts only once it is saved or sent" in text  # our own agent is told that the test reads the server
     none = "No sign-in is needed: the calendar is there."
     assert needs_sign_in(signin) and not needs_sign_in(none) and not needs_sign_in("")
     assert none in task_text("R", none) and "connected to its account" not in task_text("R", none)
@@ -294,6 +295,17 @@ def test_reasoningbank_taps_a_control_where_no_other_lies_over_it(tmp_path, adap
         one.close()
     assert phone.error == "" and device.did[0][0] == "click" and device.did[0][2] < 900
     assert one.steps[0].target["name"] == "touch outside"
+
+
+def test_reasoningbank_types_the_last_letter_of_a_mention_as_a_key(tmp_path, adapter):
+    one, device = host(tmp_path, tool="reasoningbank"), Device(XML)
+    try:
+        phone = phone_for(adapter(one), device)
+        phone.run([("fill", [list(phone.read().elements)[0], "Hello @mi"])])
+    finally:
+        one.close()
+    assert phone.error == "" and device.did[1:3] == [("set_text", ""), ("set_text", "Hello @m")]
+    assert device.did[3][0] == "shell" and device.did[3][1].startswith("input text") and "i" in device.did[3][1][10:]
 
 
 def test_reasoningbank_ends_with_its_message(tmp_path, adapter):
