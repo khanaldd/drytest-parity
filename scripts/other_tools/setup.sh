@@ -24,7 +24,7 @@ if [ "$tool" = reasoningbank ]; then
   uv/bin/uv pip install --quiet --python venv/bin/python "browsergym-core==0.14.1" "browsergym-experiments==0.14.1" \
     "langchain>=0.3.26,<2" "langchain-anthropic>=0.3.19,<2" "langchain-community>=0.3.26,<1" "langchain-openai>=1.1.11,<2" \
     "openai>=2.26.0,<3" google-genai transformers tiktoken joblib pyyaml "uiautomator2>=3.2.5,<4"
-  PARITY_TOOL_SOURCE="$home/source" venv/bin/python "$here/reasoningbank_adapter.py" prepare > prepare.txt 2>&1 || { tail -c 3000 prepare.txt; exit 1; }
+  PARITY_TOOL_SOURCE="$home/source" OPENAI_API_KEY=none venv/bin/python "$here/reasoningbank_adapter.py" prepare > prepare.txt 2>&1 || { tail -c 3000 prepare.txt; exit 1; }
   exit 0
 fi
 if [ "$tool" = scengen ]; then
