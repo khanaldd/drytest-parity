@@ -920,8 +920,8 @@ def _run_steps(
                 and driver.platform == "android" and len(steps) + 1 < limits.max_steps):
             now = watch.read_now()
             # An app that syncs in the background has not sent it yet: fossify-1019's first event took 80 s, was called "nothing
-            # stored" after 20, and the agent then made the next one by hand in the right calendar (2026-12-31).
-            patience = time.monotonic() + min(limits.bug_wait_s, 90)
+            # stored" after 20, and the agent then made the next one by hand in the right calendar (2026-12-31). Once it took more than 90 s (2027-01-02).
+            patience = time.monotonic() + (180 if limits.bug_wait_s >= 90 else limits.bug_wait_s)
             while now is not None and not website_change(watch.before, now) and time.monotonic() < patience:
                 time.sleep(5)
                 now = watch.read_now()

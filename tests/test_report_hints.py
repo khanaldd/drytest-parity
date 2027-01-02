@@ -608,7 +608,17 @@ def test_lines_that_reverse_the_report_ask_for_more_or_repeat_it_are_taken_out()
     assert audit["dropped"] == 2 and ["Buy 2 kilograms.", "next to the report: repeats"] in audit["refused"]
     assert "A colour" not in run.versions[report_hints.KEY]
     reversed_ = report_hints.prepare(Client(sheet, verdicts(n1="reverses", n5="reverses")), record())
-    assert len(reversed_["hints"]) == 3
+    assert len(reversed_["hints"]) == 4  # what is there stays, the other is gone
+
+
+def test_what_is_there_and_the_place_of_a_record_stay_whatever_the_second_look_says():
+    """jtx-1583, 2027-01-02: "the umbrella task in the task list parity1583" was taken out, and with it where the task goes."""
+    kept = [("there", "the list Pantry7"), ("do", "a product in the list Pantry7"), ("do", "a product with Unit (required)"),
+            ("do", "a product in {calendar}"), ("do", "a product with a picture"), ("through", "Leave the unit as it is.")]
+    def look(verdict):
+        return report_hints.review(Client(verdicts(**{f"n{n}": verdict for n in range(1, 7)})), REPORT, kept)
+    assert look("extra")[0] == look("repeats")[0] == kept[:4]
+    assert look("reverses")[0] == kept[:1]
 
 
 @pytest.mark.parametrize("reply", [PolicyError("lost"), {"lines": [{"number": 9, "verdict": "extra"}]}, {"lines": None}, {}])
