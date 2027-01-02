@@ -5,8 +5,8 @@
 id = "a-visit-with-its-partner"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. In Capture, the program 'Parity Tracker 58142' of the organisation unit 'Parity Org Unit' is there and empty. Register a person in it (first name Amina, last name Case, age 34, village Kasese), add the event 'Parity Visit' with the implementing partner 'Parity Partner A' (visit reason Checkup, weight 70, temperature 37, visit notes None), and complete the event."
-signin_app = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. The program 'Parity Tracker 58142' of the organisation unit 'Parity Org Unit' is there and empty. Register a person in it (first name Amina, last name Case, age 34, village Kasese), add the event 'Parity Visit' with the implementing partner 'Parity Partner A' (visit reason Checkup, weight 70, temperature 37, visit notes None), complete the event, and then synchronise the person's data with the server."
+signin = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. In Capture, the program 'Parity Tracker 58142' of the organisation unit 'Parity Org Unit' is there and empty. Its implementing partner is 'Parity Partner A'."
+signin_app = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. The program 'Parity Tracker 58142' of the organisation unit 'Parity Org Unit' is there and empty. Its implementing partner is 'Parity Partner A'."
 start_path = "/"
 goal = "Sign in to the DHIS2 server {server} as the user '{username}' with the password <<password>>. Then register a person in the program 'Parity Tracker 58142' of 'Parity Org Unit' (first name Amina, last name Case, age 34, village Kasese), add the event 'Parity Visit' with the implementing partner 'Parity Partner A' (visit reason Checkup, weight 70, temperature 37, visit notes None), complete the event, and in the app synchronise the data with the server."
 probes = [

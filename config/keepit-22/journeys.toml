@@ -5,10 +5,7 @@
 id = "paste-a-list"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = """Sign in to the keepIT server {server} with the email '{email}' and the password <<password>>. No note is stored there. Make a new checklist with the title 'Parity Groceries 22', put these three lines into its list as one pasted text, and save it:
-1 yellow onion
-2 cloves garlic
-1 15oz. can petite diced tomatoes"""
+signin = """Sign in to the keepIT server {server} with the email '{email}' and the password <<password>>. No note is stored there."""
 start_path = "/"
 goal = """Sign in to the keepIT server {server} with the email '{email}' and the password <<password>>. Then make a new checklist with the title 'Parity Groceries 22', put these three lines into its list as one pasted text, and save it:
 1 yellow onion
