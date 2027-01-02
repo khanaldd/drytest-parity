@@ -158,9 +158,9 @@ def test_restart_allows_refilling_a_discarded_form():
 def test_the_run_is_ended_when_the_restarts_are_used_up():
     app = MiniApp()
     policy = Chooser([("click", "Menu"), ("click", "Home")] * 60)
-    result, lines, stats = run(app, policy, max_steps=80, run_memory=True)
+    result, lines, stats = run(app, policy, max_steps=200, run_memory=True, max_restarts=2)
     assert result.status != COMPLETED
-    assert app.restarts == stats["restarts"] == 2  # MAX_RESTARTS
+    assert app.restarts == stats["restarts"] == 2
 
 
 def test_no_restart_when_the_driver_cannot():

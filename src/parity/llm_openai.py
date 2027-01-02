@@ -255,7 +255,13 @@ class OpenAIStyleClient:
         """The small picture of a test screen (picture.py); off for good once the service has refused one."""
         return not self._settings.sidechat and not getattr(self, "_image_rejected", False)
 
-    def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None, detail: str = "") -> str:
+    @property
+    def supports_effort(self) -> bool:
+        """Whether one call can ask for more thinking than the others (`effort`); off for good once the service refused it."""
+        return not self.v2 and not self._settings.sidechat and not getattr(self, "_effort_rejected", False)
+
+    def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None, detail: str = "",
+               effort: str = "") -> str:
         import base64
 
         from .android_model_context import MAX_IMAGE_BYTES
@@ -292,7 +298,9 @@ class OpenAIStyleClient:
             request: dict[str, Any] = {"model": settings.model, "messages": messages}
             if settings.temperature is not None:
                 request["temperature"] = settings.temperature
-            if settings.reasoning is not None:
+            if effort and self.supports_effort:
+                request["reasoning_effort"] = effort
+            elif settings.reasoning is not None:
                 request["reasoning_effort"] = settings.reasoning
             headers = self._chat_headers()
             if headers:
@@ -334,6 +342,10 @@ class OpenAIStyleClient:
                     raise type(exc)("image transport request failed") from None
                 raise
             except openai.BadRequestError as exc:
+                if effort and self.supports_effort:
+                    self._effort_rejected = True
+                    self._usage["effort_fallbacks"] = self._usage.get("effort_fallbacks", 0) + 1
+                    continue
                 if image is not None:
                     self._image_rejected = True
                     self._usage["image_fallbacks"] = self._usage.get("image_fallbacks", 0) + 1
@@ -355,6 +367,8 @@ class OpenAIStyleClient:
                 raise PolicyError(f"'{settings.provider}' API error {exc.status_code}: {exc.message}") from exc
 
         self._usage["calls"] += 1
+        if effort and self.supports_effort:
+            self._usage["thinking_calls"] = self._usage.get("thinking_calls", 0) + 1
         usage = getattr(response, "usage", None)
         self._usage["input_tokens"] += int(getattr(usage, "prompt_tokens", 0) or 0)
         self._usage["output_tokens"] += int(getattr(usage, "completion_tokens", 0) or 0)

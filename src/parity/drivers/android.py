@@ -586,7 +586,7 @@ class AndroidDriver:
         else:
             self._launch_clean()
         self._sleep(2.0)
-        self._ensure_app_in_front()
+        self._bring_to_front()
 
     def use_agent(self) -> bool:
         """Read and act through the helper that stays on the device; without it the adb commands are used."""
@@ -646,7 +646,7 @@ class AndroidDriver:
         self._adb.shell("input keyevent KEYCODE_HOME", check=False)
         self._launch_clean()
         self._sleep(2.0)
-        self._ensure_app_in_front()
+        self._bring_to_front()
 
     def reopen_after_crash(self) -> None:
         """Start the app again after a crash. The crash is taken out of the phone's crash list, so that only a new one counts."""
@@ -654,7 +654,7 @@ class AndroidDriver:
         self._isolation_failed = False  # the home screen in front was the crash, not a way out of the app
         self._launch_clean()
         self._sleep(2.0)
-        self._ensure_app_in_front()
+        self._bring_to_front()
 
     def _launcher_component(self) -> str:
         resolved = self._adb.shell(
@@ -710,6 +710,18 @@ class AndroidDriver:
     def _start_by_package(self) -> str:
         return self._adb.shell("am start --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
                                f"-p {self._package}", timeout=15, check=False)
+
+    def _bring_to_front(self) -> None:
+        """The app in front after its start; once more when another window came up over it just then: a permission question, or an
+        app the setup had used (three runs of 2027-01-01 were lost so)."""
+        try:
+            self._ensure_app_in_front()
+        except EnvError:
+            if "permissioncontroller/" in self._location():
+                self._adb.shell("input keyevent KEYCODE_BACK", check=False)
+            self._launch_clean()
+            self._sleep(2.0)
+            self._ensure_app_in_front()
 
     def _ensure_app_in_front(self, attempts: int = 5) -> None:
         """A journey must start in the app under test, never in another app left on screen."""

@@ -78,9 +78,9 @@ def app_run(kinds, route):
 def test_done_is_held_back_once_and_alike_in_both_arms():
     said = []
     for route in (None, guide()):
-        result, policy, _ = app_run(["done", "done"], route)
-        assert result.status == COMPLETED and len(result.steps) == 2
-        said.append(policy.feedbacks[-1])
+        result, policy, _ = app_run(["done"] * 12, route)
+        assert result.status == COMPLETED and len(result.steps) == 5  # further attempts as long as 8 of the 12 steps are left
+        said.append(policy.feedbacks[1])
     assert said[0] == said[1] and "save it now" in said[0] and "do not repair it" in said[0]
 
 

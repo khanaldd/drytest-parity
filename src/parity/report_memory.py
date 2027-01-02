@@ -626,6 +626,7 @@ class ReportGuide:
         self.screens = set()
         self.idle = deque(maxlen=IDLE_WINDOW)  # of the last steps: whether each led nowhere new
         self.set_aside = False
+        self.again = False  # a further attempt at the report: the sheet's "say done at once" and "not again" are over
         self.ends = set()  # which ends of this screen the scrolls in a row have shown
 
     def _count(self, before, action, after):
@@ -648,6 +649,12 @@ class ReportGuide:
         self.screens.add(there)
         if sum(self.idle) >= IDLE_LIMIT:
             self.set_aside = self.stopped = True  # and no website value is typed for the agent any more (propose)
+
+    def next_attempt(self):
+        """Another attempt at the report goes over the same screens on purpose: that is no circle (_count)."""
+        self.screens = set()
+        self.idle.clear()
+        self.again = True
 
     def _facts(self):
         """The sheet's lines about what is there already, with their numbers, and the note that the others are gone."""
@@ -774,7 +781,11 @@ class ReportGuide:
             # first answer after it took 5.3 s (22 of 22 over 4 s), the others 2.5 s as in the runs without memory, which
             # keep one chat. A sheet holds nothing about signing in (report_hints.clean, whole_list).
             # The exact values card is the same on every screen too, so the chat still stays one chat.
-            return [*self.sheet, *self.exact_card(), *seen]
+            sheet = self.sheet
+            if self.again:
+                from .report_hints import REPORTED, REPORTED_AGAIN
+                sheet = [REPORTED_AGAIN if line == REPORTED else line for line in sheet]
+            return [*sheet, *self.exact_card(), *seen]
         if private_screen(obs):
             return []
         if self.operations is not None:

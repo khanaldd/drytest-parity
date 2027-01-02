@@ -11,6 +11,7 @@ Every step is recorded.
 
 from __future__ import annotations
 
+from collections import Counter
 import dataclasses
 import json
 import re
@@ -35,7 +36,7 @@ from .models import (
     StepRecord,
 )
 from .picture import taker as picture_taker
-from .policy import DecisionContext, Policy, validate_action
+from .policy import DecisionContext, InvalidDecision, Policy, validate_action
 from .models import Action
 from .runmemory import RunMemory, controls_of, find_control, merge_notes, screen_key
 from .secretvalues import MARKER
@@ -94,6 +95,19 @@ NOTHING_STORED = ("NOT ACCEPTED yet; this is asked once. The test read the serve
                   "something, finish that now with the control that stores it. If the application is not connected to the account of the "
                   "SIGN-IN block, or what you saved is in a local calendar, list or storage of the phone, that is why: connect it, or "
                   "make the record again in the account's. If you have done all that and the application stored nothing, say done again.")
+
+# A report names one way, one order and one kind of data; the run that ends at the first "done" has tried one reading of it. Of the
+# 15 bugs the run with memory missed on 2027-01-01, eight ended so after 18 to 46 of 100 steps, most with another way open. The
+# rule asks for the next attempt every time and in every app run of a report; it says nothing of what the test has seen.
+MAX_ATTEMPTS = 5
+ATTEMPT_STEPS = 8  # no new attempt with fewer steps left
+NEXT_ATTEMPT = ("NOT ACCEPTED: every run makes up to {most} attempts at the report, each in another way; this starts attempt {n}. Earlier "
+                "attempts ended with: {ended}. Do not repeat them. Read the report again, word by word, and find what in it you have not done "
+                "exactly so, or what it leaves open. Then change ONE of these and go through the reported action again from its start: "
+                "the control or gesture (another way the application has to enter the same value or to reach the same function); the order "
+                "(the reported action before other settings are changed, save in between, leave and open again); the record (a new one, or "
+                "one that was there already and has more in it); the value (the very one of the report, in its format). "
+                "Say in the intent what is different this time.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
                    "another control, another screen, or the app's menu. If what you miss is a record (a document, an entry, a "
@@ -273,7 +287,7 @@ def _entry(observation: Observation, action: Any) -> tuple[str, str, bool] | Non
     return (" ".join(field.split()).casefold(), " ".join(action.text.split()).casefold(), bool(action.submit))
 
 
-MAX_RESTARTS = 2  # app restarts to leave a loop, per run, before the run is ended as stuck
+MAX_RESTARTS = 5  # app restarts to leave a loop, per run, before the run is ended as stuck
 
 MAX_REOPENED = 2  # how often an app is opened again after a crash that is not the reported bug
 CRASHED_ELSEWHERE = ("The app closed by itself (a crash) and was opened again. You are at the app's start screen; what was saved is still "
@@ -282,6 +296,19 @@ RESTARTED = ("The app was closed and started again, because the run was going ro
              "start screen; what you stored on the server is still there, a form that was not saved is gone: do not look for what it "
              "held, make it anew. If a sign-in was refused before, check first that you are signed in. Start again with the first "
              "reported step that is not done yet, and go another way than before.")
+
+
+def _ways_gone(steps: list[StepRecord], most: int = 6) -> str:
+    """The controls this run has used most, for a restart: contacts-182 went between "More options" and the middle of one screen
+    three times over, twice right after a restart (2027-01-01)."""
+    counts = Counter((s.target["role"], s.target["name"].strip()) for s in steps
+                     if s.target and s.target["name"].strip() and s.action["type"] in ("click", "long_press"))
+    used = [f'{role} "{name[:50]}" {n} times' for (role, name), n in counts.most_common(most) if n >= 3]
+    places = list(dict.fromkeys(s.location.rsplit(".", 1)[-1] for s in steps if s.location))
+    return ((" Used most so far, without getting there: " + "; ".join(used) + "." if used else "")
+            + (f" Parts of the app opened so far: {', '.join(places[-12:])}." if len(places) > 1 else "")
+            + (" What you look for may be in a part you have not opened: the menu of the app's first screen, its settings, or "
+               "another screen that shows the same record." if used else ""))
 
 
 class _NoExchange:
@@ -585,6 +612,11 @@ def _run_steps(
     runmem = RunMemory(mask) if (run_memory or trail is not None) else None
     done_refusals = 0
     report_checked = stored_checked = False
+    attempts: list[str] = []  # what the agent said at the end of each attempt at the report
+    # The model is asked to write a plan before its step: at the start of a report's run, after a loop, a restart or a refused
+    # done, and when a second step in a row did nothing. The latest plan stays in view.
+    think_until = 0 if guard is not None and free_values and milestone_watch is None and driver.platform == "android" else -1
+    plan_now, planned_at = "", 0
     form_refusals = 0  # times done is held back on an unsaved or untouched new form
     if runmem is not None:
         runmem.seen(observation)
@@ -615,7 +647,7 @@ def _run_steps(
 
     def recover(reason: str) -> bool:
         """Start the app again instead of ending the run, up to max_restarts times. False: end the run."""
-        nonlocal restarts, observation, stall, feedback
+        nonlocal restarts, observation, stall, feedback, think_until
         restart = getattr(driver, "restart_app", None)
         if guard is None or restart is None or restarts >= max_restarts:
             return False
@@ -630,7 +662,8 @@ def _run_steps(
         guard.after_restart(len(steps))
         typed.clear()  # the restarted app can have discarded the entire unsaved form
         stall = 0
-        feedback = RESTARTED
+        feedback = RESTARTED + _ways_gone(steps)
+        think_until = len(steps)
         if known is not None:
             known.restarted()
         if runmem is not None:
@@ -646,7 +679,7 @@ def _run_steps(
         # The report guide is selected from the current screen, including the very first decision.
         if report_route is not None:
             current_hints = report_route(observation, stall == 1 or feedback.startswith(RESTARTED))
-        elif recovery_memory is not None and (stall == 1 or feedback == RESTARTED):
+        elif recovery_memory is not None and (stall == 1 or feedback.startswith(RESTARTED)):
             current_hints = recovery_memory()
         elif memory is not None and not (free_values and index == 0):
             current_hints = memory()
@@ -680,10 +713,13 @@ def _run_steps(
             notes=notes,
             run_lines=[hide(line) if hide is not None else line
                        for line in [*(runmem.lines() if runmem is not None and run_memory else []),
-                                    *(known.lines() if known is not None else [])]],
+                                    *(known.lines() if known is not None else []),
+                                    *([f"YOUR PLAN (written at step {planned_at}; follow it or change it when the screens tell you more): {plan_now}"]
+                                      if plan_now else [])]],
             picture=picture if shown == observation else None,  # never a picture of a screen with a secret on it
             look_closely=(stall > 0 or _unknown_icon(observation, steps)
                           or (guard is not None and guard.warned_at is not None and index - guard.warned_at <= 5)),
+            think=guard is not None and (stall == 2 or index == think_until),
         )
         started = time.monotonic()
         piloted: tuple[int, int, Any] | None = None  # (part, step of its trail, the trail's step) when the test chose
@@ -722,6 +758,28 @@ def _run_steps(
             # Policies validate their own decisions; this second check is the gate
             # that nothing unvalidated can pass.
             validate_action(action, observation)
+        except InvalidDecision as exc:
+            if guard is None:
+                if recorder is not None:
+                    recorder.decision_failed(index + 1, policy, str(exc))
+                return LoopResult(POLICY_ERROR, str(exc), steps)
+            aimed = observation.element(exc.action.element)
+            step = StepRecord(index=index + 1, intent=exc.action.intent, action=exc.action.to_dict(),
+                              target=_target_of(observation, aimed) if aimed else None, location=observation.location,
+                              source="llm", hint=0, error=f"REFUSED, not performed: {exc.problem}", changed=False)
+            if recorder is not None:
+                recorder.before_action(step, observation, policy, driver)
+                recorder.after_action(step, time.monotonic() - started, 0.0)
+            steps.append(step)
+            feedback = f"{step.error}. Choose another kind of step for this screen."
+            stall += 1
+            stats["invalid_decisions"] = stats.get("invalid_decisions", 0) + 1
+            log(f"  step {step.index} refused: {exc.problem}")
+            if stall >= limits.max_stall:
+                reason = f"{stall} steps in a row had no effect"
+                if not recover(reason):
+                    return LoopResult(STALLED, reason, steps)
+            continue
         except PolicyError as exc:
             if recorder is not None:
                 recorder.decision_failed(index + 1, policy, str(exc))
@@ -732,6 +790,10 @@ def _run_steps(
             return LoopResult(POLICY_ERROR, f"the policy returned an invalid decision: {exc}", steps)
         decide_s = time.monotonic() - started
         by_test = piloted is not None or known_action is not None
+        if not by_test and not local_report and isinstance(thought := getattr(policy, "thought", ""), str) and thought:
+            plan_now, planned_at = thought, index + 1
+            stats["plans"] = stats.get("plans", 0) + 1
+            log(f"  plan: {thought[:400]}")
         hint = getattr(policy, "hint", 0) if not by_test and not local_report else 0
         if hint:
             stats["hinted"] = stats.get("hinted", 0) + 1
@@ -835,6 +897,7 @@ def _run_steps(
             step.changed = False
             steps.append(step)
             feedback = REPORT_CHECK
+            think_until = len(steps)
             log(f"  step {step.index}: done is not accepted yet: the agent is asked once whether it did the reported action")
             if recorder is not None:
                 recorder.after_action(step, decide_s, 0.0)
@@ -891,6 +954,26 @@ def _run_steps(
                 if recorder is not None:
                     recorder.after_action(step, decide_s, 0.0)
                 continue
+
+        if (action.type in ("done", "fail") and guard is not None and free_values and milestone_watch is None
+                and driver.platform == "android" and len(attempts) + 1 < MAX_ATTEMPTS
+                and len(steps) + 1 + ATTEMPT_STEPS <= limits.max_steps):
+            attempts.append(" ".join((action.reason or action.intent).split())[:220])
+            stats["attempts"] = len(attempts) + 1
+            step.error = feedback = NEXT_ATTEMPT.format(
+                most=MAX_ATTEMPTS, n=len(attempts) + 1, ended=" / ".join(f"({n}) {said}" for n, said in enumerate(attempts, 1)))
+            step.changed = False
+            steps.append(step)
+            # The same screens and values come again, now on purpose: no circle and no second save.
+            guard.after_restart(len(steps))
+            typed.clear()
+            stall, form_refusals, think_until = 0, 0, len(steps)
+            if report_route is not None and hasattr(report_route, "next_attempt"):
+                report_route.next_attempt()
+            log(f"  step {step.index}: {action.type} is not accepted yet: attempt {len(attempts) + 1} of at most {MAX_ATTEMPTS} starts")
+            if recorder is not None:
+                recorder.after_action(step, decide_s, 0.0)
+            continue
 
         if action.type in ("done", "fail"):
             steps.append(step)
@@ -1148,6 +1231,7 @@ def _run_steps(
                     continue
                 log(f"  STOPPED: {text}")
                 return LoopResult(STUCK, text, steps)
+            think_until = len(steps)
             replanned = replan() if replan is not None else ""
             untried = _untried(observation, steps)
             feedback = f"{feedback} {text}" + (f" On this screen you have not used yet: {untried}." if untried else "") + (

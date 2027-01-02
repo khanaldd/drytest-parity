@@ -594,7 +594,7 @@ def test_open_refuses_to_start_a_journey_in_another_app():
                             "am start": "Status: ok\n", "dumpsys activity": chrome})
     with pytest.raises(EnvError, match=r"not in front .*com\.android\.chrome/"):
         driver_with(fake, reset="none").open()
-    assert sum("dumpsys activity" in " ".join(call) for call in fake.calls) == 5  # it waited before giving up
+    assert sum("dumpsys activity" in " ".join(call) for call in fake.calls) >= 10  # it waited, started the app once more and waited again
 
 
 def test_a_start_screen_that_cannot_be_opened_by_name_is_opened_by_its_package():

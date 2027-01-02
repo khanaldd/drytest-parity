@@ -61,7 +61,12 @@ class RequestIdGuard:
     def supports_picture(self) -> bool:
         return bool(getattr(self._inner, "supports_picture", False))
 
-    def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None, detail: str = "") -> str:
+    @property
+    def supports_effort(self) -> bool:
+        return bool(getattr(self._inner, "supports_effort", False))
+
+    def decide(self, system: str, user: str, schema: dict[str, Any], *, image: bytes | None = None, detail: str = "",
+               effort: str = "") -> str:
         widened = with_request_id(schema)
         echoed: Any = None
         request_id = ""
@@ -72,6 +77,8 @@ class RequestIdGuard:
                 stamped = (f"{user}\n\nREQUEST ID: {request_id}\n"
                            f"Copy this id into your reply as the field \"{REQUEST_ID_FIELD}\".")
             extra = {} if image is None else {"image": image, **({"detail": detail} if detail else {})}
+            if effort:
+                extra["effort"] = effort
             content = self._inner.decide(system, stamped, widened, **extra)
             try:
                 data = json.loads(content if "plan_json" in schema.get("properties", {}) else _json_object_text(content))

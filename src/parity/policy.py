@@ -77,6 +77,29 @@ def split_hint(raw: str, lines: int) -> tuple[str, int]:
     return json.dumps(data), number if type(number) is int and 0 < number <= lines else 0  # noqa: E721 - bool is no number
 
 
+PLAN_NOTE = (
+    "\n\nThis is a turning point of the run. Before the step, write in \"plan\", in at most 120 words: the action of the report that its "
+    "problem comes with, in the order and with the values it names; which of that the steps so far have done and which not; what has been "
+    "tried without getting on; the ways not tried yet; the next few steps. Then choose the first of them. The plan stays in view.")
+MAX_PLAN = 1200
+
+
+def thinking_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """The decision with a plan written before it. GPT-6 Luna answers a step with some 120 tokens and no thought before it, also
+    when it goes round in circles; asked for reasoning effort, it used no more (2027-01-01). Writing first works with any model."""
+    return {**schema, "properties": {"plan": {"type": "string"}, **schema["properties"]}, "required": ["plan", *schema["required"]]}
+
+
+def split_thought(raw: str) -> tuple[str, str]:
+    """The decision without the plan written before it, and that plan. Never a reason to refuse."""
+    try:
+        data = json.loads(_json_object_text(raw))
+        plan = data.pop("plan", "")
+    except (ValueError, AttributeError, TypeError):
+        return raw, ""
+    return json.dumps(data, ensure_ascii=False), " ".join(plan.split())[:MAX_PLAN] if isinstance(plan, str) else ""
+
+
 def split_plan(raw: str) -> tuple[str, list[Any]]:
     """The decision without its plan, and the plan. A plan that cannot be read is left out: the decision still counts."""
     try:
@@ -87,6 +110,15 @@ def split_plan(raw: str) -> tuple[str, list[Any]]:
         return raw, []
     plan = data.pop("then")
     return json.dumps(data, ensure_ascii=False), plan if isinstance(plan, list) else []
+
+
+class InvalidDecision(PolicyError):
+    """The model answered in the right form, each time with a step this screen cannot take. The run can go on: the step
+    counts as failed and the agent is told why (komelia-109 ended at step 21 of 100 on three scrolls, 2027-01-01)."""
+
+    def __init__(self, message: str, action: Action, problem: str) -> None:
+        super().__init__(message)
+        self.action, self.problem = action, problem
 
 
 @dataclass
@@ -114,6 +146,7 @@ class DecisionContext:
     android_context_sanitize: Callable[[str], str] = field(default=str, repr=False)
     picture: Callable[[], bytes | None] | None = field(default=None, repr=False)  # the screen as a small JPEG (picture.py)
     look_closely: bool = False  # the last step was of no use: the finer picture
+    think: bool = False  # a turning point of the run (loop, restart, another attempt): ask the model to think longer
 
 
 class Policy(Protocol):
@@ -191,7 +224,7 @@ def _json_object_text(raw: str) -> str:
 def _decision_skeleton(schema: dict[str, Any]) -> str:
     """The exact decision keys as a fill in skeleton, for a retry after a non JSON reply."""
     fill: dict[str, Any] = {"intent": "...", "action": "click", "element": -1, "text": "", "submit": False,
-                            "direction": "none", "reason": "", "memory": 0, "then": []}
+                            "direction": "none", "reason": "", "memory": 0, "then": [], "plan": "..."}
     return json.dumps({key: fill.get(key, "") for key in schema.get("required", [])})
 
 
@@ -293,6 +326,18 @@ def validate_action(action: Action, observation: Observation) -> None:
         raise ValueError("'fail' needs a reason")
 
 
+def thinking_effort() -> str:
+    """How long the model is asked to think at a turning point of a run (PARITY_THINK: low, medium, high or none)."""
+    wanted = os.environ.get("PARITY_THINK", "").strip().lower() or "medium"
+    return wanted if wanted in ("low", "medium", "high") else ""
+
+
+def effort_for(client: Any, wanted: bool = True) -> dict[str, str]:
+    """The extra argument for a call that should think longer, or nothing for a client that cannot."""
+    effort = thinking_effort() if wanted and getattr(client, "supports_effort", False) is True else ""
+    return {"effort": effort} if effort else {}
+
+
 PICTURE_NOTE = (
     "\n\nThe attached picture is this same screen. Act by the numbers of the list; take from the picture what the list cannot "
     "say: what an icon without a name shows, which control is greyed out, what is marked red or as required, what is selected, "
@@ -321,6 +366,7 @@ class LLMPolicy:
         self.system_prompt = system_prompt(task_mode()) + bank_text()  # the report mode's prompt when PARITY_TASK=report
         self.planned: list[Any] = []  # what the latest decision wants done after it (v2)
         self.hint = 0  # the website hint the latest decision works on (report_hints.sheet), 0 for none
+        self.thought = ""  # the plan written with the latest decision, at a turning point of the run
         self.last_exchange: list[dict[str, Any]] = []  # the latest step's prompts and replies, for evidence
 
     def next_action(self, ctx: DecisionContext) -> Action:
@@ -356,6 +402,8 @@ class LLMPolicy:
             if picture:
                 base_prompt += PICTURE_NOTE
         detail = "high" if ctx.look_closely else "low"
+        effort = effort_for(self._client, ctx.think and not ctx.budget)
+        last: Action | None = None  # the latest decision that could be read, though not performed
         problem: str | None = None
         reply_head = ""
         self.last_exchange = []
@@ -364,6 +412,11 @@ class LLMPolicy:
         from .report_hints import line_count
         hint_lines = 0 if ctx.budget else line_count(ctx.hints)
         schema = planning_schema() if ctx.budget else hinted_schema() if hint_lines else DECISION_SCHEMA
+        thinks = ctx.think and not ctx.budget
+        if thinks:
+            schema = thinking_schema(schema)
+            base_prompt += PLAN_NOTE
+        self.thought = ""
         attempts = self._retries + 1
         attempt_no = 0
         while attempt_no < attempts:
@@ -384,12 +437,12 @@ class LLMPolicy:
                         "Write nothing before or after the JSON object."
                     )
             if png is not None:
-                raw = self._client.decide(self.system_prompt, prompt, schema, image=png)
+                raw = self._client.decide(self.system_prompt, prompt, schema, image=png, **effort)
             elif picture:
-                raw = self._client.decide(self.system_prompt, prompt, schema, image=picture, detail=detail)
+                raw = self._client.decide(self.system_prompt, prompt, schema, image=picture, detail=detail, **effort)
             else:
-                raw = self._client.decide(self.system_prompt, prompt, schema)
-            attempt: dict[str, Any] = {"prompt": prompt, "reply": raw}
+                raw = self._client.decide(self.system_prompt, prompt, schema, **effort)
+            attempt: dict[str, Any] = {"prompt": prompt, "reply": raw, **effort}
             if picture:
                 attempt["picture"] = f"{detail}, {len(picture)} bytes"
             if png is not None or context_bytes:
@@ -399,12 +452,14 @@ class LLMPolicy:
                 plan: list[Any] = []
                 if ctx.budget:
                     raw, plan = split_plan(raw)
-                hint = 0
+                hint, thought = 0, ""
+                if thinks:
+                    raw, thought = split_thought(raw)
                 if hint_lines:
                     raw, hint = split_hint(raw, hint_lines)
-                action = parse_decision(raw)
+                action = last = parse_decision(raw)
                 validate_action(action, ctx.observation)
-                self.planned, self.hint = plan, hint
+                self.planned, self.hint, self.thought = plan, hint, thought
             except ValueError as exc:
                 reply_head = raw[:200] if isinstance(raw, str) else repr(raw)[:200]
                 if ctx.budget:
@@ -423,10 +478,11 @@ class LLMPolicy:
         # The reply head rides in the error text, so it reaches the run message and the summary
         # bottleneck (journey_report.bottleneck). Without it nobody can tell an empty reply from a
         # prose refusal from gateway error text (transdroid-618, 2026-12-30).
-        raise PolicyError(
-            f"no valid decision after {attempts} attempts at step {ctx.step_index + 1}: {problem}"
-            + (f"; reply head: {reply_head!r}" if reply_head else "")
-        )
+        text = (f"no valid decision after {attempts} attempts at step {ctx.step_index + 1}: {problem}"
+                + (f"; reply head: {reply_head!r}" if reply_head else ""))
+        if last is not None and last.type in ACTION_TYPES and last.intent:
+            raise InvalidDecision(text, last, problem or "")
+        raise PolicyError(text)
 
     def usage(self) -> dict[str, int]:
         return self._client.usage()

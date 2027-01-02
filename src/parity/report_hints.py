@@ -47,6 +47,7 @@ from typing import Any
 from .errors import PolicyError
 from .guide import _unmask, fill, templatize
 from .models import RunRecord
+from .policy import effort_for
 from .report_memory import _AUTH, _SAVE, _UNSAFE, usable_report
 
 VERSION = "report-hints-5.0"
@@ -79,6 +80,9 @@ REPORTED = ("Then do what the report describes, the way the report describes it:
             "value back before save; do not tap a stepper past the named value. When the report's steps are complete, any "
             "waiting it speaks of included, and what you entered is saved, say done at once. The test reads the server itself: open nothing to see what "
             "came out, unless a step of the report is to look there, and do not do the steps again with something else.")
+# In its place from the second attempt at the report on (loop.NEXT_ATTEMPT), which asks for another way.
+REPORTED_AGAIN = ("These lines say what is there and what is needed; they hold for every attempt. They name no way: the way is the report's, "
+                  "and this attempt takes another reading of it. What an earlier attempt made can be used or made anew.")
 # What the app run gets when its website run left nothing: it still runs, and is told so (2026-12-29: a bug whose two website
 # runs were stuck had no memory run at all).
 NOTHING = "The website run left nothing to go by: do what the report says, the way it says it."
@@ -357,6 +361,19 @@ def _names(controls: Any, after: str = "") -> re.Pattern[str] | None:
     return re.compile(rf"(?<!\w)(?:{names})" + (after or r"(?!\w)"), re.I) if names else None
 
 
+def _made(rows: list[dict[str, str]]) -> re.Pattern[str] | None:
+    """Finds the names of records the website agent made itself: what it typed with its run's code, without the code.
+
+    Grocy #758: it made "Test Product OWN" and bought some; the sheet listed "Test Product: stock amount 2000" as there
+    already, not to be made, and the app run looked for it for 96 steps (2027-01-01). A name the pages also showed without
+    the code (the user Mira Holm of a conversation "Mira Holm OWN") was there before."""
+    names = {base for row in rows if re.search(r"\bOWN\b", row["value"])
+             and len(base := " ".join(re.sub(r"\W*\bOWN\b\W*", " ", row["value"]).split())) >= 4}
+    shown = [re.sub(r"[^\w\s]*\bOWN\b", "OWN", f'{row["control"]} | {row["page"]}') for row in rows]
+    return _names({name for name in names
+                   if not any(re.search(rf"(?<!\w){re.escape(name)}(?!\w)(?!\s*OWN)", text, re.I) for text in shown)})
+
+
 def _own_picks(report: str, rows: list[dict[str, str]]) -> re.Pattern[str] | None:
     """Finds the ways the website agent picked where the report names none: a control it clicked that took no value, saved
     nothing and is no option of a field, by the first words of its name.
@@ -421,6 +438,7 @@ def clean(sheet: Any, report: str, rows: list[dict[str, str]], ready: tuple[str,
     foreign = _names({row["control"] for row in rows if row["value"] and "OWN" not in row["value"]
                       and not {w.casefold()[:3] for w in re.findall(r"[^\W\d_]{3,}", row["control"])} & stems
                       and re.search(r"[^\W\d_]{3}", row["control"])})
+    made = _made(rows)
     kept: list[tuple[str, str]] = []
     refused: list[tuple[str, str]] = []
     for kind, limit in KINDS.items():
@@ -440,6 +458,8 @@ def clean(sheet: Any, report: str, rows: list[dict[str, str]], ready: tuple[str,
             why = (f"{', '.join(invented)}: not in REPORT or WEBSITE STEPS" if invented else
                    "it has a name with OWN in it" if "OWN" in line else
                    "an unknown name in braces" if re.search(r"[{}]", words) else
+                   "the website agent made this record itself, it is not there for the tester: have it made, in \"do\""
+                   if kind == "there" and made and made.search(words) else
                    "a form held this and the report does not speak of it: leave it out"
                    if kind == "there" and any(pair in line.casefold() for pair in held) else
                    "a new record needs its name: take its name or title out of this line"
@@ -508,17 +528,17 @@ def prepare(client: Any, record: RunRecord, folder: Path | None = None) -> dict[
     kept: list[tuple[str, str]] = []
     try:
         try:
-            reply = client.decide(PROMPT, prompt, SCHEMA)
+            reply = client.decide(PROMPT, prompt, SCHEMA, **effort_for(client))
         except PolicyError:
             audit["asked"] = 2
-            reply = client.decide(PROMPT, prompt, SCHEMA)
+            reply = client.decide(PROMPT, prompt, SCHEMA, **effort_for(client))
         kept, refused = clean(json.loads(reply), report, rows, tuple(ready))
         if refused and "asked" not in audit:
             audit["asked"] = 2
             try:
                 again = client.decide(PROMPT, prompt + "\n\nYOUR LINES THAT CANNOT BE USED\n" + "\n".join(
                     f"- {line} ({why})" for line, why in refused) + "\nWrite the three lists again, whole. Say what is useful in "
-                    "these lines in another way, or leave them out.", SCHEMA)
+                    "these lines in another way, or leave them out.", SCHEMA, **effort_for(client))
                 better, still = clean(json.loads(again), report, rows, tuple(ready))
                 if len(better) >= len(kept):
                     kept, refused = better, still
