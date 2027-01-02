@@ -106,7 +106,8 @@ NEXT_ATTEMPT = ("NOT ACCEPTED: every run makes up to {most} attempts at the repo
                 "exactly so, or what it leaves open. Then change ONE of these and go through the reported action again from its start: "
                 "the control or gesture (another way the application has to enter the same value or to reach the same function); the order "
                 "(the reported action before other settings are changed, save in between, leave and open again); the record (a new one, or "
-                "one that was there already and has more in it); the value (the very one of the report, in its format). "
+                "one that was there already and has more in it); the value (the very one of the report, in its format); how far it goes (to "
+                "its very end, and on to what a user does next). "
                 "Say in the intent what is different this time.")
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "

@@ -269,12 +269,14 @@ def results_md(rows: list[dict], started: str) -> str:
             continue
 
         def cell(key: str) -> str:
-            run = row[key]
+            run = row.get(key)
+            if run is None:  # a run of the memory arm only
+                return "not run"
             data = f", stored: {run['data']}" if run.get("data") not in (None, "-") else ""
             return f"{run['ended']}, {run['steps']} steps, {run['verdict']}{data}"
 
         lines.append(f"| {number} | {name} | {cell('website')} | {cell('alone')} | {cell('memory')} | "
-                     f"{row['alone']['found']} / {row['memory']['found']} | {link} |")
+                     f"{row.get('alone', {}).get('found', '-')} / {row['memory']['found']} | {link} |")
     costs = [row for row in tested if row["protocol"] == "report" and row["journey_cost"]]
     if costs:
         lines += aggregate(costs)

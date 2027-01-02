@@ -1078,3 +1078,23 @@ def test_identical_overlapping_rows_are_one_control_but_rows_in_two_places_are_t
         node("android.view.View", "[0,700][1080,900]", desc=row, clickable=True),
         node("android.view.View", "[0,900][1080,1100]", desc=row, clickable=True)])))
     assert [e.name for e in parse_hierarchy(twice, PKG).elements].count(row) == 2
+
+
+def _face(numbers, radii, grid=False):
+    import math
+    out = []
+    for n, text in enumerate(numbers):
+        angle, r = math.radians(30 * (n % 12)), radii[n // 12]
+        x, y = (200 + 90 * (n % 4), 1000 + 90 * (n // 4)) if grid else (540 + r * math.sin(angle), 1320 - r * math.cos(angle))
+        out.append(node("android.widget.TextView", f"[{int(x) - 40},{int(y) - 40}][{int(x) + 40},{int(y) + 40}]", text=text))
+    return parse_hierarchy(hierarchy(node("android.view.ViewGroup", "[0,0][1080,2400]", children="".join(out))), PKG)
+
+
+def test_the_numbers_of_a_clock_face_can_be_tapped():
+    hours = ["12", *map(str, range(1, 12))]
+    seen = _face(hours, [262])
+    assert [e.name for e in seen.elements][9] == "9 on the clock face" and len(seen.elements) == 12
+    assert "click" in seen.elements[9].actions and seen.elements[9].bounds == (238, 1280, 318, 1360)
+    assert len(_face([*hours, "00", *map(str, range(13, 24))], [262, 170]).elements) == 24
+    assert not _face(hours, [262], grid=True).elements  # twelve months or days in rows
+    assert not _face(hours[:7], [262]).elements

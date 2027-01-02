@@ -6,6 +6,7 @@ XML. The screen is read from the layout tree only; screenshots are not used.
 
 from __future__ import annotations
 
+import math
 import re
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -434,6 +435,23 @@ def _hidden_controls(tree: ET.Element, screen: tuple[int, int, int, int] | None)
     return {n for n in hidden if not _flag(n, "focused")}
 
 
+def _dial(outer: ET.Element) -> list[tuple[str, tuple[int, int, int, int]]]:
+    """The numbers of a clock face: children of one view that are short numbers in one circle, or two (24 hours).
+
+    Material's time picker takes the tap on the face itself and lists its numbers as plain texts, so no run could choose an hour on
+    the clock: Squeezer's alarm was typed in every time, the one way that works (squeezer-694, 2027-01-02)."""
+    found = [(_clean(child.get("text")), box) for child in outer
+             if not _is_actionable(child) and (box := _bounds(child)) is not None and re.fullmatch(r"\d{1,2}", _clean(child.get("text")))]
+    if len(found) not in (12, 24) or len({text for text, _ in found}) != len(found):
+        return []
+    middles = [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for _, b in found]
+    xs, ys = [x for x, _ in middles], [y for _, y in middles]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    far = sorted(math.hypot(x - cx, y - cy) for x, y in middles)
+    rings = [far[n:n + 12] for n in range(0, len(far), 12)]
+    return found if all(ring[0] > 0 and ring[-1] <= ring[0] * 1.15 for ring in rings) else []
+
+
 def parse_hierarchy(xml_text: str, app_package: str, location: str = "") -> Observation:
     """Build the Observation for one dumped screen (a plain dump or an all-windows dump)."""
     try:
@@ -570,6 +588,10 @@ def parse_hierarchy(xml_text: str, app_package: str, location: str = "") -> Obse
         for top in tree:
             if top.tag == "node":
                 walk(top, False)
+        for outer in tree.iter("node"):
+            for number, box in _dial(outer):
+                if outer not in hidden and on_screen(box) and len(elements) < _MAX_ELEMENTS:
+                    elements.append(UiElement(id=len(elements), role="button", name=f"{number} on the clock face", bounds=box))
 
     foreign = [p for p in packages if p != app_package]
     title = app_package if not foreign else "also on screen: " + ", ".join(foreign)
