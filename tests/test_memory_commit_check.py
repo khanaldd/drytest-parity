@@ -81,7 +81,7 @@ def test_done_is_held_back_once_and_alike_in_both_arms():
         result, policy, _ = app_run(["done"] * 12, route)
         assert result.status == COMPLETED and len(result.steps) == 5  # further attempts as long as 8 of the 12 steps are left
         said.append(policy.feedbacks[1])
-    assert said[0] == said[1] and "save it now" in said[0] and "do not repair it" in said[0]
+    assert said[0] == said[1] and "save or send it now" in said[0] and "do not repair it" in said[0]
 
 
 def test_nothing_tells_the_guided_run_to_mend_or_reopen():

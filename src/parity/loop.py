@@ -82,8 +82,8 @@ DONE_REFUSED = ("NOT ACCEPTED yet: the website's memory lists a part of the task
 # another way to the same end than the reported one, and had not met the bug (2026-12-22).
 REPORT_CHECK = ("NOT ACCEPTED yet; this is asked once in every run. Read the report again: with which action does its "
                 "problem come? If you have not done that very action yet, by the control, tab, list, setting and order "
-                "the report names, do it now, also if you reached the same end another way. If something you entered has not been saved yet, save it "
-                "now. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
+                "the report names, do it now, also if you reached the same end another way. If something you entered has not been saved or sent yet, save or send "
+                "it now, as it stands: the test reads the server, not the screen. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
                 "and do not repair it. If the reported problem has not "
                 "shown although you did all this, and the application has a second way to the same function (another menu, its settings), "
                 "do it that way too. If all that is so, say done again.")
@@ -102,7 +102,8 @@ NOTHING_STORED = ("NOT ACCEPTED yet; this is asked once. The test read the serve
 MAX_ATTEMPTS = 5
 ATTEMPT_STEPS = 8  # no new attempt with fewer steps left
 NEXT_ATTEMPT = ("NOT ACCEPTED: every run makes up to {most} attempts at the report, each in another way; this starts attempt {n}. Earlier "
-                "attempts ended with: {ended}. Do not repeat them. Read the report again, word by word. First leave out what you did that the "
+                "attempts ended with: {ended}. Do not repeat them. If the last one left something typed that is not saved or sent yet, save or "
+                "send it first, as it stands: the test reads the server, not the screen. Then read the report again, word by word. First leave out what you did that the "
                 "report does not have: a setting you changed on the way, or a change that in the report could not be made. An error that the "
                 "report does not speak of (something missing, overlapping or not valid) is not its problem: enter what the application "
                 "accepts. Then change ONE of these and go through the reported action again from its start: "

@@ -121,3 +121,11 @@ def test_the_plan_is_written_first_and_stays_in_view():
     assert "turning point" in client.prompts[0] and "YOUR PLAN (written at step 1" in client.prompts[1]
     assert "1. the title 2. save" in client.prompts[1] and "turning point" not in client.prompts[1]
     assert "turning point" in client.prompts[2]  # the refused done
+
+
+def test_what_is_typed_and_not_sent_has_to_be_sent_before_the_next_attempt():
+    # nextcloud-talk-5420 (2027-01-02): the broken text stood in the message box four times and was never sent.
+    from parity.loop import NEXT_ATTEMPT, REPORT_CHECK
+    for text in (REPORT_CHECK, NEXT_ATTEMPT):
+        assert "not been saved or sent yet" in text or "not saved or sent yet" in text
+        assert "reads the server, not the screen" in text
