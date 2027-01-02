@@ -513,7 +513,8 @@ def _unsaved_form(observation, steps) -> str:
     if opened_new and not entered:
         return ("NOT ACCEPTED yet: you opened a new form after your last save and entered nothing in it. "
                 "Check the count in your task: if another record or item is still to make, fill this form "
-                "with the exact values and save it. If none is left, leave this form without saving, check "
+                "with the exact values and save it. If the report is about what such a new form has chosen or filled in by itself, "
+                "leave that as it is, enter only what the form cannot do without, and save it: what the form shows counts only once it is stored. If none is left, leave this form without saving, check "
                 "the list, and only then say done again.")
     return ""
 

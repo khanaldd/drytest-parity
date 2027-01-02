@@ -50,7 +50,8 @@ _END = {"there is more below": "top", "the app says that there is nothing more b
 SEEN_WHOLE = ("You have scrolled this screen from one end to the other, so you have seen all of it. If what you look for was not there, the "
               "app does not have it here: do not scroll this screen again, go on with the next step of the report without it.")
 SET_ASIDE = ("The website's other notes did not help here and are set aside: go by the report alone. Do its next step with what "
-             "the app shows, in a way you have not tried yet.")
+             "the app shows, in a way you have not tried yet. What a line above asks for and the app has no way to do is left out from "
+             "here on: do the reported action without it.")
 _SHEET_LIMIT = 2400  # as report_hints.MAX_CHARS
 
 
