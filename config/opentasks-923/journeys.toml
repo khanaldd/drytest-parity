@@ -5,9 +5,9 @@
 id = "completed-task-with-times"
 # Fresh start like the other bugs: the website signed out, the app newly installed.
 blank = true
-signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty task list 'Parity' is there already: use it, and never make a list of your own. Use the report's own times, 13:25 and 13:30."
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty task list 'Parity' is there already: use it, and never make a list of your own."
 # What the app's runs are told instead: the account is set up on the phone before the clock starts.
-signin_app = "No sign-in is needed: the empty task list 'Parity' of the test server is already synced to the phone: use it, not the list that is only on the phone. Use the report's own times, 13:25 and 13:30."
+signin_app = "No sign-in is needed: the empty task list 'Parity' of the test server is already synced to the phone: use it, not the list that is only on the phone."
 start_path = "/index.php/apps/tasks/"
 goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The empty task list 'Parity' is there already: use it, and never make a list of your own. Use the report's own times, 13:25 and 13:30. Then create a task in the list 'Parity' that began at 13:25 and was completed at 13:30, both today, and save it."
 probes = [

@@ -5,9 +5,9 @@
 id = "a-default-in-another-group"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to ODK Central at {server} with the email address '{username}' and the password <<password>>. In the project 'Parity', the form 'Distribution Monitoring 34460' is there, with two pages, General information and Ratings. Fill in the first page: visit type Monitoring, site type Distribution point, 3 staff present, 0 beneficiaries observed, waiting duration Under 30 minutes, complaint mechanism Yes. Choose nothing yourself on the page Ratings, and send the form."
+signin = "Sign in to ODK Central at {server} with the email address '{username}' and the password <<password>>. In the project 'Parity', the form 'Distribution Monitoring 34460' is there, with two pages, General information and Ratings. With 0 beneficiaries observed on the first page, the form itself fills in the whole page Ratings."
 # What the app's runs are told instead.
-signin_app = "The server is entered by hand, as the project's details: the URL http://10.0.2.2:16120/v1/key/<<token>>/projects/1, without a user name and a password. The form 'Distribution Monitoring 34460' is there, with two pages, General information and Ratings. Fill in the first page: visit type Monitoring, site type Distribution point, 3 staff present, 0 beneficiaries observed, waiting duration Under 30 minutes, complaint mechanism Yes. Choose nothing yourself on the page Ratings, and send the form."
+signin_app = "The server is entered by hand, as the project's details: the URL http://10.0.2.2:16120/v1/key/<<token>>/projects/1, without a user name and a password. The form 'Distribution Monitoring 34460' is there, with two pages, General information and Ratings. With 0 beneficiaries observed on the first page, the form itself fills in the whole page Ratings."
 start_path = "/"
 goal = "Sign in to ODK Central at {server} with the email address '{username}' and the password <<password>>. Then fill in the form 'Distribution Monitoring 34460' of the project 'Parity': visit type Monitoring, site type Distribution point, 3 staff present, 0 beneficiaries observed, waiting duration Under 30 minutes, complaint mechanism Yes. Choose nothing yourself on the page Ratings, and send the form."
 probes = [

@@ -5,7 +5,7 @@
 id = "edit-a-recipe"
 # Fresh start like the other bugs: the website signed out, the app newly installed; signing in is part of the run.
 blank = true
-signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The Cookbook app is there, without a recipe. For the report's example use a recipe named 'Onion soup' with the ingredient '2 onions' and the step 'Cut the onions'; the second ingredient is '3 carrots', and the text after the new line in the step is 'Cook for ten minutes'. Save the recipe when you have made the changes."
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The Cookbook app is there, without a recipe. Values for what the report does not name: recipe 'Onion soup', ingredients '2 onions' and '3 carrots', texts for the step 'Cut the onions' and 'Cook for ten minutes'."
 start_path = "/"
 goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. The Cookbook app is there, without a recipe. For the report's example use a recipe named 'Onion soup' with the ingredient '2 onions' and the step 'Cut the onions'; the second ingredient is '3 carrots', and the text after the new line in the step is 'Cook for ten minutes'. Save the recipe when you have made the changes. Then create this recipe in the Cookbook and save it. After that edit it: add the second ingredient, insert a new line at the end of the step, type the text after it, and save the recipe."
 probes = [

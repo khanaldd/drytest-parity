@@ -5,7 +5,7 @@
 id = "space-after-a-mention"
 # Fresh start like the other bugs: the website signed out, the app newly installed; connecting is part of the run.
 blank = true
-signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. No conversation with another person is there yet: make one with Mira Holm (user 'mira') first."
+signin = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. No conversation with another person is there yet; the other user of the server is Mira Holm (user 'mira')."
 start_path = "/apps/spreed/"
 goal = "Sign in to the Nextcloud server {server} as the user '{username}' with the password <<password>>. No conversation with another person is there yet: make one with Mira Holm (user 'mira') first. Then start a message in it with a mention of Mira Holm, remove the space after the mention, type a space again and then 'please check the timetable', and send the message."
 probes = [
