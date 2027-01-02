@@ -513,7 +513,8 @@ def _unsaved_form(observation, steps) -> str:
     if opened_new and not entered:
         return ("NOT ACCEPTED yet: you opened a new form after your last save and entered nothing in it. "
                 "Check the count in your task: if another record or item is still to make, fill this form "
-                "with the exact values and save it. If none is left, leave this form without saving, check "
+                "with the exact values and save it. If the report is about what such a new form has chosen or filled in by itself, "
+                "leave that as it is, enter only what the form cannot do without, and save it: what the form shows counts only once it is stored. If none is left, leave this form without saving, check "
                 "the list, and only then say done again.")
     return ""
 
@@ -919,8 +920,8 @@ def _run_steps(
                 and driver.platform == "android" and len(steps) + 1 < limits.max_steps):
             now = watch.read_now()
             # An app that syncs in the background has not sent it yet: fossify-1019's first event took 80 s, was called "nothing
-            # stored" after 20, and the agent then made the next one by hand in the right calendar (2026-12-31).
-            patience = time.monotonic() + min(limits.bug_wait_s, 90)
+            # stored" after 20, and the agent then made the next one by hand in the right calendar (2026-12-31). Once it took more than 90 s (2027-01-02).
+            patience = time.monotonic() + (180 if limits.bug_wait_s >= 90 else limits.bug_wait_s)
             while now is not None and not website_change(watch.before, now) and time.monotonic() < patience:
                 time.sleep(5)
                 now = watch.read_now()

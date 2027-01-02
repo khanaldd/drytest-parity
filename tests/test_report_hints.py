@@ -113,7 +113,9 @@ def test_a_finished_run_that_saved_nothing_still_tells_what_it_chose():
     steps = [step(1, "Enter the password", "type", "<<password>>", "Password*"), step(2, "Sign in", name="Sign In"),
              step(3, "Open the recipe selector", name="Recipe"), step(4, "Select the available recipe", name="Parity Stew"),
              step(5, "Look at the selection it offers", name="Parity Stew"), step(6, "Finished", "done")]
-    assert report_hints.website_steps(record(steps=steps, status="completed")) == []  # it only opened things
+    # It only opened things: the way there is told, the look at what came of it is not (findroid-406, 2027-01-02).
+    assert [row["intent"] for row in report_hints.website_steps(record(steps=steps, status="completed"))] == [
+        "Open the recipe selector", "Select the available recipe"]
     steps[3].target["role"] = "option"
     finished = record(steps=steps, status="completed")
     assert [row["intent"] for row in report_hints.website_steps(finished)] == ["Open the recipe selector", "Select the available recipe"]
@@ -581,3 +583,60 @@ def test_the_sheet_says_to_type_the_exact_number():
     # wger-1084: stepper taps overshot the named weight. Type the number and read it back.
     assert "type the exact number if the field takes typing" in report_hints.REPORTED
     assert "do not tap a stepper past the named value" in report_hints.REPORTED
+
+
+def test_what_the_last_page_of_a_run_without_a_save_showed_is_not_told(tmp_path):
+    steps = [step(1, "Open the film", name="Parity Movie"), step(2, "Return to the list", name="Movies"), step(3, "Finished", "done")]
+    folder = pages(tmp_path, s01="visible text: Movies\n", s02="visible text: Play\n[1] button \"Play\"\n", s03="visible text: 40 percent left\n")
+    rows = report_hints.website_steps(record(steps=steps, status="completed"), folder)
+    assert [row["intent"] for row in rows] == ["Open the film", "Return to the list"]
+    assert "Play" in rows[0]["page"] and rows[1]["page"] == ""
+
+
+def verdicts(**found):
+    return {"lines": [{"number": int(n[1:]), "verdict": verdict} for n, verdict in found.items()]}
+
+
+def test_lines_that_reverse_the_report_ask_for_more_or_repeat_it_are_taken_out():
+    """contacts-182 (the fields to hide were left as they are), element-3938 (a second member), 2027-01-02."""
+    run = record()
+    sheet = lists([PRODUCT, "A colour for the unit."], there=["the unit Kilogramme"],
+                  course=["Buy 2 kilograms.", "Complete when that product was bought."])
+    look = verdicts(n1="extra", n2="keep", n3="extra", n4="repeats", n5="repeats")
+    client = Client(sheet, look, look)
+    audit = report_hints.prepare(client, run)
+    assert audit["hints"] == ["there: the unit Kilogramme", "do: " + PRODUCT, "course: Complete when that product was bought."]
+    assert audit["dropped"] == 2 and ["Buy 2 kilograms.", "next to the report: repeats"] in audit["refused"]
+    assert "A colour" not in run.versions[report_hints.KEY]
+    reversed_ = report_hints.prepare(Client(sheet, *[verdicts(n1="reverses", n5="reverses")] * 2), record())
+    assert len(reversed_["hints"]) == 4  # what is there stays, the other is gone
+
+
+def test_what_is_there_and_the_place_of_a_record_stay_whatever_the_second_look_says():
+    """jtx-1583, 2027-01-02: "the umbrella task in the task list parity1583" was taken out, and with it where the task goes."""
+    kept = [("there", "the list Pantry7"), ("do", "a product in the list Pantry7"), ("do", "a product with Unit (required)"),
+            ("do", "a product in {calendar}"), ("do", "a product with a picture"), ("through", "Leave the unit as it is.")]
+    def look(verdict):
+        return report_hints.review(Client(*[verdicts(**{f"n{n}": verdict for n in range(1, 7)})] * 2), REPORT, kept)
+    assert look("extra")[0] == kept[:4]
+    assert look("reverses")[0] == kept[:1]
+
+
+def test_how_far_to_go_stays_though_the_report_says_it_and_two_looks_must_agree():
+    """komelia-109, 2027-01-02."""
+    kept = [("course", "Read in continuous mode."), ("through", "Read to the end and go on into another chapter."), ("do", "a second person")]
+    first, second = verdicts(n1="repeats", n2="repeats", n3="extra"), verdicts(n1="repeats", n2="repeats", n3="keep")
+    assert report_hints.review(Client(first, second), REPORT, kept)[0] == kept[1:]
+    assert report_hints.review(Client(first, first), REPORT, kept)[0] == kept[1:2]
+    assert report_hints.review(Client(first, PolicyError("lost")), REPORT, kept)[0] == kept
+
+
+@pytest.mark.parametrize("reply", [PolicyError("lost"), {"lines": [{"number": 9, "verdict": "extra"}]}, {"lines": None}, {}])
+def test_the_sheet_stands_when_the_second_look_fails(reply):
+    audit = report_hints.prepare(Client(lists([PRODUCT]), reply), record())
+    assert audit["hints"] == ["do: " + PRODUCT] and audit["reason"] == "ready" and audit["dropped"] == 0
+
+
+def test_the_call_is_told_what_a_condition_is_and_where_a_record_goes():
+    assert "A side remark, a guess, a wish, a question" in report_hints.PROMPT
+    assert "says into which one, by name, when one was there already" in report_hints.PROMPT
