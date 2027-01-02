@@ -249,7 +249,15 @@ jobs:
           bash scripts/other_tools/setup.sh "$TOOL"
           echo "PARITY_TOOL_HOME=$PARITY_TOOL_HOME" >> "$GITHUB_ENV"
           if [ "$TOOL" = reasoningbank ]; then
-            id=$(jq -er --arg bug "$BUG" '.[$bug]' scripts/other_tools/website-runs.json)
+            # The website run that "app with memory" had in the full run of this version; the listed one only if there is none.
+            version=1c01df13d0918c329cbeb15d7abe6b5807dd2b7b id=""
+            for try in 1 2 3; do
+              if found=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$BUG-full-1&per_page=100" \
+                --jq "[.artifacts[] | select(.workflow_run.head_sha == \"$version\" and (.expired | not))] | sort_by(.created_at) | last | .id // empty"); then id=$found; break; fi
+              [ "$try" = 3 ] && exit 1; sleep 10
+            done
+            if [ -n "$id" ]; then echo "::notice title=website run::artifact $id of version $version"
+            else id=$(jq -er --arg bug "$BUG" '.[$bug]' scripts/other_tools/website-runs.json); echo "::warning title=website run::none of version $version, the listed artifact $id is used"; fi
             for try in 1 2 3; do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/recorded.zip" && break; [ "$try" = 3 ] && exit 1; sleep 10; done
             unzip -q "$RUNNER_TEMP/recorded.zip" -d "$RUNNER_TEMP/recorded"
           fi
@@ -340,3 +348,28 @@ jobs:
         run: |
           gh workflow run bugs.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f bugs="$REST" -f mode="${{ needs.plan.outputs.mode }}" -f at_once="$AT_ONCE" -f llm="${LLM:-muse}" -f model="$MODEL" -f api_url="$API_URL" -f reasoning="$REASONING"
           echo "::notice title=next::$(wc -w <<< "$REST") bugs are left; the next group has been started"
+  # After the last group of ReBL's round 2 comes ReasoningBank on the same bugs, without anyone at a computer.
+  then:
+    needs: [plan, bug]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.rest == '' && needs.plan.outputs.mode == 'rebl' && github.ref_name == 'rebl-round-2' }}
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: reasoningbank-99, sparse-checkout: scripts/other_tools/website-runs.json, sparse-checkout-cone-mode: false }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          AT_ONCE: ${{ needs.plan.outputs.at_once }}
+          LLM: ${{ inputs.llm }}
+          MODEL: ${{ inputs.model }}
+          API_URL: ${{ inputs.api_url }}
+          REASONING: ${{ inputs.reasoning }}
+        run: |
+          bugs=$(jq -r 'keys | join(" ")' scripts/other_tools/website-runs.json)
+          for try in 1 2 3; do
+            gh workflow run bugs.yml --repo "$GITHUB_REPOSITORY" --ref reasoningbank-99 -f bugs="$bugs" -f mode=reasoningbank -f at_once="$AT_ONCE" -f llm="${LLM:-muse}" -f model="$MODEL" -f api_url="$API_URL" -f reasoning="$REASONING" && break
+            [ "$try" = 3 ] && exit 1; sleep 20
+          done
+          echo "::notice title=next::ReasoningBank has been started on $(wc -w <<< "$bugs") bugs"
