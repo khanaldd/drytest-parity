@@ -83,7 +83,7 @@ DONE_REFUSED = ("NOT ACCEPTED yet: the website's memory lists a part of the task
 REPORT_CHECK = ("NOT ACCEPTED yet; this is asked once in every run. Read the report again: with which action does its "
                 "problem come? If you have not done that very action yet, by the control, tab, list, setting and order "
                 "the report names, do it now, also if you reached the same end another way. If something you entered has not been saved or sent yet, save or send "
-                "it now, as it stands: the test reads the server, not the screen. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
+                "it now, as it stands: the test reads the server, not the screen. An edit is one only if a value was changed before it was saved. What the app itself changed, lost or left out after a save stays as it is: do not enter it again "
                 "and do not repair it. If the reported problem has not "
                 "shown although you did all this, and the application has a second way to the same function (another menu, its settings), "
                 "do it that way too. If all that is so, say done again.")
@@ -106,12 +106,20 @@ NEXT_ATTEMPT = ("NOT ACCEPTED: every run makes up to {most} attempts at the repo
                 "send it first, as it stands: the test reads the server, not the screen. Then read the report again, word by word. First leave out what you did that the "
                 "report does not have: a setting you changed on the way, or a change that in the report could not be made. An error that the "
                 "report does not speak of (something missing, overlapping or not valid) is not its problem: enter what the application "
-                "accepts. Then change ONE of these and go through the reported action again from its start: "
-                "the control or gesture (another way the application has to enter the same value or to reach the same function); the order "
-                "(the reported action before other settings are changed, save in between, leave and open again); the record (a new one, or "
-                "one that was there already and has more in it); the value (the report's own if you have not used it, else an everyday one, "
-                "longer or larger, that has the same feature the report speaks of); how far it goes (to its very end, and on to what "
-                "a user does next). Say in the intent what is different this time.")
+                "accepts. Then go through the reported action again from its start. What is different in this attempt is {way} "
+                "Only if the application has nothing like that, change something else no earlier attempt has changed. Say in the intent "
+                "what is different this time.")
+# One for each further attempt, in this order. Until 2027-01-02 the agent was given the whole list to choose from and took the nearest:
+# squeezer-694 made nine alarms by five "other ways" that all went in by the same menu; the settings have the function too.
+ATTEMPT_WAYS = (
+    "THE WAY IN: reach the same function from another place of the application (its settings, its main menu, the menu or a long press "
+    "on the record, another tab), not from the one used so far, also when a note names that one.",
+    "THE VALUE AND THE RECORD: the report's own value if you have not used it, else an everyday one, longer or larger, that has the "
+    "same feature the report speaks of; in a new record, or in one that was there already and has more in it.",
+    "THE ORDER AND THE CONTROL: the reported action before other settings are changed, save in between, leave and open again; and "
+    "another control or gesture for the same entry.",
+    "HOW FAR IT GOES: to its very end, and on to what a user does next.",
+)
 
 GIVE_UP_REFUSED = ("NOT ACCEPTED, the run goes on: nothing shows yet that you are stuck. Try another way to the goal: "
                    "another control, another screen, or the app's menu. If what you miss is a record (a document, an entry, a "
@@ -965,7 +973,7 @@ def _run_steps(
             attempts.append(" ".join((action.reason or action.intent).split())[:220])
             stats["attempts"] = len(attempts) + 1
             step.error = feedback = NEXT_ATTEMPT.format(
-                most=MAX_ATTEMPTS, n=len(attempts) + 1, ended=" / ".join(f"({n}) {said}" for n, said in enumerate(attempts, 1)))
+                most=MAX_ATTEMPTS, n=len(attempts) + 1, way=ATTEMPT_WAYS[len(attempts) - 1], ended=" / ".join(f"({n}) {said}" for n, said in enumerate(attempts, 1)))
             step.changed = False
             steps.append(step)
             # The same screens and values come again, now on purpose: no circle and no second save.

@@ -129,3 +129,21 @@ def test_what_is_typed_and_not_sent_has_to_be_sent_before_the_next_attempt():
     for text in (REPORT_CHECK, NEXT_ATTEMPT):
         assert "not been saved or sent yet" in text or "not saved or sent yet" in text
         assert "reads the server, not the screen" in text
+
+
+def test_each_further_attempt_has_its_own_difference():
+    # squeezer-694 (2027-01-02): nine alarms in five attempts, all by the same menu; the bug is behind the settings.
+    from parity.loop import ATTEMPT_WAYS
+    assert len(ATTEMPT_WAYS) == MAX_ATTEMPTS - 1
+    _, seen, _ = _run(Agent([]))
+    said = [ctx.feedback for ctx in seen if "starts attempt" in (ctx.feedback or "")]
+    assert len(said) == len(ATTEMPT_WAYS)
+    for text, way in zip(said, ATTEMPT_WAYS):
+        assert way in text and sum(other in text for other in ATTEMPT_WAYS) == 1
+
+
+def test_a_mention_of_a_user_name_is_no_sign_in():
+    line = "Select the first user name with `@` before the space is removed."
+    report = "Type @ and select the first user name, then remove the space."
+    assert report_hints.clean({"through": [line]}, report, [])[0] == [("through", line)]
+    assert report_hints.clean({"through": ["Enter the user name and password."]}, report, [])[0] == []
